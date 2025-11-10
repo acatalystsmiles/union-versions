@@ -1,0 +1,182 @@
+{
+  "main": {
+    "id": "e210c12bb1631aa3",
+    "type": "split",
+    "children": [
+      {
+        "id": "ab55ab9869db475d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f7049282b94fd612",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "union-civic-platform/docs/about_union/union_comprehensive_overview.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "union_comprehensive_overview"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "87e1739562d6c81e",
+    "type": "split",
+    "children": [
+      {
+        "id": "23045043fe4a8289",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0c0b2281b0ade426",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "d455008ee15de5c5",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "4a3a7c2ae0d3f0ac",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 298.5
+  },
+  "right": {
+    "id": "4f6b9c43d8f9b9f5",
+    "type": "split",
+    "children": [
+      {
+        "id": "e45ce6c78a11a9b6",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9d206c377077ce59",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "union-civic-platform-organized/docs/organization/README_organization.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for README_organization"
+            }
+          },
+          {
+            "id": "635f269075540c92",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "union-civic-platform-organized/docs/organization/README_organization.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from README_organization"
+            }
+          },
+          {
+            "id": "7ab753e397d7701b",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "4a6fb956f8c7ab71",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "union-civic-platform-organized/docs/organization/README_organization.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of README_organization"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "f7049282b94fd612",
+  "lastOpenFiles": [
+    "union-civic-platform/docs/about_union/features.md",
+    "union-civic-platform/docs/about_union/union_comprehensive_overview.md",
+    "union-civic-platform-organized/docs/organization/reorganization_plan.md",
+    "union-civic-platform-organized/docs/organization/README_organization.md",
+    "union-civic-platform-organized/docs/about_union",
+    "union-civic-platform-organized/docs/about_union/readme.md",
+    "union-civic-platform-organized/versions/v2.8-backend-integration/union-2.8/2.8 implementation-guide.md"
+  ]
+}
