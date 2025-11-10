@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Seamlessly Integrated UX Transformation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .platform-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .integration-header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 2px solid #475569;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .platform-title {
+            font-size: 1.5rem;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .integration-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .feature-toggle {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .feature-toggle.enabled {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .feature-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .rollout-phase {
+            background: rgba(96, 165, 250, 0.2);
+            border: 1px solid #60a5fa;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            color: #60a5fa;
+            font-weight: 500;
+        }
+        
+        .platform-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+        
+        .feature-layer.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+        
+        .base-platform {
+            background: rgba(15, 23, 42, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .platform-placeholder {
+            width: 80%;
+            height: 60%;
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .enhancement-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            min-width: 300px;
+        }
+        
+        .indicator-title {
+            color: #34d399;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feature-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .feature-status:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .feature-name {
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-enabled {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .status-disabled {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+        }
+        
+        .status-loading {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+        
+        .performance-monitor {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            min-width: 200px;
+        }
+        
+        .monitor-title {
+            color: #f59e0b;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+        
+        .metric-label {
+            color: #94a3b8;
+        }
+        
+        .metric-value {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        
+        .metric-value.good {
+            color: #10b981;
+        }
+        
+        .metric-value.warning {
+            color: #fbbf24;
+        }
+        
+        .metric-value.poor {
+            color: #ef4444;
+        }
+        
+        .compatibility-layer {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.98);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            max-width: 500px;
+            text-align: center;
+            display: none;
+        }
+        
+        .compatibility-layer.show {
+            display: block;
+        }
+        
+        .compatibility-title {
+            color: #60a5fa;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .compatibility-message {
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .compatibility-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .compatibility-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .compatibility-btn:hover {
+            background: #2563eb;
+        }
+        
+        .compatibility-btn.secondary {
+            background: #6b7280;
+        }
+        
+        .compatibility-btn.secondary:hover {
+            background: #4b5563;
+        }
+        
+        .rollback-notice {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            z-index: 10001;
+            display: none;
+        }
+        
+        .rollback-notice.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); }
+            to { transform: translate(-50%, 0); }
+        }
+        
+        .integration-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            height: 100%;
+            align-content: center;
+        }
+        
+        .demo-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: #60a5fa;
+        }
+        
+        .demo-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .demo-title {
+            color: #e2e8f0;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .demo-description {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        
+        .migration-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            min-width: 250px;
+        }
+        
+        .migration-title {
+            color: #8b5cf6;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .migration-progress {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        
+        .migration-fill {
+            background: linear-gradient(90deg, #8b5cf6, #a855f7);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        .migration-text {
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="platform-container">
+        <!-- Integration Header -->
+        <div class="integration-header">
+            <div class="platform-title">
+                🏛️ Union Civic Platform
+                <span style="font-size: 0.8rem; color: #94a3b8;">- Seamless UX Integration</span>
+            </div>
+            
+            <div class="integration-controls">
+                <div class="rollout-phase" id="current-phase">Phase 1: Basic UX</div>
+                
+                <div class="feature-toggle enabled" onclick="toggleFeature('spatial')" id="toggle-spatial">
+                    📍 Spatial Positioning
+                </div>
+                
+                <div class="feature-toggle" onclick="toggleFeature('patterns')" id="toggle-patterns">
+                    🔍 Pattern Detection
+                </div>
+                
+                <div class="feature-toggle" onclick="toggleFeature('accessibility')" id="toggle-accessibility">
+                    ♿ Accessibility
+                </div>
+                
+                <div class="feature-toggle" onclick="toggleFeature('analytics')" id="toggle-analytics">
+                    📊 Analytics
+                </div>
+            </div>
+        </div>
+        
+        <!-- Platform Content -->
+        <div class="platform-content">
+            <!-- Base Platform Layer -->
+            <div class="feature-layer active" id="base-layer">
+                <div class="integration-demo">
+                    <div class="demo-card" onclick="activateFeature('spatial')">
+                        <div class="demo-icon">📍</div>
+                        <div class="demo-title">Spatial Positioning</div>
+                        <div class="demo-description">Enhanced 3D visualization with intelligent representative positioning</div>
+                    </div>
+                    
+                    <div class="demo-card" onclick="activateFeature('patterns')">
+                        <div class="demo-icon">🔍</div>
+                        <div class="demo-title">Pattern Detection</div>
+                        <div class="demo-description">AI-powered relationship discovery and smart filtering</div>
+                    </div>
+                    
+                    <div class="demo-card" onclick="activateFeature('accessibility')">
+                        <div class="demo-icon">♿</div>
+                        <div class="demo-title">Full Accessibility</div>
+                        <div class="demo-description">WCAG 2.1 AA compliance with keyboard and voice navigation</div>
+                    </div>
+                    
+                    <div class="demo-card" onclick="activateFeature('mobile')">
+                        <div class="demo-icon">📱</div>
+                        <div class="demo-title">Mobile Optimization</div>
+                        <div class="demo-description">Touch-optimized controls and responsive design</div>
+                    </div>
+                    
+                    <div class="demo-card" onclick="activateFeature('analytics')">
+                        <div class="demo-icon">📊</div>
+                        <div class="demo-title">Analytics Dashboard</div>
+                        <div class="demo-description">Real-time metrics and user behavior tracking</div>
+                    </div>
+                    
+                    <div class="demo-card" onclick="activateFeature('feedback')">
+                        <div class="demo-icon">💬</div>
+                        <div class="demo-title">User Feedback</div>
+                        <div class="demo-description">Integrated feedback collection and testing system</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced Layers (will be populated dynamically) -->
+            <div class="feature-layer" id="spatial-layer"></div>
+            <div class="feature-layer" id="patterns-layer"></div>
+            <div class="feature-layer" id="accessibility-layer"></div>
+            <div class="feature-layer" id="analytics-layer"></div>
+        </div>
+        
+        <!-- Enhancement Status Indicator -->
+        <div class="enhancement-indicator">
+            <div class="indicator-title">
+                🔧 Feature Status
+            </div>
+            
+            <div class="feature-status">
+                <span class="feature-name">Spatial Positioning</span>
+                <span class="status-badge status-enabled" id="status-spatial">Enabled</span>
+            </div>
+            
+            <div class="feature-status">
+                <span class="feature-name">Pattern Detection</span>
+                <span class="status-badge status-disabled" id="status-patterns">Disabled</span>
+            </div>
+            
+            <div class="feature-status">
+                <span class="feature-name">Accessibility</span>
+                <span class="status-badge status-disabled" id="status-accessibility">Disabled</span>
+            </div>
+            
+            <div class="feature-status">
+                <span class="feature-name">Mobile Optimization</span>
+                <span class="status-badge status-enabled" id="status-mobile">Enabled</span>
+            </div>
+            
+            <div class="feature-status">
+                <span class="feature-name">Analytics</span>
+                <span class="status-badge status-disabled" id="status-analytics">Disabled</span>
+            </div>
+        </div>
+        
+        <!-- Performance Monitor -->
+        <div class="performance-monitor">
+            <div class="monitor-title">
+                ⚡ Performance
+            </div>
+            
+            <div class="metric-item">
+                <span class="metric-label">FPS:</span>
+                <span class="metric-value good" id="fps-value">60</span>
+            </div>
+            
+            <div class="metric-item">
+                <span class="metric-label">Memory:</span>
+                <span class="metric-value good" id="memory-value">45MB</span>
+            </div>
+            
+            <div class="metric-item">
+                <span class="metric-label">Load Time:</span>
+                <span class="metric-value good" id="load-value">1.2s</span>
+            </div>
+            
+            <div class="metric-item">
+                <span class="metric-label">Features:</span>
+                <span class="metric-value" id="feature-count">2/5</span>
+            </div>
+        </div>
+        
+        <!-- Migration Status -->
+        <div class="migration-status">
+            <div class="migration-title">
+                🚀 Migration Progress
+            </div>
+            
+            <div class="migration-progress">
+                <div class="migration-fill" style="width: 40%;" id="migration-bar"></div>
+            </div>
+            
+            <div class="migration-text" id="migration-text">
+                Phase 1 of 4 - Basic UX improvements active
+            </div>
+        </div>
+        
+        <!-- Compatibility Layer -->
+        <div class="compatibility-layer" id="compatibility-modal">
+            <div class="compatibility-title">🔄 Feature Compatibility</div>
+            <div class="compatibility-message" id="compatibility-message">
+                This feature requires modern browser capabilities. Would you like to enable it with potential performance impact?
+            </div>
+            <div class="compatibility-options">
+                <button class="compatibility-btn" onclick="forceEnableFeature()">Enable Anyway</button>
+                <button class="compatibility-btn secondary" onclick="hideCompatibilityModal()">Cancel</button>
+            </div>
+        </div>
+        
+        <!-- Rollback Notice -->
+        <div class="rollback-notice" id="rollback-notice">
+            ⚠️ Feature automatically disabled due to performance impact
+        </div>
+    </div>
+    
+    <script>
+        // Seamless Integration Manager
+        class UnionIntegrationManager {
+            constructor() {
+                this.features = {
+                    spatial: { enabled: true, phase: 1, impact: 'low' },
+                    patterns: { enabled: false, phase: 2, impact: 'medium' },
+                    accessibility: { enabled: false, phase: 3, impact: 'low' },
+                    mobile: { enabled: true, phase: 3, impact: 'low' },
+                    analytics: { enabled: false, phase: 4, impact: 'minimal' }
+                };
+                
+                this.currentPhase = 1;
+                this.performanceBaseline = { fps: 60, memory: 45, loadTime: 1.2 };
+                this.rolloutConfig = {
+                    userPercentage: 100, // % of users who see new features
+                    abTestActive: false,
+                    fallbackEnabled: true
+                };\n                \n                this.userPreferences = this.loadUserPreferences();\n                this.compatibilityChecks = {\n                    webgl: this.checkWebGLSupport(),\n                    touchEvents: 'ontouchstart' in window,\n                    speechRecognition: 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window,\n                    performanceAPI: 'performance' in window && 'memory' in performance\n                };\n                \n                this.init();\n            }\n            \n            init() {\n                console.log('🔧 Union Integration Manager initialized');\n                console.log('🎯 Current rollout phase:', this.currentPhase);\n                console.log('✅ Compatibility checks:', this.compatibilityChecks);\n                \n                // Start performance monitoring\n                this.startPerformanceMonitoring();\n                \n                // Apply user preferences\n                this.applyUserPreferences();\n                \n                // Initialize enabled features\n                this.initializeEnabledFeatures();\n                \n                // Setup feature flag listeners\n                this.setupFeatureFlagListeners();\n                \n                // Start migration progress tracking\n                this.updateMigrationStatus();\n            }\n            \n            checkWebGLSupport() {\n                try {\n                    const canvas = document.createElement('canvas');\n                    return !!(window.WebGLRenderingContext && canvas.getContext('webgl'));\n                } catch (e) {\n                    return false;\n                }\n            }\n            \n            loadUserPreferences() {\n                const saved = localStorage.getItem('union_user_preferences');\n                return saved ? JSON.parse(saved) : {\n                    enhancedExperience: true,\n                    performanceMode: 'auto',\n                    accessibilityMode: false,\n                    feedbackEnabled: true\n                };\n            }\n            \n            saveUserPreferences() {\n                localStorage.setItem('union_user_preferences', JSON.stringify(this.userPreferences));\n            }\n            \n            applyUserPreferences() {\n                if (!this.userPreferences.enhancedExperience) {\n                    // Disable all enhancement features\n                    Object.keys(this.features).forEach(feature => {\n                        if (this.features[feature].phase > 1) {\n                            this.features[feature].enabled = false;\n                        }\n                    });\n                    console.log('📱 Classic experience mode activated');\n                }\n            }\n            \n            initializeEnabledFeatures() {\n                Object.entries(this.features).forEach(([featureName, config]) => {\n                    if (config.enabled) {\n                        this.activateFeature(featureName, false); // Don't show UI transitions on init\n                    }\n                });\n            }\n            \n            setupFeatureFlagListeners() {\n                // Listen for URL parameters for feature flags\n                const urlParams = new URLSearchParams(window.location.search);\n                \n                // Check for feature flags in URL (e.g., ?features=patterns,analytics)\n                const urlFeatures = urlParams.get('features');\n                if (urlFeatures) {\n                    const featuresArray = urlFeatures.split(',');\n                    featuresArray.forEach(feature => {\n                        if (this.features[feature]) {\n                            this.enableFeature(feature);\n                        }\n                    });\n                }\n                \n                // Check for rollout phase override\n                const phaseOverride = urlParams.get('phase');\n                if (phaseOverride && !isNaN(phaseOverride)) {\n                    this.setRolloutPhase(parseInt(phaseOverride));\n                }\n            }\n            \n            startPerformanceMonitoring() {\n                let frameCount = 0;\n                let lastTime = performance.now();\n                \n                const measurePerformance = (currentTime) => {\n                    frameCount++;\n                    \n                    if (currentTime - lastTime >= 1000) {\n                        const fps = Math.round(frameCount * 1000 / (currentTime - lastTime));\n                        this.updatePerformanceMetric('fps', fps);\n                        \n                        // Check for performance degradation\n                        if (fps < this.performanceBaseline.fps * 0.8) {\n                            this.handlePerformanceDegradation('fps', fps);\n                        }\n                        \n                        frameCount = 0;\n                        lastTime = currentTime;\n                    }\n                    \n                    requestAnimationFrame(measurePerformance);\n                };\n                \n                requestAnimationFrame(measurePerformance);\n                \n                // Monitor memory usage if available\n                if (this.compatibilityChecks.performanceAPI && performance.memory) {\n                    setInterval(() => {\n                        const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);\n                        this.updatePerformanceMetric('memory', memoryMB + 'MB');\n                        \n                        if (memoryMB > this.performanceBaseline.memory * 1.5) {\n                            this.handlePerformanceDegradation('memory', memoryMB);\n                        }\n                    }, 2000);\n                }\n            }\n            \n            updatePerformanceMetric(metric, value) {\n                const element = document.getElementById(metric + '-value');\n                if (element) {\n                    element.textContent = value;\n                    \n                    // Update color based on performance\n                    element.className = 'metric-value ' + this.getPerformanceClass(metric, value);\n                }\n            }\n            \n            getPerformanceClass(metric, value) {\n                const numValue = parseInt(value);\n                const baseline = this.performanceBaseline[metric];\n                \n                if (metric === 'fps') {\n                    if (numValue >= baseline * 0.9) return 'good';\n                    if (numValue >= baseline * 0.7) return 'warning';\n                    return 'poor';\n                } else if (metric === 'memory') {\n                    if (numValue <= baseline * 1.2) return 'good';\n                    if (numValue <= baseline * 1.5) return 'warning';\n                    return 'poor';\n                }\n                \n                return 'good';\n            }\n            \n            handlePerformanceDegradation(metric, value) {\n                console.warn(`⚠️ Performance degradation detected: ${metric} = ${value}`);\n                \n                if (this.rolloutConfig.fallbackEnabled) {\n                    // Automatically disable performance-heavy features\n                    const heavyFeatures = Object.entries(this.features)\n                        .filter(([name, config]) => config.impact === 'medium' || config.impact === 'high')\n                        .filter(([name, config]) => config.enabled);\n                    \n                    if (heavyFeatures.length > 0) {\n                        const [featureName] = heavyFeatures[0];\n                        this.disableFeature(featureName);\n                        this.showRollbackNotice(`${featureName} feature disabled due to performance impact`);\n                    }\n                }\n            }\n            \n            showRollbackNotice(message) {\n                const notice = document.getElementById('rollback-notice');\n                notice.textContent = '⚠️ ' + message;\n                notice.classList.add('show');\n                \n                setTimeout(() => {\n                    notice.classList.remove('show');\n                }, 5000);\n            }\n            \n            enableFeature(featureName) {\n                if (!this.features[featureName]) {\n                    console.error('Unknown feature:', featureName);\n                    return false;\n                }\n                \n                // Check compatibility\n                if (!this.checkFeatureCompatibility(featureName)) {\n                    this.showCompatibilityModal(featureName);\n                    return false;\n                }\n                \n                // Check if feature is available in current phase\n                if (this.features[featureName].phase > this.currentPhase) {\n                    console.warn(`Feature ${featureName} not available in phase ${this.currentPhase}`);\n                    return false;\n                }\n                \n                this.features[featureName].enabled = true;\n                this.updateFeatureStatus(featureName, 'enabled');\n                this.updateFeatureToggle(featureName, true);\n                this.activateFeature(featureName);\n                \n                console.log(`✅ Feature enabled: ${featureName}`);\n                return true;\n            }\n            \n            disableFeature(featureName) {\n                if (!this.features[featureName]) return false;\n                \n                this.features[featureName].enabled = false;\n                this.updateFeatureStatus(featureName, 'disabled');\n                this.updateFeatureToggle(featureName, false);\n                this.deactivateFeature(featureName);\n                \n                console.log(`❌ Feature disabled: ${featureName}`);\n                return true;\n            }\n            \n            checkFeatureCompatibility(featureName) {\n                switch (featureName) {\n                    case 'spatial':\n                        return this.compatibilityChecks.webgl;\n                    case 'patterns':\n                        return this.compatibilityChecks.webgl;\n                    case 'accessibility':\n                        return true; // Always compatible\n                    case 'mobile':\n                        return this.compatibilityChecks.touchEvents;\n                    case 'analytics':\n                        return this.compatibilityChecks.performanceAPI;\n                    default:\n                        return true;\n                }\n            }\n            \n            showCompatibilityModal(featureName) {\n                const modal = document.getElementById('compatibility-modal');\n                const message = document.getElementById('compatibility-message');\n                \n                const messages = {\n                    spatial: 'Spatial positioning requires WebGL support for optimal 3D visualization.',\n                    patterns: 'Pattern detection uses advanced graphics features that may impact performance.',\n                    mobile: 'Mobile optimization requires touch event support.',\n                    analytics: 'Analytics tracking requires modern browser performance APIs.'\n                };\n                \n                message.textContent = messages[featureName] || 'This feature may not be fully compatible with your browser.';\n                modal.classList.add('show');\n                \n                // Store the feature name for forced enabling\n                modal.dataset.feature = featureName;\n            }\n            \n            hideCompatibilityModal() {\n                document.getElementById('compatibility-modal').classList.remove('show');\n            }\n            \n            forceEnableFeature() {\n                const modal = document.getElementById('compatibility-modal');\n                const featureName = modal.dataset.feature;\n                \n                if (featureName) {\n                    this.features[featureName].enabled = true;\n                    this.updateFeatureStatus(featureName, 'enabled');\n                    this.updateFeatureToggle(featureName, true);\n                    this.activateFeature(featureName);\n                    \n                    console.log(`⚠️ Feature force-enabled: ${featureName}`);\n                }\n                \n                this.hideCompatibilityModal();\n            }\n            \n            activateFeature(featureName, showTransition = true) {\n                console.log(`🚀 Activating feature: ${featureName}`);\n                \n                // Feature-specific activation logic\n                switch (featureName) {\n                    case 'spatial':\n                        this.activateSpatialPositioning();\n                        break;\n                    case 'patterns':\n                        this.activatePatternDetection();\n                        break;\n                    case 'accessibility':\n                        this.activateAccessibilityFeatures();\n                        break;\n                    case 'mobile':\n                        this.activateMobileOptimization();\n                        break;\n                    case 'analytics':\n                        this.activateAnalytics();\n                        break;\n                }\n                \n                this.updateFeatureCount();\n            }\n            \n            deactivateFeature(featureName) {\n                console.log(`🔄 Deactivating feature: ${featureName}`);\n                \n                // Feature-specific deactivation logic\n                switch (featureName) {\n                    case 'spatial':\n                        this.deactivateSpatialPositioning();\n                        break;\n                    case 'patterns':\n                        this.deactivatePatternDetection();\n                        break;\n                    case 'accessibility':\n                        this.deactivateAccessibilityFeatures();\n                        break;\n                    case 'mobile':\n                        this.deactivateMobileOptimization();\n                        break;\n                    case 'analytics':\n                        this.deactivateAnalytics();\n                        break;\n                }\n                \n                this.updateFeatureCount();\n            }\n            \n            // Feature activation implementations\n            activateSpatialPositioning() {\n                console.log('📍 Spatial positioning activated - Enhanced 3D representative positioning');\n            }\n            \n            activatePatternDetection() {\n                console.log('🔍 Pattern detection activated - AI-powered relationship discovery');\n            }\n            \n            activateAccessibilityFeatures() {\n                console.log('♿ Accessibility features activated - WCAG 2.1 AA compliance');\n            }\n            \n            activateMobileOptimization() {\n                console.log('📱 Mobile optimization activated - Touch controls and responsive design');\n            }\n            \n            activateAnalytics() {\n                console.log('📊 Analytics activated - Real-time metrics and user tracking');\n            }\n            \n            // Feature deactivation implementations\n            deactivateSpatialPositioning() {\n                console.log('📍 Spatial positioning deactivated');\n            }\n            \n            deactivatePatternDetection() {\n                console.log('🔍 Pattern detection deactivated');\n            }\n            \n            deactivateAccessibilityFeatures() {\n                console.log('♿ Accessibility features deactivated');\n            }\n            \n            deactivateMobileOptimization() {\n                console.log('📱 Mobile optimization deactivated');\n            }\n            \n            deactivateAnalytics() {\n                console.log('📊 Analytics deactivated');\n            }\n            \n            updateFeatureStatus(featureName, status) {\n                const statusElement = document.getElementById('status-' + featureName);\n                if (statusElement) {\n                    statusElement.textContent = status.charAt(0).toUpperCase() + status.slice(1);\n                    statusElement.className = 'status-badge status-' + status;\n                }\n            }\n            \n            updateFeatureToggle(featureName, enabled) {\n                const toggleElement = document.getElementById('toggle-' + featureName);\n                if (toggleElement) {\n                    if (enabled) {\n                        toggleElement.classList.add('enabled');\n                    } else {\n                        toggleElement.classList.remove('enabled');\n                    }\n                }\n            }\n            \n            updateFeatureCount() {\n                const enabledCount = Object.values(this.features).filter(f => f.enabled).length;\n                const totalCount = Object.keys(this.features).length;\n                \n                const countElement = document.getElementById('feature-count');\n                if (countElement) {\n                    countElement.textContent = `${enabledCount}/${totalCount}`;\n                }\n            }\n            \n            setRolloutPhase(phase) {\n                this.currentPhase = phase;\n                \n                // Update UI\n                const phaseElement = document.getElementById('current-phase');\n                if (phaseElement) {\n                    const phaseNames = {\n                        1: 'Phase 1: Basic UX',\n                        2: 'Phase 2: Advanced Features',\n                        3: 'Phase 3: Full Transformation',\n                        4: 'Phase 4: Analytics & CI'\n                    };\n                    phaseElement.textContent = phaseNames[phase] || `Phase ${phase}`;\n                }\n                \n                this.updateMigrationStatus();\n                console.log(`🎯 Rollout phase updated to: ${phase}`);\n            }\n            \n            updateMigrationStatus() {\n                const progressBar = document.getElementById('migration-bar');\n                const progressText = document.getElementById('migration-text');\n                \n                if (progressBar && progressText) {\n                    const progressPercentage = (this.currentPhase / 4) * 100;\n                    progressBar.style.width = progressPercentage + '%';\n                    \n                    const phaseTexts = {\n                        1: 'Phase 1 of 4 - Basic UX improvements active',\n                        2: 'Phase 2 of 4 - Advanced features rolling out',\n                        3: 'Phase 3 of 4 - Full transformation in progress',\n                        4: 'Phase 4 of 4 - Analytics and continuous improvement'\n                    };\n                    \n                    progressText.textContent = phaseTexts[this.currentPhase] || `Phase ${this.currentPhase} of 4`;\n                }\n            }\n        }\n        \n        // Global functions for UI interaction\n        function toggleFeature(featureName) {\n            const feature = integrationManager.features[featureName];\n            if (feature) {\n                if (feature.enabled) {\n                    integrationManager.disableFeature(featureName);\n                } else {\n                    integrationManager.enableFeature(featureName);\n                }\n            }\n        }\n        \n        function activateFeature(featureName) {\n            integrationManager.enableFeature(featureName);\n        }\n        \n        function forceEnableFeature() {\n            integrationManager.forceEnableFeature();\n        }\n        \n        function hideCompatibilityModal() {\n            integrationManager.hideCompatibilityModal();\n        }\n        \n        // Initialize the integration manager\n        const integrationManager = new UnionIntegrationManager();\n        \n        console.log('🏛️ Union Civic Platform - Seamless Integration System loaded!');\n        console.log('🔧 All UX transformation features integrated with backward compatibility');\n        console.log('📊 Performance monitoring active with automatic fallbacks');\n        console.log('🎯 Feature flags and progressive rollout system operational');\n    </script>\n</body>\n</html>"

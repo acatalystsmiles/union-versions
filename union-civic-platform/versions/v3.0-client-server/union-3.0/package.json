@@ -1,0 +1,39 @@
+{
+  "name": "union-alpha-3",
+  "version": "3.0.0",
+  "description": "Consciousness mapping platform that visualizes collective human curiosity",
+  "main": "server/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "nodemon server/server.js",
+    "client": "cd client && npm run dev",
+    "start": "node server/server.js",
+    "build": "cd client && npm run build",
+    "test": "echo \"Tests coming soon\""
+  },
+  "keywords": [
+    "consciousness",
+    "mapping",
+    "questions",
+    "curiosity",
+    "3d-visualization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.6.1",
+    "neo4j-driver": "^5.15.0",
+    "pg": "^8.11.3",
+    "redis": "^4.6.12",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "natural": "^6.10.3",
+    "sentiment": "^5.0.2",
+    "compromise": "^14.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "concurrently": "^8.2.2"
+  }
+}

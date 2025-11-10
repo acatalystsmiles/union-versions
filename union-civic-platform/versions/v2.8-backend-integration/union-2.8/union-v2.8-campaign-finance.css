@@ -1,0 +1,1389 @@
+/* ===================================================================
+   UNION V2.8 - CAMPAIGN FINANCE VISUALIZATION SYSTEM
+   Sophisticated data visualization for AI-powered campaign finance analysis
+   Building on Union 2.8 component foundation
+   =================================================================== */
+
+/* ===================================================================
+   CAMPAIGN FINANCE PROFILE COMPONENTS
+   =================================================================== */
+
+.campaign-finance-profile {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Finance Overview Card - Tier 1 Quick Summary */
+.finance-overview-card {
+  background: var(--color-bg-elevated);
+  border-radius: var(--card-border-radius-large);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid var(--color-bg-tertiary);
+  box-shadow: 0 4px 12px rgba(43, 76, 126, 0.08);
+}
+
+.card-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+}
+
+.representative-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.rep-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--color-civic-blue);
+}
+
+.rep-info {
+  flex: 1;
+}
+
+.rep-name {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 0.5rem;
+  line-height: var(--leading-tight);
+}
+
+.rep-office {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: var(--weight-medium);
+}
+
+.finance-summary {
+  text-align: right;
+}
+
+.total-raised .amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-civic-blue);
+  display: block;
+  line-height: 1;
+}
+
+.total-raised .label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+.cycle-period {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+/* Quick Insights Grid */
+.quick-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.insight-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+  transition: all var(--timing-fast) ease;
+  border: 1px solid transparent;
+}
+
+.insight-item:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-civic-blue);
+  transform: translateY(-2px);
+}
+
+.insight-icon {
+  font-size: 2rem;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-civic-blue);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.insight-content {
+  flex: 1;
+}
+
+.insight-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.insight-value {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* Finance Actions */
+.finance-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+/* ===================================================================
+   DETAILED ANALYSIS SECTION - TIER 2
+   =================================================================== */
+
+.detailed-finance-analysis {
+  animation: slideDown var(--timing-medium) ease-out;
+}
+
+.visualization-container {
+  background: var(--color-bg-elevated);
+  border-radius: var(--card-border-radius-large);
+  margin-bottom: 2rem;
+  padding: 2rem;
+  border: 1px solid var(--color-bg-tertiary);
+  position: relative;
+}
+
+.viz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.viz-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.view-toggle {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--color-bg-tertiary);
+  border-radius: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--timing-fast) ease;
+}
+
+.view-toggle.active {
+  background: var(--color-civic-blue);
+  color: white;
+  border-color: var(--color-civic-blue);
+}
+
+.view-toggle:hover:not(.active) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-civic-blue);
+}
+
+.help-trigger {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-bg-tertiary);
+  border: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: all var(--timing-fast) ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.help-trigger:hover {
+  background: var(--color-civic-blue);
+  color: white;
+}
+
+/* ===================================================================
+   INDUSTRY CONTRIBUTION VISUALIZATIONS
+   =================================================================== */
+
+/* Donut Chart */
+.industry-donut-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.industry-donut {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  margin: 0 auto;
+}
+
+.industry-chart {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut-segment {
+  fill: none;
+  stroke-width: 40;
+  cursor: pointer;
+  transition: all var(--timing-medium) ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.donut-segment:hover {
+  stroke-width: 45;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.center-amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+  line-height: 1;
+}
+
+.center-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+/* Industry Legend */
+.industry-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.legend-item {
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  transition: background-color var(--timing-fast) ease;
+  cursor: pointer;
+}
+
+.legend-item:hover {
+  background: var(--color-surface-hover);
+}
+
+.legend-item.highlighted {
+  background: var(--color-surface-selected);
+  border: 1px solid var(--color-civic-blue);
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-text {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+.legend-percentage {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  min-width: 3rem;
+  text-align: right;
+}
+
+.legend-amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  min-width: 4rem;
+  text-align: right;
+}
+
+/* Bar Chart Alternative View */
+.industry-bar-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.bar-item {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--color-bg-secondary);
+  transition: all var(--timing-fast) ease;
+}
+
+.bar-item:hover {
+  background: var(--color-surface-hover);
+  transform: translateY(-2px);
+}
+
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.industry-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.bar-amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.bar-visual {
+  position: relative;
+  height: 24px;
+  background: var(--color-bg-tertiary);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 12px;
+  position: relative;
+  transition: width var(--timing-extra-slow) ease;
+  animation: barGrow var(--timing-extra-slow) ease-out;
+}
+
+.tech-fill { background: linear-gradient(90deg, #2B4C7E, #3A5F9E); }
+.health-fill { background: linear-gradient(90deg, #5D7C5A, #7A9E77); }
+.finance-fill { background: linear-gradient(90deg, #C4946A, #D4A87A); }
+.energy-fill { background: linear-gradient(90deg, #A67B3A, #B8934A); }
+.other-fill { background: linear-gradient(90deg, #8B7B6B, #9E8D7B); }
+
+.bar-percentage {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  float: right;
+}
+
+/* ===================================================================
+   AI CONFIDENCE INDICATORS
+   =================================================================== */
+
+.ai-confidence-panel {
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+  padding: 1.5rem;
+  margin-top: 2rem;
+  border-left: 4px solid var(--color-civic-blue);
+}
+
+.confidence-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.confidence-header h4 {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.confidence-meters {
+  display: grid;
+  gap: 1rem;
+}
+
+.confidence-item {
+  display: grid;
+  grid-template-columns: 1fr 200px auto;
+  gap: 1rem;
+  align-items: center;
+}
+
+.confidence-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.confidence-bar {
+  height: 8px;
+  background: var(--color-bg-tertiary);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg,
+    var(--color-warning) 0%,
+    var(--color-success) 70%,
+    var(--color-civic-blue) 100%);
+  border-radius: 4px;
+  transition: width var(--timing-medium) ease;
+  animation: confidenceGrow var(--timing-extra-slow) ease-out;
+}
+
+.confidence-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  text-align: right;
+  min-width: 3rem;
+}
+
+/* ===================================================================
+   VOTING PREDICTION ANALYSIS
+   =================================================================== */
+
+.prediction-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.prediction-category {
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+  padding: 1.5rem;
+  transition: all var(--timing-fast) ease;
+}
+
+.prediction-category:hover {
+  background: var(--color-surface-hover);
+  transform: translateY(-2px);
+}
+
+.category-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+}
+
+.prediction-meter {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.meter-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  min-width: 100px;
+}
+
+.meter-bar {
+  height: 12px;
+  background: var(--color-bg-tertiary);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width var(--timing-extra-slow) ease;
+  animation: meterGrow var(--timing-extra-slow) ease-out;
+}
+
+.pro-business { background: linear-gradient(90deg, #C4946A, #D4A87A); }
+.pro-environment { background: linear-gradient(90deg, #5D7C5A, #7A9E77); }
+.progressive { background: linear-gradient(90deg, #2B4C7E, #3A5F9E); }
+
+.meter-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  min-width: 3rem;
+  text-align: right;
+}
+
+.prediction-insights {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-bg-tertiary);
+}
+
+.prediction-insights p {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  margin: 0;
+  font-style: italic;
+}
+
+/* ===================================================================
+   CONTRIBUTION TIMELINE
+   =================================================================== */
+
+.timeline-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.timeline-period {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--color-bg-tertiary);
+  border-radius: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--timing-fast) ease;
+}
+
+.timeline-period.active {
+  background: var(--color-civic-blue);
+  color: white;
+  border-color: var(--color-civic-blue);
+}
+
+.timeline-period:hover:not(.active) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-civic-blue);
+}
+
+.contribution-timeline {
+  margin-top: 2rem;
+}
+
+.timeline-chart {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  height: 200px;
+  padding: 1rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+  margin-bottom: 1.5rem;
+}
+
+.timeline-month {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  position: relative;
+}
+
+.month-bar {
+  width: 100%;
+  background: linear-gradient(180deg, var(--color-civic-blue), var(--color-data-secondary));
+  border-radius: 4px 4px 0 0;
+  min-height: 20px;
+  transition: all var(--timing-medium) ease;
+  cursor: pointer;
+  position: relative;
+  margin-top: auto;
+  margin-bottom: 0.5rem;
+}
+
+.month-bar:hover {
+  transform: translateY(-4px);
+  filter: brightness(1.1);
+}
+
+.month-bar::after {
+  content: attr(data-amount);
+  position: absolute;
+  top: -2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-charcoal);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0;
+  transition: opacity var(--timing-fast) ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.month-bar:hover::after {
+  opacity: 1;
+}
+
+.month-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.timeline-insights {
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+  padding: 1.5rem;
+}
+
+.insight-card {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+  line-height: var(--leading-relaxed);
+}
+
+.insight-card strong {
+  color: var(--color-civic-blue);
+  font-weight: var(--weight-semibold);
+}
+
+.insight-card small {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+/* ===================================================================
+   PEER COMPARISON ANALYSIS
+   =================================================================== */
+
+.comparison-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.comparison-selector {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+}
+
+.comparison-selector label {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.peer-dropdown {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-bg-tertiary);
+  border-radius: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  min-width: 200px;
+}
+
+.peer-dropdown:focus {
+  outline: 2px solid var(--color-civic-blue);
+  outline-offset: 2px;
+  border-color: var(--color-civic-blue);
+}
+
+.comparison-chart {
+  background: var(--color-bg-elevated);
+  border-radius: var(--card-border-radius-large);
+  padding: 2rem;
+  border: 1px solid var(--color-bg-tertiary);
+}
+
+.comparison-bars {
+  margin: 2rem 0;
+}
+
+.comparison-bar {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--card-border-radius);
+  transition: all var(--timing-fast) ease;
+}
+
+.comparison-bar:hover {
+  background: var(--color-surface-hover);
+}
+
+.comparison-bar.current-rep {
+  background: rgba(43, 76, 126, 0.05);
+  border: 1px solid var(--color-civic-blue);
+}
+
+.rep-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rep-info img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rep-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.rep-note {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bar-visualization {
+  position: relative;
+  height: 20px;
+  background: var(--color-bg-tertiary);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.comparison-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width var(--timing-medium) ease;
+  animation: compareGrow var(--timing-extra-slow) ease-out;
+}
+
+.comparison-fill.current {
+  background: linear-gradient(90deg, var(--color-civic-blue), #3A5F9E);
+}
+
+.comparison-fill.peer {
+  background: linear-gradient(90deg, var(--color-data-tertiary), #9E8D7B);
+}
+
+.amount-display {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  text-align: right;
+  min-width: 5rem;
+}
+
+.comparison-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-bg-tertiary);
+}
+
+.comparison-insights .insight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--card-border-radius);
+}
+
+.comparison-insights .insight-icon {
+  font-size: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--color-civic-blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comparison-insights .insight-text {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.comparison-insights .insight-text strong {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* ===================================================================
+   EDUCATIONAL SYSTEM
+   =================================================================== */
+
+.education-demo {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.demo-text {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--leading-loose);
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.tooltip-trigger {
+  border-bottom: 2px dotted var(--color-civic-blue);
+  cursor: help;
+  color: var(--color-civic-blue);
+  font-weight: var(--weight-medium);
+  position: relative;
+  transition: all var(--timing-fast) ease;
+}
+
+.tooltip-trigger:hover {
+  background: rgba(43, 76, 126, 0.1);
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.help-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.help-card {
+  background: var(--color-bg-elevated);
+  border-radius: var(--card-border-radius-large);
+  padding: 2rem;
+  text-align: center;
+  border: 1px solid var(--color-bg-tertiary);
+  transition: all var(--timing-fast) ease;
+}
+
+.help-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(43, 76, 126, 0.12);
+  border-color: var(--color-civic-blue);
+}
+
+.help-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.help-card h4 {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+}
+
+.help-card p {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+/* Tooltip System */
+.tooltip {
+  position: absolute;
+  background: var(--color-charcoal);
+  color: white;
+  padding: 1rem;
+  border-radius: var(--card-border-radius);
+  max-width: 320px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all var(--timing-medium) ease;
+  z-index: 1000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.tooltip.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.tooltip-content h4 {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  margin-bottom: 0.75rem;
+  color: white;
+}
+
+.tooltip-content p {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 0.75rem;
+}
+
+.tooltip-source {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 0.5rem;
+}
+
+/* Help Modal */
+.help-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--timing-medium) ease;
+}
+
+.help-modal.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.help-content {
+  background: var(--color-bg-elevated);
+  border-radius: var(--card-border-radius-large);
+  max-width: 600px;
+  max-height: 80vh;
+  margin: 2rem;
+  overflow: hidden;
+  transform: scale(0.9);
+  transition: transform var(--timing-medium) ease;
+}
+
+.help-modal.active .help-content {
+  transform: scale(1);
+}
+
+.help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.help-header h3 {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.close-help {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all var(--timing-fast) ease;
+}
+
+.close-help:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.help-body {
+  padding: 2rem;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.help-footer {
+  padding: 1rem 2rem 2rem;
+  border-top: 1px solid var(--color-bg-tertiary);
+  text-align: right;
+}
+
+/* ===================================================================
+   ANIMATIONS
+   =================================================================== */
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barGrow {
+  from { width: 0; }
+  to { width: var(--final-width, 100%); }
+}
+
+@keyframes confidenceGrow {
+  from { width: 0; }
+  to { width: var(--final-width, 100%); }
+}
+
+@keyframes meterGrow {
+  from { width: 0; }
+  to { width: var(--final-width, 100%); }
+}
+
+@keyframes compareGrow {
+  from { width: 0; }
+  to { width: var(--final-width, 100%); }
+}
+
+/* ===================================================================
+   RESPONSIVE DESIGN
+   =================================================================== */
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .card-header {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .representative-summary {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .finance-summary {
+    text-align: center;
+  }
+
+  .quick-insights {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-actions {
+    flex-direction: column;
+  }
+
+  .viz-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .viz-controls {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .industry-donut-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .industry-donut {
+    width: 250px;
+    height: 250px;
+  }
+
+  .confidence-item {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .confidence-bar {
+    order: 2;
+  }
+
+  .confidence-value {
+    order: 3;
+    text-align: left;
+  }
+
+  .prediction-meter {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .meter-value {
+    text-align: left;
+  }
+
+  .timeline-chart {
+    height: 150px;
+    gap: 0.5rem;
+  }
+
+  .comparison-bar {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .amount-display {
+    text-align: center;
+  }
+
+  .help-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .help-content {
+    margin: 1rem;
+  }
+
+  .help-header {
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  .help-body {
+    padding: 1.5rem;
+  }
+
+  .help-footer {
+    padding: 1rem 1.5rem 1.5rem;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .industry-donut-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .quick-insights {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .comparison-bar {
+    grid-template-columns: 180px 1fr auto;
+    gap: 1rem;
+  }
+}
+
+/* Large screen optimizations */
+@media (min-width: 1200px) {
+  .campaign-finance-profile {
+    max-width: 1400px;
+  }
+
+  .quick-insights {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .prediction-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .timeline-chart {
+    gap: 1.5rem;
+  }
+}
+
+/* ===================================================================
+   ACCESSIBILITY ENHANCEMENTS
+   =================================================================== */
+
+/* Focus indicators for interactive elements */
+.donut-segment:focus,
+.legend-item:focus,
+.bar-item:focus,
+.timeline-month:focus {
+  outline: 3px solid var(--color-civic-blue);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .donut-segment,
+  .bar-fill,
+  .meter-fill,
+  .comparison-fill {
+    stroke: #000000;
+    border: 2px solid #000000;
+  }
+
+  .tooltip {
+    border: 2px solid #ffffff;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .donut-segment,
+  .bar-fill,
+  .meter-fill,
+  .confidence-fill,
+  .comparison-fill,
+  .month-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .insight-item:hover,
+  .help-card:hover,
+  .comparison-bar:hover {
+    transform: none !important;
+  }
+}
+
+/* Screen reader helpers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Print styles */
+@media print {
+  .help-trigger,
+  .view-toggle,
+  .timeline-period,
+  .peer-dropdown,
+  .finance-actions {
+    display: none;
+  }
+
+  .visualization-container,
+  .comparison-chart,
+  .help-card {
+    break-inside: avoid;
+    border: 1px solid #000000;
+  }
+
+  .donut-segment {
+    stroke-width: 20;
+  }
+}
+
+/* ===================================================================
+   END CAMPAIGN FINANCE VISUALIZATION SYSTEM
+   Sophisticated, accessible data visualization that transforms
+   AI-powered campaign finance intelligence into clear, actionable
+   insights for civic engagement.
+   =================================================================== */

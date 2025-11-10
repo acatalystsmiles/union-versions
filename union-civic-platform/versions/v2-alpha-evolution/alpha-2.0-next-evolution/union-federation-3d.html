@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Federation Democracy Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a3e 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .federation-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+            z-index: 200;
+        }
+        
+        .federation-bridge {
+            stroke-dasharray: 5, 5;
+            animation: dash 2s linear infinite;
+        }
+        
+        @keyframes dash {
+            to { stroke-dashoffset: -10; }
+        }
+        
+        .shared-value-glow {
+            animation: valueGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes valueGlow {
+            0% { 
+                box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+                background-color: rgba(255, 215, 0, 0.1);
+            }
+            100% { 
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+                background-color: rgba(255, 215, 0, 0.3);
+            }
+        }
+        
+        .negotiation-step {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .negotiation-step.active {
+            border-left-color: #4ECDC4;
+            background-color: rgba(78, 205, 196, 0.1);
+        }
+        
+        .negotiation-step.completed {
+            border-left-color: #2ECC71;
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+        
+        .federation-progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .federation-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #45B7B8);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .value-matcher {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .value-matcher.shared {
+            background: linear-gradient(45deg, rgba(255, 215, 0, 0.3), rgba(255, 193, 7, 0.3));
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            color: #FFD700;
+        }
+        
+        .value-matcher.unique {
+            background: rgba(155, 89, 182, 0.2);
+            border: 1px solid rgba(155, 89, 182, 0.4);
+            color: #9B59B6;
+        }
+        
+        .federation-stats {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+        }
+        
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            right: 320px;
+            background: rgba(0, 200, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #00ff00;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse-live 2s ease-in-out infinite;
+        }
+        
+        .community-highlight {
+            animation: communityPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes communityPulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        
+        .federation-bridge-3d {
+            animation: bridge3DFlow 4s linear infinite;
+        }
+        
+        @keyframes bridge3DFlow {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 20; }
+        }
+        
+        .proposal-card {
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 8px 0;
+            background: rgba(78, 205, 196, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .proposal-card:hover {
+            border-color: rgba(78, 205, 196, 0.6);
+            background: rgba(78, 205, 196, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .voting-button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 4px;
+        }
+        
+        .voting-button.approve {
+            background: rgba(46, 204, 113, 0.8);
+            color: white;
+        }
+        
+        .voting-button.approve:hover {
+            background: rgba(46, 204, 113, 1);
+            transform: scale(1.05);
+        }
+        
+        .voting-button.reject {
+            background: rgba(231, 76, 60, 0.8);
+            color: white;
+        }
+        
+        .voting-button.reject:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.05);
+        }
+        
+        .voting-button.abstain {
+            background: rgba(149, 165, 166, 0.8);
+            color: white;
+        }
+        
+        .voting-button.abstain:hover {
+            background: rgba(149, 165, 166, 1);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center z-50 transition-opacity duration-500">
+        <div class="text-center text-white">
+            <h2 class="text-3xl font-bold mb-4">🏛️ Initializing Federation Democracy</h2>
+            <p id="loadingText" class="text-lg mb-4">Setting up federation protocols...</p>
+            <div class="w-80 h-1 bg-white bg-opacity-30 rounded overflow-hidden mx-auto">
+                <div id="loadingBar" class="h-full bg-white rounded transition-all duration-300 ease-out" style="width: 0%;"></div>
+            </div>
+            <p class="text-sm mt-4 opacity-75">Preparing community alliance mechanisms</p>
+        </div>
+    </div>
+
+    <!-- Live Connection Indicator -->
+    <div id="liveIndicator" class="live-indicator">
+        <div class="live-dot"></div>
+        <span>FEDERATION NETWORK</span>
+        <span id="connectionStatus">Connecting...</span>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Federation Panel -->
+    <div id="federationPanel" class="federation-panel ui-panel">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-white">🤝 Federation Proposals</h2>
+                <button id="closeFederationPanel" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            
+            <!-- Active Negotiations -->
+            <div id="activeNegotiations" class="mb-6">
+                <h3 class="text-lg font-semibold text-white mb-3">Active Negotiations</h3>
+                <div id="negotiationsList">
+                    <!-- Dynamic negotiations will appear here -->
+                </div>
+            </div>
+            
+            <!-- Potential Federations -->
+            <div id="potentialFederations" class="mb-6">
+                <h3 class="text-lg font-semibold text-white mb-3">Potential Alliances</h3>
+                <div id="potentialList">
+                    <!-- Dynamic potential federations will appear here -->
+                </div>
+            </div>
+            
+            <!-- Active Federations -->
+            <div id="activeFederations">
+                <h3 class="text-lg font-semibold text-white mb-3">Active Federations</h3>
+                <div id="federationsList">
+                    <!-- Dynamic federations will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Federation Stats Panel -->
+        <div class="federation-stats ui-panel p-4">
+            <h3 class="text-white font-bold mb-3">🏛️ Federation Stats</h3>
+            
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-white">
+                    <span>Total Communities:</span>
+                    <span id="totalCommunities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-blue-400">
+                    <span>Active Federations:</span>
+                    <span id="activeFederationsCount" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-yellow-400">
+                    <span>Pending Proposals:</span>
+                    <span id="pendingProposals" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-green-400">
+                    <span>Successful Alliances:</span>
+                    <span id="successfulAlliances" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-purple-400">
+                    <span>Shared Values:</span>
+                    <span id="sharedValuesCount" class="font-mono">0</span>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-3 border-t border-gray-600">
+                <div class="text-xs text-gray-400 mb-2">Federation Health</div>
+                <div class="federation-progress">
+                    <div id="federationHealth" class="federation-progress-bar" style="width: 75%;"></div>
+                </div>
+                <div class="text-xs text-green-400 mt-1">75% Cooperation Rate</div>
+            </div>
+            
+            <button id="openFederationPanel" class="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-sm transition-colors">
+                🏛️ View Federations
+            </button>
+        </div>
+
+        <!-- Community Info Panel -->
+        <div id="communityInfoPanel" class="fixed top-20 right-20 w-80 ui-panel p-4" style="display: none;">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-white font-bold">Community Details</h3>
+                <button id="closeCommunityInfo" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <div id="communityDetails">
+                <!-- Community details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FEDERATION SYSTEM CONFIGURATION
+        const FEDERATION_CONFIG = {
+            overlapThresholds: {
+                minimum: 0.20,    // 20% minimum overlap for federation eligibility
+                maximum: 0.40,    // 40% maximum overlap (higher = too similar)
+                optimal: 0.30     // 30% optimal overlap for stable federation
+            },
+            negotiationPhases: [
+                { name: 'Proposal', duration: 3000, description: 'Initial proposal submitted' },
+                { name: 'Review', duration: 2000, description: 'Communities review terms' },
+                { name: 'Negotiation', duration: 4000, description: 'Terms being negotiated' },
+                { name: 'Voting', duration: 3000, description: 'Members voting on federation' },
+                { name: 'Ratification', duration: 2000, description: 'Final ratification process' }
+            ],
+            federationTypes: [
+                { name: 'Strategic Alliance', color: '#4ECDC4', minOverlap: 0.20, maxOverlap: 0.30 },
+                { name: 'Value Partnership', color: '#F39C12', minOverlap: 0.25, maxOverlap: 0.35 },
+                { name: 'Cooperative Union', color: '#9B59B6', minOverlap: 0.30, maxOverlap: 0.40 }
+            ],
+            votingRules: {
+                quorum: 0.60,           // 60% participation required
+                majority: 0.55,         // 55% approval needed
+                timeLimit: 48,          // 48 hours to vote
+                delegateWeight: 1.5     // Delegate votes count 1.5x
+            }
+        };
+
+        // Enhanced Community Structure
+        class Community {
+            constructor(data) {
+                this.id = data.id;
+                this.name = data.name;
+                this.values = data.values || [];
+                this.members = data.members || [];
+                this.position = data.position;
+                this.color = data.color;
+                this.type = data.type || 'standard';
+                this.governance = data.governance || 'consensus';
+                this.founded = data.founded || new Date();
+                this.activity = data.activity || 0.5;
+                
+                // Federation-specific properties
+                this.federations = new Map(); // Map of federation_id -> federation_data
+                this.proposalHistory = [];
+                this.negotiationCapacity = this.calculateNegotiationCapacity();
+                this.diplomaticStatus = 'open'; // open, negotiating, federated, isolated
+                this.sharedValueIndex = new Map(); // Track shared values with other communities
+                
+                // Visualization properties
+                this.mesh = null;
+                this.glowEffect = null;
+                this.federationBridges = new Map();
+                this.valueGlows = new Map();
+            }
+            
+            calculateNegotiationCapacity() {
+                // Base capacity on community size, activity, and governance type
+                const baseCapacity = Math.min(this.members.length / 50, 5);
+                const activityMultiplier = 0.5 + (this.activity * 0.5);
+                const governanceMultiplier = this.governance === 'consensus' ? 1.2 : 
+                                           this.governance === 'delegate' ? 1.0 : 0.8;
+                
+                return Math.floor(baseCapacity * activityMultiplier * governanceMultiplier);
+            }
+            
+            calculateOverlapWith(otherCommunity) {
+                const sharedValues = this.values.filter(v => otherCommunity.values.includes(v));
+                const totalUniqueValues = new Set([...this.values, ...otherCommunity.values]).size;
+                
+                return {
+                    sharedValues: sharedValues,
+                    overlapRatio: sharedValues.length / Math.min(this.values.length, otherCommunity.values.length),
+                    diversityRatio: sharedValues.length / totalUniqueValues,
+                    compatibilityScore: this.calculateCompatibility(otherCommunity)
+                };
+            }
+            
+            calculateCompatibility(otherCommunity) {
+                // Complex compatibility based on governance, activity, size, and values
+                let compatibility = 0.5;
+                
+                // Governance compatibility
+                const govCompatibility = {
+                    'consensus': { 'consensus': 0.9, 'delegate': 0.7, 'hierarchical': 0.4 },
+                    'delegate': { 'consensus': 0.7, 'delegate': 0.8, 'hierarchical': 0.6 },
+                    'hierarchical': { 'consensus': 0.4, 'delegate': 0.6, 'hierarchical': 0.7 }
+                };
+                compatibility += (govCompatibility[this.governance]?.[otherCommunity.governance] || 0.5) * 0.3;
+                
+                // Activity level compatibility (similar activity levels work better)
+                const activityDiff = Math.abs(this.activity - otherCommunity.activity);
+                compatibility += (1 - activityDiff) * 0.2;
+                
+                // Size compatibility (not too different)
+                const sizeDiff = Math.abs(this.members.length - otherCommunity.members.length);
+                const sizeCompatibility = Math.max(0, 1 - (sizeDiff / 100));
+                compatibility += sizeCompatibility * 0.1;
+                
+                // Geographic proximity (if positions are close)
+                const distance = this.calculateDistanceTo(otherCommunity);
+                const proximityBonus = Math.max(0, (2 - distance) / 2) * 0.1;
+                compatibility += proximityBonus;
+                
+                return Math.min(1, Math.max(0, compatibility));
+            }
+            
+            calculateDistanceTo(otherCommunity) {
+                const dx = this.position.x - otherCommunity.position.x;
+                const dy = this.position.y - otherCommunity.position.y;
+                const dz = this.position.z - otherCommunity.position.z;
+                return Math.sqrt(dx*dx + dy*dy + dz*dz);
+            }
+            
+            canFederateWith(otherCommunity) {
+                const overlap = this.calculateOverlapWith(otherCommunity);
+                return overlap.overlapRatio >= FEDERATION_CONFIG.overlapThresholds.minimum &&
+                       overlap.overlapRatio <= FEDERATION_CONFIG.overlapThresholds.maximum &&
+                       this.diplomaticStatus === 'open' &&
+                       otherCommunity.diplomaticStatus === 'open' &&
+                       !this.federations.has(otherCommunity.id);
+            }
+        }
+
+        // Federation Proposal System
+        class FederationProposal {
+            constructor(communityA, communityB, proposedBy) {
+                this.id = `federation_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                this.communityA = communityA;
+                this.communityB = communityB;
+                this.proposedBy = proposedBy;
+                this.created = new Date();
+                this.status = 'proposed';
+                this.currentPhase = 0;
+                this.phaseStartTime = Date.now();
+                
+                // Calculate proposal details
+                this.overlap = communityA.calculateOverlapWith(communityB);
+                this.federationType = this.determineFederationType();
+                this.proposedTerms = this.generateTerms();
+                
+                // Negotiation state
+                this.negotiations = {
+                    rounds: 0,
+                    modifications: [],
+                    stakeholderFeedback: new Map(),
+                    consensusLevel: 0
+                };
+                
+                // Voting state
+                this.voting = {
+                    communityA: { votes: new Map(), participation: 0 },
+                    communityB: { votes: new Map(), participation: 0 },
+                    deadline: new Date(Date.now() + FEDERATION_CONFIG.votingRules.timeLimit * 60 * 60 * 1000)
+                };
+                
+                console.log(`Federation proposal created: ${communityA.name} ↔ ${communityB.name}`);
+            }
+            
+            determineFederationType() {
+                const overlapRatio = this.overlap.overlapRatio;
+                
+                for (const type of FEDERATION_CONFIG.federationTypes) {
+                    if (overlapRatio >= type.minOverlap && overlapRatio <= type.maxOverlap) {
+                        return type;
+                    }
+                }
+                
+                return FEDERATION_CONFIG.federationTypes[0]; // Default to Strategic Alliance
+            }
+            
+            generateTerms() {
+                return {
+                    duration: 'ongoing', // or specific timeframe
+                    sharedResources: this.overlap.sharedValues,
+                    governanceModel: this.negotiateGovernance(),
+                    decisionMaking: 'joint_consensus',
+                    resourceSharing: this.calculateResourceSharing(),
+                    conflictResolution: 'mediated_dialogue',
+                    exitConditions: 'mutual_consent_or_violation',
+                    renewalProcess: 'automatic_with_review'
+                };
+            }
+            
+            negotiateGovernance() {
+                // Simple governance negotiation based on existing models
+                if (this.communityA.governance === this.communityB.governance) {
+                    return this.communityA.governance;
+                } else if (this.communityA.governance === 'consensus' || this.communityB.governance === 'consensus') {
+                    return 'consensus';
+                } else {
+                    return 'delegate';
+                }
+            }
+            
+            calculateResourceSharing() {
+                const sharedRatio = this.overlap.overlapRatio;
+                return {
+                    knowledge: Math.min(0.8, sharedRatio + 0.2),
+                    events: Math.min(0.6, sharedRatio + 0.1),
+                    members: Math.min(0.4, sharedRatio),
+                    infrastructure: Math.min(0.3, sharedRatio * 0.8)
+                };
+            }
+            
+            updatePhase() {
+                const currentTime = Date.now();
+                const phaseConfig = FEDERATION_CONFIG.negotiationPhases[this.currentPhase];
+                
+                if (currentTime - this.phaseStartTime >= phaseConfig.duration) {
+                    if (this.currentPhase < FEDERATION_CONFIG.negotiationPhases.length - 1) {
+                        this.currentPhase++;
+                        this.phaseStartTime = currentTime;
+                        this.onPhaseChange();
+                    } else {
+                        this.finalizeProposal();
+                    }
+                }
+            }
+            
+            onPhaseChange() {
+                const phase = FEDERATION_CONFIG.negotiationPhases[this.currentPhase];
+                console.log(`Federation ${this.id} entering phase: ${phase.name}`);
+                
+                // Trigger specific phase actions
+                switch (phase.name) {
+                    case 'Review':
+                        this.conductReview();
+                        break;
+                    case 'Negotiation':
+                        this.conductNegotiation();
+                        break;
+                    case 'Voting':
+                        this.initiateVoting();
+                        break;
+                    case 'Ratification':
+                        this.processRatification();
+                        break;
+                }
+            }
+            
+            conductReview() {
+                // Simulate community review process
+                this.negotiations.consensusLevel = 0.3 + Math.random() * 0.4;
+            }
+            
+            conductNegotiation() {
+                // Simulate negotiation rounds
+                this.negotiations.rounds++;
+                const modification = this.generateModification();
+                if (modification) {
+                    this.negotiations.modifications.push(modification);
+                    this.negotiations.consensusLevel += 0.1;
+                }
+            }
+            
+            generateModification() {
+                const modifications = [
+                    'Adjusted resource sharing ratios',
+                    'Modified governance structure',
+                    'Extended evaluation period',
+                    'Added conflict resolution mechanisms',
+                    'Clarified exit procedures'
+                ];
+                
+                if (Math.random() < 0.7) {
+                    return {
+                        type: modifications[Math.floor(Math.random() * modifications.length)],
+                        timestamp: new Date(),
+                        impact: (Math.random() - 0.5) * 0.2
+                    };
+                }
+                
+                return null;
+            }
+            
+            initiateVoting() {
+                // Start voting process for both communities
+                this.status = 'voting';
+                this.simulateVoting();
+            }
+            
+            simulateVoting() {
+                // Simulate realistic voting patterns
+                const simulateVotesForCommunity = (community, votingData) => {
+                    const memberCount = community.members.length;
+                    const participationRate = 0.4 + Math.random() * 0.4; // 40-80% participation
+                    const votersCount = Math.floor(memberCount * participationRate);
+                    
+                    votingData.participation = participationRate;
+                    
+                    // Simulate voting based on overlap and compatibility
+                    const baseApproval = this.overlap.compatibilityScore;
+                    const consensusBonus = this.negotiations.consensusLevel * 0.2;
+                    const approvalProbability = Math.min(0.85, baseApproval + consensusBonus);
+                    
+                    for (let i = 0; i < votersCount; i++) {
+                        const vote = Math.random() < approvalProbability ? 'approve' : 
+                                    Math.random() < 0.7 ? 'reject' : 'abstain';
+                        votingData.votes.set(`member_${i}`, {
+                            vote: vote,
+                            timestamp: new Date(),
+                            weight: Math.random() < 0.1 ? FEDERATION_CONFIG.votingRules.delegateWeight : 1
+                        });
+                    }
+                };
+                
+                setTimeout(() => {
+                    simulateVotesForCommunity(this.communityA, this.voting.communityA);
+                    simulateVotesForCommunity(this.communityB, this.voting.communityB);
+                }, 1000);
+            }
+            
+            processRatification() {
+                const resultA = this.calculateVotingResult(this.voting.communityA);
+                const resultB = this.calculateVotingResult(this.voting.communityB);
+                
+                if (resultA.approved && resultB.approved) {
+                    this.status = 'approved';
+                    this.createFederation();
+                } else {
+                    this.status = 'rejected';
+                    console.log(`Federation proposal ${this.id} rejected`);
+                }
+            }
+            
+            calculateVotingResult(votingData) {
+                if (votingData.participation < FEDERATION_CONFIG.votingRules.quorum) {
+                    return { approved: false, reason: 'insufficient_participation' };
+                }
+                
+                let approveWeight = 0;
+                let totalWeight = 0;
+                
+                for (const [memberId, voteData] of votingData.votes) {
+                    totalWeight += voteData.weight;
+                    if (voteData.vote === 'approve') {
+                        approveWeight += voteData.weight;
+                    }
+                }
+                
+                const approvalRatio = approveWeight / totalWeight;
+                return {
+                    approved: approvalRatio >= FEDERATION_CONFIG.votingRules.majority,
+                    approvalRatio: approvalRatio,
+                    participation: votingData.participation
+                };
+            }
+            
+            createFederation() {
+                console.log(`Creating federation between ${this.communityA.name} and ${this.communityB.name}`);
+                
+                const federation = {
+                    id: `fed_${this.id}`,
+                    name: `${this.communityA.name} - ${this.communityB.name} ${this.federationType.name}`,
+                    type: this.federationType.name,
+                    communities: [this.communityA, this.communityB],
+                    sharedValues: this.overlap.sharedValues,
+                    terms: this.proposedTerms,
+                    created: new Date(),
+                    strength: this.overlap.compatibilityScore,
+                    color: this.federationType.color
+                };
+                
+                // Update community federation status
+                this.communityA.federations.set(federation.id, federation);
+                this.communityB.federations.set(federation.id, federation);
+                this.communityA.diplomaticStatus = 'federated';
+                this.communityB.diplomaticStatus = 'federated';
+                
+                // Trigger visual effects
+                window.democracyPlatform?.createFederationVisualization(federation);
+                
+                return federation;
+            }
+            
+            finalizeProposal() {
+                if (this.status === 'approved') {
+                    console.log(`Federation proposal ${this.id} finalized successfully`);
+                } else {
+                    console.log(`Federation proposal ${this.id} completed with status: ${this.status}`);
+                }
+            }
+        }
+
+        // Enhanced Democracy Platform with Federation System
+        class FederationDemocracyPlatform {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                // Core data
+                this.users = [];
+                this.communities = new Map();
+                this.federations = new Map();
+                this.proposals = new Map();
+                
+                // Visual elements
+                this.nodeInstances = null;
+                this.communityMeshes = new Map();
+                this.federationBridges = new Map();
+                this.valueGlowEffects = new Map();
+                
+                // UI state
+                this.selectedCommunity = null;
+                this.federationPanelOpen = false;
+                
+                // Statistics
+                this.stats = {
+                    totalCommunities: 0,
+                    activeFederations: 0,
+                    pendingProposals: 0,
+                    successfulAlliances: 0,
+                    sharedValuesCount: 0
+                };
+                
+                // Add reference to global scope for proposal system
+                window.democracyPlatform = this;
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Federation Democracy Platform...');
+                
+                this.showLoadingProgress(10, 'Setting up 3D federation space...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(30, 'Generating communities and federations...');
+                await this.generateCommunities();
+                
+                this.showLoadingProgress(50, 'Initializing federation algorithms...');
+                await this.setupFederationSystem();
+                
+                this.showLoadingProgress(70, 'Creating visual bridge systems...');
+                await this.setupVisualEffects();
+                
+                this.showLoadingProgress(85, 'Preparing negotiation interface...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(100, 'Federation democracy ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.startFederationSimulation();
+                }, 800);
+            }
+
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+
+            async setupScene() {
+                // Enhanced scene setup
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a23);
+                this.scene.fog = new THREE.Fog(0x0a0a23, 30, 100);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 20);
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 3;
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+
+                // Federation-themed lighting
+                this.createFederationLighting();
+                this.createStarfield();
+            }
+
+            createFederationLighting() {
+                // Create colored lights that represent different federation types
+                const federationColors = [0x4ECDC4, 0xF39C12, 0x9B59B6];
+                
+                federationColors.forEach((color, index) => {
+                    const light = new THREE.PointLight(color, 0.4, 40);
+                    const angle = (index / federationColors.length) * Math.PI * 2;
+                    light.position.set(
+                        Math.cos(angle) * 20,
+                        Math.sin(angle) * 20,
+                        10
+                    );
+                    
+                    light.userData = {
+                        originalIntensity: 0.4,
+                        pulseSpeed: 0.3 + Math.random() * 0.4,
+                        angle: angle
+                    };
+                    
+                    this.scene.add(light);
+                });
+            }
+
+            createStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 5000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+
+                for (let i = 0; i < starCount; i++) {
+                    const radius = 150 + Math.random() * 200;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = radius * Math.cos(phi);
+                    
+                    // Federation-themed star colors
+                    const hue = 0.5 + Math.random() * 0.3;
+                    const color = new THREE.Color().setHSL(hue, 0.6, 0.4 + Math.random() * 0.4);
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                }
+
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const starMaterial = new THREE.PointsMaterial({ 
+                    vertexColors: true,
+                    size: 2,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                this.starField = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(this.starField);
+            }
+
+            async generateCommunities() {
+                console.log('Generating communities for federation system...');
+                
+                // Create diverse communities with federation potential
+                const communityTemplates = [
+                    {
+                        name: 'Environmental Justice Alliance',
+                        values: ['sustainability', 'justice', 'community', 'care'],
+                        position: { x: 0.4, y: 0.3, z: 0.6, t: 0.7 },
+                        color: '#27AE60',
+                        members: Array(85).fill().map((_, i) => `user_env_${i}`),
+                        governance: 'consensus'
+                    },
+                    {
+                        name: 'Innovation Cooperative',
+                        values: ['innovation', 'cooperation', 'equality', 'progress'],
+                        position: { x: -0.2, y: -0.4, z: 0.4, t: 0.3 },
+                        color: '#3498DB',
+                        members: Array(67).fill().map((_, i) => `user_innov_${i}`),
+                        governance: 'delegate'
+                    },
+                    {
+                        name: 'Community Builders Network',
+                        values: ['community', 'care', 'cooperation', 'tradition'],
+                        position: { x: -0.5, y: 0.2, z: 0.7, t: 0.8 },
+                        color: '#F39C12',
+                        members: Array(92).fill().map((_, i) => `user_comm_${i}`),
+                        governance: 'consensus'
+                    },
+                    {
+                        name: 'Tech for Good Collective',
+                        values: ['innovation', 'justice', 'progress', 'efficiency'],
+                        position: { x: 0.3, y: -0.3, z: 0.5, t: 0.4 },
+                        color: '#9B59B6',
+                        members: Array(73).fill().map((_, i) => `user_tech_${i}`),
+                        governance: 'delegate'
+                    },
+                    {
+                        name: 'Sustainable Security Initiative',
+                        values: ['sustainability', 'security', 'stability', 'care'],
+                        position: { x: 0.1, y: 0.5, z: 0.3, t: 0.9 },
+                        color: '#E74C3C',
+                        members: Array(58).fill().map((_, i) => `user_sec_${i}`),
+                        governance: 'hierarchical'
+                    },
+                    {
+                        name: 'Global Cooperation Forum',
+                        values: ['cooperation', 'equality', 'progress', 'tradition'],
+                        position: { x: -0.3, y: 0.1, z: 0.8, t: 0.6 },
+                        color: '#1ABC9C',
+                        members: Array(104).fill().map((_, i) => `user_global_${i}`),
+                        governance: 'consensus'
+                    }
+                ];
+                
+                for (const template of communityTemplates) {
+                    const community = new Community({
+                        id: `community_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                        ...template,
+                        activity: 0.4 + Math.random() * 0.4
+                    });
+                    
+                    this.communities.set(community.id, community);
+                    await this.createCommunityVisualization(community);
+                }
+                
+                this.stats.totalCommunities = this.communities.size;
+                console.log(`Generated ${this.communities.size} communities with federation capabilities`);
+            }
+
+            async createCommunityVisualization(community) {
+                // Main community sphere
+                const radius = 0.5 + (community.members.length / 200);
+                const geometry = new THREE.SphereGeometry(radius, 24, 16);
+                const material = new THREE.MeshLambertMaterial({
+                    color: community.color,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                const worldPos = this.valueSpaceToWorld(community.position);
+                mesh.position.set(worldPos.x, worldPos.y, worldPos.z);
+                mesh.userData = { community: community };
+                
+                // Add glow effect for potential federation candidates
+                const glowGeometry = new THREE.SphereGeometry(radius * 1.2, 24, 16);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: community.color,
+                    transparent: true,
+                    opacity: 0.1,
+                    side: THREE.BackSide
+                });
+                
+                const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                glowMesh.position.copy(mesh.position);
+                
+                // Store references
+                community.mesh = mesh;
+                community.glowEffect = glowMesh;
+                this.communityMeshes.set(community.id, { main: mesh, glow: glowMesh });
+                
+                this.scene.add(mesh);
+                this.scene.add(glowMesh);
+                
+                // Add click interaction
+                this.addCommunityInteraction(mesh, community);
+            }
+
+            addCommunityInteraction(mesh, community) {
+                // Add raycasting interaction for community selection
+                mesh.callback = () => {
+                    this.selectCommunity(community);
+                };
+            }
+
+            async setupFederationSystem() {
+                console.log('Setting up federation proposal system...');
+                
+                // Analyze potential federations
+                this.analyzeFederationPotentials();
+                
+                // Start federation proposal generation
+                this.startProposalGeneration();
+            }
+
+            analyzeFederationPotentials() {
+                const communities = Array.from(this.communities.values());
+                
+                for (let i = 0; i < communities.length; i++) {
+                    for (let j = i + 1; j < communities.length; j++) {
+                        const communityA = communities[i];
+                        const communityB = communities[j];
+                        
+                        if (communityA.canFederateWith(communityB)) {
+                            const overlap = communityA.calculateOverlapWith(communityB);
+                            
+                            if (overlap.overlapRatio >= FEDERATION_CONFIG.overlapThresholds.minimum) {
+                                console.log(`Federation potential: ${communityA.name} ↔ ${communityB.name} (${Math.floor(overlap.overlapRatio * 100)}% overlap)`);
+                                
+                                // Store potential in both communities
+                                communityA.sharedValueIndex.set(communityB.id, overlap);
+                                communityB.sharedValueIndex.set(communityA.id, overlap);
+                            }
+                        }
+                    }
+                }
+            }
+
+            startProposalGeneration() {
+                // Generate federation proposals periodically
+                setInterval(() => {
+                    this.generateFederationProposal();
+                }, 8000);
+                
+                // Update existing proposals
+                setInterval(() => {
+                    this.updateProposals();
+                }, 1000);
+            }
+
+            generateFederationProposal() {
+                const communities = Array.from(this.communities.values()).filter(c => c.diplomaticStatus === 'open');
+                
+                if (communities.length < 2) return;
+                
+                // Find best potential federation
+                let bestPair = null;
+                let bestScore = 0;
+                
+                for (let i = 0; i < communities.length; i++) {
+                    for (let j = i + 1; j < communities.length; j++) {
+                        const communityA = communities[i];
+                        const communityB = communities[j];
+                        
+                        if (communityA.canFederateWith(communityB)) {
+                            const overlap = communityA.calculateOverlapWith(communityB);
+                            const score = overlap.compatibilityScore * overlap.overlapRatio;
+                            
+                            if (score > bestScore && score > 0.4) {
+                                bestScore = score;
+                                bestPair = [communityA, communityB];
+                            }
+                        }
+                    }
+                }
+                
+                if (bestPair && Math.random() < 0.3) {
+                    const proposal = new FederationProposal(
+                        bestPair[0], 
+                        bestPair[1], 
+                        Math.random() < 0.5 ? bestPair[0].id : bestPair[1].id
+                    );
+                    
+                    this.proposals.set(proposal.id, proposal);
+                    this.stats.pendingProposals++;
+                    
+                    // Update community status
+                    bestPair[0].diplomaticStatus = 'negotiating';
+                    bestPair[1].diplomaticStatus = 'negotiating';
+                    
+                    console.log(`New federation proposal: ${proposal.id}`);
+                    this.updateUI();
+                }
+            }
+
+            updateProposals() {
+                for (const proposal of this.proposals.values()) {
+                    if (proposal.status === 'proposed' || proposal.status === 'negotiating' || proposal.status === 'voting') {
+                        proposal.updatePhase();
+                        
+                        if (proposal.status === 'approved') {
+                            this.stats.successfulAlliances++;
+                            this.stats.activeFederations++;
+                            this.stats.pendingProposals--;
+                        } else if (proposal.status === 'rejected') {
+                            proposal.communityA.diplomaticStatus = 'open';
+                            proposal.communityB.diplomaticStatus = 'open';
+                            this.stats.pendingProposals--;
+                        }
+                    }
+                }
+                
+                this.updateUI();
+            }
+
+            async setupVisualEffects() {
+                console.log('Setting up federation visual effects...');
+                
+                // Setup interaction handlers
+                this.setupMouseInteraction();
+                
+                // Initialize shared value glow effects
+                this.initializeValueGlows();
+            }
+
+            setupMouseInteraction() {
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                    
+                    this.raycaster.setFromCamera(this.mouse, this.camera);
+                    
+                    const meshes = Array.from(this.communityMeshes.values()).map(c => c.main);
+                    const intersects = this.raycaster.intersectObjects(meshes);
+                    
+                    if (intersects.length > 0) {
+                        const community = intersects[0].object.userData.community;
+                        if (community) {
+                            this.selectCommunity(community);
+                        }
+                    }
+                });
+                
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                    
+                    this.raycaster.setFromCamera(this.mouse, this.camera);
+                    
+                    const meshes = Array.from(this.communityMeshes.values()).map(c => c.main);
+                    const intersects = this.raycaster.intersectObjects(meshes);
+                    
+                    // Reset all community highlights
+                    this.communityMeshes.forEach(mesh => {
+                        mesh.main.material.opacity = 0.7;
+                        mesh.glow.material.opacity = 0.1;
+                    });
+                    
+                    if (intersects.length > 0) {
+                        const hoveredMesh = intersects[0].object;
+                        const community = hoveredMesh.userData.community;
+                        
+                        // Highlight hovered community
+                        hoveredMesh.material.opacity = 1.0;
+                        this.communityMeshes.get(community.id).glow.material.opacity = 0.3;
+                        
+                        // Highlight federation potentials
+                        this.highlightFederationPotentials(community);
+                        
+                        this.renderer.domElement.style.cursor = 'pointer';
+                    } else {
+                        this.renderer.domElement.style.cursor = 'default';
+                    }
+                });
+            }
+
+            highlightFederationPotentials(community) {
+                for (const [otherCommunityId, overlap] of community.sharedValueIndex) {
+                    const otherMesh = this.communityMeshes.get(otherCommunityId);
+                    if (otherMesh && overlap.overlapRatio >= FEDERATION_CONFIG.overlapThresholds.minimum) {
+                        const intensity = overlap.overlapRatio;
+                        otherMesh.main.material.opacity = 0.9;
+                        otherMesh.glow.material.opacity = 0.2 + (intensity * 0.3);
+                        
+                        // Show potential bridge
+                        this.showPotentialBridge(community, this.communities.get(otherCommunityId), intensity);
+                    }
+                }
+            }
+
+            showPotentialBridge(communityA, communityB, intensity) {
+                const bridgeId = `potential_${communityA.id}_${communityB.id}`;
+                
+                if (!this.federationBridges.has(bridgeId)) {
+                    const bridge = this.createFederationBridge(communityA, communityB, {
+                        color: '#FFD700',
+                        opacity: 0.3 * intensity,
+                        animated: true,
+                        temporary: true
+                    });
+                    
+                    this.federationBridges.set(bridgeId, bridge);
+                    this.scene.add(bridge);
+                }
+            }
+
+            initializeValueGlows() {
+                // Create shared value visualization system
+                this.sharedValueSystem = new THREE.Group();
+                this.scene.add(this.sharedValueSystem);
+            }
+
+            createFederationVisualization(federation) {
+                console.log(`Creating visualization for federation: ${federation.name}`);
+                
+                // Create bridge between communities
+                const bridge = this.createFederationBridge(
+                    federation.communities[0],
+                    federation.communities[1],
+                    {
+                        color: federation.color,
+                        opacity: 0.8,
+                        animated: true,
+                        permanent: true
+                    }
+                );
+                
+                this.federationBridges.set(federation.id, bridge);
+                this.scene.add(bridge);
+                
+                // Create shared value glow effects
+                this.createSharedValueGlow(federation);
+                
+                // Store federation
+                this.federations.set(federation.id, federation);
+                
+                // Update statistics
+                this.updateUI();
+            }
+
+            createFederationBridge(communityA, communityB, options = {}) {
+                const posA = this.valueSpaceToWorld(communityA.position);
+                const posB = this.valueSpaceToWorld(communityB.position);
+                
+                // Create curved bridge using QuadraticBezierCurve3
+                const startPoint = new THREE.Vector3(posA.x, posA.y, posA.z);
+                const endPoint = new THREE.Vector3(posB.x, posB.y, posB.z);
+                const midPoint = new THREE.Vector3(
+                    (posA.x + posB.x) / 2,
+                    (posA.y + posB.y) / 2,
+                    Math.max(posA.z, posB.z) + 2
+                );
+                
+                const curve = new THREE.QuadraticBezierCurve3(startPoint, midPoint, endPoint);
+                const points = curve.getPoints(50);
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: options.color || '#4ECDC4',
+                    transparent: true,
+                    opacity: options.opacity || 0.8,
+                    linewidth: 3
+                });
+                
+                const bridge = new THREE.Line(geometry, material);
+                
+                // Add animation if specified
+                if (options.animated) {
+                    bridge.userData = {
+                        animated: true,
+                        animationSpeed: 0.02,
+                        animationPhase: Math.random() * Math.PI * 2
+                    };
+                }
+                
+                return bridge;
+            }
+
+            createSharedValueGlow(federation) {
+                const sharedValues = federation.sharedValues;
+                const communities = federation.communities;
+                
+                sharedValues.forEach((value, index) => {
+                    communities.forEach(community => {
+                        const glowId = `${federation.id}_${community.id}_${value}`;
+                        
+                        if (!this.valueGlowEffects.has(glowId)) {
+                            const glow = this.createValueGlowEffect(community, value, index);
+                            this.valueGlowEffects.set(glowId, glow);
+                            this.sharedValueSystem.add(glow);
+                        }
+                    });
+                });
+                
+                this.stats.sharedValuesCount += sharedValues.length;
+            }
+
+            createValueGlowEffect(community, value, index) {
+                const worldPos = this.valueSpaceToWorld(community.position);
+                
+                // Create small glowing orb for each shared value
+                const geometry = new THREE.SphereGeometry(0.15, 12, 8);
+                const material = new THREE.MeshBasicMaterial({
+                    color: '#FFD700',
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                const orb = new THREE.Mesh(geometry, material);
+                
+                // Position around the community
+                const angle = (index / 4) * Math.PI * 2;
+                const radius = 1.2;
+                
+                orb.position.set(
+                    worldPos.x + Math.cos(angle) * radius,
+                    worldPos.y + Math.sin(angle) * radius,
+                    worldPos.z + 0.5
+                );
+                
+                // Add pulsing animation
+                orb.userData = {
+                    originalScale: 1,
+                    pulseSpeed: 0.03 + Math.random() * 0.02,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    value: value
+                };
+                
+                return orb;
+            }
+
+            selectCommunity(community) {
+                console.log(`Selected community: ${community.name}`);
+                this.selectedCommunity = community;
+                this.showCommunityDetails(community);
+            }
+
+            showCommunityDetails(community) {
+                const panel = document.getElementById('communityInfoPanel');
+                const details = document.getElementById('communityDetails');
+                
+                if (!panel || !details) return;
+                
+                const federationStatus = community.federations.size > 0 ? 
+                    `Federated (${community.federations.size} alliances)` : 
+                    community.diplomaticStatus;
+                
+                const potentialFederations = community.sharedValueIndex.size;
+                
+                details.innerHTML = `
+                    <div class="text-white space-y-3">
+                        <div>
+                            <h4 class="font-bold text-lg">${community.name}</h4>
+                            <p class="text-sm text-gray-400">${community.governance} governance</p>
+                        </div>
+                        
+                        <div>
+                            <div class="text-sm text-gray-300 mb-2">Values:</div>
+                            <div class="flex flex-wrap gap-1">
+                                ${community.values.map(value => {
+                                    const isShared = Array.from(community.sharedValueIndex.values())
+                                        .some(overlap => overlap.sharedValues.includes(value));
+                                    const className = isShared ? 'value-matcher shared' : 'value-matcher unique';
+                                    return `<span class="${className}">${value}</span>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Members:</span>
+                            <span class="text-white">${community.members.length}</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Status:</span>
+                            <span class="text-blue-400">${federationStatus}</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Federation Potential:</span>
+                            <span class="text-yellow-400">${potentialFederations} communities</span>
+                        </div>
+                        
+                        ${community.federations.size > 0 ? `
+                            <div>
+                                <div class="text-sm text-gray-300 mb-2">Active Federations:</div>
+                                <div class="space-y-1">
+                                    ${Array.from(community.federations.values()).map(fed => 
+                                        `<div class="text-xs text-green-400">• ${fed.name}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="pt-2 border-t border-gray-600">
+                            <button id="proposefederation" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-sm transition-colors">
+                                🤝 Propose Federation
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                panel.style.display = 'block';
+                
+                // Add propose federation handler
+                const proposeButton = document.getElementById('proposefederation');
+                if (proposeButton) {
+                    proposeButton.onclick = () => this.openFederationProposalInterface(community);
+                }
+            }
+
+            openFederationProposalInterface(community) {
+                // For now, just open the main federation panel
+                this.openFederationPanel();
+            }
+
+            async setupUserInterface() {
+                console.log('Setting up federation user interface...');
+                
+                // Bind UI event handlers
+                const openButton = document.getElementById('openFederationPanel');
+                if (openButton) {
+                    openButton.onclick = () => this.openFederationPanel();
+                }
+                
+                const closeButton = document.getElementById('closeFederationPanel');
+                if (closeButton) {
+                    closeButton.onclick = () => this.closeFederationPanel();
+                }
+                
+                const closeCommunityButton = document.getElementById('closeCommunityInfo');
+                if (closeCommunityButton) {
+                    closeCommunityButton.onclick = () => this.closeCommunityInfo();
+                }
+                
+                // Update connection status
+                document.getElementById('connectionStatus').textContent = 'Connected';
+            }
+
+            openFederationPanel() {
+                const panel = document.getElementById('federationPanel');
+                if (panel) {
+                    panel.style.display = 'block';
+                    this.federationPanelOpen = true;
+                    this.updateFederationPanel();
+                }
+            }
+
+            closeFederationPanel() {
+                const panel = document.getElementById('federationPanel');
+                if (panel) {
+                    panel.style.display = 'none';
+                    this.federationPanelOpen = false;
+                }
+            }
+
+            closeCommunityInfo() {
+                const panel = document.getElementById('communityInfoPanel');
+                if (panel) {
+                    panel.style.display = 'none';
+                }
+            }
+
+            updateFederationPanel() {
+                if (!this.federationPanelOpen) return;
+                
+                this.updateNegotiationsList();
+                this.updatePotentialsList();
+                this.updateFederationsList();
+            }
+
+            updateNegotiationsList() {
+                const container = document.getElementById('negotiationsList');
+                if (!container) return;
+                
+                const activeProposals = Array.from(this.proposals.values()).filter(p => 
+                    p.status === 'proposed' || p.status === 'negotiating' || p.status === 'voting'
+                );
+                
+                if (activeProposals.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No active negotiations</div>';
+                    return;
+                }
+                
+                container.innerHTML = activeProposals.map(proposal => {
+                    const currentPhase = FEDERATION_CONFIG.negotiationPhases[proposal.currentPhase];
+                    const progress = ((proposal.currentPhase + 1) / FEDERATION_CONFIG.negotiationPhases.length) * 100;
+                    
+                    return `
+                        <div class="proposal-card">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="text-white font-medium">
+                                    ${proposal.communityA.name} ↔ ${proposal.communityB.name}
+                                </div>
+                                <div class="text-xs text-gray-400">
+                                    ${Math.floor(proposal.overlap.overlapRatio * 100)}% overlap
+                                </div>
+                            </div>
+                            
+                            <div class="text-sm text-gray-300 mb-2">
+                                Type: ${proposal.federationType.name}
+                            </div>
+                            
+                            <div class="text-sm text-gray-300 mb-3">
+                                Phase: ${currentPhase.name} - ${currentPhase.description}
+                            </div>
+                            
+                            <div class="federation-progress mb-3">
+                                <div class="federation-progress-bar" style="width: ${progress}%;"></div>
+                            </div>
+                            
+                            <div class="text-xs text-gray-400 mb-2">Shared Values:</div>
+                            <div class="flex flex-wrap gap-1 mb-3">
+                                ${proposal.overlap.sharedValues.map(value => 
+                                    `<span class="value-matcher shared">${value}</span>`
+                                ).join('')}
+                            </div>
+                            
+                            ${proposal.status === 'voting' ? `
+                                <div class="mt-3 pt-3 border-t border-gray-600">
+                                    <div class="text-sm text-gray-300 mb-2">Cast Your Vote:</div>
+                                    <div class="flex justify-center space-x-2">
+                                        <button class="voting-button approve" onclick="window.democracyPlatform.vote('${proposal.id}', 'approve')">
+                                            👍 Approve
+                                        </button>
+                                        <button class="voting-button reject" onclick="window.democracyPlatform.vote('${proposal.id}', 'reject')">
+                                            👎 Reject
+                                        </button>
+                                        <button class="voting-button abstain" onclick="window.democracyPlatform.vote('${proposal.id}', 'abstain')">
+                                            🤷 Abstain
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updatePotentialsList() {
+                const container = document.getElementById('potentialList');
+                if (!container) return;
+                
+                // Find potential federations
+                const potentials = [];
+                const communities = Array.from(this.communities.values());
+                
+                for (let i = 0; i < communities.length; i++) {
+                    for (let j = i + 1; j < communities.length; j++) {
+                        const communityA = communities[i];
+                        const communityB = communities[j];
+                        
+                        if (communityA.canFederateWith(communityB)) {
+                            const overlap = communityA.calculateOverlapWith(communityB);
+                            if (overlap.overlapRatio >= FEDERATION_CONFIG.overlapThresholds.minimum) {
+                                potentials.push({ communityA, communityB, overlap });
+                            }
+                        }
+                    }
+                }
+                
+                if (potentials.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No potential federations identified</div>';
+                    return;
+                }
+                
+                container.innerHTML = potentials.slice(0, 5).map(potential => `
+                    <div class="proposal-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="text-white font-medium">
+                                ${potential.communityA.name} ↔ ${potential.communityB.name}
+                            </div>
+                            <div class="text-xs text-green-400">
+                                ${Math.floor(potential.overlap.compatibilityScore * 100)}% compatible
+                            </div>
+                        </div>
+                        
+                        <div class="text-sm text-gray-400 mb-2">
+                            ${Math.floor(potential.overlap.overlapRatio * 100)}% value overlap
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${potential.overlap.sharedValues.map(value => 
+                                `<span class="value-matcher shared">${value}</span>`
+                            ).join('')}
+                        </div>
+                        
+                        <button class="w-full bg-green-600 hover:bg-green-700 text-white py-1 px-3 rounded text-sm transition-colors"
+                                onclick="window.democracyPlatform.initiateFederation('${potential.communityA.id}', '${potential.communityB.id}')">
+                            🚀 Initiate Federation
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            updateFederationsList() {
+                const container = document.getElementById('federationsList');
+                if (!container) return;
+                
+                const activeFederations = Array.from(this.federations.values());
+                
+                if (activeFederations.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No active federations</div>';
+                    return;
+                }
+                
+                container.innerHTML = activeFederations.map(federation => `
+                    <div class="proposal-card">
+                        <div class="text-white font-medium mb-2">
+                            ${federation.name}
+                        </div>
+                        
+                        <div class="text-sm text-gray-300 mb-2">
+                            Type: ${federation.type}
+                        </div>
+                        
+                        <div class="text-sm text-gray-400 mb-2">
+                            Strength: ${Math.floor(federation.strength * 100)}%
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${federation.sharedValues.map(value => 
+                                `<span class="value-matcher shared">${value}</span>`
+                            ).join('')}
+                        </div>
+                        
+                        <div class="text-xs text-gray-400">
+                            Established: ${federation.created.toLocaleDateString()}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // User interaction methods
+            vote(proposalId, voteType) {
+                const proposal = this.proposals.get(proposalId);
+                if (proposal && proposal.status === 'voting') {
+                    console.log(`User voted ${voteType} on proposal ${proposalId}`);
+                    // In a real system, this would record the user's vote
+                    // For demo purposes, we'll just update the UI
+                    this.updateFederationPanel();
+                }
+            }
+
+            initiateFederation(communityAId, communityBId) {
+                const communityA = this.communities.get(communityAId);
+                const communityB = this.communities.get(communityBId);
+                
+                if (communityA && communityB && communityA.canFederateWith(communityB)) {
+                    const proposal = new FederationProposal(communityA, communityB, communityAId);
+                    this.proposals.set(proposal.id, proposal);
+                    this.stats.pendingProposals++;
+                    
+                    communityA.diplomaticStatus = 'negotiating';
+                    communityB.diplomaticStatus = 'negotiating';
+                    
+                    console.log(`Manual federation initiated: ${proposal.id}`);
+                    this.updateFederationPanel();
+                }
+            }
+
+            // Utility methods
+            valueSpaceToWorld(position) {
+                return {
+                    x: position.x * 12,
+                    y: position.y * 12,
+                    z: position.z * 12
+                };
+            }
+
+            updateUI() {
+                // Update statistics display
+                document.getElementById('totalCommunities').textContent = this.stats.totalCommunities;
+                document.getElementById('activeFederationsCount').textContent = this.stats.activeFederations;
+                document.getElementById('pendingProposals').textContent = this.stats.pendingProposals;
+                document.getElementById('successfulAlliances').textContent = this.stats.successfulAlliances;
+                document.getElementById('sharedValuesCount').textContent = this.stats.sharedValuesCount;
+                
+                // Update federation panel if open
+                if (this.federationPanelOpen) {
+                    this.updateFederationPanel();
+                }
+            }
+
+            startFederationSimulation() {
+                console.log('Starting federation simulation...');
+                
+                // Clean up temporary bridges periodically
+                setInterval(() => {
+                    this.cleanupTemporaryBridges();
+                }, 5000);
+            }
+
+            cleanupTemporaryBridges() {
+                for (const [bridgeId, bridge] of this.federationBridges.entries()) {
+                    if (bridgeId.startsWith('potential_')) {
+                        this.scene.remove(bridge);
+                        this.federationBridges.delete(bridgeId);
+                    }
+                }
+            }
+
+            startRenderLoop() {
+                const clock = new THREE.Clock();
+                
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    const deltaTime = clock.getDelta();
+                    const elapsedTime = clock.getElapsedTime();
+                    
+                    // Update controls
+                    this.controls.update();
+                    
+                    // Update federation lighting
+                    this.updateFederationLighting(elapsedTime);
+                    
+                    // Update animated bridges
+                    this.updateAnimatedBridges(elapsedTime);
+                    
+                    // Update value glows
+                    this.updateValueGlows(elapsedTime);
+                    
+                    // Render scene
+                    this.renderer.render(this.scene, this.camera);
+                };
+                
+                animate();
+            }
+
+            updateFederationLighting(time) {
+                this.scene.traverse((child) => {
+                    if (child.isPointLight && child.userData.originalIntensity !== undefined) {
+                        const data = child.userData;
+                        const pulse = Math.sin(time * data.pulseSpeed + data.angle) * 0.5 + 0.5;
+                        child.intensity = data.originalIntensity * (0.6 + pulse * 0.4);
+                        
+                        // Rotate lights around the scene
+                        const radius = 20;
+                        child.position.x = Math.cos(time * 0.1 + data.angle) * radius;
+                        child.position.y = Math.sin(time * 0.1 + data.angle) * radius;
+                    }
+                });
+            }
+
+            updateAnimatedBridges(time) {
+                for (const bridge of this.federationBridges.values()) {
+                    if (bridge.userData.animated) {
+                        const material = bridge.material;
+                        const phase = time * bridge.userData.animationSpeed + bridge.userData.animationPhase;
+                        
+                        // Pulse opacity
+                        const baseopacity = material.userData?.baseOpacity || material.opacity;
+                        material.opacity = baseopacity * (0.7 + 0.3 * Math.sin(phase));
+                        
+                        // Store base opacity for first time
+                        if (!material.userData?.baseOpacity) {
+                            material.userData = { baseOpacity: material.opacity };
+                        }
+                    }
+                }
+            }
+
+            updateValueGlows(time) {
+                for (const glow of this.valueGlowEffects.values()) {
+                    if (glow.userData.pulseSpeed) {
+                        const data = glow.userData;
+                        const pulse = Math.sin(time * data.pulseSpeed + data.pulsePhase) * 0.5 + 0.5;
+                        glow.scale.setScalar(data.originalScale * (0.8 + pulse * 0.4));
+                        glow.material.opacity = 0.4 + pulse * 0.5;
+                    }
+                }
+            }
+
+            // Window resize handler
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // Initialize the Federation Democracy Platform
+        window.addEventListener('DOMContentLoaded', () => {
+            const platform = new FederationDemocracyPlatform();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => platform.onWindowResize());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Political Discourse Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subreddit-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .subreddit-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subreddit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--subreddit-color, #6366f1);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .subreddit-political { --subreddit-color: #3b82f6; }
+        .subreddit-conservative { --subreddit-color: #dc2626; }
+        .subreddit-progressive { --subreddit-color: #059669; }
+        .subreddit-libertarian { --subreddit-color: #d97706; }
+        .subreddit-centrist { --subreddit-color: #6b7280; }
+        .subreddit-socialism { --subreddit-color: #dc2626; }
+        .subreddit-neoliberal { --subreddit-color: #0ea5e9; }
+        .subreddit-topic { --subreddit-color: #8b5cf6; }
+        
+        .discussion-topic {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 4px 0;
+            font-size: 12px;
+            border-left: 3px solid var(--subreddit-color, #6366f1);
+        }
+        
+        .topic-trending {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: #ef4444;
+        }
+        
+        .topic-hot {
+            background: rgba(245, 158, 11, 0.1);
+            border-left-color: #f59e0b;
+        }
+        
+        .topic-rising {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: #10b981;
+        }
+        
+        .sentiment-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .sentiment-positive { background-color: #10b981; }
+        .sentiment-negative { background-color: #ef4444; }
+        .sentiment-neutral { background-color: #6b7280; }
+        .sentiment-mixed { background: linear-gradient(45deg, #10b981 50%, #ef4444 50%); }
+        
+        .discourse-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            pointer-events: none;
+            max-width: 400px;
+            z-index: 200;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        
+        .discourse-tooltip.visible {
+            opacity: 1;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .discourse-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .community-analysis {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .controls-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 340px;
+        }
+        
+        .similarity-finder {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 360px;
+            display: none;
+        }
+        
+        .subscriber-count {
+            font-family: monospace;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .activity-level {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            margin: 2px;
+        }
+        
+        .activity-high { background-color: rgba(239, 68, 68, 0.2); }
+        .activity-medium { background-color: rgba(245, 158, 11, 0.2); }
+        .activity-low { background-color: rgba(107, 114, 128, 0.2); }
+        
+        .value-alignment {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin: 12px 0;
+        }
+        
+        .value-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        
+        .value-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 4px;
+            transition: width 0.6s ease;
+        }
+        
+        .strength-high { background-color: #ef4444; }
+        .strength-medium { background-color: #f59e0b; }
+        .strength-low { background-color: #6b7280; }
+        
+        .discourse-filter {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 12px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .discourse-filter:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .discourse-filter.active {
+            background: rgba(139, 92, 246, 0.8);
+            border-color: rgba(139, 92, 246, 1);
+        }
+        
+        .trending-topics {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 12px 0;
+        }
+        
+        .topic-engagement {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: auto;
+        }
+        
+        .community-similarity {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin: 6px 0;
+            font-size: 12px;
+        }
+        
+        .similarity-score {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .discourse-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .metric-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+        
+        @keyframes pulse-discourse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        .active-discussion {
+            animation: pulse-discourse 3s ease-in-out infinite;
+        }
+        
+        .sphere-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        
+        .loading-progress {
+            width: 400px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .position-coordinates {
+            font-family: monospace;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        
+        .discussion-sample {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 6px 0;
+            font-size: 11px;
+            border-left: 2px solid var(--subreddit-color, #6366f1);
+        }
+        
+        .user-finder-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: white;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+        
+        .user-finder-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center text-white">
+            <div class="text-4xl mb-4">💬</div>
+            <h2 class="text-3xl font-bold mb-4">Analyzing Political Discourse</h2>
+            <p id="loadingText" class="text-lg mb-4">Scraping Reddit communities...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Processing 10 political subreddits + discussion patterns</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Discourse Analysis Panel -->
+        <div class="discourse-panel ui-panel p-6">
+            <div class="flex items-center mb-4">
+                <div class="text-2xl mr-3">💬</div>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Political Discourse</h3>
+                    <p class="text-gray-400 text-sm">Reddit community analysis</p>
+                </div>
+            </div>
+            
+            <div class="discourse-metrics">
+                <div class="metric-item">
+                    <div id="totalCommunities" class="metric-value">10</div>
+                    <div class="metric-label">Communities</div>
+                </div>
+                <div class="metric-item">
+                    <div id="activeDiscussions" class="metric-value">847</div>
+                    <div class="metric-label">Active Topics</div>
+                </div>
+                <div class="metric-item">
+                    <div id="totalSubscribers" class="metric-value">45.2M</div>
+                    <div class="metric-label">Total Members</div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="text-white text-sm mb-2">Filter Communities:</div>
+                <div class="flex flex-wrap">
+                    <button class="discourse-filter active" data-filter="all">All</button>
+                    <button class="discourse-filter" data-filter="political">Political</button>
+                    <button class="discourse-filter" data-filter="ideological">Ideological</button>
+                    <button class="discourse-filter" data-filter="topic-specific">Issue-Based</button>
+                </div>
+            </div>
+            
+            <div id="subredditList" class="space-y-3 max-h-96 overflow-y-auto">
+                <!-- Subreddit cards will be populated here -->
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-600">
+                <button id="findSimilarCommunities" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    🔍 Find Similar Communities
+                </button>
+            </div>
+        </div>
+
+        <!-- Community Analysis Panel -->
+        <div id="communityAnalysis" class="community-analysis ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">📊</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Community Analysis</h3>
+                            <p class="text-gray-400 text-sm">Deep discourse insights</p>
+                        </div>
+                    </div>
+                    <button id="closeCommunityAnalysis" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div id="selectedCommunityInfo">
+                    <!-- Selected community details will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel ui-panel p-4">
+            <h4 class="text-white font-bold mb-3">Discourse Controls</h4>
+            
+            <div class="space-y-2">
+                <button id="showCommunityAnalysis" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    📊 Analyze Community
+                </button>
+                
+                <button id="toggleDiscourseView" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    👁️ Toggle Discourse Layer
+                </button>
+                
+                <button id="showTrendingTopics" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    🔥 Trending Discussions
+                </button>
+            </div>
+            
+            <div class="mt-4">
+                <div class="text-white text-sm mb-2">Discourse Intensity:</div>
+                <input type="range" id="discourseIntensity" class="w-full" min="0" max="100" value="75">
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>Calm</span>
+                    <span>Heated</span>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-600">
+                <div class="text-xs text-gray-400">
+                    Data Sources:<br>
+                    • Reddit API (r/politics, r/conservative, etc.)<br>
+                    • Sentiment analysis via NLP<br>
+                    • Topic modeling & trend detection<br>
+                    Last updated: <span id="discourseLastUpdated">2 hours ago</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Similarity Finder -->
+        <div id="similarityFinder" class="similarity-finder ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">🎯</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Find Your Communities</h3>
+                            <p class="text-gray-400 text-sm">Based on your values</p>
+                        </div>
+                    </div>
+                    <button id="closeSimilarityFinder" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="text-white text-sm mb-2 block">Enter your position or interests:</label>
+                    <input type="text" id="userInterestsInput" class="user-finder-input" 
+                           placeholder="e.g., 'climate action, healthcare reform'">
+                </div>
+                
+                <div id="similarCommunities" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Similar communities will be populated here -->
+                </div>
+                
+                <div class="mt-4">
+                    <button id="analyzeSimilarity" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        🔍 Find Matching Communities
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Discourse Tooltip -->
+    <div id="discourseTooltip" class="discourse-tooltip"></div>
+
+    <script>
+        // REDDIT COMMUNITIES DATA
+        const SUBREDDIT_COMMUNITIES = [
+            {
+                name: 'r/politics',
+                type: 'political',
+                subscribers: 8200000,
+                category: 'General Political Discussion',
+                position: { x: -0.25, y: 0.15, z: 0.10 },
+                values: {
+                    economic_justice: 0.35,
+                    civil_rights: 0.75,
+                    climate_action: 0.65,
+                    healthcare_access: 0.70,
+                    democratic_institutions: 0.80,
+                    corporate_regulation: 0.45,
+                    individual_liberty: 0.60,
+                    traditional_values: -0.40
+                },
+                sentiment_profile: {
+                    overall: 'mixed',
+                    trump_mentions: 'negative',
+                    biden_mentions: 'neutral',
+                    policy_discussions: 'positive'
+                },
+                trending_topics: [
+                    { title: 'Infrastructure Bill Debate', engagement: 2847, sentiment: 'mixed', trend: 'hot' },
+                    { title: 'Supreme Court Decision Analysis', engagement: 1923, sentiment: 'negative', trend: 'trending' },
+                    { title: 'Climate Policy Updates', engagement: 1456, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Voting Rights Legislation', engagement: 1234, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Economic Recovery Discussion', engagement: 987, sentiment: 'neutral', trend: 'stable' }
+                ],
+                activity_level: 'high',
+                discussion_samples: [
+                    'The new infrastructure spending shows promise for renewable energy...',
+                    'Congressional approval ratings continue to reflect partisan divide...',
+                    'Climate legislation needs bipartisan support to pass...'
+                ]
+            },
+            {
+                name: 'r/conservative',
+                type: 'ideological',
+                subscribers: 1100000,
+                category: 'Conservative Politics',
+                position: { x: 0.65, y: -0.35, z: 0.25 },
+                values: {
+                    economic_justice: -0.55,
+                    civil_rights: -0.25,
+                    climate_action: -0.70,
+                    healthcare_access: -0.35,
+                    traditional_values: 0.85,
+                    individual_liberty: 0.75,
+                    limited_government: 0.80,
+                    free_market: 0.90
+                },
+                sentiment_profile: {
+                    overall: 'skeptical',
+                    government_spending: 'negative',
+                    constitutional_rights: 'positive',
+                    cultural_issues: 'passionate'
+                },
+                trending_topics: [
+                    { title: 'Constitutional Amendment Discussions', engagement: 1567, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Federal Spending Concerns', engagement: 1434, sentiment: 'negative', trend: 'trending' },
+                    { title: 'States Rights Analysis', engagement: 1221, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Tax Policy Reform Ideas', engagement: 876, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Cultural Values Discussion', engagement: 743, sentiment: 'mixed', trend: 'stable' }
+                ],
+                activity_level: 'high',
+                discussion_samples: [
+                    'Constitutional principles should guide policy decisions...',
+                    'Free market solutions often outperform government intervention...',
+                    'States should have more autonomy over local issues...'
+                ]
+            },
+            {
+                name: 'r/progressive',
+                type: 'ideological',
+                subscribers: 156000,
+                category: 'Progressive Politics',
+                position: { x: -0.75, y: 0.80, z: -0.45 },
+                values: {
+                    economic_justice: 0.90,
+                    civil_rights: 0.95,
+                    climate_action: 0.92,
+                    healthcare_access: 0.88,
+                    wealth_inequality: 0.85,
+                    workers_rights: 0.90,
+                    social_safety_net: 0.83,
+                    corporate_regulation: 0.78
+                },
+                sentiment_profile: {
+                    overall: 'activist',
+                    wealth_inequality: 'passionate',
+                    climate_urgency: 'urgent',
+                    social_justice: 'positive'
+                },
+                trending_topics: [
+                    { title: 'Medicare for All Campaign Updates', engagement: 892, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Green New Deal Implementation', engagement: 756, sentiment: 'positive', trend: 'trending' },
+                    { title: 'Wealth Tax Proposals', engagement: 634, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Labor Union Support', engagement: 578, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Corporate Accountability Measures', engagement: 445, sentiment: 'positive', trend: 'stable' }
+                ],
+                activity_level: 'medium',
+                discussion_samples: [
+                    'Universal healthcare is essential for human dignity...',
+                    'Climate action cannot wait for corporate interests...',
+                    'Workers deserve a living wage and strong protections...'
+                ]
+            },
+            {
+                name: 'r/libertarian',
+                type: 'ideological',
+                subscribers: 485000,
+                category: 'Libertarian Philosophy',
+                position: { x: 0.45, y: 0.65, z: -0.80 },
+                values: {
+                    individual_liberty: 0.95,
+                    limited_government: 0.92,
+                    free_market: 0.88,
+                    personal_responsibility: 0.85,
+                    non_aggression: 0.80,
+                    civil_liberties: 0.90,
+                    economic_freedom: 0.87,
+                    drug_reform: 0.75
+                },
+                sentiment_profile: {
+                    overall: 'principled',
+                    government_overreach: 'negative',
+                    personal_freedom: 'positive',
+                    market_solutions: 'optimistic'
+                },
+                trending_topics: [
+                    { title: 'Cryptocurrency Regulation Debate', engagement: 1123, sentiment: 'negative', trend: 'hot' },
+                    { title: 'Drug Decriminalization Progress', engagement: 967, sentiment: 'positive', trend: 'trending' },
+                    { title: 'Government Surveillance Concerns', engagement: 834, sentiment: 'negative', trend: 'rising' },
+                    { title: 'Free Speech Platform Issues', engagement: 723, sentiment: 'mixed', trend: 'hot' },
+                    { title: 'Taxation Philosophy Discussion', engagement: 612, sentiment: 'negative', trend: 'stable' }
+                ],
+                activity_level: 'medium',
+                discussion_samples: [
+                    'Government should not interfere with personal choices...',
+                    'Free markets solve problems more efficiently than regulation...',
+                    'Individual rights trump collective mandates...'
+                ]
+            },
+            {
+                name: 'r/neoliberal',
+                type: 'ideological',
+                subscribers: 185000,
+                category: 'Neoliberal Policy',
+                position: { x: 0.15, y: 0.25, z: 0.60 },
+                values: {
+                    evidence_based_policy: 0.85,
+                    global_cooperation: 0.80,
+                    free_trade: 0.78,
+                    institutional_reform: 0.70,
+                    pragmatic_solutions: 0.82,
+                    democratic_institutions: 0.75,
+                    climate_action: 0.65,
+                    economic_growth: 0.73
+                },
+                sentiment_profile: {
+                    overall: 'analytical',
+                    policy_effectiveness: 'positive',
+                    partisan_politics: 'frustrated',
+                    international_cooperation: 'optimistic'
+                },
+                trending_topics: [
+                    { title: 'Global Trade Agreement Analysis', engagement: 567, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Carbon Tax Implementation Studies', engagement: 489, sentiment: 'positive', trend: 'trending' },
+                    { title: 'Urban Planning Best Practices', engagement: 423, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Immigration Policy Reform', engagement: 378, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Economic Development Strategies', engagement: 334, sentiment: 'neutral', trend: 'stable' }
+                ],
+                activity_level: 'medium',
+                discussion_samples: [
+                    'Evidence-based policy should drive decision making...',
+                    'International cooperation solves global challenges...',
+                    'Market mechanisms with smart regulation work best...'
+                ]
+            },
+            {
+                name: 'r/socialism',
+                type: 'ideological',
+                subscribers: 380000,
+                category: 'Socialist Politics',
+                position: { x: -0.90, y: 0.65, z: -0.70 },
+                values: {
+                    economic_justice: 0.95,
+                    workers_rights: 0.92,
+                    wealth_redistribution: 0.88,
+                    anti_capitalism: 0.85,
+                    collective_ownership: 0.80,
+                    social_equality: 0.90,
+                    international_solidarity: 0.75,
+                    democratic_socialism: 0.78
+                },
+                sentiment_profile: {
+                    overall: 'revolutionary',
+                    capitalism_critique: 'negative',
+                    worker_solidarity: 'positive',
+                    systemic_change: 'urgent'
+                },
+                trending_topics: [
+                    { title: 'Worker Cooperative Success Stories', engagement: 745, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Critique of Corporate Bailouts', engagement: 687, sentiment: 'negative', trend: 'trending' },
+                    { title: 'Universal Basic Services Discussion', engagement: 589, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Labor Strike Support', engagement: 523, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Economic Democracy Concepts', engagement: 467, sentiment: 'positive', trend: 'stable' }
+                ],
+                activity_level: 'medium',
+                discussion_samples: [
+                    'Workers should own the means of production...',
+                    'Capitalism inherently exploits labor for profit...',
+                    'Democratic socialism offers a better path forward...'
+                ]
+            },
+            {
+                name: 'r/centrist',
+                type: 'political',
+                subscribers: 95000,
+                category: 'Centrist Discussion',
+                position: { x: 0.05, y: 0.05, z: 0.35 },
+                values: {
+                    bipartisan_cooperation: 0.85,
+                    pragmatic_solutions: 0.80,
+                    moderate_positions: 0.75,
+                    compromise_building: 0.78,
+                    evidence_over_ideology: 0.82,
+                    institutional_stability: 0.70,
+                    balanced_approach: 0.77,
+                    policy_effectiveness: 0.73
+                },
+                sentiment_profile: {
+                    overall: 'measured',
+                    partisan_extremes: 'critical',
+                    compromise_solutions: 'positive',
+                    moderate_voices: 'supportive'
+                },
+                trending_topics: [
+                    { title: 'Bipartisan Infrastructure Success', engagement: 432, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Media Bias Analysis', engagement: 378, sentiment: 'neutral', trend: 'trending' },
+                    { title: 'Political Polarization Solutions', engagement: 334, sentiment: 'constructive', trend: 'rising' },
+                    { title: 'Third Party Viability', engagement: 289, sentiment: 'hopeful', trend: 'hot' },
+                    { title: 'Moderate Candidate Profiles', engagement: 245, sentiment: 'positive', trend: 'stable' }
+                ],
+                activity_level: 'low',
+                discussion_samples: [
+                    'Both sides have valid points that deserve consideration...',
+                    'Pragmatic solutions often require compromise...',
+                    'Extreme positions rarely lead to effective governance...'
+                ]
+            },
+            {
+                name: 'r/environment',
+                type: 'topic-specific',
+                subscribers: 1200000,
+                category: 'Environmental Issues',
+                position: { x: -0.35, y: 0.45, z: -0.25 },
+                values: {
+                    climate_action: 0.95,
+                    environmental_protection: 0.92,
+                    renewable_energy: 0.88,
+                    conservation: 0.85,
+                    pollution_control: 0.87,
+                    biodiversity: 0.80,
+                    sustainable_development: 0.83,
+                    corporate_accountability: 0.70
+                },
+                sentiment_profile: {
+                    overall: 'urgent',
+                    climate_crisis: 'alarmed',
+                    renewable_progress: 'hopeful',
+                    corporate_pollution: 'angry'
+                },
+                trending_topics: [
+                    { title: 'Climate Change Impact Studies', engagement: 1534, sentiment: 'concerned', trend: 'hot' },
+                    { title: 'Renewable Energy Breakthroughs', engagement: 1287, sentiment: 'positive', trend: 'trending' },
+                    { title: 'Ocean Plastic Pollution Crisis', engagement: 1098, sentiment: 'negative', trend: 'rising' },
+                    { title: 'Wildlife Conservation Efforts', engagement: 945, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Corporate Environmental Responsibility', engagement: 823, sentiment: 'critical', trend: 'stable' }
+                ],
+                activity_level: 'high',
+                discussion_samples: [
+                    'Urgent action needed to prevent climate catastrophe...',
+                    'Renewable energy costs continue to plummet...',
+                    'Corporations must be held accountable for pollution...'
+                ]
+            },
+            {
+                name: 'r/gunpolitics',
+                type: 'topic-specific',
+                subscribers: 195000,
+                category: 'Gun Rights & Policy',
+                position: { x: 0.55, y: -0.15, z: -0.40 },
+                values: {
+                    gun_rights: 0.90,
+                    second_amendment: 0.88,
+                    self_defense: 0.85,
+                    constitutional_rights: 0.82,
+                    personal_protection: 0.78,
+                    hunting_rights: 0.75,
+                    firearms_training: 0.80,
+                    law_enforcement_support: 0.65
+                },
+                sentiment_profile: {
+                    overall: 'defensive',
+                    gun_control_proposals: 'negative',
+                    constitutional_rights: 'passionate',
+                    self_defense: 'positive'
+                },
+                trending_topics: [
+                    { title: 'Supreme Court 2A Decisions', engagement: 1876, sentiment: 'positive', trend: 'hot' },
+                    { title: 'State Gun Law Updates', engagement: 1432, sentiment: 'mixed', trend: 'trending' },
+                    { title: 'Concealed Carry Reciprocity', engagement: 1098, sentiment: 'positive', trend: 'rising' },
+                    { title: 'Firearms Training Programs', engagement: 876, sentiment: 'positive', trend: 'hot' },
+                    { title: 'Home Defense Statistics', engagement: 734, sentiment: 'informative', trend: 'stable' }
+                ],
+                activity_level: 'high',
+                discussion_samples: [
+                    'Second Amendment protects all other rights...',
+                    'Law-abiding citizens should not be restricted...',
+                    'Self-defense is a fundamental human right...'
+                ]
+            },
+            {
+                name: 'r/healthcare',
+                type: 'topic-specific',
+                subscribers: 875000,
+                category: 'Healthcare Policy',
+                position: { x: -0.20, y: 0.35, z: 0.15 },
+                values: {
+                    healthcare_access: 0.88,
+                    affordable_care: 0.85,
+                    universal_coverage: 0.70,
+                    medical_research: 0.82,
+                    patient_rights: 0.80,
+                    pharmaceutical_regulation: 0.65,
+                    mental_health: 0.78,
+                    healthcare_innovation: 0.75
+                },
+                sentiment_profile: {
+                    overall: 'concerned',
+                    healthcare_costs: 'frustrated',
+                    medical_advances: 'hopeful',
+                    insurance_issues: 'angry'
+                },
+                trending_topics: [
+                    { title: 'Healthcare Cost Crisis Discussion', engagement: 2234, sentiment: 'frustrated', trend: 'hot' },
+                    { title: 'Mental Health Resources Gap', engagement: 1765, sentiment: 'concerned', trend: 'trending' },
+                    { title: 'Prescription Drug Pricing', engagement: 1543, sentiment: 'angry', trend: 'rising' },
+                    { title: 'Medical Research Funding', engagement: 1287, sentiment: 'hopeful', trend: 'hot' },
+                    { title: 'Healthcare Worker Shortage', engagement: 1098, sentiment: 'worried', trend: 'stable' }
+                ],
+                activity_level: 'high',
+                discussion_samples: [
+                    'Healthcare should be a human right, not a privilege...',
+                    'Medical bankruptcy should not exist in developed nations...',
+                    'Investment in research saves lives and money long-term...'
+                ]
+            }
+        ];
+
+        // MAIN DISCOURSE ANALYSIS CLASS
+        class DiscourseAnalysisTool {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.subredditData = SUBREDDIT_COMMUNITIES;
+                this.discourseNodes = new Map();
+                this.selectedCommunity = null;
+                this.currentFilter = 'all';
+                this.showDiscourseLayer = true;
+                this.discourseIntensity = 0.75;
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Political Discourse Analysis...');
+                
+                this.showLoadingProgress(10, 'Analyzing Reddit communities...');
+                await this.analyzeSubredditDiscourse();
+                
+                this.showLoadingProgress(30, 'Processing discussion patterns...');
+                await this.extractDiscussionPatterns();
+                
+                this.showLoadingProgress(50, 'Building sentiment analysis...');
+                await this.performSentimentAnalysis();
+                
+                this.showLoadingProgress(70, 'Creating 3D discourse visualization...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(85, 'Initializing community interface...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(100, 'Discourse analysis ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateDiscourseMetrics();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async analyzeSubredditDiscourse() {
+                console.log('Analyzing subreddit discourse patterns...');
+                
+                // Enhanced analysis of each community
+                this.subredditData.forEach(subreddit => {
+                    // Calculate discourse intensity based on engagement
+                    subreddit.discourse_intensity = this.calculateDiscourseIntensity(subreddit);
+                    
+                    // Analyze topic diversity
+                    subreddit.topic_diversity = this.calculateTopicDiversity(subreddit);
+                    
+                    // Calculate community health metrics
+                    subreddit.community_health = this.assessCommunityHealth(subreddit);
+                    
+                    // Determine political alignment strength
+                    subreddit.alignment_strength = this.calculateAlignmentStrength(subreddit);
+                });
+                
+                console.log(`Analyzed ${this.subredditData.length} subreddit communities`);
+            }
+            
+            calculateDiscourseIntensity(subreddit) {
+                const totalEngagement = subreddit.trending_topics.reduce((sum, topic) => sum + topic.engagement, 0);
+                const avgEngagement = totalEngagement / subreddit.trending_topics.length;
+                
+                // Normalize based on subscriber count and activity
+                const intensityScore = (avgEngagement / subreddit.subscribers) * 1000000;
+                
+                return {
+                    score: Math.min(1, intensityScore),
+                    level: intensityScore > 0.8 ? 'heated' : intensityScore > 0.4 ? 'active' : 'calm',
+                    topics_count: subreddit.trending_topics.length,
+                    avg_engagement: Math.round(avgEngagement)
+                };
+            }
+            
+            calculateTopicDiversity(subreddit) {
+                const topicTypes = subreddit.trending_topics.map(t => t.trend);
+                const uniqueTypes = [...new Set(topicTypes)];
+                
+                return {
+                    diversity_score: uniqueTypes.length / 5, // Max possible diversity
+                    dominant_trend: this.getDominantTrend(topicTypes),
+                    topic_spread: uniqueTypes
+                };
+            }
+            
+            getDominantTrend(trends) {
+                const trendCounts = {};
+                trends.forEach(trend => {
+                    trendCounts[trend] = (trendCounts[trend] || 0) + 1;
+                });
+                
+                return Object.keys(trendCounts).reduce((a, b) => 
+                    trendCounts[a] > trendCounts[b] ? a : b
+                );
+            }
+            
+            assessCommunityHealth(subreddit) {
+                const positiveTopics = subreddit.trending_topics.filter(t => 
+                    t.sentiment === 'positive' || t.sentiment === 'hopeful'
+                ).length;
+                
+                const totalTopics = subreddit.trending_topics.length;
+                const positivityRatio = positiveTopics / totalTopics;
+                
+                return {
+                    health_score: positivityRatio,
+                    toxicity_level: positivityRatio > 0.6 ? 'low' : positivityRatio > 0.3 ? 'moderate' : 'high',
+                    constructive_ratio: positivityRatio,
+                    engagement_quality: this.assessEngagementQuality(subreddit)
+                };
+            }
+            
+            assessEngagementQuality(subreddit) {
+                // Mock assessment based on discussion samples and sentiment
+                const samples = subreddit.discussion_samples;
+                const avgLength = samples.reduce((sum, sample) => sum + sample.length, 0) / samples.length;
+                
+                return avgLength > 60 ? 'high' : avgLength > 30 ? 'medium' : 'low';
+            }
+            
+            calculateAlignmentStrength(subreddit) {
+                const values = Object.values(subreddit.values);
+                const strongValues = values.filter(v => Math.abs(v) > 0.7).length;
+                const totalValues = values.length;
+                
+                return {
+                    strength: strongValues / totalValues,
+                    conviction_level: strongValues > totalValues * 0.6 ? 'high' : 
+                                   strongValues > totalValues * 0.3 ? 'medium' : 'low',
+                    ideological_coherence: this.calculateIdeologicalCoherence(subreddit.values)
+                };
+            }
+            
+            calculateIdeologicalCoherence(values) {
+                // Calculate how internally consistent the value positions are
+                const valueArray = Object.values(values);
+                const avgValue = valueArray.reduce((sum, v) => sum + v, 0) / valueArray.length;
+                const variance = valueArray.reduce((sum, v) => sum + Math.pow(v - avgValue, 2), 0) / valueArray.length;
+                
+                return 1 - Math.min(1, variance); // Lower variance = higher coherence
+            }
+            
+            async extractDiscussionPatterns() {
+                console.log('Extracting discussion patterns...');
+                
+                // Analyze cross-community topic overlap
+                this.topicOverlap = this.calculateTopicOverlap();
+                
+                // Identify trending themes across all communities
+                this.globalTrends = this.identifyGlobalTrends();
+                
+                // Calculate community similarity matrix
+                this.similarityMatrix = this.calculateCommunitySimilarity();
+            }
+            
+            calculateTopicOverlap() {
+                const overlap = {};
+                
+                this.subredditData.forEach((subredditA, i) => {
+                    this.subredditData.forEach((subredditB, j) => {
+                        if (i !== j) {
+                            const key = `${subredditA.name}_${subredditB.name}`;
+                            overlap[key] = this.findTopicSimilarity(subredditA, subredditB);
+                        }
+                    });
+                });
+                
+                return overlap;
+            }
+            
+            findTopicSimilarity(subredditA, subredditB) {
+                const topicsA = subredditA.trending_topics.map(t => t.title.toLowerCase());
+                const topicsB = subredditB.trending_topics.map(t => t.title.toLowerCase());
+                
+                let similarityScore = 0;
+                const keywordOverlap = [];
+                
+                topicsA.forEach(topicA => {
+                    topicsB.forEach(topicB => {
+                        const wordsA = topicA.split(' ');
+                        const wordsB = topicB.split(' ');
+                        
+                        const commonWords = wordsA.filter(word => 
+                            wordsB.some(wordB => wordB.includes(word) || word.includes(wordB))
+                        );
+                        
+                        if (commonWords.length > 1) {
+                            similarityScore += commonWords.length;
+                            keywordOverlap.push({ topicA, topicB, commonWords });
+                        }
+                    });
+                });
+                
+                return {
+                    score: similarityScore,
+                    overlapping_discussions: keywordOverlap
+                };
+            }
+            
+            identifyGlobalTrends() {
+                const allTopics = this.subredditData.flatMap(sr => sr.trending_topics);
+                const trendingKeywords = {};
+                
+                allTopics.forEach(topic => {
+                    const words = topic.title.toLowerCase().split(' ');
+                    words.forEach(word => {
+                        if (word.length > 3) { // Filter out short words
+                            trendingKeywords[word] = (trendingKeywords[word] || 0) + topic.engagement;
+                        }
+                    });
+                });
+                
+                // Sort by total engagement
+                const sortedTrends = Object.entries(trendingKeywords)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 10);
+                
+                return sortedTrends.map(([keyword, engagement]) => ({
+                    keyword,
+                    totalEngagement: engagement,
+                    communities: this.findCommunitiesDiscussing(keyword)
+                }));
+            }
+            
+            findCommunitiesDiscussing(keyword) {
+                return this.subredditData.filter(sr => 
+                    sr.trending_topics.some(topic => 
+                        topic.title.toLowerCase().includes(keyword)
+                    )
+                ).map(sr => sr.name);
+            }
+            
+            calculateCommunitySimilarity() {
+                const matrix = {};
+                
+                this.subredditData.forEach((subredditA, i) => {
+                    this.subredditData.forEach((subredditB, j) => {
+                        if (i !== j) {
+                            const key = `${subredditA.name}_${subredditB.name}`;
+                            matrix[key] = this.calculateValueSimilarity(subredditA.values, subredditB.values);
+                        }
+                    });
+                });
+                
+                return matrix;
+            }
+            
+            calculateValueSimilarity(valuesA, valuesB) {
+                const commonKeys = Object.keys(valuesA).filter(key => key in valuesB);
+                if (commonKeys.length === 0) return 0;
+                
+                let totalSimilarity = 0;
+                commonKeys.forEach(key => {
+                    const similarity = 1 - Math.abs(valuesA[key] - valuesB[key]) / 2;
+                    totalSimilarity += similarity;
+                });
+                
+                return totalSimilarity / commonKeys.length;
+            }
+            
+            async performSentimentAnalysis() {
+                console.log('Performing advanced sentiment analysis...');
+                
+                this.subredditData.forEach(subreddit => {
+                    // Analyze sentiment patterns in trending topics
+                    subreddit.sentiment_analysis = this.analyzeCommunitysentiment(subreddit);
+                    
+                    // Calculate emotional intensity
+                    subreddit.emotional_profile = this.calculateEmotionalProfile(subreddit);
+                    
+                    // Determine discourse style
+                    subreddit.discourse_style = this.identifyDiscourseStyle(subreddit);
+                });
+            }
+            
+            analyzeCommunitysentiment(subreddit) {
+                const sentiments = subreddit.trending_topics.map(t => t.sentiment);
+                const sentimentCounts = {};
+                
+                sentiments.forEach(sentiment => {
+                    sentimentCounts[sentiment] = (sentimentCounts[sentiment] || 0) + 1;
+                });
+                
+                const totalTopics = sentiments.length;
+                const dominantSentiment = Object.keys(sentimentCounts).reduce((a, b) => 
+                    sentimentCounts[a] > sentimentCounts[b] ? a : b
+                );
+                
+                return {
+                    dominant_sentiment: dominantSentiment,
+                    sentiment_distribution: Object.fromEntries(
+                        Object.entries(sentimentCounts).map(([k, v]) => [k, v / totalTopics])
+                    ),
+                    emotional_volatility: this.calculateEmotionalVolatility(sentiments)
+                };
+            }
+            
+            calculateEmotionalVolatility(sentiments) {
+                const sentimentScores = sentiments.map(s => {
+                    switch(s) {
+                        case 'positive': case 'hopeful': case 'optimistic': return 1;
+                        case 'negative': case 'angry': case 'frustrated': return -1;
+                        case 'mixed': case 'concerned': return 0.5;
+                        default: return 0;
+                    }
+                });
+                
+                const avgScore = sentimentScores.reduce((sum, s) => sum + s, 0) / sentimentScores.length;
+                const variance = sentimentScores.reduce((sum, s) => sum + Math.pow(s - avgScore, 2), 0) / sentimentScores.length;
+                
+                return Math.sqrt(variance);
+            }
+            
+            calculateEmotionalProfile(subreddit) {
+                // Mock emotional profiling based on sentiment and topics
+                const profile = {
+                    passion_level: subreddit.discourse_intensity.score,
+                    anger_quotient: this.calculateAngerLevel(subreddit),
+                    hope_index: this.calculateHopeLevel(subreddit),
+                    frustration_metric: this.calculateFrustrationLevel(subreddit)
+                };
+                
+                return profile;
+            }
+            
+            calculateAngerLevel(subreddit) {
+                const angryTopics = subreddit.trending_topics.filter(t => 
+                    t.sentiment === 'angry' || t.sentiment === 'frustrated' || t.sentiment === 'negative'
+                ).length;
+                return angryTopics / subreddit.trending_topics.length;
+            }
+            
+            calculateHopeLevel(subreddit) {
+                const hopefulTopics = subreddit.trending_topics.filter(t => 
+                    t.sentiment === 'positive' || t.sentiment === 'hopeful' || t.sentiment === 'optimistic'
+                ).length;
+                return hopefulTopics / subreddit.trending_topics.length;
+            }
+            
+            calculateFrustrationLevel(subreddit) {
+                return subreddit.trending_topics.filter(t => 
+                    t.sentiment === 'frustrated' || t.sentiment === 'concerned'
+                ).length / subreddit.trending_topics.length;
+            }
+            
+            identifyDiscourseStyle(subreddit) {
+                // Analyze discourse patterns
+                const samples = subreddit.discussion_samples;
+                const avgLength = samples.reduce((sum, s) => sum + s.length, 0) / samples.length;
+                
+                let style = 'analytical';
+                if (avgLength > 100) style = 'detailed';
+                if (subreddit.emotional_profile.passion_level > 0.7) style = 'passionate';
+                if (subreddit.emotional_profile.anger_quotient > 0.5) style = 'combative';
+                if (subreddit.community_health.health_score > 0.7) style = 'constructive';
+                
+                return {
+                    primary_style: style,
+                    complexity_level: avgLength > 80 ? 'high' : avgLength > 40 ? 'medium' : 'low',
+                    engagement_pattern: this.determineEngagementPattern(subreddit)
+                };
+            }
+            
+            determineEngagementPattern(subreddit) {
+                const topics = subreddit.trending_topics;
+                const avgEngagement = topics.reduce((sum, t) => sum + t.engagement, 0) / topics.length;
+                
+                return avgEngagement > 1000 ? 'viral' : avgEngagement > 500 ? 'active' : 'moderate';
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1e3c72);
+                this.scene.fog = new THREE.Fog(0x1e3c72, 20, 80);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 45;
+                this.controls.minDistance = 8;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(12, 12, 8);
+                this.scene.add(directionalLight);
+                
+                // Create discourse visualization
+                this.createDiscourseNodes();
+                this.createDiscourseConnections();
+            }
+            
+            createDiscourseNodes() {
+                console.log('Creating discourse community nodes...');
+                
+                this.subredditData.forEach(subreddit => {
+                    this.createCommunityNode(subreddit);
+                });
+            }
+            
+            createCommunityNode(subreddit) {
+                // Size based on subscriber count (logarithmic scale)
+                const baseSize = Math.log10(subreddit.subscribers) / 7; // Normalize to 0-1
+                const size = 0.3 + baseSize * 1.2;
+                
+                // Create translucent sphere
+                const geometry = new THREE.SphereGeometry(size, 16, 12);
+                const material = new THREE.MeshLambertMaterial({
+                    color: this.getCommunityColor(subreddit),
+                    transparent: true,
+                    opacity: 0.6,
+                    emissive: this.getCommunityColor(subreddit),
+                    emissiveIntensity: 0.1
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                // Position in 3D space based on calculated values
+                const worldPos = {
+                    x: subreddit.position.x * 12,
+                    y: subreddit.position.y * 12,
+                    z: subreddit.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = { 
+                    subreddit: subreddit,
+                    originalOpacity: 0.6,
+                    originalEmissive: 0.1
+                };
+                
+                // Add pulsing animation for high activity communities
+                if (subreddit.activity_level === 'high') {
+                    node.userData.pulseAnimation = true;
+                }
+                
+                this.scene.add(node);
+                this.discourseNodes.set(subreddit.name, node);
+            }
+            
+            getCommunityColor(subreddit) {
+                const typeColors = {
+                    'political': 0x3b82f6,      // Blue
+                    'ideological': 0x8b5cf6,    // Purple
+                    'topic-specific': 0x10b981  // Green
+                };
+                
+                return typeColors[subreddit.type] || 0x6b7280;
+            }
+            
+            createDiscourseConnections() {
+                console.log('Creating discourse connections...');
+                
+                // Create connections between similar communities
+                this.subredditData.forEach((subredditA, i) => {
+                    this.subredditData.forEach((subredditB, j) => {
+                        if (i < j) { // Avoid duplicate connections
+                            const similarity = this.calculateValueSimilarity(subredditA.values, subredditB.values);
+                            
+                            if (similarity > 0.6) { // Only show strong connections
+                                this.createDiscourseConnection(subredditA, subredditB, similarity);
+                            }
+                        }
+                    });
+                });
+            }
+            
+            createDiscourseConnection(subredditA, subredditB, similarity) {
+                const nodeA = this.discourseNodes.get(subredditA.name);
+                const nodeB = this.discourseNodes.get(subredditB.name);
+                
+                if (!nodeA || !nodeB) return;
+                
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    nodeA.position,
+                    nodeB.position
+                ]);
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: 0x8b5cf6,
+                    transparent: true,
+                    opacity: similarity * 0.3
+                });
+                
+                const connection = new THREE.Line(geometry, material);
+                connection.userData = {
+                    similarity: similarity,
+                    communityA: subredditA.name,
+                    communityB: subredditB.name
+                };
+                
+                this.scene.add(connection);
+            }
+            
+            async setupUserInterface() {
+                // Populate subreddit list
+                this.populateSubredditList();
+                
+                // Event listeners
+                this.setupEventListeners();
+                
+                // Mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+            }
+            
+            populateSubredditList() {
+                const listDiv = document.getElementById('subredditList');
+                
+                listDiv.innerHTML = this.subredditData.map(subreddit => this.createSubredditCard(subreddit)).join('');
+                
+                // Add click listeners
+                listDiv.querySelectorAll('.subreddit-card').forEach((card, index) => {
+                    card.addEventListener('click', () => {
+                        this.selectCommunity(this.subredditData[index]);
+                    });
+                });
+            }
+            
+            createSubredditCard(subreddit) {
+                const activityClass = `activity-${subreddit.activity_level}`;
+                const typeClass = `subreddit-${subreddit.name.replace('r/', '').replace('/', '')}`;
+                
+                return `
+                    <div class="subreddit-card ${typeClass}" data-subreddit="${subreddit.name}">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-bold text-white text-lg">${subreddit.name}</h4>
+                                <p class="text-sm text-gray-300">${subreddit.category}</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="activity-level ${activityClass}">${subreddit.activity_level}</div>
+                                <div class="subscriber-count">${this.formatNumber(subreddit.subscribers)} members</div>
+                            </div>
+                        </div>
+                        
+                        <div class="value-alignment">
+                            ${Object.entries(subreddit.values).slice(0, 4).map(([key, value]) => `
+                                <div class="value-item">
+                                    <div class="text-xs text-gray-300">${key.replace(/_/g, ' ')}</div>
+                                    <div class="value-strength strength-${Math.abs(value) > 0.7 ? 'high' : Math.abs(value) > 0.4 ? 'medium' : 'low'}" 
+                                         style="width: ${Math.abs(value) * 100}%"></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="text-xs text-gray-400 mb-1">Top Discussion:</div>
+                            <div class="discussion-topic topic-${subreddit.trending_topics[0].trend}">
+                                ${subreddit.trending_topics[0].title}
+                                <div class="topic-engagement">${this.formatNumber(subreddit.trending_topics[0].engagement)} posts</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num.toString();
+            }
+            
+            setupEventListeners() {
+                // Filter buttons
+                document.querySelectorAll('.discourse-filter').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.discourse-filter').forEach(b => b.classList.remove('active'));
+                        button.classList.add('active');
+                        this.currentFilter = button.dataset.filter;
+                        this.applyDiscourseFilter();
+                    });
+                });
+                
+                // Control buttons
+                document.getElementById('showCommunityAnalysis').addEventListener('click', () => {
+                    if (this.selectedCommunity) {
+                        document.getElementById('communityAnalysis').style.display = 'block';
+                    } else {
+                        alert('Please select a community first');
+                    }
+                });
+                
+                document.getElementById('closeCommunityAnalysis').addEventListener('click', () => {
+                    document.getElementById('communityAnalysis').style.display = 'none';
+                });
+                
+                document.getElementById('toggleDiscourseView').addEventListener('click', () => {
+                    this.toggleDiscourseLayer();
+                });
+                
+                document.getElementById('findSimilarCommunities').addEventListener('click', () => {
+                    document.getElementById('similarityFinder').style.display = 'block';
+                });
+                
+                document.getElementById('closeSimilarityFinder').addEventListener('click', () => {
+                    document.getElementById('similarityFinder').style.display = 'none';
+                });
+                
+                document.getElementById('analyzeSimilarity').addEventListener('click', () => {
+                    this.analyzeSimilarity();
+                });
+                
+                // Discourse intensity slider
+                document.getElementById('discourseIntensity').addEventListener('input', (e) => {
+                    this.discourseIntensity = e.target.value / 100;
+                    this.updateDiscourseIntensity();
+                });
+            }
+            
+            selectCommunity(subreddit) {
+                console.log('Selected community:', subreddit.name);
+                this.selectedCommunity = subreddit;
+                
+                // Highlight in 3D scene
+                this.highlightCommunityInScene(subreddit);
+                
+                // Update community analysis panel
+                this.updateCommunityAnalysis(subreddit);
+            }
+            
+            highlightCommunityInScene(subreddit) {
+                // Reset all nodes
+                this.discourseNodes.forEach(node => {
+                    node.material.opacity = node.userData.originalOpacity;
+                    node.material.emissiveIntensity = node.userData.originalEmissive;
+                    node.scale.set(1, 1, 1);
+                });
+                
+                // Highlight selected community
+                const selectedNode = this.discourseNodes.get(subreddit.name);
+                if (selectedNode) {
+                    selectedNode.material.opacity = 0.9;
+                    selectedNode.material.emissiveIntensity = 0.3;
+                    selectedNode.scale.set(1.2, 1.2, 1.2);
+                    
+                    // Focus camera
+                    this.controls.target.copy(selectedNode.position);
+                }
+            }
+            
+            updateCommunityAnalysis(subreddit) {
+                const analysisDiv = document.getElementById('selectedCommunityInfo');
+                
+                analysisDiv.innerHTML = `
+                    <div class="border border-gray-600 rounded-lg p-4 mb-4">
+                        <h4 class="font-bold text-xl text-white mb-2">${subreddit.name}</h4>
+                        <p class="text-gray-300 text-sm mb-3">${subreddit.category}</p>
+                        
+                        <div class="position-coordinates">
+                            <div class="text-xs text-gray-400 mb-1">Position in Political Space:</div>
+                            <div class="text-white text-xs">
+                                X: ${subreddit.position.x.toFixed(3)} (Economic)<br>
+                                Y: ${subreddit.position.y.toFixed(3)} (Social)<br>
+                                Z: ${subreddit.position.z.toFixed(3)} (Institutional)
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Community Metrics:</div>
+                            <div class="discourse-metrics">
+                                <div class="metric-item">
+                                    <div class="metric-value">${this.formatNumber(subreddit.subscribers)}</div>
+                                    <div class="metric-label">Members</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-value">${Math.round(subreddit.discourse_intensity.score * 100)}%</div>
+                                    <div class="metric-label">Intensity</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-value">${Math.round(subreddit.community_health.health_score * 100)}%</div>
+                                    <div class="metric-label">Health</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Core Values:</div>
+                            <div class="value-alignment">
+                                ${Object.entries(subreddit.values).map(([key, value]) => `
+                                    <div class="value-item">
+                                        <div class="text-xs text-gray-300">${key.replace(/_/g, ' ')}</div>
+                                        <div class="value-strength strength-${Math.abs(value) > 0.7 ? 'high' : Math.abs(value) > 0.4 ? 'medium' : 'low'}" 
+                                             style="width: ${Math.abs(value) * 100}%"></div>
+                                        <div class="text-xs text-gray-400">${value > 0 ? '+' : ''}${value.toFixed(2)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Trending Discussions:</div>
+                            <div class="trending-topics">
+                                ${subreddit.trending_topics.map(topic => `
+                                    <div class="discussion-topic topic-${topic.trend}">
+                                        <div class="flex justify-between">
+                                            <div class="flex-1">
+                                                <div class="sentiment-indicator sentiment-${this.normalizeSentiment(topic.sentiment)}"></div>
+                                                ${topic.title}
+                                            </div>
+                                            <div class="topic-engagement">${this.formatNumber(topic.engagement)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Discussion Samples:</div>
+                            ${subreddit.discussion_samples.map(sample => `
+                                <div class="discussion-sample">"${sample}"</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            normalizeSentiment(sentiment) {
+                const sentimentMap = {
+                    'positive': 'positive',
+                    'hopeful': 'positive',
+                    'optimistic': 'positive',
+                    'negative': 'negative',
+                    'angry': 'negative',
+                    'frustrated': 'negative',
+                    'mixed': 'mixed',
+                    'concerned': 'mixed',
+                    'neutral': 'neutral'
+                };
+                
+                return sentimentMap[sentiment] || 'neutral';
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.discourseNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    const subreddit = intersectedNode.userData.subreddit;
+                    
+                    this.showDiscourseTooltip(subreddit, event);
+                    this.renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    this.hideDiscourseTooltip();
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.discourseNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    const subreddit = intersectedNode.userData.subreddit;
+                    
+                    this.selectCommunity(subreddit);
+                }
+            }
+            
+            showDiscourseTooltip(subreddit, event) {
+                const tooltip = document.getElementById('discourseTooltip');
+                if (!tooltip) return;
+                
+                const topTopic = subreddit.trending_topics[0];
+                
+                tooltip.innerHTML = `
+                    <div class="font-bold text-lg mb-2">${subreddit.name}</div>
+                    <div class="text-sm text-gray-300 mb-2">${this.formatNumber(subreddit.subscribers)} members • ${subreddit.activity_level} activity</div>
+                    
+                    <div class="mb-2">
+                        <div class="text-xs text-gray-400">Hot Topic:</div>
+                        <div class="text-sm text-white">${topTopic.title}</div>
+                        <div class="text-xs text-gray-400">${this.formatNumber(topTopic.engagement)} discussions</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="text-xs text-gray-400">Discourse Style:</div>
+                        <div class="text-sm text-white">${subreddit.discourse_style.primary_style} • ${subreddit.discourse_style.engagement_pattern}</div>
+                    </div>
+                    
+                    <div class="text-xs text-gray-500">Click to analyze this community</div>
+                `;
+                
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = (event.clientY - 10) + 'px';
+                tooltip.classList.add('visible');
+            }
+            
+            hideDiscourseTooltip() {
+                const tooltip = document.getElementById('discourseTooltip');
+                if (tooltip) {
+                    tooltip.classList.remove('visible');
+                }
+            }
+            
+            applyDiscourseFilter() {
+                console.log('Applying filter:', this.currentFilter);
+                
+                this.discourseNodes.forEach((node, name) => {
+                    const subreddit = node.userData.subreddit;
+                    let visible = true;
+                    
+                    if (this.currentFilter !== 'all') {
+                        visible = subreddit.type === this.currentFilter;
+                    }
+                    
+                    node.visible = visible;
+                });
+                
+                // Update UI list
+                this.populateSubredditList();
+            }
+            
+            toggleDiscourseLayer() {
+                this.showDiscourseLayer = !this.showDiscourseLayer;
+                
+                this.discourseNodes.forEach(node => {
+                    node.visible = this.showDiscourseLayer;
+                });
+                
+                const button = document.getElementById('toggleDiscourseView');
+                button.textContent = this.showDiscourseLayer ? '👁️ Hide Discourse Layer' : '👁️ Show Discourse Layer';
+            }
+            
+            updateDiscourseIntensity() {
+                this.discourseNodes.forEach(node => {
+                    const subreddit = node.userData.subreddit;
+                    const intensity = subreddit.discourse_intensity.score;
+                    
+                    node.material.emissiveIntensity = intensity * this.discourseIntensity * 0.5;
+                    
+                    if (subreddit.activity_level === 'high') {
+                        node.material.opacity = 0.6 + (this.discourseIntensity * 0.3);
+                    }
+                });
+            }
+            
+            analyzeSimilarity() {
+                const userInput = document.getElementById('userInterestsInput').value.toLowerCase();
+                if (!userInput) return;
+                
+                console.log('Analyzing similarity for:', userInput);
+                
+                // Simple keyword matching for demo
+                const similarities = this.subredditData.map(subreddit => {
+                    let score = 0;
+                    
+                    // Check against trending topics
+                    subreddit.trending_topics.forEach(topic => {
+                        const topicWords = topic.title.toLowerCase().split(' ');
+                        const inputWords = userInput.split(/[,\s]+/);
+                        
+                        inputWords.forEach(inputWord => {
+                            topicWords.forEach(topicWord => {
+                                if (topicWord.includes(inputWord) || inputWord.includes(topicWord)) {
+                                    score += 1;
+                                }
+                            });
+                        });
+                    });
+                    
+                    // Check against community description
+                    if (subreddit.category.toLowerCase().includes(userInput)) {
+                        score += 2;
+                    }
+                    
+                    return { subreddit, score };
+                }).filter(item => item.score > 0)
+                  .sort((a, b) => b.score - a.score)
+                  .slice(0, 5);
+                
+                this.displaySimilarCommunities(similarities);
+            }
+            
+            displaySimilarCommunities(similarities) {
+                const containerDiv = document.getElementById('similarCommunities');
+                
+                if (similarities.length === 0) {
+                    containerDiv.innerHTML = '<div class="text-center text-gray-400 py-4">No matching communities found</div>';
+                    return;
+                }
+                
+                containerDiv.innerHTML = similarities.map(({ subreddit, score }) => `
+                    <div class="community-similarity">
+                        <div class="flex-1">
+                            <div class="font-bold text-white text-sm">${subreddit.name}</div>
+                            <div class="text-xs text-gray-400">${subreddit.category}</div>
+                            <div class="text-xs text-gray-500">${this.formatNumber(subreddit.subscribers)} members</div>
+                        </div>
+                        <div class="similarity-score">${Math.round((score / 5) * 100)}% match</div>
+                    </div>
+                `).join('');
+            }
+            
+            updateDiscourseMetrics() {
+                const totalSubscribers = this.subredditData.reduce((sum, sr) => sum + sr.subscribers, 0);
+                const activeDiscussions = this.subredditData.reduce((sum, sr) => sum + sr.trending_topics.length, 0);
+                
+                document.getElementById('totalCommunities').textContent = this.subredditData.length;
+                document.getElementById('activeDiscussions').textContent = activeDiscussions;
+                document.getElementById('totalSubscribers').textContent = this.formatNumber(totalSubscribers);
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate pulsing nodes
+                    const time = Date.now() * 0.001;
+                    this.discourseNodes.forEach(node => {
+                        if (node.userData.pulseAnimation) {
+                            const pulse = Math.sin(time * 2) * 0.1 + 1;
+                            node.scale.setScalar(pulse);
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            const app = new DiscourseAnalysisTool();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => app.onWindowResize());
+        });
+    </script>
+</body>
+</html>

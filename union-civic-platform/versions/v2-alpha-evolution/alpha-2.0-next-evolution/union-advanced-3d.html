@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Advanced 3D Democracy Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a3e 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .node-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            pointer-events: none;
+            max-width: 300px;
+            z-index: 200;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .node-tooltip.visible {
+            opacity: 1;
+        }
+        
+        .community-sphere {
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+        
+        .community-sphere.highlighted {
+            opacity: 0.9;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        
+        .embryonic {
+            animation: pulse 2s infinite;
+        }
+        
+        .stats-counter {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .value-chip {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin: 1px;
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .ui-panel {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <h1 class="text-4xl font-bold mb-4">Union Democracy Platform</h1>
+            <p class="text-lg mb-4">Generating 3000 democratic participants...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p id="loadingText" class="text-sm mt-4 opacity-75">Initializing spatial democracy engine...</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer" style="width: 100%; height: 100vh;"></div>
+
+    <!-- UI Overlays -->
+    <div class="ui-overlay">
+        <!-- Top Panel - Navigation & Stats -->
+        <div class="ui-panel absolute top-4 left-4 p-4 max-w-sm">
+            <h2 class="text-white text-lg font-bold mb-2">Union Democracy</h2>
+            <div class="text-gray-300 text-sm space-y-1">
+                <div>Total Participants: <span id="totalUsers" class="stats-counter text-blue-400">3000</span></div>
+                <div>Active Communities: <span id="activeCommunities" class="stats-counter text-green-400">0</span></div>
+                <div>Bridge Builders: <span id="bridgeBuilders" class="stats-counter text-yellow-400">750</span></div>
+                <div>Forming Communities: <span id="embryonicCommunities" class="stats-counter text-purple-400">0</span></div>
+            </div>
+            
+            <div class="mt-4 space-y-2">
+                <button id="startAssessment" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm transition-colors">
+                    Start Assessment
+                </button>
+                <button id="resetView" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded text-sm transition-colors">
+                    Reset View
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel - Filters & Controls -->
+        <div class="ui-panel absolute top-4 right-4 p-4 max-w-xs">
+            <h3 class="text-white font-semibold mb-3">View Controls</h3>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="text-gray-300 text-sm block mb-1">Filter by Values</label>
+                    <select id="valueFilter" class="w-full bg-gray-800 text-white text-sm p-2 rounded border border-gray-600">
+                        <option value="all">All Values</option>
+                        <option value="justice">⚖️ Justice</option>
+                        <option value="sustainability">🌱 Sustainability</option>
+                        <option value="security">🛡️ Security</option>
+                        <option value="innovation">🚀 Innovation</option>
+                        <option value="tradition">🏛️ Tradition</option>
+                        <option value="equality">🤝 Equality</option>
+                        <option value="freedom">🗽 Freedom</option>
+                        <option value="community">👥 Community</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="text-gray-300 text-sm block mb-1">Agreement Level</label>
+                    <select id="agreementFilter" class="w-full bg-gray-800 text-white text-sm p-2 rounded border border-gray-600">
+                        <option value="all">All Levels</option>
+                        <option value="high">High (>70%)</option>
+                        <option value="medium">Medium (30-70%)</option>
+                        <option value="low">Low (<30%)</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="flex items-center text-gray-300 text-sm">
+                        <input type="checkbox" id="showCommunities" checked class="mr-2">
+                        Show Communities
+                    </label>
+                </div>
+                
+                <div>
+                    <label class="flex items-center text-gray-300 text-sm">
+                        <input type="checkbox" id="showConnections" class="mr-2">
+                        Show Connections
+                    </label>
+                </div>
+                
+                <div>
+                    <label class="flex items-center text-gray-300 text-sm">
+                        <input type="checkbox" id="showActivity" checked class="mr-2">
+                        Activity Glow
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel - User Position Info -->
+        <div id="userPanel" class="ui-panel absolute bottom-4 left-4 p-4 max-w-md hidden">
+            <h3 class="text-white font-semibold mb-2">Your Position</h3>
+            <div class="text-gray-300 text-sm space-y-2">
+                <div>Values: <span id="userValues" class="text-blue-400"></span></div>
+                <div>Nearest Neighbors: <span id="nearestCount" class="text-green-400">0</span></div>
+                <div>Potential Communities: <span id="potentialCommunities" class="text-purple-400">0</span></div>
+                <div>
+                    <button id="formCommunity" class="bg-purple-600 hover:bg-purple-700 text-white py-1 px-3 rounded text-sm mt-2 transition-colors">
+                        Form Community
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment Modal -->
+        <div id="assessmentModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-200 hidden">
+            <div class="ui-panel p-6 max-w-2xl max-h-[80vh] overflow-y-auto">
+                <h2 class="text-white text-2xl font-bold mb-4">Values Assessment</h2>
+                <p class="text-gray-300 mb-6">Select the values that matter most to you. Watch how your choices position you among 3000 other participants.</p>
+                
+                <div id="valuesGrid" class="grid grid-cols-2 gap-3 mb-6">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+                
+                <div id="refinementsSection" class="mb-6 hidden">
+                    <h3 class="text-white font-semibold mb-3">Refine Your Position</h3>
+                    <div id="refinementsGrid" class="grid grid-cols-2 gap-2">
+                        <!-- Refinements will be populated -->
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="text-gray-300 text-sm">
+                        Agreement with community: <span id="agreementScore" class="text-blue-400 font-bold">--</span>
+                    </div>
+                    <div class="space-x-3">
+                        <button id="closeAssessment" class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded transition-colors">
+                            Cancel
+                        </button>
+                        <button id="completeAssessment" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded transition-colors" disabled>
+                            Enter Democracy Space
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Tooltip -->
+    <div id="nodeTooltip" class="node-tooltip"></div>
+
+    <script>
+        // Advanced Union 3D Democracy Platform
+        console.log('Union Advanced 3D Platform Loading...');
+
+        // Enhanced Values Data with 4D positioning
+        const UNION_VALUES = {
+            baseValues: [
+                {
+                    id: 'justice',
+                    label: 'Justice',
+                    icon: '⚖️',
+                    description: 'Fair treatment and accountability for all',
+                    baseAgreement: 0.72,
+                    color: '#E74C3C',
+                    position4D: { x: -0.2, y: 0.3, z: 0.6, t: 0.4 }
+                },
+                {
+                    id: 'sustainability', 
+                    label: 'Sustainability',
+                    icon: '🌱',
+                    description: 'Long-term environmental and economic health',
+                    baseAgreement: 0.68,
+                    color: '#27AE60',
+                    position4D: { x: -0.1, y: -0.4, z: 0.5, t: 0.8 }
+                },
+                {
+                    id: 'security',
+                    label: 'Security', 
+                    icon: '🛡️',
+                    description: 'Safety and protection for individuals and communities',
+                    baseAgreement: 0.75,
+                    color: '#3498DB',
+                    position4D: { x: 0.3, y: 0.2, z: 0.4, t: 0.3 }
+                },
+                {
+                    id: 'innovation',
+                    label: 'Innovation',
+                    icon: '🚀',
+                    description: 'Progress through creativity and technological advancement', 
+                    baseAgreement: 0.65,
+                    color: '#9B59B6',
+                    position4D: { x: 0.4, y: -0.3, z: 0.7, t: 0.2 }
+                },
+                {
+                    id: 'tradition',
+                    label: 'Tradition',
+                    icon: '🏛️', 
+                    description: 'Preserving cultural heritage and established institutions',
+                    baseAgreement: 0.58,
+                    color: '#795548',
+                    position4D: { x: 0.2, y: 0.4, z: 0.3, t: 0.9 }
+                },
+                {
+                    id: 'equality',
+                    label: 'Equality',
+                    icon: '🤝',
+                    description: 'Equal opportunities and treatment for everyone',
+                    baseAgreement: 0.70,
+                    color: '#FF9800',
+                    position4D: { x: -0.4, y: 0.1, z: 0.5, t: 0.5 }
+                },
+                {
+                    id: 'freedom',
+                    label: 'Freedom', 
+                    icon: '🗽',
+                    description: 'Individual liberty and personal autonomy',
+                    baseAgreement: 0.73,
+                    color: '#607D8B',
+                    position4D: { x: 0.3, y: -0.2, z: 0.6, t: 0.4 }
+                },
+                {
+                    id: 'community',
+                    label: 'Community',
+                    icon: '👥',
+                    description: 'Strong social bonds and collective support',
+                    baseAgreement: 0.66,
+                    color: '#E91E63',
+                    position4D: { x: -0.3, y: -0.1, z: 0.4, t: 0.6 }
+                }
+            ],
+            refinements: [
+                { id: 'restorative', appliesTo: ['justice'], label: 'Restorative', impact: -0.25, shift: { x: -0.2, y: -0.1, z: 0.1, t: 0.0 } },
+                { id: 'punitive', appliesTo: ['justice'], label: 'Punitive', impact: -0.30, shift: { x: 0.2, y: 0.1, z: -0.1, t: 0.0 } },
+                { id: 'local', appliesTo: ['sustainability', 'community'], label: 'Local Focus', impact: -0.15, shift: { x: -0.1, y: 0.0, z: -0.1, t: -0.2 } },
+                { id: 'global', appliesTo: ['sustainability', 'innovation'], label: 'Global Scale', impact: -0.20, shift: { x: 0.1, y: -0.1, z: 0.1, t: 0.2 } }
+            ]
+        };
+
+        // Population Distribution Templates
+        const POPULATION_CLUSTERS = {
+            majorClusters: [
+                { 
+                    name: 'Progressive Environmentalists',
+                    center: [0.3, 0.4, 0.2, 0.7], 
+                    variance: 0.15, 
+                    count: 450,
+                    values: ['sustainability', 'justice', 'community'],
+                    color: '#27AE60'
+                },
+                { 
+                    name: 'Traditional Security-Focused',
+                    center: [-0.4, 0.3, 0.3, 0.8], 
+                    variance: 0.12, 
+                    count: 380,
+                    values: ['security', 'tradition', 'community'],
+                    color: '#3498DB'
+                },
+                { 
+                    name: 'Innovation Libertarians',
+                    center: [0.2, -0.3, 0.4, 0.3], 
+                    variance: 0.18, 
+                    count: 420,
+                    values: ['innovation', 'freedom', 'equality'],
+                    color: '#9B59B6'
+                },
+                { 
+                    name: 'Community Builders',
+                    center: [-0.2, -0.2, 0.5, 0.6], 
+                    variance: 0.14, 
+                    count: 350,
+                    values: ['community', 'equality', 'justice'],
+                    color: '#E91E63'
+                },
+                { 
+                    name: 'Justice Advocates',
+                    center: [0.5, 0.1, 0.6, 0.5], 
+                    variance: 0.16, 
+                    count: 400,
+                    values: ['justice', 'equality', 'freedom'],
+                    color: '#E74C3C'
+                }
+            ],
+            bridgeBuilders: 750,
+            outliers: 450
+        };
+
+        // Name generation data
+        const NAME_DATA = {
+            firstNames: [
+                'Alex', 'River', 'Morgan', 'Casey', 'Jordan', 'Taylor', 'Avery', 'Quinn', 'Sage', 'Phoenix',
+                'Nova', 'Aria', 'Luna', 'Kai', 'Zara', 'Leo', 'Maya', 'Nico', 'Iris', 'Rowan',
+                'Blake', 'Skye', 'Ocean', 'Storm', 'Reed', 'Vale', 'Sage', 'Wren', 'Fox', 'Rain',
+                'Sam', 'Cameron', 'Eden', 'Ember', 'Finn', 'Harper', 'Indigo', 'Jules', 'Kira', 'Lane',
+                'Marlowe', 'Navy', 'Orion', 'Parker', 'Quincy', 'Remy', 'Soren', 'Teagan', 'Uri', 'Veda'
+            ],
+            lastNames: [
+                'Chen', 'Garcia', 'Patel', 'Johnson', 'Williams', 'Brown', 'Jones', 'Miller', 'Davis', 'Rodriguez',
+                'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson',
+                'White', 'Harris', 'Martin', 'Thompson', 'Garcia', 'Martinez', 'Robinson', 'Clark', 'Lewis', 'Lee',
+                'Walker', 'Hall', 'Allen', 'Young', 'King', 'Wright', 'Scott', 'Torres', 'Nguyen', 'Hill',
+                'Flores', 'Green', 'Adams', 'Nelson', 'Baker', 'Gonzalez', 'Carter', 'Mitchell', 'Perez', 'Roberts'
+            ]
+        };
+
+        // Advanced 3D Democracy Platform Class
+        class Advanced3DDemocracy {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.users = [];
+                this.communities = [];
+                this.userNode = null;
+                this.userPosition = { x: 0, y: 0, z: 0, t: 0 };
+                this.selectedValues = new Set();
+                this.selectedRefinements = new Map();
+                
+                this.nodeInstances = null;
+                this.communityMeshes = [];
+                this.connectionLines = [];
+                
+                this.hoveredNode = null;
+                this.selectedNode = null;
+                this.tooltip = null;
+                
+                this.filters = {
+                    value: 'all',
+                    agreement: 'all',
+                    showCommunities: true,
+                    showConnections: false,
+                    showActivity: true
+                };
+                
+                this.stats = {
+                    totalUsers: 3000,
+                    activeCommunities: 0,
+                    bridgeBuilders: 750,
+                    embryonicCommunities: 0
+                };
+                
+                this.initializeSystem();
+            }
+
+            async initializeSystem() {
+                console.log('Initializing Advanced 3D Democracy System...');
+                
+                this.showLoadingProgress(10, 'Setting up 3D environment...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(30, 'Generating realistic population...');
+                await this.generatePopulation();
+                
+                this.showLoadingProgress(60, 'Creating community clusters...');
+                await this.createCommunities();
+                
+                this.showLoadingProgress(80, 'Optimizing performance...');
+                await this.setupPerformanceOptimizations();
+                
+                this.showLoadingProgress(90, 'Setting up interactions...');
+                this.bindEvents();
+                
+                this.showLoadingProgress(100, 'Democracy space ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateStats();
+                }, 500);
+            }
+
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                loadingBar.style.width = percent + '%';
+                loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }
+
+            async setupScene() {
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a23);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 15);
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 2;
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                this.scene.add(directionalLight);
+
+                // Background stars
+                this.createStarfield();
+
+                // Coordinate system helper (subtle)
+                this.createCoordinateSystem();
+            }
+
+            createStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 2000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+
+                for (let i = 0; i < starCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 200;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 200;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 200;
+                    
+                    const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.2, 0.2, 0.5 + Math.random() * 0.3);
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                }
+
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const starMaterial = new THREE.PointsMaterial({ 
+                    vertexColors: true,
+                    size: 1.5,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const starField = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(starField);
+            }
+
+            createCoordinateSystem() {
+                const axisLength = 12;
+                const axisGroup = new THREE.Group();
+
+                // X-axis (Values) - Red
+                const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-axisLength, 0, 0),
+                    new THREE.Vector3(axisLength, 0, 0)
+                ]);
+                const xMaterial = new THREE.LineBasicMaterial({ color: 0xff4444, transparent: true, opacity: 0.3 });
+                axisGroup.add(new THREE.Line(xGeometry, xMaterial));
+
+                // Y-axis (Approach) - Green  
+                const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -axisLength, 0),
+                    new THREE.Vector3(0, axisLength, 0)
+                ]);
+                const yMaterial = new THREE.LineBasicMaterial({ color: 0x44ff44, transparent: true, opacity: 0.3 });
+                axisGroup.add(new THREE.Line(yGeometry, yMaterial));
+
+                // Z-axis (Specificity) - Blue
+                const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, -axisLength),
+                    new THREE.Vector3(0, 0, axisLength)
+                ]);
+                const zMaterial = new THREE.LineBasicMaterial({ color: 0x4444ff, transparent: true, opacity: 0.3 });
+                axisGroup.add(new THREE.Line(zGeometry, zMaterial));
+
+                this.scene.add(axisGroup);
+            }
+
+            async generatePopulation() {
+                this.users = [];
+                let userId = 0;
+
+                // Generate major clusters (60%)
+                for (const cluster of POPULATION_CLUSTERS.majorClusters) {
+                    for (let i = 0; i < cluster.count; i++) {
+                        const user = this.generateUserInCluster(userId++, cluster);
+                        this.users.push(user);
+                    }
+                }
+
+                // Generate bridge builders (25%)
+                for (let i = 0; i < POPULATION_CLUSTERS.bridgeBuilders; i++) {
+                    const user = this.generateBridgeBuilder(userId++);
+                    this.users.push(user);
+                }
+
+                // Generate outliers (15%)
+                for (let i = 0; i < POPULATION_CLUSTERS.outliers; i++) {
+                    const user = this.generateOutlier(userId++);
+                    this.users.push(user);
+                }
+
+                console.log(`Generated ${this.users.length} users`);
+                await this.createUserNodes();
+            }
+
+            generateUserInCluster(id, cluster) {
+                const name = this.generateName();
+                
+                // Position with gaussian distribution around cluster center
+                const position = {
+                    x: this.gaussianRandom(cluster.center[0], cluster.variance),
+                    y: this.gaussianRandom(cluster.center[1], cluster.variance),
+                    z: this.gaussianRandom(cluster.center[2], cluster.variance),
+                    t: this.gaussianRandom(cluster.center[3], cluster.variance * 0.8)
+                };
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: cluster.values,
+                    position: position,
+                    color: cluster.color,
+                    size: 0.8 + Math.random() * 0.4, // 0.8 to 1.2
+                    activityLevel: this.betaDistribution(0.3, 0.7),
+                    type: 'cluster',
+                    clusterName: cluster.name,
+                    lastActive: this.generateRecentActivity(),
+                    bridgePoints: Math.floor(Math.random() * 20),
+                    communities: []
+                };
+            }
+
+            generateBridgeBuilder(id) {
+                const name = this.generateName();
+                
+                // Position between clusters
+                const clusterA = POPULATION_CLUSTERS.majorClusters[Math.floor(Math.random() * POPULATION_CLUSTERS.majorClusters.length)];
+                const clusterB = POPULATION_CLUSTERS.majorClusters[Math.floor(Math.random() * POPULATION_CLUSTERS.majorClusters.length)];
+                
+                const t = Math.random();
+                const position = {
+                    x: clusterA.center[0] * (1-t) + clusterB.center[0] * t + (Math.random() - 0.5) * 0.3,
+                    y: clusterA.center[1] * (1-t) + clusterB.center[1] * t + (Math.random() - 0.5) * 0.3,
+                    z: clusterA.center[2] * (1-t) + clusterB.center[2] * t + (Math.random() - 0.5) * 0.3,
+                    t: clusterA.center[3] * (1-t) + clusterB.center[3] * t + (Math.random() - 0.5) * 0.2
+                };
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: [...new Set([...clusterA.values, ...clusterB.values])].slice(0, 3),
+                    position: position,
+                    color: '#FFD700', // Gold for bridge builders
+                    size: 1.0 + Math.random() * 0.6, // Larger, more visible
+                    activityLevel: this.betaDistribution(0.6, 0.9), // More active
+                    type: 'bridge',
+                    bridgePoints: Math.floor(Math.random() * 100) + 50,
+                    communities: [],
+                    lastActive: this.generateRecentActivity()
+                };
+            }
+
+            generateOutlier(id) {
+                const name = this.generateName();
+                
+                // Random position in space
+                const position = {
+                    x: (Math.random() - 0.5) * 2,
+                    y: (Math.random() - 0.5) * 2, 
+                    z: Math.random(),
+                    t: Math.random()
+                };
+
+                // Random value combination
+                const allValues = UNION_VALUES.baseValues.map(v => v.id);
+                const numValues = 1 + Math.floor(Math.random() * 3);
+                const values = this.shuffleArray(allValues).slice(0, numValues);
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: values,
+                    position: position,
+                    color: '#FF69B4', // Pink for outliers
+                    size: 0.6 + Math.random() * 0.8,
+                    activityLevel: this.betaDistribution(0.2, 0.5),
+                    type: 'outlier',
+                    bridgePoints: Math.floor(Math.random() * 30),
+                    communities: [],
+                    lastActive: this.generateRecentActivity()
+                };
+            }
+
+            async createUserNodes() {
+                // Use instanced rendering for performance
+                const geometry = new THREE.SphereGeometry(0.08, 8, 6);
+                const material = new THREE.MeshBasicMaterial();
+                
+                this.nodeInstances = new THREE.InstancedMesh(geometry, material, this.users.length);
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    // Set position and scale
+                    matrix.setPosition(
+                        user.position.x * 8,
+                        user.position.y * 8,
+                        user.position.z * 8
+                    );
+                    matrix.scale(new THREE.Vector3(user.size, user.size, user.size));
+                    this.nodeInstances.setMatrixAt(i, matrix);
+                    
+                    // Set color with activity glow
+                    color.setStyle(user.color);
+                    if (this.filters.showActivity && user.activityLevel > 0.7) {
+                        color.multiplyScalar(1 + user.activityLevel);
+                    }
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+                this.nodeInstances.instanceColor.needsUpdate = true;
+                
+                this.scene.add(this.nodeInstances);
+                console.log('User nodes created with instanced rendering');
+            }
+
+            async createCommunities() {
+                // Create some initial communities from clusters
+                let communityId = 0;
+                
+                POPULATION_CLUSTERS.majorClusters.forEach(cluster => {
+                    if (Math.random() > 0.3) { // 70% chance to have an active community
+                        const community = this.createCommunityFromCluster(communityId++, cluster);
+                        this.communities.push(community);
+                        this.createCommunityVisualization(community);
+                        this.stats.activeCommunities++;
+                    }
+                });
+                
+                // Create some embryonic communities
+                for (let i = 0; i < 3; i++) {
+                    if (Math.random() > 0.5) {
+                        const embryonic = this.createEmbryonicCommunity(communityId++);
+                        this.communities.push(embryonic);
+                        this.createCommunityVisualization(embryonic);
+                        this.stats.embryonicCommunities++;
+                    }
+                }
+            }
+
+            createCommunityFromCluster(id, cluster) {
+                const communityUsers = this.users.filter(user => 
+                    user.clusterName === cluster.name
+                ).slice(0, Math.floor(cluster.count * 0.6)); // 60% join community
+
+                const center = this.calculateCommunityCenter(communityUsers);
+                
+                return {
+                    id: `community_${id}`,
+                    name: `${cluster.name} Alliance`,
+                    type: 'active',
+                    values: cluster.values,
+                    members: communityUsers.map(u => u.id),
+                    position: center,
+                    color: cluster.color,
+                    radius: this.calculateCommunityRadius(communityUsers),
+                    governance: 'consensus',
+                    agreementThreshold: 0.65,
+                    founded: this.generatePastDate(180)
+                };
+            }
+
+            createEmbryonicCommunity(id) {
+                // Find outliers that could form a community
+                const outliers = this.users.filter(u => u.type === 'outlier');
+                const founders = outliers.slice(0, 2 + Math.floor(Math.random() * 2)); // 2-3 founders
+                
+                if (founders.length === 0) return null;
+                
+                const center = this.calculateCommunityCenter(founders);
+                const uniqueValues = [...new Set(founders.flatMap(f => f.values))];
+                
+                return {
+                    id: `community_${id}`,
+                    name: `${uniqueValues.join(' & ')} Collective`,
+                    type: 'embryonic',
+                    values: uniqueValues,
+                    members: founders.map(f => f.id),
+                    position: center,
+                    color: '#9B59B6',
+                    radius: 0.5,
+                    governance: 'consensus',
+                    agreementThreshold: 0.7,
+                    needsFounders: 3 - founders.length
+                };
+            }
+
+            createCommunityVisualization(community) {
+                const geometry = new THREE.SphereGeometry(community.radius, 16, 12);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: community.color,
+                    transparent: true,
+                    opacity: community.type === 'embryonic' ? 0.3 : 0.6,
+                    wireframe: community.type === 'embryonic'
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(
+                    community.position.x * 8,
+                    community.position.y * 8,
+                    community.position.z * 8
+                );
+                
+                mesh.userData = community;
+                mesh.userData.type = 'community';
+                
+                if (community.type === 'embryonic') {
+                    mesh.userData.animation = 'pulse';
+                }
+                
+                this.communityMeshes.push(mesh);
+                this.scene.add(mesh);
+            }
+
+            calculateCommunityCenter(users) {
+                if (users.length === 0) return { x: 0, y: 0, z: 0, t: 0 };
+                
+                const sum = users.reduce((acc, user) => ({
+                    x: acc.x + user.position.x,
+                    y: acc.y + user.position.y,
+                    z: acc.z + user.position.z,
+                    t: acc.t + user.position.t
+                }), { x: 0, y: 0, z: 0, t: 0 });
+                
+                return {
+                    x: sum.x / users.length,
+                    y: sum.y / users.length,
+                    z: sum.z / users.length,
+                    t: sum.t / users.length
+                };
+            }
+
+            calculateCommunityRadius(users) {
+                if (users.length === 0) return 0.5;
+                
+                const center = this.calculateCommunityCenter(users);
+                const distances = users.map(user => {
+                    const dx = user.position.x - center.x;
+                    const dy = user.position.y - center.y;
+                    const dz = user.position.z - center.z;
+                    return Math.sqrt(dx*dx + dy*dy + dz*dz);
+                });
+                
+                const avgDistance = distances.reduce((a, b) => a + b, 0) / distances.length;
+                return Math.max(0.3, Math.min(1.5, avgDistance * 8 + 0.2));
+            }
+
+            async setupPerformanceOptimizations() {
+                // Spatial indexing for fast neighbor queries
+                this.spatialIndex = this.createSpatialIndex();
+                
+                // LOD system
+                this.setupLODSystem();
+                
+                // Frustum culling
+                this.setupFrustumCulling();
+            }
+
+            createSpatialIndex() {
+                // Simple grid-based spatial index
+                const gridSize = 20;
+                const index = {};
+                
+                this.users.forEach(user => {
+                    const gridX = Math.floor(user.position.x * gridSize);
+                    const gridY = Math.floor(user.position.y * gridSize);
+                    const gridZ = Math.floor(user.position.z * gridSize);
+                    const key = `${gridX},${gridY},${gridZ}`;
+                    
+                    if (!index[key]) index[key] = [];
+                    index[key].push(user);
+                });
+                
+                return index;
+            }
+
+            setupLODSystem() {
+                // Different detail levels based on distance
+                this.lodLevels = [
+                    { distance: 5, detail: 'high' },
+                    { distance: 15, detail: 'medium' },
+                    { distance: 30, detail: 'low' }
+                ];
+            }
+
+            setupFrustumCulling() {
+                this.frustum = new THREE.Frustum();
+                this.cameraMatrix = new THREE.Matrix4();
+            }
+
+            bindEvents() {
+                // Window resize
+                window.addEventListener('resize', () => this.handleResize());
+                
+                // Mouse interaction
+                this.setupMouseInteraction();
+                
+                // UI controls
+                this.setupUIControls();
+                
+                // Assessment modal
+                this.setupAssessmentModal();
+            }
+
+            setupMouseInteraction() {
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    
+                    // Check intersections with nodes and communities
+                    const intersectable = [...this.communityMeshes];
+                    if (this.userNode) intersectable.push(this.userNode);
+                    
+                    const intersects = raycaster.intersectObjects(intersectable);
+                    
+                    if (intersects.length > 0) {
+                        const intersected = intersects[0].object;
+                        this.handleHover(intersected, event);
+                    } else {
+                        this.clearHover();
+                    }
+                });
+                
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    if (this.hoveredNode) {
+                        this.handleNodeClick(this.hoveredNode);
+                    }
+                });
+            }
+
+            setupUIControls() {
+                // Filters
+                document.getElementById('valueFilter').addEventListener('change', (e) => {
+                    this.filters.value = e.target.value;
+                    this.applyFilters();
+                });
+                
+                document.getElementById('agreementFilter').addEventListener('change', (e) => {
+                    this.filters.agreement = e.target.value;
+                    this.applyFilters();
+                });
+                
+                document.getElementById('showCommunities').addEventListener('change', (e) => {
+                    this.filters.showCommunities = e.target.checked;
+                    this.toggleCommunityVisibility();
+                });
+                
+                document.getElementById('showConnections').addEventListener('change', (e) => {
+                    this.filters.showConnections = e.target.checked;
+                    this.updateConnections();
+                });
+                
+                document.getElementById('showActivity').addEventListener('change', (e) => {
+                    this.filters.showActivity = e.target.checked;
+                    this.updateNodeColors();
+                });
+                
+                // Navigation
+                document.getElementById('resetView').addEventListener('click', () => {
+                    this.resetCameraView();
+                });
+                
+                document.getElementById('startAssessment').addEventListener('click', () => {
+                    this.openAssessmentModal();
+                });
+            }
+
+            setupAssessmentModal() {
+                const modal = document.getElementById('assessmentModal');
+                const closeBtn = document.getElementById('closeAssessment');
+                const completeBtn = document.getElementById('completeAssessment');
+                
+                closeBtn.addEventListener('click', () => this.closeAssessmentModal());
+                completeBtn.addEventListener('click', () => this.completeAssessment());
+                
+                this.populateValuesGrid();
+            }
+
+            populateValuesGrid() {
+                const grid = document.getElementById('valuesGrid');
+                grid.innerHTML = '';
+                
+                UNION_VALUES.baseValues.forEach(value => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-gray-800 p-3 rounded-lg cursor-pointer transition-all hover:bg-gray-700 border-2 border-transparent';
+                    card.dataset.valueId = value.id;
+                    
+                    card.innerHTML = `
+                        <div class="text-2xl mb-2">${value.icon}</div>
+                        <div class="text-white font-semibold text-sm">${value.label}</div>
+                        <div class="text-gray-400 text-xs mt-1">${Math.round(value.baseAgreement * 100)}% align</div>
+                    `;
+                    
+                    card.addEventListener('click', () => this.toggleValue(value.id, card));
+                    grid.appendChild(card);
+                });
+            }
+
+            toggleValue(valueId, cardElement) {
+                if (this.selectedValues.has(valueId)) {
+                    this.selectedValues.delete(valueId);
+                    this.selectedRefinements.delete(valueId);
+                    cardElement.classList.remove('border-blue-500', 'bg-blue-900');
+                } else {
+                    this.selectedValues.add(valueId);
+                    cardElement.classList.add('border-blue-500', 'bg-blue-900');
+                }
+                
+                this.updateAssessmentUI();
+                this.showRefinements();
+            }
+
+            showRefinements() {
+                const section = document.getElementById('refinementsSection');
+                const grid = document.getElementById('refinementsGrid');
+                
+                const availableRefinements = UNION_VALUES.refinements.filter(ref =>
+                    ref.appliesTo.some(valueId => this.selectedValues.has(valueId))
+                );
+                
+                if (availableRefinements.length === 0) {
+                    section.classList.add('hidden');
+                    return;
+                }
+                
+                grid.innerHTML = '';
+                availableRefinements.forEach(refinement => {
+                    const option = document.createElement('div');
+                    option.className = 'bg-gray-700 p-2 rounded cursor-pointer text-sm transition-all hover:bg-gray-600 border border-transparent';
+                    option.dataset.refinementId = refinement.id;
+                    
+                    option.innerHTML = `
+                        <div class="text-white font-medium">${refinement.label}</div>
+                        <div class="text-red-400 text-xs">${Math.abs(Math.round(refinement.impact * 100))}% shift</div>
+                    `;
+                    
+                    option.addEventListener('click', () => this.toggleRefinement(refinement, option));
+                    grid.appendChild(option);
+                });
+                
+                section.classList.remove('hidden');
+            }
+
+            toggleRefinement(refinement, optionElement) {
+                const applicableValue = refinement.appliesTo.find(valueId => 
+                    this.selectedValues.has(valueId)
+                );
+                
+                if (!applicableValue) return;
+                
+                if (optionElement.classList.contains('border-purple-500')) {
+                    this.selectedRefinements.delete(applicableValue);
+                    optionElement.classList.remove('border-purple-500', 'bg-purple-900');
+                } else {
+                    this.selectedRefinements.set(applicableValue, refinement.id);
+                    
+                    // Clear other refinements for this value
+                    const allRefinementElements = document.querySelectorAll('[data-refinement-id]');
+                    allRefinementElements.forEach(el => {
+                        const refId = el.dataset.refinementId;
+                        const ref = UNION_VALUES.refinements.find(r => r.id === refId);
+                        if (ref && ref.appliesTo.includes(applicableValue)) {
+                            el.classList.remove('border-purple-500', 'bg-purple-900');
+                        }
+                    });
+                    
+                    optionElement.classList.add('border-purple-500', 'bg-purple-900');
+                }
+                
+                this.updateAssessmentUI();
+            }
+
+            updateAssessmentUI() {
+                const agreement = this.calculateUserAgreement();
+                document.getElementById('agreementScore').textContent = Math.round(agreement * 100) + '%';
+                document.getElementById('completeAssessment').disabled = this.selectedValues.size < 3;
+            }
+
+            calculateUserAgreement() {
+                if (this.selectedValues.size === 0) return 0;
+                
+                let totalAgreement = 0;
+                
+                this.selectedValues.forEach(valueId => {
+                    const value = UNION_VALUES.baseValues.find(v => v.id === valueId);
+                    if (value) totalAgreement += value.baseAgreement;
+                });
+                
+                this.selectedRefinements.forEach((refinementId) => {
+                    const refinement = UNION_VALUES.refinements.find(r => r.id === refinementId);
+                    if (refinement) totalAgreement += refinement.impact;
+                });
+                
+                return Math.max(0, Math.min(1, totalAgreement / this.selectedValues.size));
+            }
+
+            calculateUserPosition() {
+                if (this.selectedValues.size === 0) return { x: 0, y: 0, z: 0, t: 0 };
+                
+                let pos = { x: 0, y: 0, z: 0, t: 0 };
+                let count = 0;
+                
+                this.selectedValues.forEach(valueId => {
+                    const value = UNION_VALUES.baseValues.find(v => v.id === valueId);
+                    if (value) {
+                        pos.x += value.position4D.x;
+                        pos.y += value.position4D.y;
+                        pos.z += value.position4D.z;
+                        pos.t += value.position4D.t;
+                        count++;
+                    }
+                });
+                
+                this.selectedRefinements.forEach((refinementId) => {
+                    const refinement = UNION_VALUES.refinements.find(r => r.id === refinementId);
+                    if (refinement) {
+                        pos.x += refinement.shift.x;
+                        pos.y += refinement.shift.y;
+                        pos.z += refinement.shift.z;
+                        pos.t += refinement.shift.t;
+                    }
+                });
+                
+                if (count === 0) return pos;
+                
+                return {
+                    x: pos.x / count,
+                    y: pos.y / count,
+                    z: pos.z / count,
+                    t: pos.t / count
+                };
+            }
+
+            completeAssessment() {
+                this.userPosition = this.calculateUserPosition();
+                this.createUserNode();
+                this.closeAssessmentModal();
+                this.showUserPanel();
+                this.focusOnUser();
+            }
+
+            createUserNode() {
+                // Remove existing user node
+                if (this.userNode) {
+                    this.scene.remove(this.userNode);
+                }
+                
+                const geometry = new THREE.SphereGeometry(0.15, 16, 12);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: '#ff4757',
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+                this.userNode = new THREE.Mesh(geometry, material);
+                this.userNode.position.set(
+                    this.userPosition.x * 8,
+                    this.userPosition.y * 8,
+                    this.userPosition.z * 8
+                );
+                
+                // Add glow effect
+                const glowGeometry = new THREE.SphereGeometry(0.2, 16, 12);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: '#ff4757',
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                this.userNode.add(glow);
+                
+                this.userNode.userData = {
+                    type: 'user',
+                    name: 'You',
+                    values: Array.from(this.selectedValues),
+                    position: this.userPosition
+                };
+                
+                this.scene.add(this.userNode);
+                
+                // Animate appearance
+                this.userNode.scale.set(0, 0, 0);
+                this.animateNodeAppearance(this.userNode);
+            }
+
+            animateNodeAppearance(node) {
+                const targetScale = 1;
+                const duration = 1000;
+                const startTime = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const scale = progress * targetScale;
+                    
+                    node.scale.set(scale, scale, scale);
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                animate();
+            }
+
+            openAssessmentModal() {
+                document.getElementById('assessmentModal').classList.remove('hidden');
+            }
+
+            closeAssessmentModal() {
+                document.getElementById('assessmentModal').classList.add('hidden');
+            }
+
+            showUserPanel() {
+                const panel = document.getElementById('userPanel');
+                const userValues = document.getElementById('userValues');
+                const nearestCount = document.getElementById('nearestCount');
+                
+                userValues.innerHTML = Array.from(this.selectedValues).map(valueId => {
+                    const value = UNION_VALUES.baseValues.find(v => v.id === valueId);
+                    return `<span class="value-chip">${value.icon} ${value.label}</span>`;
+                }).join(' ');
+                
+                const nearest = this.findNearestUsers(50);
+                nearestCount.textContent = nearest.length;
+                
+                panel.classList.remove('hidden');
+            }
+
+            findNearestUsers(limit = 50) {
+                if (!this.userPosition) return [];
+                
+                return this.users
+                    .map(user => ({
+                        ...user,
+                        distance: this.calculateDistance(this.userPosition, user.position)
+                    }))
+                    .sort((a, b) => a.distance - b.distance)
+                    .slice(0, limit);
+            }
+
+            calculateDistance(posA, posB) {
+                const dx = posA.x - posB.x;
+                const dy = posA.y - posB.y;
+                const dz = posA.z - posB.z;
+                const dt = posA.t - posB.t;
+                return Math.sqrt(dx*dx + dy*dy + dz*dz + dt*dt);
+            }
+
+            focusOnUser() {
+                if (!this.userNode) return;
+                
+                const targetPosition = this.userNode.position.clone();
+                targetPosition.z += 5;
+                
+                this.animateCameraTo(targetPosition, this.userNode.position);
+            }
+
+            animateCameraTo(position, target) {
+                const startPos = this.camera.position.clone();
+                const startTarget = this.controls.target.clone();
+                const duration = 2000;
+                const startTime = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    
+                    this.camera.position.lerpVectors(startPos, position, easeOut);
+                    this.controls.target.lerpVectors(startTarget, target, easeOut);
+                    this.controls.update();
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                animate();
+            }
+
+            handleHover(object, event) {
+                if (this.hoveredNode === object) return;
+                
+                this.hoveredNode = object;
+                
+                if (object.userData.type === 'community') {
+                    this.showCommunityTooltip(object.userData, event);
+                } else if (object.userData.type === 'user') {
+                    this.showUserTooltip(object.userData, event);
+                }
+            }
+
+            clearHover() {
+                this.hoveredNode = null;
+                this.hideTooltip();
+            }
+
+            showCommunityTooltip(community, event) {
+                const tooltip = document.getElementById('nodeTooltip');
+                tooltip.innerHTML = `
+                    <div class="font-bold">${community.name}</div>
+                    <div class="text-xs text-gray-400 mb-2">${community.type === 'embryonic' ? 'Forming' : 'Active'} Community</div>
+                    <div class="text-sm">
+                        <div>Members: ${community.members.length}</div>
+                        <div>Values: ${community.values.join(', ')}</div>
+                        ${community.type === 'embryonic' ? `<div class="text-yellow-400">Needs ${community.needsFounders} more founders</div>` : ''}
+                    </div>
+                `;
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = event.clientY + 'px';
+                tooltip.classList.add('visible');
+            }
+
+            showUserTooltip(user, event) {
+                const tooltip = document.getElementById('nodeTooltip');
+                const agreement = this.userPosition ? 
+                    this.calculateAgreementBetweenPositions(this.userPosition, user.position) : 
+                    'N/A';
+                
+                tooltip.innerHTML = `
+                    <div class="font-bold">${user.name}</div>
+                    <div class="text-xs text-gray-400 mb-2">${user.type} user</div>
+                    <div class="text-sm">
+                        <div>Values: ${user.values.join(', ')}</div>
+                        <div>Bridge Points: ${user.bridgePoints}</div>
+                        ${this.userPosition ? `<div>Agreement: ${Math.round(agreement * 100)}%</div>` : ''}
+                    </div>
+                `;
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = event.clientY + 'px';
+                tooltip.classList.add('visible');
+            }
+
+            hideTooltip() {
+                document.getElementById('nodeTooltip').classList.remove('visible');
+            }
+
+            calculateAgreementBetweenPositions(posA, posB) {
+                const distance = this.calculateDistance(posA, posB);
+                return Math.max(0, 1 - distance / 2); // Normalize to 0-1 range
+            }
+
+            applyFilters() {
+                // Implementation for filtering nodes
+                console.log('Applying filters:', this.filters);
+                this.updateNodeVisibility();
+            }
+
+            updateNodeVisibility() {
+                // Update instance visibility based on filters
+                if (!this.nodeInstances) return;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    let visible = true;
+                    
+                    // Value filter
+                    if (this.filters.value !== 'all') {
+                        visible = visible && user.values.includes(this.filters.value);
+                    }
+                    
+                    // Agreement filter
+                    if (this.filters.agreement !== 'all' && this.userPosition) {
+                        const agreement = this.calculateAgreementBetweenPositions(this.userPosition, user.position);
+                        switch (this.filters.agreement) {
+                            case 'high':
+                                visible = visible && agreement > 0.7;
+                                break;
+                            case 'medium':
+                                visible = visible && agreement >= 0.3 && agreement <= 0.7;
+                                break;
+                            case 'low':
+                                visible = visible && agreement < 0.3;
+                                break;
+                        }
+                    }
+                    
+                    if (visible) {
+                        matrix.setPosition(
+                            user.position.x * 8,
+                            user.position.y * 8,
+                            user.position.z * 8
+                        );
+                        matrix.scale(new THREE.Vector3(user.size, user.size, user.size));
+                    } else {
+                        matrix.setPosition(0, 0, 0);
+                        matrix.scale(new THREE.Vector3(0, 0, 0));
+                    }
+                    
+                    this.nodeInstances.setMatrixAt(i, matrix);
+                });
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+            }
+
+            toggleCommunityVisibility() {
+                this.communityMeshes.forEach(mesh => {
+                    mesh.visible = this.filters.showCommunities;
+                });
+            }
+
+            updateConnections() {
+                // Clear existing connections
+                this.connectionLines.forEach(line => {
+                    this.scene.remove(line);
+                });
+                this.connectionLines = [];
+                
+                if (!this.filters.showConnections || !this.userNode) return;
+                
+                // Draw connections to nearest users
+                const nearest = this.findNearestUsers(20);
+                nearest.forEach(user => {
+                    if (this.calculateAgreementBetweenPositions(this.userPosition, user.position) > 0.5) {
+                        const line = this.createConnectionLine(this.userNode.position, {
+                            x: user.position.x * 8,
+                            y: user.position.y * 8,
+                            z: user.position.z * 8
+                        });
+                        this.connectionLines.push(line);
+                        this.scene.add(line);
+                    }
+                });
+            }
+
+            createConnectionLine(posA, posB) {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(posA.x, posA.y, posA.z),
+                    new THREE.Vector3(posB.x, posB.y, posB.z)
+                ]);
+                
+                const material = new THREE.LineBasicMaterial({ 
+                    color: 0x667eea,
+                    transparent: true,
+                    opacity: 0.4
+                });
+                
+                return new THREE.Line(geometry, material);
+            }
+
+            updateNodeColors() {
+                if (!this.nodeInstances) return;
+                
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    color.setStyle(user.color);
+                    if (this.filters.showActivity && user.activityLevel > 0.7) {
+                        color.multiplyScalar(1 + user.activityLevel * 0.5);
+                    }
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceColor.needsUpdate = true;
+            }
+
+            resetCameraView() {
+                this.camera.position.set(0, 0, 15);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            handleResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            updateStats() {
+                document.getElementById('totalUsers').textContent = this.stats.totalUsers.toLocaleString();
+                document.getElementById('activeCommunities').textContent = this.stats.activeCommunities;
+                document.getElementById('bridgeBuilders').textContent = this.stats.bridgeBuilders;
+                document.getElementById('embryonicCommunities').textContent = this.stats.embryonicCommunities;
+            }
+
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    this.controls.update();
+                    
+                    // Animate embryonic communities
+                    this.communityMeshes.forEach(mesh => {
+                        if (mesh.userData.animation === 'pulse') {
+                            const time = Date.now() * 0.001;
+                            mesh.material.opacity = 0.2 + 0.3 * Math.sin(time * 2);
+                        }
+                    });
+                    
+                    // Rotate user node if it exists
+                    if (this.userNode) {
+                        this.userNode.rotation.y += 0.01;
+                    }
+                    
+                    this.renderer.render(this.scene, this.camera);
+                };
+                
+                animate();
+            }
+
+            // Utility functions
+            generateName() {
+                const first = NAME_DATA.firstNames[Math.floor(Math.random() * NAME_DATA.firstNames.length)];
+                const last = NAME_DATA.lastNames[Math.floor(Math.random() * NAME_DATA.lastNames.length)];
+                return `${first} ${last}`;
+            }
+
+            gaussianRandom(mean, variance) {
+                let u = 0, v = 0;
+                while(u === 0) u = Math.random();
+                while(v === 0) v = Math.random();
+                const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+                return z * Math.sqrt(variance) + mean;
+            }
+
+            betaDistribution(alpha, beta) {
+                const u1 = Math.random();
+                const u2 = Math.random();
+                
+                const x = Math.pow(u1, 1/alpha);
+                const y = Math.pow(u2, 1/beta);
+                
+                return x / (x + y);
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            generateRecentActivity() {
+                const hoursAgo = Math.random() * 72; // 0-72 hours ago
+                return new Date(Date.now() - hoursAgo * 60 * 60 * 1000);
+            }
+
+            generatePastDate(maxDaysAgo) {
+                const daysAgo = Math.random() * maxDaysAgo;
+                return new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
+            }
+        }
+
+        // Initialize the platform
+        let democracyPlatform = null;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Initializing Union Advanced 3D Democracy Platform...');
+            democracyPlatform = new Advanced3DDemocracy();
+        });
+
+        console.log('Union Advanced 3D Democracy Platform script loaded successfully!');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Evolution Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .evolution-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            height: 100vh;
+        }
+
+        /* Left Control Panel */
+        .control-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-right: 1px solid rgba(78, 205, 196, 0.3);
+            overflow-y: auto;
+        }
+
+        .control-panel h2 {
+            color: #4ECDC4;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .control-section h3 {
+            color: #4ECDC4;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .algorithm-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .algorithm-toggle.active {
+            background: rgba(78, 205, 196, 0.2);
+            border-color: rgba(78, 205, 196, 0.5);
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+        }
+
+        .toggle-switch {
+            width: 40px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #4ECDC4;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            left: 22px;
+        }
+
+        .threshold-control {
+            margin-bottom: 12px;
+        }
+
+        .threshold-control label {
+            display: block;
+            font-size: 0.85rem;
+            color: #B8B8B8;
+            margin-bottom: 5px;
+        }
+
+        .threshold-control input {
+            width: 100%;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: #4ECDC4;
+            font-size: 0.85rem;
+        }
+
+        .evolution-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #B8B8B8;
+            margin-top: 2px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .action-button.danger {
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+        }
+
+        /* Main Evolution Visualizer */
+        .evolution-view {
+            position: relative;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);
+            overflow: hidden;
+        }
+
+        .galaxy-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .community-node {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+            z-index: 10;
+        }
+
+        .community-node.splitting {
+            animation: pulse-split 1s infinite ease-in-out;
+            box-shadow: 0 0 40px rgba(241, 196, 15, 0.9);
+        }
+
+        .community-node.merging {
+            animation: pulse-merge 1s infinite ease-in-out;
+            box-shadow: 0 0 40px rgba(155, 89, 182, 0.9);
+        }
+
+        .community-node.forming {
+            animation: pulse-form 1.5s infinite ease-in-out;
+            box-shadow: 0 0 40px rgba(46, 204, 113, 0.9);
+        }
+
+        @keyframes pulse-split {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes pulse-merge {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.15) rotate(5deg); }
+        }
+
+        @keyframes pulse-form {
+            0% { transform: scale(0.8); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.6; }
+        }
+
+        .evolution-connection {
+            position: absolute;
+            height: 3px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .split-connection {
+            background: linear-gradient(90deg, transparent, #F1C40F, transparent);
+            animation: flow-split 2s infinite ease-in-out;
+        }
+
+        .merge-connection {
+            background: linear-gradient(90deg, transparent, #9B59B6, transparent);
+            animation: flow-merge 2s infinite ease-in-out;
+        }
+
+        .formation-connection {
+            background: linear-gradient(90deg, transparent, #2ECC71, transparent);
+            animation: flow-formation 2s infinite ease-in-out;
+        }
+
+        @keyframes flow-split {
+            0%, 100% { opacity: 0.3; transform: scaleX(0.8); }
+            50% { opacity: 1; transform: scaleX(1.2); }
+        }
+
+        @keyframes flow-merge {
+            0%, 100% { opacity: 0.4; transform: scaleY(0.8); }
+            50% { opacity: 1; transform: scaleY(1.5); }
+        }
+
+        @keyframes flow-formation {
+            0% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.2); }
+        }
+
+        .evolution-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .split-particle {
+            background: #F1C40F;
+            box-shadow: 0 0 8px #F1C40F;
+            animation: particle-split 3s infinite ease-in-out;
+        }
+
+        .merge-particle {
+            background: #9B59B6;
+            box-shadow: 0 0 8px #9B59B6;
+            animation: particle-merge 2s infinite ease-in-out;
+        }
+
+        .formation-particle {
+            background: #2ECC71;
+            box-shadow: 0 0 8px #2ECC71;
+            animation: particle-formation 4s infinite ease-in-out;
+        }
+
+        @keyframes particle-split {
+            0% { transform: scale(0); opacity: 0; }
+            20% { transform: scale(1); opacity: 1; }
+            80% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        @keyframes particle-merge {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        @keyframes particle-formation {
+            0% { transform: scale(0.5); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.5); opacity: 0.5; }
+        }
+
+        /* Evolution Controls */
+        .evolution-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 25px;
+            border-radius: 25px;
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .evolution-controls button {
+            background: rgba(78, 205, 196, 0.8);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .evolution-controls button:hover {
+            background: rgba(78, 205, 196, 1);
+            transform: translateY(-1px);
+        }
+
+        .evolution-speed {
+            color: #4ECDC4;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* Right Analytics Panel */
+        .analytics-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-left: 1px solid rgba(78, 205, 196, 0.3);
+            overflow-y: auto;
+        }
+
+        .analytics-panel h2 {
+            color: #4ECDC4;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .evolution-queue {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .evolution-queue h3 {
+            color: #4ECDC4;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .evolution-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .evolution-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .evolution-item.split {
+            background: rgba(241, 196, 15, 0.15);
+            border-left-color: #F1C40F;
+        }
+
+        .evolution-item.merge {
+            background: rgba(155, 89, 182, 0.15);
+            border-left-color: #9B59B6;
+        }
+
+        .evolution-item.formation {
+            background: rgba(46, 204, 113, 0.15);
+            border-left-color: #2ECC71;
+        }
+
+        .evolution-header {
+            font-weight: bold;
+            color: #4ECDC4;
+            margin-bottom: 5px;
+        }
+
+        .evolution-details {
+            color: #B8B8B8;
+            font-size: 0.8rem;
+        }
+
+        .evolution-progress {
+            margin-top: 8px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #44A08D);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .network-metrics {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #B8B8B8;
+            margin-top: 5px;
+        }
+
+        .evolution-log {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            border-left: 3px solid;
+        }
+
+        .log-entry.split {
+            background: rgba(241, 196, 15, 0.1);
+            border-left-color: #F1C40F;
+            color: #F1C40F;
+        }
+
+        .log-entry.merge {
+            background: rgba(155, 89, 182, 0.1);
+            border-left-color: #9B59B6;
+            color: #9B59B6;
+        }
+
+        .log-entry.formation {
+            background: rgba(46, 204, 113, 0.1);
+            border-left-color: #2ECC71;
+            color: #2ECC71;
+        }
+
+        .log-entry.system {
+            background: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498DB;
+            color: #3498DB;
+        }
+
+        .log-timestamp {
+            opacity: 0.7;
+            font-size: 0.7rem;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(78, 205, 196, 0.3);
+            border-top: 4px solid #4ECDC4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #4ECDC4;
+            font-size: 1.2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="evolution-container">
+        <!-- Left Control Panel -->
+        <div class="control-panel">
+            <h2>🧬 Evolution Engine</h2>
+            
+            <div class="control-section">
+                <h3>Algorithm Controls</h3>
+                <div class="algorithm-toggle" onclick="toggleAlgorithm('split')">
+                    <span class="toggle-label">Split Algorithm</span>
+                    <div class="toggle-switch active" id="split-toggle"></div>
+                </div>
+                <div class="algorithm-toggle" onclick="toggleAlgorithm('merge')">
+                    <span class="toggle-label">Merge Algorithm</span>
+                    <div class="toggle-switch active" id="merge-toggle"></div>
+                </div>
+                <div class="algorithm-toggle" onclick="toggleAlgorithm('formation')">
+                    <span class="toggle-label">Formation Algorithm</span>
+                    <div class="toggle-switch active" id="formation-toggle"></div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Evolution Thresholds</h3>
+                <div class="threshold-control">
+                    <label>Split Size Threshold</label>
+                    <input type="number" id="split-size" value="40" min="20" max="100">
+                </div>
+                <div class="threshold-control">
+                    <label>Merge Compatibility %</label>
+                    <input type="number" id="merge-compatibility" value="80" min="60" max="95">
+                </div>
+                <div class="threshold-control">
+                    <label>Formation Critical Mass</label>
+                    <input type="number" id="formation-mass" value="15" min="5" max="30">
+                </div>
+                <div class="threshold-control">
+                    <label>Evolution Speed</label>
+                    <input type="range" id="evolution-speed" min="1" max="10" value="3">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Evolution Statistics</h3>
+                <div class="evolution-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-splits">0</div>
+                        <div class="stat-label">Splits</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-merges">0</div>
+                        <div class="stat-label">Merges</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-formations">0</div>
+                        <div class="stat-label">Formations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="active-communities">0</div>
+                        <div class="stat-label">Communities</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>System Actions</h3>
+                <button class="action-button" onclick="accelerateEvolution()">⚡ Accelerate Evolution</button>
+                <button class="action-button" onclick="pauseEvolution()">⏸️ Pause Evolution</button>
+                <button class="action-button" onclick="resetNetwork()">🔄 Reset Network</button>
+                <button class="action-button danger" onclick="triggerCascade()">🌊 Trigger Cascade</button>
+            </div>
+        </div>
+
+        <!-- Main Evolution View -->
+        <div class="evolution-view">
+            <div class="galaxy-canvas" id="galaxy-canvas"></div>
+            
+            <div class="evolution-controls">
+                <button onclick="stepEvolution()">⏭️ Step</button>
+                <button onclick="togglePause()" id="pause-btn">⏸️</button>
+                <button onclick="accelerateTime()">⏩</button>
+                <div class="evolution-speed" id="speed-display">3x Speed</div>
+            </div>
+
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">
+                    Initializing Evolution Engine...<br>
+                    <span style="font-size: 0.9rem; opacity: 0.8;">Analyzing community patterns and evolution opportunities</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Analytics Panel -->
+        <div class="analytics-panel">
+            <h2>📊 Evolution Analytics</h2>
+
+            <div class="evolution-queue">
+                <h3>Evolution Queue</h3>
+                <div id="evolution-queue-container"></div>
+            </div>
+
+            <div class="network-metrics">
+                <h3 style="color: #4ECDC4; margin-bottom: 15px;">Network Metrics</h3>
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value" id="network-health">85%</div>
+                        <div class="metric-label">Network Health</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="evolution-rate">2.3</div>
+                        <div class="metric-label">Evolution Rate</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="bridge-density">12</div>
+                        <div class="metric-label">Bridge Density</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="specialization">67%</div>
+                        <div class="metric-label">Specialization</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="evolution-log">
+                <h3 style="color: #4ECDC4; margin-bottom: 15px;">Evolution Log</h3>
+                <div id="evolution-log-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class UnionEvolutionEngine {
+            constructor() {
+                this.communities = [];
+                this.evolutionQueue = [];
+                this.evolutionHistory = [];
+                this.algorithms = {
+                    split: true,
+                    merge: true,
+                    formation: true
+                };
+                this.thresholds = {
+                    splitSize: 40,
+                    mergeCompatibility: 80,
+                    formationMass: 15
+                };
+                this.stats = {
+                    totalSplits: 0,
+                    totalMerges: 0,
+                    totalFormations: 0,
+                    activeCommunities: 0
+                };
+                this.evolutionSpeed = 3;
+                this.isRunning = true;
+                this.simulationTime = 0;
+
+                this.init();
+            }
+
+            async init() {
+                this.logEvolution('Evolution Engine initialized', 'system');
+                await this.loadCommunityData();
+                this.analyzeEvolutionOpportunities();
+                this.setupUI();
+                this.startEvolutionLoop();
+                
+                // Hide loading overlay
+                document.getElementById('loading-overlay').style.display = 'none';
+            }
+
+            async loadCommunityData() {
+                // Load community data from Phase 2 health monitor
+                this.communities = this.generateInitialCommunities();
+                this.stats.activeCommunities = this.communities.length;
+                this.updateStats();
+            }
+
+            generateInitialCommunities() {
+                const communityTypes = [
+                    { name: 'Security Network', focus: 'security', color: '#E74C3C', members: 45, health: 85, specialization: 65 },
+                    { name: 'Stability Circle', focus: 'stability', color: '#F39C12', members: 32, health: 72, specialization: 78 },
+                    { name: 'Confidence Builders', focus: 'confidence', color: '#F1C40F', members: 28, health: 68, specialization: 45 },
+                    { name: 'Connection Hub', focus: 'connection', color: '#2ECC71', members: 52, health: 91, specialization: 82 },
+                    { name: 'Communication Guild', focus: 'communication', color: '#3498DB', members: 38, health: 79, specialization: 55 },
+                    { name: 'Wisdom Council', focus: 'wisdom', color: '#9B59B6', members: 25, health: 88, specialization: 90 },
+                    { name: 'Individual Innovators', focus: 'individual', color: '#E67E22', members: 18, health: 65, specialization: 35 },
+                    { name: 'Collaborative Commons', focus: 'collaborative', color: '#1ABC9C', members: 22, health: 83, specialization: 40 },
+                    { name: 'Systems Thinkers', focus: 'systemic', color: '#34495E', members: 15, health: 92, specialization: 95 }
+                ];
+
+                return communityTypes.map((type, index) => ({
+                    id: `community_${index + 1}`,
+                    name: type.name,
+                    focus: type.focus,
+                    color: type.color,
+                    members: type.members,
+                    health: type.health,
+                    specialization: type.specialization,
+                    position: {
+                        x: (Math.random() - 0.5) * 600,
+                        y: (Math.random() - 0.5) * 400
+                    },
+                    age: Math.floor(Math.random() * 365), // Days since formation
+                    bridgeConnections: Math.floor(Math.random() * 5) + 1,
+                    evolutionPressure: 0,
+                    isEvolving: false
+                }));
+            }
+
+            analyzeEvolutionOpportunities() {
+                this.evolutionQueue = [];
+
+                // Analyze split opportunities
+                if (this.algorithms.split) {
+                    this.communities.forEach(community => {
+                        if (community.members >= this.thresholds.splitSize && !community.isEvolving) {
+                            const splitPressure = this.calculateSplitPressure(community);
+                            if (splitPressure > 70) {
+                                this.evolutionQueue.push({
+                                    type: 'split',
+                                    community: community.id,
+                                    pressure: splitPressure,
+                                    reason: community.members > 50 ? 'size-based' : 'specialization-based',
+                                    progress: 0,
+                                    estimatedTime: 30 + Math.random() * 60
+                                });
+                            }
+                        }
+                    });
+                }
+
+                // Analyze merge opportunities
+                if (this.algorithms.merge) {
+                    for (let i = 0; i < this.communities.length; i++) {
+                        for (let j = i + 1; j < this.communities.length; j++) {
+                            const compatibility = this.calculateCompatibility(this.communities[i], this.communities[j]);
+                            if (compatibility >= this.thresholds.mergeCompatibility && 
+                                !this.communities[i].isEvolving && !this.communities[j].isEvolving) {
+                                this.evolutionQueue.push({
+                                    type: 'merge',
+                                    communities: [this.communities[i].id, this.communities[j].id],
+                                    compatibility: compatibility,
+                                    reason: compatibility > 90 ? 'high-overlap' : 'complementary',
+                                    progress: 0,
+                                    estimatedTime: 45 + Math.random() * 30
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // Analyze formation opportunities
+                if (this.algorithms.formation) {
+                    const formationOpportunities = this.detectFormationOpportunities();
+                    formationOpportunities.forEach(opportunity => {
+                        this.evolutionQueue.push({
+                            type: 'formation',
+                            bridgeCommunities: opportunity.communities,
+                            criticalMass: opportunity.mass,
+                            topic: opportunity.topic,
+                            reason: 'cross-pollination',
+                            progress: 0,
+                            estimatedTime: 60 + Math.random() * 90
+                        });
+                    });
+                }
+
+                // Sort queue by pressure/urgency
+                this.evolutionQueue.sort((a, b) => {
+                    const urgencyA = a.pressure || a.compatibility || a.criticalMass || 0;
+                    const urgencyB = b.pressure || b.compatibility || b.criticalMass || 0;
+                    return urgencyB - urgencyA;
+                });
+
+                this.updateEvolutionQueue();
+            }
+
+            calculateSplitPressure(community) {
+                let pressure = 0;
+                
+                // Size pressure
+                if (community.members > this.thresholds.splitSize) {
+                    pressure += Math.min(50, (community.members - this.thresholds.splitSize) * 2);
+                }
+                
+                // Specialization pressure
+                if (community.specialization > 80) {
+                    pressure += (community.specialization - 80) * 2;
+                }
+                
+                // Age factor
+                if (community.age > 180) { // Older communities more likely to split
+                    pressure += Math.min(20, (community.age - 180) / 10);
+                }
+                
+                return Math.min(100, pressure);
+            }
+
+            calculateCompatibility(community1, community2) {
+                // Focus compatibility matrix
+                const compatibilityMatrix = {
+                    'security': { 'stability': 85, 'confidence': 60, 'connection': 45 },
+                    'stability': { 'security': 85, 'confidence': 75, 'connection': 55 },
+                    'confidence': { 'security': 60, 'stability': 75, 'connection': 80 },
+                    'connection': { 'security': 45, 'stability': 55, 'confidence': 80, 'communication': 90 },
+                    'communication': { 'connection': 90, 'wisdom': 85, 'confidence': 75 },
+                    'wisdom': { 'communication': 85, 'systemic': 80 },
+                    'individual': { 'collaborative': 40, 'systemic': 65 },
+                    'collaborative': { 'individual': 40, 'systemic': 90, 'connection': 75 },
+                    'systemic': { 'individual': 65, 'collaborative': 90, 'wisdom': 80 }
+                };
+
+                const baseCompatibility = compatibilityMatrix[community1.focus]?.[community2.focus] || 
+                                        compatibilityMatrix[community2.focus]?.[community1.focus] || 50;
+
+                // Size compatibility (prefer similar sizes for mergers)
+                const sizeDiff = Math.abs(community1.members - community2.members);
+                const sizeCompatibility = Math.max(0, 100 - sizeDiff * 2);
+
+                // Health compatibility
+                const healthCompatibility = Math.min(community1.health, community2.health);
+
+                return Math.round((baseCompatibility * 0.5 + sizeCompatibility * 0.2 + healthCompatibility * 0.3));
+            }
+
+            detectFormationOpportunities() {
+                const opportunities = [];
+                
+                // Detect high bridge activity patterns
+                const highBridgeCommunities = this.communities.filter(c => c.bridgeConnections >= 4);
+                
+                if (highBridgeCommunities.length >= 3) {
+                    const topics = [
+                        'Civic Technology', 'Environmental Justice', 'Community Resilience',
+                        'Digital Democracy', 'Mutual Aid Networks', 'Regenerative Economy'
+                    ];
+                    
+                    opportunities.push({
+                        communities: highBridgeCommunities.slice(0, 3).map(c => c.id),
+                        mass: highBridgeCommunities.reduce((sum, c) => sum + c.bridgeConnections, 0),
+                        topic: topics[Math.floor(Math.random() * topics.length)]
+                    });
+                }
+
+                return opportunities;
+            }
+
+            startEvolutionLoop() {
+                this.evolutionInterval = setInterval(() => {
+                    if (this.isRunning) {
+                        this.simulationTime += this.evolutionSpeed;
+                        this.processEvolutionQueue();
+                        this.updateNetworkMetrics();
+                        
+                        // Re-analyze opportunities periodically
+                        if (this.simulationTime % (this.evolutionSpeed * 10) === 0) {
+                            this.analyzeEvolutionOpportunities();
+                        }
+                        
+                        this.renderEvolutionView();
+                    }
+                }, 1000);
+            }
+
+            processEvolutionQueue() {
+                this.evolutionQueue.forEach((evolution, index) => {
+                    if (!evolution.inProgress) {
+                        evolution.inProgress = true;
+                        evolution.startTime = Date.now();
+                    }
+                    
+                    // Update progress
+                    const timeElapsed = (Date.now() - evolution.startTime) / 1000;
+                    evolution.progress = Math.min(100, (timeElapsed / evolution.estimatedTime) * 100 * this.evolutionSpeed);
+                    
+                    // Execute evolution when complete
+                    if (evolution.progress >= 100) {
+                        this.executeEvolution(evolution);
+                        this.evolutionQueue.splice(index, 1);
+                    }
+                });
+            }
+
+            executeEvolution(evolution) {
+                switch (evolution.type) {
+                    case 'split':
+                        this.executeSplit(evolution);
+                        break;
+                    case 'merge':
+                        this.executeMerge(evolution);
+                        break;
+                    case 'formation':
+                        this.executeFormation(evolution);
+                        break;
+                }
+                
+                this.updateStats();
+                this.updateEvolutionQueue();
+            }
+
+            executeSplit(evolution) {
+                const community = this.communities.find(c => c.id === evolution.community);
+                if (!community) return;
+
+                const splitNames = this.generateSplitNames(community, evolution.reason);
+                const memberSplit = Math.floor(community.members * (0.4 + Math.random() * 0.2)); // 40-60% split
+                
+                // Create two new communities
+                const community1 = {
+                    ...community,
+                    id: `${community.id}_split_1`,
+                    name: splitNames[0],
+                    members: memberSplit,
+                    specialization: Math.max(20, community.specialization - 20),
+                    position: {
+                        x: community.position.x - 50,
+                        y: community.position.y - 30
+                    },
+                    age: 0,
+                    isEvolving: false
+                };
+
+                const community2 = {
+                    ...community,
+                    id: `${community.id}_split_2`,
+                    name: splitNames[1],
+                    members: community.members - memberSplit,
+                    specialization: Math.max(20, community.specialization - 15),
+                    position: {
+                        x: community.position.x + 50,
+                        y: community.position.y + 30
+                    },
+                    age: 0,
+                    isEvolving: false
+                };
+
+                // Remove original, add split communities
+                const communityIndex = this.communities.findIndex(c => c.id === community.id);
+                this.communities.splice(communityIndex, 1, community1, community2);
+
+                this.stats.totalSplits++;
+                this.stats.activeCommunities++;
+                
+                this.logEvolution(`${community.name} split into ${splitNames[0]} and ${splitNames[1]}`, 'split');
+                this.createSplitVisualization(community, community1, community2);
+            }
+
+            executeMerge(evolution) {
+                const community1 = this.communities.find(c => c.id === evolution.communities[0]);
+                const community2 = this.communities.find(c => c.id === evolution.communities[1]);
+                if (!community1 || !community2) return;
+
+                const mergedName = this.generateMergedName(community1, community2, evolution.reason);
+                
+                const mergedCommunity = {
+                    id: `merged_${Date.now()}`,
+                    name: mergedName,
+                    focus: this.determineMergedFocus(community1, community2),
+                    color: this.blendColors(community1.color, community2.color),
+                    members: community1.members + community2.members,
+                    health: Math.round((community1.health + community2.health) / 2) + 5, // Merger bonus
+                    specialization: Math.round((community1.specialization + community2.specialization) / 2),
+                    position: {
+                        x: (community1.position.x + community2.position.x) / 2,
+                        y: (community1.position.y + community2.position.y) / 2
+                    },
+                    age: Math.min(community1.age, community2.age),
+                    bridgeConnections: community1.bridgeConnections + community2.bridgeConnections,
+                    isEvolving: false
+                };
+
+                // Remove original communities
+                this.communities = this.communities.filter(c => 
+                    c.id !== community1.id && c.id !== community2.id
+                );
+                this.communities.push(mergedCommunity);
+
+                this.stats.totalMerges++;
+                this.stats.activeCommunities--;
+                
+                this.logEvolution(`${community1.name} and ${community2.name} merged into ${mergedName}`, 'merge');
+                this.createMergeVisualization(community1, community2, mergedCommunity);
+            }
+
+            executeFormation(evolution) {
+                const bridgeCommunities = evolution.bridgeCommunities.map(id => 
+                    this.communities.find(c => c.id === id)
+                ).filter(c => c);
+
+                if (bridgeCommunities.length < 2) return;
+
+                const newCommunity = {
+                    id: `formation_${Date.now()}`,
+                    name: `${evolution.topic} Alliance`,
+                    focus: 'collaborative',
+                    color: '#16A085',
+                    members: Math.floor(evolution.criticalMass * (0.8 + Math.random() * 0.4)),
+                    health: 75 + Math.floor(Math.random() * 20),
+                    specialization: 30 + Math.floor(Math.random() * 30),
+                    position: {
+                        x: bridgeCommunities.reduce((sum, c) => sum + c.position.x, 0) / bridgeCommunities.length,
+                        y: bridgeCommunities.reduce((sum, c) => sum + c.position.y, 0) / bridgeCommunities.length
+                    },
+                    age: 0,
+                    bridgeConnections: bridgeCommunities.length,
+                    isEvolving: false
+                };
+
+                this.communities.push(newCommunity);
+
+                this.stats.totalFormations++;
+                this.stats.activeCommunities++;
+                
+                this.logEvolution(`New community formed: ${newCommunity.name}`, 'formation');
+                this.createFormationVisualization(bridgeCommunities, newCommunity);
+            }
+
+            generateSplitNames(community, reason) {
+                const baseName = community.name.replace(/ (Network|Circle|Hub|Guild|Council|Commons|Innovators|Thinkers)$/, '');
+                
+                if (reason === 'size-based') {
+                    return [`${baseName} Core`, `${baseName} Extended`];
+                } else {
+                    const specializations = {
+                        'Security': ['Urban Security', 'Rural Security'],
+                        'Stability': ['Economic Stability', 'Social Stability'],
+                        'Connection': ['Local Connections', 'Digital Connections'],
+                        'Communication': ['Media Communications', 'Community Communications'],
+                        'Wisdom': ['Traditional Wisdom', 'Applied Wisdom'],
+                        'Collaborative': ['Project Collaboration', 'Resource Collaboration']
+                    };
+                    
+                    return specializations[baseName] || [`${baseName} Alpha`, `${baseName} Beta`];
+                }
+            }
+
+            generateMergedName(community1, community2, reason) {
+                if (reason === 'high-overlap') {
+                    const commonWords = this.findCommonWords(community1.name, community2.name);
+                    if (commonWords.length > 0) {
+                        return `${commonWords[0]} Alliance`;
+                    }
+                }
+                
+                // Complementary merge
+                const name1Base = community1.name.split(' ')[0];
+                const name2Base = community2.name.split(' ')[0];
+                return `${name1Base}-${name2Base} Coalition`;
+            }
+
+            findCommonWords(name1, name2) {
+                const words1 = name1.toLowerCase().split(' ');
+                const words2 = name2.toLowerCase().split(' ');
+                return words1.filter(word => words2.includes(word) && word.length > 3);
+            }
+
+            determineMergedFocus(community1, community2) {
+                // Blend focuses or choose dominant one
+                if (community1.members > community2.members) {
+                    return community1.focus;
+                } else {
+                    return community2.focus;
+                }
+            }
+
+            blendColors(color1, color2) {
+                // Simple color blending
+                const hex1 = color1.replace('#', '');
+                const hex2 = color2.replace('#', '');
+                
+                const r1 = parseInt(hex1.substr(0, 2), 16);
+                const g1 = parseInt(hex1.substr(2, 2), 16);
+                const b1 = parseInt(hex1.substr(4, 2), 16);
+                
+                const r2 = parseInt(hex2.substr(0, 2), 16);
+                const g2 = parseInt(hex2.substr(2, 2), 16);
+                const b2 = parseInt(hex2.substr(4, 2), 16);
+                
+                const r = Math.round((r1 + r2) / 2);
+                const g = Math.round((g1 + g2) / 2);
+                const b = Math.round((b1 + b2) / 2);
+                
+                return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+            }
+
+            createSplitVisualization(original, split1, split2) {
+                // Create visual effects for split
+                this.createEvolutionParticles(original.position, 'split');
+                setTimeout(() => {
+                    this.renderEvolutionView();
+                }, 500);
+            }
+
+            createMergeVisualization(community1, community2, merged) {
+                // Create visual effects for merge
+                this.createEvolutionParticles(community1.position, 'merge');
+                this.createEvolutionParticles(community2.position, 'merge');
+                setTimeout(() => {
+                    this.renderEvolutionView();
+                }, 500);
+            }
+
+            createFormationVisualization(bridgeCommunities, newCommunity) {
+                // Create visual effects for formation
+                bridgeCommunities.forEach(community => {
+                    this.createEvolutionParticles(community.position, 'formation');
+                });
+                setTimeout(() => {
+                    this.renderEvolutionView();
+                }, 500);
+            }
+
+            createEvolutionParticles(position, type) {
+                const canvas = document.getElementById('galaxy-canvas');
+                const canvasRect = canvas.getBoundingClientRect();
+                const centerX = canvasRect.width / 2;
+                const centerY = canvasRect.height / 2;
+
+                for (let i = 0; i < 5; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = `evolution-particle ${type}-particle`;
+                    
+                    const x = centerX + position.x + (Math.random() - 0.5) * 60;
+                    const y = centerY + position.y + (Math.random() - 0.5) * 60;
+                    
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    
+                    canvas.appendChild(particle);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, 4000);
+                }
+            }
+
+            setupUI() {
+                this.updateStats();
+                this.updateEvolutionQueue();
+                this.renderEvolutionView();
+                this.updateNetworkMetrics();
+            }
+
+            renderEvolutionView() {
+                const canvas = document.getElementById('galaxy-canvas');
+                const existingNodes = canvas.querySelectorAll('.community-node, .evolution-connection');
+                existingNodes.forEach(node => node.remove());
+
+                const canvasRect = canvas.getBoundingClientRect();
+                const centerX = canvasRect.width / 2;
+                const centerY = canvasRect.height / 2;
+
+                // Render communities
+                this.communities.forEach(community => {
+                    this.renderCommunity(canvas, community, centerX, centerY);
+                });
+
+                // Render evolution connections
+                this.evolutionQueue.filter(e => e.inProgress).forEach(evolution => {
+                    if (evolution.type === 'merge') {
+                        this.renderMergeConnection(canvas, evolution, centerX, centerY);
+                    }
+                });
+            }
+
+            renderCommunity(canvas, community, centerX, centerY) {
+                const node = document.createElement('div');
+                node.className = 'community-node';
+                
+                // Add evolution state classes
+                if (community.isEvolving) {
+                    const evolvingType = this.evolutionQueue.find(e => 
+                        e.community === community.id || 
+                        (e.communities && e.communities.includes(community.id))
+                    );
+                    if (evolvingType) {
+                        node.classList.add(evolvingType.type === 'split' ? 'splitting' : 
+                                          evolvingType.type === 'merge' ? 'merging' : 'forming');
+                    }
+                }
+
+                // Size based on member count
+                const size = Math.max(25, Math.min(80, 15 + community.members));
+                node.style.width = `${size}px`;
+                node.style.height = `${size}px`;
+                
+                // Position
+                const x = centerX + community.position.x;
+                const y = centerY + community.position.y;
+                node.style.left = `${x - size/2}px`;
+                node.style.top = `${y - size/2}px`;
+                
+                // Color and styling
+                node.style.background = `linear-gradient(135deg, ${community.color}, ${this.lightenColor(community.color, 20)})`;
+                node.style.borderColor = community.color;
+                
+                // Content
+                node.innerHTML = `
+                    <div style="font-size: ${Math.max(7, size/7)}px; line-height: 1.1;">
+                        ${community.name.split(' ')[0]}<br>
+                        <span style="font-size: ${Math.max(5, size/9)}px; opacity: 0.9;">${community.members}</span>
+                    </div>
+                `;
+                
+                // Click handler
+                node.onclick = () => this.selectCommunity(community);
+                
+                canvas.appendChild(node);
+            }
+
+            renderMergeConnection(canvas, evolution, centerX, centerY) {
+                const community1 = this.communities.find(c => c.id === evolution.communities[0]);
+                const community2 = this.communities.find(c => c.id === evolution.communities[1]);
+                
+                if (!community1 || !community2) return;
+
+                const connection = document.createElement('div');
+                connection.className = 'evolution-connection merge-connection';
+                
+                const x1 = centerX + community1.position.x;
+                const y1 = centerY + community1.position.y;
+                const x2 = centerX + community2.position.x;
+                const y2 = centerY + community2.position.y;
+                
+                const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                
+                connection.style.left = `${x1}px`;
+                connection.style.top = `${y1}px`;
+                connection.style.width = `${length}px`;
+                connection.style.transform = `rotate(${angle}deg)`;
+                connection.style.opacity = evolution.progress / 100;
+                
+                canvas.appendChild(connection);
+            }
+
+            updateStats() {
+                document.getElementById('total-splits').textContent = this.stats.totalSplits;
+                document.getElementById('total-merges').textContent = this.stats.totalMerges;
+                document.getElementById('total-formations').textContent = this.stats.totalFormations;
+                document.getElementById('active-communities').textContent = this.communities.length;
+            }
+
+            updateEvolutionQueue() {
+                const container = document.getElementById('evolution-queue-container');
+                container.innerHTML = '';
+
+                if (this.evolutionQueue.length === 0) {
+                    const noEvolutions = document.createElement('div');
+                    noEvolutions.style.color = '#B8B8B8';
+                    noEvolutions.style.fontSize = '0.85rem';
+                    noEvolutions.style.textAlign = 'center';
+                    noEvolutions.style.padding = '20px';
+                    noEvolutions.textContent = 'No evolution opportunities detected.';
+                    container.appendChild(noEvolutions);
+                    return;
+                }
+
+                this.evolutionQueue.slice(0, 5).forEach(evolution => {
+                    const item = document.createElement('div');
+                    item.className = `evolution-item ${evolution.type}`;
+                    
+                    const headerText = this.getEvolutionHeaderText(evolution);
+                    const detailText = this.getEvolutionDetailText(evolution);
+                    
+                    item.innerHTML = `
+                        <div class="evolution-header">${headerText}</div>
+                        <div class="evolution-details">${detailText}</div>
+                        <div class="evolution-progress">
+                            <div class="progress-bar" style="width: ${evolution.progress || 0}%"></div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(item);
+                });
+            }
+
+            getEvolutionHeaderText(evolution) {
+                switch (evolution.type) {
+                    case 'split':
+                        const community = this.communities.find(c => c.id === evolution.community);
+                        return `Split: ${community?.name || 'Unknown'}`;
+                    case 'merge':
+                        const c1 = this.communities.find(c => c.id === evolution.communities[0]);
+                        const c2 = this.communities.find(c => c.id === evolution.communities[1]);
+                        return `Merge: ${c1?.name || 'Unknown'} + ${c2?.name || 'Unknown'}`;
+                    case 'formation':
+                        return `Form: ${evolution.topic}`;
+                    default:
+                        return 'Unknown Evolution';
+                }
+            }
+
+            getEvolutionDetailText(evolution) {
+                switch (evolution.type) {
+                    case 'split':
+                        return `Pressure: ${Math.round(evolution.pressure)}% • Reason: ${evolution.reason}`;
+                    case 'merge':
+                        return `Compatibility: ${Math.round(evolution.compatibility)}% • Type: ${evolution.reason}`;
+                    case 'formation':
+                        return `Critical Mass: ${evolution.criticalMass} • Cross-pollination opportunity`;
+                    default:
+                        return 'Processing...';
+                }
+            }
+
+            updateNetworkMetrics() {
+                // Calculate network health
+                const avgHealth = this.communities.length > 0 ? 
+                    Math.round(this.communities.reduce((sum, c) => sum + c.health, 0) / this.communities.length) : 0;
+                document.getElementById('network-health').textContent = `${avgHealth}%`;
+
+                // Evolution rate (evolutions per hour)
+                const evolutionRate = ((this.stats.totalSplits + this.stats.totalMerges + this.stats.totalFormations) / 
+                                     Math.max(1, this.simulationTime / 3600)).toFixed(1);
+                document.getElementById('evolution-rate').textContent = evolutionRate;
+
+                // Bridge density
+                const bridgeDensity = this.communities.reduce((sum, c) => sum + c.bridgeConnections, 0);
+                document.getElementById('bridge-density').textContent = bridgeDensity;
+
+                // Specialization index
+                const avgSpecialization = this.communities.length > 0 ?
+                    Math.round(this.communities.reduce((sum, c) => sum + c.specialization, 0) / this.communities.length) : 0;
+                document.getElementById('specialization').textContent = `${avgSpecialization}%`;
+            }
+
+            logEvolution(message, type) {
+                const container = document.getElementById('evolution-log-container');
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${type}`;
+                
+                const timestamp = new Date().toLocaleTimeString();
+                entry.innerHTML = `
+                    <div>${message}</div>
+                    <div class="log-timestamp">${timestamp}</div>
+                `;
+                
+                container.insertBefore(entry, container.firstChild);
+                
+                // Keep only last 20 entries
+                while (container.children.length > 20) {
+                    container.removeChild(container.lastChild);
+                }
+            }
+
+            selectCommunity(community) {
+                console.log('Selected community:', community.name);
+                // Future: Show detailed community information
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace("#", ""), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+            }
+        }
+
+        // Global control functions
+        function toggleAlgorithm(type) {
+            const toggle = document.getElementById(`${type}-toggle`);
+            const isActive = toggle.classList.contains('active');
+            
+            if (isActive) {
+                toggle.classList.remove('active');
+                evolutionEngine.algorithms[type] = false;
+            } else {
+                toggle.classList.add('active');
+                evolutionEngine.algorithms[type] = true;
+            }
+            
+            evolutionEngine.analyzeEvolutionOpportunities();
+        }
+
+        function accelerateEvolution() {
+            evolutionEngine.evolutionSpeed = Math.min(10, evolutionEngine.evolutionSpeed + 2);
+            document.getElementById('speed-display').textContent = `${evolutionEngine.evolutionSpeed}x Speed`;
+            document.getElementById('evolution-speed').value = evolutionEngine.evolutionSpeed;
+        }
+
+        function pauseEvolution() {
+            evolutionEngine.isRunning = !evolutionEngine.isRunning;
+            document.getElementById('pause-btn').textContent = evolutionEngine.isRunning ? '⏸️' : '▶️';
+        }
+
+        function resetNetwork() {
+            location.reload();
+        }
+
+        function triggerCascade() {
+            // Force multiple evolutions simultaneously
+            evolutionEngine.evolutionQueue.forEach(evolution => {
+                evolution.progress = 100;
+            });
+            evolutionEngine.logEvolution('Evolution cascade triggered', 'system');
+        }
+
+        function stepEvolution() {
+            evolutionEngine.processEvolutionQueue();
+            evolutionEngine.renderEvolutionView();
+        }
+
+        function togglePause() {
+            pauseEvolution();
+        }
+
+        function accelerateTime() {
+            accelerateEvolution();
+        }
+
+        // Listen for threshold changes
+        document.getElementById('split-size').addEventListener('change', (e) => {
+            evolutionEngine.thresholds.splitSize = parseInt(e.target.value);
+            evolutionEngine.analyzeEvolutionOpportunities();
+        });
+
+        document.getElementById('merge-compatibility').addEventListener('change', (e) => {
+            evolutionEngine.thresholds.mergeCompatibility = parseInt(e.target.value);
+            evolutionEngine.analyzeEvolutionOpportunities();
+        });
+
+        document.getElementById('formation-mass').addEventListener('change', (e) => {
+            evolutionEngine.thresholds.formationMass = parseInt(e.target.value);
+            evolutionEngine.analyzeEvolutionOpportunities();
+        });
+
+        document.getElementById('evolution-speed').addEventListener('change', (e) => {
+            evolutionEngine.evolutionSpeed = parseInt(e.target.value);
+            document.getElementById('speed-display').textContent = `${evolutionEngine.evolutionSpeed}x Speed`;
+        });
+
+        // Initialize the evolution engine
+        let evolutionEngine;
+        window.addEventListener('DOMContentLoaded', () => {
+            evolutionEngine = new UnionEvolutionEngine();
+        });
+    </script>
+</body>
+</html>

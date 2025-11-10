@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 Design System Component Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-v2.8-components.css">
+    <style>
+        /* Demo-specific styles */
+        .demo-section {
+            margin: 3rem 0;
+            padding: 2rem;
+            border: 1px solid var(--color-bg-tertiary);
+            border-radius: var(--card-border-radius-large);
+            background: var(--color-bg-primary);
+        }
+
+        .demo-header {
+            font-family: var(--font-serif);
+            font-size: var(--text-2xl);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-civic-blue);
+        }
+
+        .demo-description {
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            color: var(--color-text-secondary);
+            margin-bottom: 2rem;
+            line-height: var(--leading-relaxed);
+        }
+
+        .demo-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .demo-grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .demo-grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-nav">Skip to main content</a>
+
+    <header class="container" style="padding: 2rem 1rem; text-align: center;">
+        <h1 class="display-1" style="color: var(--color-civic-blue);">Union v2.8 Design System</h1>
+        <p class="body-large" style="max-width: 600px; margin: 0 auto;">
+            Focused civic engagement components building on Union 2.7's sophisticated Scandinavian minimalism
+        </p>
+    </header>
+
+    <main id="main-content" class="container">
+
+        <!-- Representative Cards Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Representative Profile Cards</h2>
+            <p class="demo-description">
+                Responsive cards that adapt from mobile-first vertical layout to desktop horizontal layout,
+                featuring tier indicators, quick actions, and progressive disclosure of information.
+            </p>
+
+            <div class="demo-grid demo-grid-2">
+                <!-- Federal Representative Card -->
+                <article class="representative-card representative-card-mobile card-entrance"
+                         role="region"
+                         aria-labelledby="rep-name-1"
+                         aria-describedby="rep-office-1">
+
+                    <div class="tier-indicator tier-federal">Federal</div>
+
+                    <div class="card-header-mobile">
+                        <img src="https://via.placeholder.com/80x80/2B4C7E/FFFFFF?text=JS"
+                             alt="Photo of John Smith"
+                             class="representative-photo-mobile">
+
+                        <div class="representative-info-mobile">
+                            <h3 id="rep-name-1" class="representative-name">John Smith</h3>
+                            <p id="rep-office-1" class="office-title">U.S. Senator</p>
+                            <span class="party-affiliation">Independent</span>
+
+                            <div class="data-quality-indicator">
+                                <div class="quality-icon quality-high"></div>
+                                <span>High Confidence Data</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="btn-contact">Contact Senator</button>
+                        <button class="btn-secondary">View Record</button>
+                    </div>
+
+                    <div class="contact-methods">
+                        <a href="tel:202-555-0123" class="contact-method">
+                            <span class="contact-method-label">Phone</span>
+                            <span class="contact-method-value">(202) 555-0123</span>
+                        </a>
+                        <a href="mailto:john.smith@senate.gov" class="contact-method">
+                            <span class="contact-method-label">Email</span>
+                            <span class="contact-method-value">Official Contact</span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- State Representative Card -->
+                <article class="representative-card representative-card-mobile card-entrance"
+                         role="region"
+                         aria-labelledby="rep-name-2"
+                         aria-describedby="rep-office-2">
+
+                    <div class="tier-indicator tier-state">State</div>
+
+                    <div class="card-header-mobile">
+                        <img src="https://via.placeholder.com/80x80/4A6741/FFFFFF?text=MJ"
+                             alt="Photo of Maria Johnson"
+                             class="representative-photo-mobile">
+
+                        <div class="representative-info-mobile">
+                            <h3 id="rep-name-2" class="representative-name">Maria Johnson</h3>
+                            <p id="rep-office-2" class="office-title">State Representative</p>
+                            <span class="party-affiliation">Democratic</span>
+
+                            <div class="data-quality-indicator">
+                                <div class="quality-icon quality-medium"></div>
+                                <span>Medium Confidence Data</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="btn-contact">Contact Rep</button>
+                        <button class="btn-secondary">View Bills</button>
+                    </div>
+                </article>
+
+                <!-- Local Representative Card -->
+                <article class="representative-card representative-card-mobile card-entrance"
+                         role="region"
+                         aria-labelledby="rep-name-3"
+                         aria-describedby="rep-office-3">
+
+                    <div class="tier-indicator tier-local">Local</div>
+
+                    <div class="card-header-mobile">
+                        <img src="https://via.placeholder.com/80x80/7B5E3F/FFFFFF?text=RW"
+                             alt="Photo of Robert Wilson"
+                             class="representative-photo-mobile">
+
+                        <div class="representative-info-mobile">
+                            <h3 id="rep-name-3" class="representative-name">Robert Wilson</h3>
+                            <p id="rep-office-3" class="office-title">City Council Member</p>
+                            <span class="party-affiliation">Republican</span>
+
+                            <div class="data-quality-indicator">
+                                <div class="quality-icon quality-low"></div>
+                                <span>Limited Data Available</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="btn-contact">Contact Council</button>
+                        <button class="btn-secondary">Meeting Schedule</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Progressive Disclosure Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Progressive Disclosure Elements</h2>
+            <p class="demo-description">
+                Expandable sections that reveal additional information with confidence indicators and educational tooltips.
+            </p>
+
+            <div class="disclosure-section">
+                <button class="disclosure-trigger"
+                        aria-expanded="false"
+                        aria-controls="voting-record-demo"
+                        onclick="toggleDisclosure(this, 'voting-record-demo')">
+                    <div>
+                        <div class="disclosure-title">Voting Record</div>
+                        <div class="disclosure-preview">Latest votes on key legislation</div>
+                    </div>
+                    <svg class="disclosure-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+                    </svg>
+                </button>
+
+                <div id="voting-record-demo" class="disclosure-content" aria-hidden="true">
+                    <div class="disclosure-confidence">
+                        <div class="confidence-dots">
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot partial"></div>
+                            <div class="confidence-dot"></div>
+                            <div class="confidence-dot"></div>
+                        </div>
+                        <span class="confidence-text">Data Confidence: 3/5</span>
+                    </div>
+
+                    <div class="voting-grid">
+                        <div class="vote-item">
+                            <span class="vote-bill">H.R. 1234 - Infrastructure Investment Act</span>
+                            <span class="vote-position vote-yes">Yes</span>
+                        </div>
+                        <div class="vote-item">
+                            <span class="vote-bill">S. 567 - Climate Action Framework</span>
+                            <span class="vote-position vote-no">No</span>
+                        </div>
+                        <div class="vote-item">
+                            <span class="vote-bill">H.R. 890 - Education Funding Bill</span>
+                            <span class="vote-position vote-abstain">Abstain</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="disclosure-section">
+                <button class="disclosure-trigger"
+                        aria-expanded="false"
+                        aria-controls="campaign-finance-demo"
+                        onclick="toggleDisclosure(this, 'campaign-finance-demo')">
+                    <div>
+                        <div class="disclosure-title">Campaign Finance</div>
+                        <div class="disclosure-preview">Funding sources and expenditures</div>
+                    </div>
+                    <svg class="disclosure-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+                    </svg>
+                </button>
+
+                <div id="campaign-finance-demo" class="disclosure-content" aria-hidden="true">
+                    <div class="disclosure-confidence">
+                        <div class="confidence-dots">
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot"></div>
+                        </div>
+                        <span class="confidence-text">Data Confidence: 4/5</span>
+                    </div>
+
+                    <p class="body-normal">Campaign finance information will be displayed here with sophisticated visualizations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Campaign Finance Visualization Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Campaign Finance Visualizations</h2>
+            <p class="demo-description">
+                Non-partisan data visualizations using sophisticated color palettes that avoid political red/blue associations.
+            </p>
+
+            <div class="demo-grid demo-grid-2">
+                <div class="contribution-chart">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Top Industry Contributions</h3>
+                        <span class="chart-period">2023-2024 Cycle</span>
+                    </div>
+
+                    <div class="contribution-bar">
+                        <span class="industry-label">Technology</span>
+                        <div class="contribution-visual">
+                            <div class="contribution-fill" style="width: 85%;"></div>
+                        </div>
+                        <span class="contribution-amount">$125,000</span>
+                    </div>
+
+                    <div class="contribution-bar">
+                        <span class="industry-label">Healthcare</span>
+                        <div class="contribution-visual">
+                            <div class="contribution-fill" style="width: 65%;"></div>
+                        </div>
+                        <span class="contribution-amount">$95,000</span>
+                    </div>
+
+                    <div class="contribution-bar">
+                        <span class="industry-label">Finance</span>
+                        <div class="contribution-visual">
+                            <div class="contribution-fill" style="width: 45%;"></div>
+                        </div>
+                        <span class="contribution-amount">$67,000</span>
+                    </div>
+
+                    <div class="contribution-bar">
+                        <span class="industry-label">Energy</span>
+                        <div class="contribution-visual">
+                            <div class="contribution-fill" style="width: 25%;"></div>
+                        </div>
+                        <span class="contribution-amount">$38,000</span>
+                    </div>
+                </div>
+
+                <div class="spending-breakdown">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Campaign Spending</h3>
+                        <span class="chart-period">2023-2024 Cycle</span>
+                    </div>
+
+                    <div class="donut-chart-container">
+                        <svg class="donut-chart" width="200" height="200" viewBox="0 0 200 200">
+                            <circle class="donut-segment"
+                                    cx="100" cy="100" r="80"
+                                    stroke="#2B4C7E"
+                                    stroke-dasharray="125.6 251.2"
+                                    stroke-dashoffset="0">
+                            </circle>
+                            <circle class="donut-segment"
+                                    cx="100" cy="100" r="80"
+                                    stroke="#5D7C5A"
+                                    stroke-dasharray="75.4 251.2"
+                                    stroke-dashoffset="-125.6">
+                            </circle>
+                            <circle class="donut-segment"
+                                    cx="100" cy="100" r="80"
+                                    stroke="#8B7B6B"
+                                    stroke-dasharray="50.2 251.2"
+                                    stroke-dashoffset="-201">
+                            </circle>
+                        </svg>
+
+                        <div class="donut-center">
+                            <span class="total-amount">$425K</span>
+                            <span class="total-label">Total Spent</span>
+                        </div>
+                    </div>
+
+                    <div class="spending-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #2B4C7E;"></div>
+                            <span class="legend-text">Advertising</span>
+                            <span class="legend-amount">$212K</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #5D7C5A;"></div>
+                            <span class="legend-text">Staff</span>
+                            <span class="legend-amount">$127K</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #8B7B6B;"></div>
+                            <span class="legend-text">Events</span>
+                            <span class="legend-amount">$86K</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Action Button Systems</h2>
+            <p class="demo-description">
+                Accessible button hierarchy with clear visual feedback and appropriate sizing for touch targets.
+            </p>
+
+            <div class="demo-grid demo-grid-3">
+                <div>
+                    <h4 class="heading-4">Primary Actions</h4>
+                    <div class="flex flex-col gap-3">
+                        <button class="btn-primary">Contact Representative</button>
+                        <button class="btn-primary" disabled>Unavailable Action</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="heading-4">Secondary Actions</h4>
+                    <div class="flex flex-col gap-3">
+                        <button class="btn-secondary">View Voting Record</button>
+                        <button class="btn-secondary">Download Report</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="heading-4">Contact Actions</h4>
+                    <div class="flex flex-col gap-3">
+                        <button class="btn-contact">Email Office</button>
+                        <button class="btn-contact">Schedule Meeting</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h4 class="heading-4">Quick Action Groups</h4>
+                <div class="action-group">
+                    <button class="btn-quick btn-primary">Call</button>
+                    <button class="btn-quick btn-secondary">Email</button>
+                    <button class="btn-quick btn-secondary">Share</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Quality Indicators Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Data Quality Indicators</h2>
+            <p class="demo-description">
+                Visual indicators that help users understand the confidence level and completeness of displayed information.
+            </p>
+
+            <div class="demo-grid demo-grid-2">
+                <div>
+                    <h4 class="heading-4">Confidence Levels</h4>
+                    <div class="flex flex-col gap-3">
+                        <div class="data-quality-indicator">
+                            <div class="quality-icon quality-high"></div>
+                            <span>High Confidence Data</span>
+                        </div>
+
+                        <div class="data-quality-indicator">
+                            <div class="quality-icon quality-medium"></div>
+                            <span>Medium Confidence Data</span>
+                        </div>
+
+                        <div class="data-quality-indicator">
+                            <div class="quality-icon quality-low"></div>
+                            <span>Low Confidence Data</span>
+                        </div>
+
+                        <div class="data-quality-indicator">
+                            <div class="quality-icon quality-unknown"></div>
+                            <span>No Data Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="heading-4">Data Completeness</h4>
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <div class="completeness-indicator">
+                                <div class="completeness-fill" style="width: 85%;"></div>
+                            </div>
+                            <div class="completeness-text">85% Complete</div>
+                        </div>
+
+                        <div>
+                            <div class="completeness-indicator">
+                                <div class="completeness-fill" style="width: 60%;"></div>
+                            </div>
+                            <div class="completeness-text">60% Complete</div>
+                        </div>
+
+                        <div>
+                            <div class="completeness-indicator">
+                                <div class="completeness-fill" style="width: 30%;"></div>
+                            </div>
+                            <div class="completeness-text">30% Complete</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tooltip Demo -->
+        <section class="demo-section">
+            <h2 class="demo-header">Educational Tooltips</h2>
+            <p class="demo-description">
+                Contextual help system that provides additional information without overwhelming the interface.
+            </p>
+
+            <p class="body-normal">
+                Representatives receive
+                <span class="tooltip-container">
+                    <span class="tooltip-trigger">campaign contributions</span>
+                    <div class="tooltip" role="tooltip">
+                        Money given to candidates or political committees to support their campaigns.
+                        All contributions over $200 must be reported to the Federal Election Commission.
+                    </div>
+                </span>
+                from various sources to fund their
+                <span class="tooltip-container">
+                    <span class="tooltip-trigger">electoral campaigns</span>
+                    <div class="tooltip" role="tooltip">
+                        Organized efforts to influence the decision-making of voters in elections,
+                        including advertising, events, and outreach activities.
+                    </div>
+                </span>.
+            </p>
+        </section>
+
+        <!-- Typography Showcase -->
+        <section class="demo-section">
+            <h2 class="demo-header">Typography System</h2>
+            <p class="demo-description">
+                Building on Union 2.7's Lora + IBM Plex Sans foundation with specialized civic content typography.
+            </p>
+
+            <div class="demo-grid demo-grid-2">
+                <div>
+                    <h3 class="heading-3">Civic Content Typography</h3>
+                    <div class="representative-name">Representative Name</div>
+                    <div class="office-title">U.S. SENATOR</div>
+                    <div class="party-affiliation">Independent</div>
+                    <div class="voting-record">HR 1234: YES</div>
+                </div>
+
+                <div>
+                    <h3 class="heading-3">Financial Data Typography</h3>
+                    <div class="financial-amount">$125,000</div>
+                    <div class="financial-source">Technology Industry</div>
+                    <div class="timestamp">Last updated: 2024-09-26 14:30</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="container" style="padding: 3rem 1rem; text-align: center; border-top: 1px solid var(--color-bg-tertiary); margin-top: 4rem;">
+        <p class="caption">
+            Union v2.8 Design System - Focused Civic Engagement<br>
+            Building on Union 2.7's Scandinavian minimalism with sophisticated political neutrality
+        </p>
+    </footer>
+
+    <!-- Demo JavaScript -->
+    <script>
+        // Progressive disclosure functionality
+        function toggleDisclosure(trigger, contentId) {
+            const section = trigger.closest('.disclosure-section');
+            const content = document.getElementById(contentId);
+            const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+            // Toggle states
+            trigger.setAttribute('aria-expanded', !isExpanded);
+            content.setAttribute('aria-hidden', isExpanded);
+
+            // Toggle visual state
+            if (isExpanded) {
+                section.classList.remove('expanded');
+            } else {
+                section.classList.add('expanded');
+                content.classList.add('disclosure-enter');
+
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    content.classList.remove('disclosure-enter');
+                }, 300);
+            }
+        }
+
+        // Add entrance animations on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.representative-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                }, index * 100);
+            });
+        });
+
+        // Demonstrate loading states
+        function simulateDataLoad() {
+            const loadingElements = document.querySelectorAll('.contribution-fill');
+            loadingElements.forEach(element => {
+                element.style.width = '0';
+                setTimeout(() => {
+                    element.style.width = element.dataset.width || '50%';
+                }, 500);
+            });
+        }
+
+        // Initialize demo
+        simulateDataLoad();
+    </script>
+</body>
+</html>

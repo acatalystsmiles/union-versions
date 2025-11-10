@@ -1,0 +1,96 @@
+
+
+- The web currently creates echo chambers that can act as breeding grounds for hateful and misinformed thinking and rhetoric.
+- Union reveals other groups and individuals that share a percentage of consensus with your own ideas.
+- By exploring disagreement space and finding consensus, individuals/groups can see where more agreement is possible.
+- The incentive to do this is an increase in voice—the more people you are in agreement with, the more weight your voice carries in making choices int he world.
+- Union delivers a sense of agency while revealing that we are more alike than we are currently led to believe.
+- Union’s infrastructure is designed to reverse engineer tribalism by revealing hidden commonalities before exposing differences. The current web amplifies what divides us because engagement algorithms reward strong reactions.
+- Union’s brilliance is in its sequence—discover agreement first, then explore disagreement from a foundation of established common ground. When a Zionist and Muslim realize they share 85% agreement on human dignity, justice, family values, even approaches to spirituality - suddenly their 15% disagreement becomes a conversation between allies rather than enemies
+- The weight voice mechanism creates positive incentives for bridge building rather than just punishing division, motivating people to find common ground rather than retreating into smaller and smaller echo chambers.
+- Union creates strength through integrating across all kinds of divides, not just religious or political, but economic, generational, urban/rural.
+- Revealing our shared humanity first through a compelling experience of self-discovery might be the key to navigating our differences constructively.
+- How might AI help to connect humans in a profoundly healing way? How might humans create new healing systems at scale?
+- The web’s capacity for rapid social coordination remains largely untapped for positive change.
+- Union creates context for conversations such as _What one side wishes its detractors understood better._
+- Union embeds game mechanics to facilitate human interactions. Refining your skills in these games leads to greater agreement, which levels up the impact and efficacy of your personal values. Users search a vast cosmos of agreements, where ever-evolving spatial data reveals new patterns and new opportunities to engage. Bridge building constantly changes the map, as well as how users relate to it. Instead of doomscrolling online, users will be agreement hunting.
+- The space of difference is reframed as the treasure of Union. It represents the opportunity to explore and expand yourself and your reach.
+- A side like Ground News attempts to reveal bias, Union creates the infrastructure to transcend it.
+- Union allows emerging groups to agree upon their unique conditions and flavor for discourse, with specific tools becoming available to groups based upon their intention and strategy for relating with others.
+- When groups are getting closer to complete agreement, Union prompts investigation into their differences. Union inceptives merging to increase voice but also provides mechanisms for groups with productive tension to recognize one another and move together, allowing nuance in values while allowing for greater alliance. Groups and individuals may disagree about issues of diet and sustainability but might still represent a critical mass of people in areas of insurance provider regulation.
+    - Group’s values may include general things like ‘pluralism’ that shape how that group functions.
+    - Groups in Union court one another by inviting adjacent groups into a conversation space around values with the potential to congeal.
+- Union encourages users to connect over anything and everything that they are excited to build community around. Each user has bespoke access to Union’s communities. Groups themselves become an incubating space for connecting with others over shared values who might have drastically different values than you in other domains. Hobbies, collective action and the like become the connective tissue of Union.
+- While Union rewards bridge building, it differs markedly from a social credit system in that the system rewards and compels diversity _through integration_.
+- Union facilitates the birth of custom cross-communities from clusters of agreement. One may find themselves in a group that has full agreement around environmental stewardship + fiscal responsibility + community resilience, suddenly that users can be in conversation they would have never connected with through traditional political categories.
+- Union transfers disagreement from a threat into an opportunity. Instead of avoiding people who think differently, you are actively seeking them out because they represent potential growth. Union shows user agreements expanding in real time as the productively engage across differences. This visual feedback creates a compelling experience.
+- Union’s visual aspect is an organic map that visualizes groups merging, dividing, and branching in real time, creating a legible landscape of human consensus.
+- Union is unafraid of the bigot and their groups. By existing in an open, surveilled state, participatory bad actors not only risk exposure to the law, but also to the influence of the agreement and connection algorithms pulling users into other groups that help redefine and irradicate hateful positions.
+- Union users each have a dashboard that shows ‘_The World You are Building”_
+- User’s determine what they want to connect over. Choosing to connect over music transforms Union into a scene builder and music discovery platform. Connecting over rare books creates new economic pathways for users to sell and collect. User’s using Union for construction can source sustainable materials while connecting with the clientele that is able to afford them.
+- As users continue to engage with Union, they may leave groups with mutually exclusive values as their desire to participate in larger groups grows. Agreement becomes a currency that buys participation.
+- High agreement communities will have specific work:
+    - Direct voting on community decisions and resource allocation
+    - Event planning: organizing meetups, protests, community projects.
+    - Information sharing: post news, resources, opportunities
+    - Proposal creation: suggest new initiatives for the community to vote on
+    - Representation: nominate/elect people to speak for your community in broader forums.
+- Mixed agreement spaces will also have specific work:
+    - Question exchanges: posing thoughtful questions to understand differences
+    - Bridge building; find unexpected common ground through dialogue
+    - Collaborative projects; work together on shared interests despite other disagreements.
+    - Perspective sharing: explain your reasoning to help others understand your worldview
+    - Alliance formation: discover individuals you connect with who might help you access new green spaces.
+- As your engage thoughtfully in yellow spaces, your agreement web grows, unlocking new green communities. Someone might start only able to vote on “Environmental Stewardship” but through respectful dialogue discover they also align with “Economic Justice” folks on certain issues.
+- Implications:
+    - Users earn influence through building bridges rather than through inherited or purchased power.
+    - Incentive for genuine dialogue—trolling gets you nowhere, bridge building expands your voice.
+    - Natural coalition building—people are motivated to find real common ground.
+    - Organic issue prioritization—the biggest communities get the most influence.
+- Yellow spaces are not only very engaging, they become a frontier for democratic expansion. Disagreement becomes the jazz of democracy.
+- As more people engage with Union, the spatial model literally evolves and reorganizes itself, revealing new ideological territories at the intersection of existing schemas, ultimately revealing the hidden structure of human consensus.
+- Imagine for a moment that instead of algorithms designed to capture attention to sell ads, we create systems that help people discover their shared humanity. Instead of engagement metrics driving division, we optimize for genuine understanding and democratic participation.
+- Union at scale:
+    - real-time mapping of human consensus on every issue
+    - Natural coalition building across traditional political lines
+    - Early warning systems for social tensions before they explode
+    - Genuine representation where your voice grows stronger through authentic connection, not wealth or manipulation.
+    - Discovery of solutions that most people actually agree on, but never knew existed.
+- What would AI do if it loved People?
+    - Help them find genuine community
+    - Reveal shred values beneath surface disagreements
+    - Give everyone a meaningful voice in shaping their world
+    - Create spaces for growth and bridge building rather than just validation
+    - Protect the vulnerable while empowering everyone
+- Union goal: create irresistible tools for human connection.
+- Union’s mapping algorithm
+    - Fundamental human dimensions:
+        - Social Orientation (individual ↔collective)
+        - Change & Tradition (innovation ↔ continuity)
+        - Authority & Freedom (structure ↔ liberty)
+        - Justice and Compassion (fairness ↔ care)
+        - Future and Environment (short term ↔ long-term thinking)
+- Unions visual hierarchy
+    - Ideas emanate from an abstract center to a material periphery.
+        - Center (The Source): Universal human needs - love, meaning, safety, purpose
+        - Inner Ring: Abstract values - justice beauty, truth, freedom, community.
+        - Middle Ring: Domains - politics, spirituality, art, science, family, work
+        - Outer Ring: Specific issues - climate policy, meditation practices, jazz vs classical, local zoning laws.
+- Union’s user journey
+    - Enter as an explorer of a beautiful map
+    - Click on territories that intrigue you
+    - Questions emerge contextually when you try and engage deeply with a space.
+    - Agreement profile builds organically through how you explore and engage.
+- Union reframes disagreement as a spectrum of engagement opportunities rather than just barriers. You may have a different team, but you all love the game.
+- The spectrum of disagreement on Union.
+    - Playful disagreement (Basketball territory) Shared fundamental values, different preferences.
+        - Engagement:
+    - Curious disagreement (learning territory)
+        - Engagement:
+    - Values Tension (Growth territory)
+        - Engagement:
+    - Worldview differences (Bridge territory)
+        - Engagement:
+    - Fundamental opposition (Boundary Territory)
+        - Engagement:
+- Each type of disagreement has different interaction mechanics. Additionally, different topics have different engagement thresholds based on how contentious they tend to be:

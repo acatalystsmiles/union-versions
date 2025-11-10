@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Bridge Discovery Engine</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --bridge-color: #ffa726;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4ecdc4;
+            --opportunity-color: #ffd54f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bridge-discovery {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .discovery-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--bridge-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .discovery-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .discoveries-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .discovery-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            color: var(--bridge-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .bridge-opportunity {
+            background: rgba(255, 165, 38, 0.1);
+            border: 2px solid var(--bridge-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .bridge-opportunity:hover {
+            background: rgba(255, 165, 38, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 165, 38, 0.2);
+        }
+
+        .opportunity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .opportunity-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .compatibility-score {
+            background: var(--bridge-color);
+            color: var(--bg-primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .communities-involved {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .community-tag {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .opportunity-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .shared-values {
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .shared-values h4 {
+            color: var(--success-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .values-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .value-tag {
+            background: var(--success-color);
+            color: var(--bg-primary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .bridge-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--bridge-color), var(--accent-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 165, 38, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .bridge-mission {
+            background: rgba(255, 165, 38, 0.1);
+            border: 1px solid var(--bridge-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .mission-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--bridge-color);
+            margin-bottom: 10px;
+        }
+
+        .mission-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 165, 38, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--bridge-color);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .active-bridges {
+            list-style: none;
+        }
+
+        .bridge-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bridge-info {
+            flex: 1;
+        }
+
+        .bridge-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .bridge-participants {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .bridge-status {
+            background: var(--success-color);
+            color: var(--bg-primary);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .discovery-filters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .filter-toggle:hover, .filter-toggle.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        /* AI Insights Panel */
+        .ai-insight {
+            background: linear-gradient(135deg, rgba(74, 158, 255, 0.1), rgba(78, 205, 196, 0.1));
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .ai-insight-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .ai-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .insight-content {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .bridge-discovery {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .discovery-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .communities-involved {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .bridge-actions {
+                flex-direction: column;
+            }
+
+            .discovery-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bridge-discovery">
+        <!-- Main Discovery Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="discovery-header">
+                <h1 class="header-title">🌉 Bridge Discovery Engine</h1>
+                <p class="header-subtitle">AI-powered collaboration opportunities across communities</p>
+                
+                <div class="discovery-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="opportunities-found">7</span>
+                        <span class="stat-label">Opportunities</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-bridges">3</span>
+                        <span class="stat-label">Active Bridges</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="communities-connected">12</span>
+                        <span class="stat-label">Communities</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="bridge-points-earned">45</span>
+                        <span class="stat-label">Points Earned</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discovery Content -->
+            <div class="discoveries-container">
+                <!-- AI Insights -->
+                <div class="ai-insight">
+                    <div class="ai-insight-header">
+                        <div class="ai-icon">AI</div>
+                        <div class="insight-title">Smart Discovery Insight</div>
+                    </div>
+                    <div class="insight-content">
+                        Based on your Connection Circle profile and recent community interactions, I've identified 3 high-potential bridge opportunities. The Creative Collective and Security Network are showing surprising alignment on community art installations as safety infrastructure - a unique collaboration angle worth exploring.
+                    </div>
+                </div>
+
+                <!-- High Priority Bridges -->
+                <section class="discovery-section">
+                    <h2 class="section-title">
+                        🔥 High Priority Opportunities
+                    </h2>
+
+                    <div id="high-priority-bridges">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Cross-Community Projects -->
+                <section class="discovery-section">
+                    <h2 class="section-title">
+                        🤝 Cross-Community Projects
+                    </h2>
+
+                    <div id="cross-community-projects">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Emerging Coalitions -->
+                <section class="discovery-section">
+                    <h2 class="section-title">
+                        ⭐ Emerging Coalitions
+                    </h2>
+
+                    <div id="emerging-coalitions">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Discovery Filters -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Discovery Focus</h3>
+                <div class="discovery-filters">
+                    <button class="filter-toggle active" data-filter="all">All Opportunities</button>
+                    <button class="filter-toggle" data-filter="high-compatibility">High Match</button>
+                    <button class="filter-toggle" data-filter="growth">Growth Potential</button>
+                    <button class="filter-toggle" data-filter="urgent">Urgent Needs</button>
+                </div>
+            </div>
+
+            <!-- Current Bridge Missions -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Active Bridge Missions</h3>
+                
+                <div class="bridge-mission">
+                    <div class="mission-title">Art as Safety Infrastructure</div>
+                    <div class="mission-progress">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                        Creative Collective × Security Network
+                    </div>
+                </div>
+
+                <div class="bridge-mission">
+                    <div class="mission-title">Healing Circle Facilitation Training</div>
+                    <div class="mission-progress">
+                        <div class="progress-fill" style="width: 30%"></div>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                        Connection Circle × Wisdom Council
+                    </div>
+                </div>
+
+                <div class="bridge-mission">
+                    <div class="mission-title">Community Resource Mapping</div>
+                    <div class="mission-progress">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                        Action Alliance × Purpose Coalition
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Bridges -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Your Active Bridges</h3>
+                <ul class="active-bridges" id="active-bridges-list">
+                    <!-- Will be populated by JavaScript -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bridge Discovery Engine - AI-Powered Collaboration System
+        const BridgeDiscovery = {
+            // Sample bridge opportunity data
+            opportunities: {
+                highPriority: [
+                    {
+                        id: 'creative-security-art',
+                        title: 'Art Installations as Community Safety Infrastructure',
+                        compatibility: 89,
+                        communities: ['Creative Collective', 'Security Network'],
+                        description: 'The Creative Collective\'s public art vision aligns surprisingly well with the Security Network\'s community safety goals. Murals, sculptures, and interactive installations can create natural gathering spaces that increase community presence and safety through beauty rather than surveillance.',
+                        sharedValues: ['Community Building', 'Local Pride', 'Accessible Spaces', 'Prevention-First'],
+                        bridgeType: 'project',
+                        urgency: 'high',
+                        participants: 15
+                    },
+                    {
+                        id: 'wisdom-connection-healing',
+                        title: 'Intergenerational Healing Circle Leadership Training',
+                        compatibility: 92,
+                        communities: ['Wisdom Council', 'Connection Circle'],
+                        description: 'Connection Circle\'s expertise in healing processes combined with Wisdom Council\'s elder knowledge creates opportunity for powerful intergenerational healing work. Training program could develop next generation of community healing facilitators.',
+                        sharedValues: ['Healing Justice', 'Community Care', 'Skill Development', 'Wisdom Sharing'],
+                        bridgeType: 'program',
+                        urgency: 'medium',
+                        participants: 22
+                    }
+                ],
+                crossCommunity: [
+                    {
+                        id: 'truth-action-transparency',
+                        title: 'Community Decision-Making Transparency Initiative',
+                        compatibility: 76,
+                        communities: ['Truth Seekers', 'Action Alliance'],
+                        description: 'Truth Seekers\' focus on transparency and Action Alliance\'s organizing experience could create powerful accountability systems. Developing tools for communities to track decisions, resource allocation, and impact measurement.',
+                        sharedValues: ['Accountability', 'Democratic Process', 'Community Empowerment'],
+                        bridgeType: 'system',
+                        urgency: 'medium',
+                        participants: 18
+                    },
+                    {
+                        id: 'purpose-creative-meaning',
+                        title: 'Meaningful Work Cooperative Development',
+                        compatibility: 85,
+                        communities: ['Purpose Coalition', 'Creative Collective'],
+                        description: 'Purpose Coalition\'s focus on meaningful contribution and Creative Collective\'s innovation skills could launch cooperative enterprises that provide both economic sustainability and purpose fulfillment for community members.',
+                        sharedValues: ['Economic Justice', 'Creative Expression', 'Community Ownership', 'Purpose-Driven Work'],
+                        bridgeType: 'enterprise',
+                        urgency: 'low',
+                        participants: 12
+                    }
+                ],
+                emergingCoalitions: [
+                    {
+                        id: 'housing-justice-coalition',
+                        title: 'Community-Led Housing Justice Coalition',
+                        compatibility: 88,
+                        communities: ['Action Alliance', 'Security Network', 'Purpose Coalition'],
+                        description: 'Three communities showing convergence around housing as fundamental security. Action Alliance provides organizing, Security Network brings safety expertise, Purpose Coalition contributes service coordination framework.',
+                        sharedValues: ['Housing Rights', 'Community Stability', 'Economic Security', 'Mutual Aid'],
+                        bridgeType: 'coalition',
+                        urgency: 'high',
+                        participants: 45
+                    },
+                    {
+                        id: 'democratic-innovation-lab',
+                        title: 'Democratic Innovation Laboratory',
+                        compatibility: 91,
+                        communities: ['Creative Collective', 'Truth Seekers', 'Wisdom Council', 'Connection Circle'],
+                        description: 'Four communities with complementary democratic skills: creativity for new processes, truth-seeking for evaluation, wisdom for long-term thinking, connection for facilitation. Together they could develop and test new democratic innovations.',
+                        sharedValues: ['Democratic Innovation', 'Collaborative Governance', 'Process Design', 'Community Engagement'],
+                        bridgeType: 'lab',
+                        urgency: 'medium',
+                        participants: 35
+                    }
+                ]
+            },
+
+            activeBridges: [
+                { name: 'Art as Safety Infrastructure', participants: '15 members', status: 'Active', communities: ['Creative Collective', 'Security Network'] },
+                { name: 'Healing Circle Training', participants: '22 members', status: 'Planning', communities: ['Wisdom Council', 'Connection Circle'] },
+                { name: 'Resource Mapping Project', participants: '18 members', status: 'Completing', communities: ['Action Alliance', 'Purpose Coalition'] }
+            ],
+
+            // Initialize the bridge discovery system
+            init: function() {
+                console.log('🌉 Bridge Discovery Engine Initializing...');
+                
+                this.loadOpportunities();
+                this.loadActiveBridges();
+                this.setupEventListeners();
+                this.startDiscoveryUpdates();
+                
+                console.log('✅ Bridge Discovery Engine loaded successfully');
+            },
+
+            // Load bridge opportunities
+            loadOpportunities: function() {
+                this.renderOpportunitiesSection('high-priority-bridges', this.opportunities.highPriority);
+                this.renderOpportunitiesSection('cross-community-projects', this.opportunities.crossCommunity);
+                this.renderOpportunitiesSection('emerging-coalitions', this.opportunities.emergingCoalitions);
+            },
+
+            // Render opportunities in a section
+            renderOpportunitiesSection: function(containerId, opportunities) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+
+                opportunities.forEach(opportunity => {
+                    const opportunityElement = this.createOpportunityElement(opportunity);
+                    container.appendChild(opportunityElement);
+                });
+            },
+
+            // Create individual opportunity element
+            createOpportunityElement: function(opportunity) {
+                const div = document.createElement('div');
+                div.className = 'bridge-opportunity';
+                div.setAttribute('data-bridge-type', opportunity.bridgeType);
+                div.setAttribute('data-urgency', opportunity.urgency);
+                
+                div.innerHTML = `
+                    <div class="opportunity-header">
+                        <div>
+                            <div class="opportunity-title">${opportunity.title}</div>
+                            <div class="communities-involved">
+                                ${opportunity.communities.map(community => 
+                                    `<span class="community-tag">${community}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div class="compatibility-score">${opportunity.compatibility}% match</div>
+                    </div>
+                    
+                    <div class="opportunity-description">${opportunity.description}</div>
+                    
+                    <div class="shared-values">
+                        <h4>Shared Values & Interests</h4>
+                        <div class="values-list">
+                            ${opportunity.sharedValues.map(value => 
+                                `<span class="value-tag">${value}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="bridge-actions">
+                        <button class="btn btn-primary" onclick="BridgeDiscovery.initiatebridge('${opportunity.id}')">
+                            🚀 Initiate Bridge
+                        </button>
+                        <button class="btn btn-secondary" onclick="BridgeDiscovery.learnMore('${opportunity.id}')">
+                            📖 Learn More
+                        </button>
+                        <button class="btn btn-secondary" onclick="BridgeDiscovery.expressInterest('${opportunity.id}')">
+                            ✋ Express Interest
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: var(--text-secondary);">
+                        ${opportunity.participants} community members interested • ${opportunity.urgency} priority
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load active bridges sidebar
+            loadActiveBridges: function() {
+                const container = document.getElementById('active-bridges-list');
+                container.innerHTML = '';
+
+                this.activeBridges.forEach(bridge => {
+                    const li = document.createElement('li');
+                    li.className = 'bridge-item';
+                    li.innerHTML = `
+                        <div class="bridge-info">
+                            <div class="bridge-name">${bridge.name}</div>
+                            <div class="bridge-participants">${bridge.participants}</div>
+                        </div>
+                        <div class="bridge-status">${bridge.status}</div>
+                    `;
+                    container.appendChild(li);
+                });
+            },
+
+            // Setup event listeners
+            setupEventListeners: function() {
+                // Filter toggles
+                document.querySelectorAll('.filter-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', (e) => {
+                        // Remove active from all toggles
+                        document.querySelectorAll('.filter-toggle').forEach(t => t.classList.remove('active'));
+                        // Add active to clicked toggle
+                        e.target.classList.add('active');
+                        
+                        const filter = e.target.getAttribute('data-filter');
+                        this.applyFilter(filter);
+                    });
+                });
+            },
+
+            // Apply discovery filters
+            applyFilter: function(filterType) {
+                const opportunities = document.querySelectorAll('.bridge-opportunity');
+                
+                opportunities.forEach(opportunity => {
+                    let shouldShow = true;
+                    
+                    switch (filterType) {
+                        case 'high-compatibility':
+                            const compatibility = parseInt(opportunity.querySelector('.compatibility-score').textContent);
+                            shouldShow = compatibility >= 85;
+                            break;
+                        case 'growth':
+                            shouldShow = opportunity.getAttribute('data-bridge-type') === 'program' || 
+                                        opportunity.getAttribute('data-bridge-type') === 'lab';
+                            break;
+                        case 'urgent':
+                            shouldShow = opportunity.getAttribute('data-urgency') === 'high';
+                            break;
+                        case 'all':
+                        default:
+                            shouldShow = true;
+                            break;
+                    }
+                    
+                    opportunity.style.display = shouldShow ? 'block' : 'none';
+                });
+            },
+
+            // Bridge interaction methods
+            initiatebridge: function(opportunityId) {
+                console.log('🚀 Initiating bridge for opportunity:', opportunityId);
+                
+                // In real implementation, this would:
+                // 1. Check user's bridge-building qualifications
+                // 2. Create bridge project workspace
+                // 3. Invite relevant community members
+                // 4. Setup collaboration tools
+                
+                const opportunity = this.findOpportunity(opportunityId);
+                if (opportunity) {
+                    alert(`🌉 Bridge initiation started for "${opportunity.title}"!\n\nNext steps:\n• Community liaisons will be contacted\n• Initial planning meeting scheduled\n• Bridge workspace created\n\nYou'll earn 15 bridge points for taking initiative!`);
+                    
+                    // Update stats
+                    this.updateStat('active-bridges', 1);
+                    this.updateStat('bridge-points-earned', 15);
+                }
+            },
+
+            learnMore: function(opportunityId) {
+                const opportunity = this.findOpportunity(opportunityId);
+                if (opportunity) {
+                    alert(`📖 Deep dive into "${opportunity.title}":\n\nDetailed analysis of community compatibility, shared projects, potential challenges, and success factors would be shown here.\n\nThis would include:\n• Historical collaboration patterns\n• Key stakeholder profiles\n• Resource requirements\n• Timeline projections\n• Risk assessments`);
+                }
+            },
+
+            expressInterest: function(opportunityId) {
+                const opportunity = this.findOpportunity(opportunityId);
+                if (opportunity) {
+                    alert(`✋ Interest expressed in "${opportunity.title}"!\n\nYou'll be notified when:\n• Enough participants show interest\n• Bridge initiation begins\n• Community liaisons are selected\n\nYour profile has been added to the collaboration pool. +3 bridge points!`);
+                    
+                    this.updateStat('bridge-points-earned', 3);
+                }
+            },
+
+            // Helper methods
+            findOpportunity: function(opportunityId) {
+                const allOpportunities = [
+                    ...this.opportunities.highPriority,
+                    ...this.opportunities.crossCommunity,
+                    ...this.opportunities.emergingCoalitions
+                ];
+                return allOpportunities.find(opp => opp.id === opportunityId);
+            },
+
+            updateStat: function(statId, increment) {
+                const element = document.getElementById(statId);
+                if (element) {
+                    const current = parseInt(element.textContent);
+                    element.textContent = current + increment;
+                    element.classList.add('pulse');
+                    setTimeout(() => element.classList.remove('pulse'), 2000);
+                }
+            },
+
+            // Start periodic updates to simulate dynamic discovery
+            startDiscoveryUpdates: function() {
+                setInterval(() => {
+                    // Simulate new opportunities being discovered
+                    const shouldUpdate = Math.random() < 0.1; // 10% chance every interval
+                    if (shouldUpdate) {
+                        this.simulateNewDiscovery();
+                    }
+                }, 10000); // Check every 10 seconds
+            },
+
+            simulateNewDiscovery: function() {
+                const messages = [
+                    "🔍 New bridge potential detected between Truth Seekers and Creative Collective...",
+                    "⚡ Emerging pattern: 3 communities showing interest in democratic innovation...", 
+                    "🌱 Cross-community resource sharing opportunity identified...",
+                    "🤝 Mutual aid network expansion potential discovered..."
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                console.log(randomMessage);
+                
+                // Could show toast notification in real implementation
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Bridge Discovery Engine');
+            BridgeDiscovery.init();
+        });
+
+        // Make BridgeDiscovery globally available
+        window.BridgeDiscovery = BridgeDiscovery;
+    </script>
+</body>
+</html>

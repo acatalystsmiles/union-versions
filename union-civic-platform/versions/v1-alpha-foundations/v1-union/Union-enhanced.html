@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Enhanced Visual Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: radial-gradient(ellipse at center, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .star-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.4), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.2), transparent);
+            background-repeat: repeat;
+            background-size: 200px 150px;
+            animation: twinkle 30s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 0.8; transform: translateY(-10px); }
+        }
+
+        .union-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .regions-system {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .region {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            font-size: 0.9rem;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        .region:hover {
+            transform: scale(1.15);
+            z-index: 50;
+            box-shadow: 0 0 50px currentColor;
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .region.center {
+            width: 180px;
+            height: 180px;
+            font-size: 1.1rem;
+            z-index: 20;
+            box-shadow: 0 0 60px rgba(255,204,0,0.4);
+            border-color: rgba(255,204,0,0.6);
+        }
+
+        .region.root {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 94, 77, 0.95), rgba(192, 57, 43, 0.85));
+        }
+
+        .region.sacral {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 170, 51, 0.95), rgba(211, 84, 0, 0.85));
+        }
+
+        .region.solar {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 221, 51, 0.95), rgba(183, 149, 11, 0.85));
+        }
+
+        .region.heart {
+            background: radial-gradient(circle at 30% 30%, rgba(46, 213, 115, 0.95), rgba(39, 174, 96, 0.85));
+        }
+
+        .region.throat {
+            background: radial-gradient(circle at 30% 30%, rgba(74, 144, 226, 0.95), rgba(41, 128, 185, 0.85));
+        }
+
+        .region.third-eye {
+            background: radial-gradient(circle at 30% 30%, rgba(155, 89, 182, 0.95), rgba(125, 60, 152, 0.85));
+        }
+
+        .region.crown {
+            background: radial-gradient(circle at 30% 30%, rgba(187, 107, 217, 0.95), rgba(142, 68, 173, 0.85));
+        }
+
+        .intersection-territory {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: scale(0.3);
+            z-index: 5;
+            text-align: center;
+            padding: 5px;
+            line-height: 1.1;
+        }
+
+        .intersection-territory.visible {
+            opacity: 0.9;
+            transform: scale(1);
+        }
+
+        .intersection-territory:hover {
+            opacity: 1;
+            transform: scale(1.15);
+            z-index: 15;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+        }
+
+        .user-indicator {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, rgba(255, 204, 0, 0.9), rgba(255, 170, 0, 0.6));
+            border-radius: 50%;
+            border: 2px solid rgba(255, 204, 0, 0.8);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.6);
+            z-index: 25;
+            pointer-events: none;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 25, 40, 0.7);
+            backdrop-filter: blur(20px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 320px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .reset-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(20, 25, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .reset-btn:hover {
+            border-color: rgba(255, 204, 0, 0.6);
+            background: rgba(255, 204, 0, 0.1);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="star-field"></div>
+    
+    <div class="union-container">
+        <div class="regions-system" id="regions-system"></div>
+    </div>
+
+    <div class="info-panel">
+        <h3 style="color: #FFD700; margin-bottom: 15px;">Union Democracy System</h3>
+        <p style="font-size: 0.9rem; line-height: 1.5; opacity: 0.9;">
+            Click any region to explore its intersections with all others.
+        </p>
+        <div style="margin-top: 15px; font-size: 0.85rem; opacity: 0.8;">
+            <div>Current Focus: <span id="current-region" style="color: #FFD700;">Choose Your Path</span></div>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetToDefault()">Reset View</button>
+
+    <script>
+        const regions = {
+            root: { 
+                name: "Security & Survival", 
+                color: "#FF5E4D",
+                position: 0
+            },
+            sacral: { 
+                name: "Creativity & Relationships", 
+                color: "#FFAA33",
+                position: 1
+            },
+            solar: { 
+                name: "Personal Power & Work", 
+                color: "#FFDD33",
+                position: 2
+            },
+            heart: { 
+                name: "Love & Connection", 
+                color: "#2ED573",
+                position: 3
+            },
+            throat: { 
+                name: "Communication & Truth", 
+                color: "#4A90E2",
+                position: 4
+            },
+            "third-eye": { 
+                name: "Wisdom & Vision", 
+                color: "#9B59B6",
+                position: 5
+            },
+            crown: { 
+                name: "Unity & Purpose", 
+                color: "#BB6BD9",
+                position: 6
+            }
+        };
+
+        const intersectionNames = {
+            'crown-heart': 'Sacred Love',
+            'crown-root': 'Sacred Security',
+            'crown-sacral': 'Sacred Creativity',
+            'crown-solar': 'Purpose-Driven Action',
+            'crown-third-eye': 'Divine Wisdom',
+            'crown-throat': 'Sacred Expression',
+            'heart-root': 'Compassionate Security',
+            'heart-sacral': 'Loving Creation',
+            'heart-solar': 'Empowered Love',
+            'heart-third-eye': 'Loving Wisdom',
+            'heart-throat': 'Compassionate Truth',
+            'root-sacral': 'Family Security',
+            'root-solar': 'Economic Empowerment',
+            'root-third-eye': 'Wise Survival',
+            'root-throat': 'Truth & Safety',
+            'sacral-solar': 'Creative Leadership',
+            'sacral-third-eye': 'Visionary Art',
+            'sacral-throat': 'Expressive Truth',
+            'solar-third-eye': 'Wise Leadership',
+            'solar-throat': 'Authentic Power',
+            'third-eye-throat': 'Truthful Vision'
+        };
+
+        let currentCenter = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeRegions();
+            setLinearLayout();
+        });
+
+        function initializeRegions() {
+            const container = document.getElementById('regions-system');
+            
+            Object.entries(regions).forEach(([key, region]) => {
+                const element = document.createElement('div');
+                element.className = `region ${key}`;
+                element.dataset.region = key;
+                element.innerHTML = `<div>${region.name}</div>`;
+                element.onclick = () => setCenter(key);
+                container.appendChild(element);
+            });
+        }
+
+        function setLinearLayout() {
+            const container = document.getElementById('regions-system');
+            
+            container.querySelectorAll('.intersection-territory').forEach(el => el.remove());
+            container.querySelectorAll('.user-indicator').forEach(el => el.remove());
+            
+            Object.entries(regions).forEach(([key, region]) => {
+                const element = container.querySelector(`[data-region="${key}"]`);
+                element.classList.remove('center');
+                const yPosition = 50 + (region.position * 75);
+                element.style.left = '340px';
+                element.style.top = yPosition + 'px';
+            });
+            
+            document.getElementById('current-region').textContent = 'Choose Your Path';
+        }
+
+        function setCenter(regionKey) {
+            currentCenter = regionKey;
+            const container = document.getElementById('regions-system');
+            
+            container.querySelectorAll('.intersection-territory').forEach(el => el.remove());
+            container.querySelectorAll('.user-indicator').forEach(el => el.remove());
+            
+            const userIndicator = document.createElement('div');
+            userIndicator.className = 'user-indicator';
+            userIndicator.style.left = '385px';
+            userIndicator.style.top = '285px';
+            container.appendChild(userIndicator);
+            
+            Object.entries(regions).forEach(([key, region]) => {
+                const element = container.querySelector(`[data-region="${key}"]`);
+                element.classList.toggle('center', key === regionKey);
+                
+                if (key === regionKey) {
+                    element.style.left = '310px';
+                    element.style.top = '210px';
+                } else {
+                    const otherRegions = Object.keys(regions).filter(k => k !== regionKey);
+                    const index = otherRegions.indexOf(key);
+                    const angle = (index / otherRegions.length) * 2 * Math.PI - Math.PI / 2;
+                    const radius = 240;
+                    
+                    const x = 400 + Math.cos(angle) * radius - 60;
+                    const y = 300 + Math.sin(angle) * radius - 60;
+                    
+                    element.style.left = x + 'px';
+                    element.style.top = y + 'px';
+                    
+                    setTimeout(() => createIntersectionTerritory(regionKey, key, angle), 300);
+                }
+            });
+            
+            document.getElementById('current-region').textContent = regions[regionKey].name;
+        }
+
+        function createIntersectionTerritory(centerKey, otherKey, angle) {
+            const container = document.getElementById('regions-system');
+            const intersectionKey = [centerKey, otherKey].sort().join('-');
+            const name = intersectionNames[intersectionKey];
+            
+            if (!name) return;
+            
+            const territory = document.createElement('div');
+            territory.className = 'intersection-territory';
+            
+            const x = 400 + Math.cos(angle) * 140 - 35;
+            const y = 300 + Math.sin(angle) * 140 - 35;
+            
+            territory.style.left = x + 'px';
+            territory.style.top = y + 'px';
+            
+            const centerColor = regions[centerKey].color;
+            const otherColor = regions[otherKey].color;
+            territory.style.background = `radial-gradient(circle at 30% 30%, ${centerColor}dd, ${otherColor}99)`;
+            territory.style.boxShadow = `0 0 20px ${centerColor}40`;
+            
+            territory.innerHTML = `<div>${name}</div>`;
+            
+            container.appendChild(territory);
+            
+            setTimeout(() => territory.classList.add('visible'), 100);
+        }
+
+        function resetToDefault() {
+            setLinearLayout();
+            currentCenter = null;
+        }
+    </script>
+</body>
+</html>

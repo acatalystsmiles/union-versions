@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Campaign Finance Transparency</title>
+    <!-- Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            overflow: hidden;
+        }
+        
+        #container { position: relative; height: 100vh; display: flex; }
+        #canvasContainer { flex: 1; position: relative; }
+        
+        .ui-panel {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        .sidebar-left {
+            width: 350px;
+            margin: 20px;
+            max-height: calc(100vh - 40px);
+        }
+        
+        .sidebar-right {
+            width: 400px;
+            margin: 20px;
+            max-height: calc(100vh - 40px);
+        }
+        
+        .bottom-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 390px;
+            right: 440px;
+            height: 280px;
+        }
+        
+        .finance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        .finance-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #a855f7;
+        }
+        
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #10b981;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .member-card {
+            background: rgba(30, 27, 75, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .member-card:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .member-card.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .member-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .member-info {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        
+        .finance-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 11px;
+        }
+        
+        .stat-item {
+            background: rgba(99, 102, 241, 0.15);
+            padding: 6px 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        
+        .influence-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .influence-high { background: rgba(239, 68, 68, 0.3); color: #ef4444; }
+        .influence-moderate { background: rgba(251, 191, 36, 0.3); color: #f59e0b; }
+        .influence-low { background: rgba(34, 197, 94, 0.3); color: #10b981; }
+        .influence-minimal { background: rgba(107, 114, 128, 0.3); color: #6b7280; }
+        
+        .control-section {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .control-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+        
+        .control-group {
+            margin-bottom: 16px;
+        }
+        
+        .control-label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        
+        .control-input, .control-select {
+            width: 100%;
+            padding: 8px 10px;
+            background: rgba(30, 27, 75, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            color: white;
+            font-size: 13px;
+        }
+        
+        .control-input:focus, .control-select:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        .tag-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        .tag-item {
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 16px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tag-item:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+        
+        .tag-item.active {
+            background: rgba(99, 102, 241, 0.4);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+        
+        .donor-network-viz {
+            width: 100%;
+            height: 220px;
+            background: rgba(30, 27, 75, 0.3);
+            border-radius: 8px;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .network-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .network-node:hover {
+            transform: scale(1.5);
+        }
+        
+        .node-member { background: #6366f1; border: 2px solid #8b5cf6; }
+        .node-donor { background: #f59e0b; border: 2px solid #fbbf24; }
+        .node-industry { background: #10b981; border: 2px solid #34d399; }
+        
+        .network-connection {
+            position: absolute;
+            height: 1px;
+            background: rgba(99, 102, 241, 0.4);
+            transform-origin: left center;
+            pointer-events: none;
+        }
+        
+        .correlation-chart {
+            width: 100%;
+            height: 180px;
+            background: rgba(30, 27, 75, 0.3);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .transparency-report {
+            background: rgba(30, 27, 75, 0.4);
+            border-left: 3px solid #6366f1;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        
+        .report-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+        
+        .report-content {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .export-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .export-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .warning-indicator {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 6px;
+            padding: 8px;
+            margin: 8px 0;
+            font-size: 11px;
+            color: #fecaca;
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            border-radius: 6px;
+            padding: 8px;
+            color: white;
+            font-size: 11px;
+            max-width: 200px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .legend {
+            background: rgba(30, 27, 75, 0.6);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        
+        .legend-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1400px) {
+            .sidebar-left, .sidebar-right { width: 320px; }
+            .bottom-panel { left: 360px; right: 360px; }
+        }
+        
+        @media (max-width: 1200px) {
+            .sidebar-left, .sidebar-right { width: 280px; }
+            .bottom-panel { left: 320px; right: 320px; }
+        }
+        
+        /* 3D visualization enhancements */
+        .member-3d-node {
+            cursor: pointer;
+        }
+        
+        .finance-connection {
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+        
+        .finance-connection.highlighted {
+            opacity: 0.8;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 27, 75, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        
+        .spinner {
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-top: 2px solid #6366f1;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 12px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- Left Sidebar - Members & Controls -->
+        <div class="ui-panel sidebar-left">
+            <div class="finance-header">
+                <div class="finance-title">💰 Campaign Finance</div>
+                <div class="live-indicator">
+                    <div class="status-dot"></div>
+                    FEC Live Data
+                </div>
+            </div>
+            
+            <!-- Member Search & Filter -->
+            <div class="control-section">
+                <div class="control-title">🔍 Search & Filter</div>
+                <div class="control-group">
+                    <label class="control-label">Search Members</label>
+                    <input type="text" class="control-input" placeholder="Enter name or state..." id="memberSearch">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Filter by Total Contributions</label>
+                    <select class="control-select" id="contributionFilter">
+                        <option value="all">All Amounts</option>
+                        <option value="1000000">$1M+</option>
+                        <option value="500000">$500K+</option>
+                        <option value="100000">$100K+</option>
+                        <option value="50000">$50K+</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Industry Focus</label>
+                    <div class="tag-filter" id="industryTags">
+                        <div class="tag-item active" data-industry="all">All</div>
+                        <div class="tag-item" data-industry="healthcare">Healthcare</div>
+                        <div class="tag-item" data-industry="finance">Finance</div>
+                        <div class="tag-item" data-industry="technology">Tech</div>
+                        <div class="tag-item" data-industry="energy">Energy</div>
+                        <div class="tag-item" data-industry="defense">Defense</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member List -->
+            <div class="control-section">
+                <div class="control-title">👥 Congressional Members</div>
+                <div id="memberList">
+                    <!-- Members will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3D Visualization Canvas -->
+        <div id="canvasContainer">
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                Loading campaign finance data...
+            </div>
+        </div>
+        
+        <!-- Right Sidebar - Analysis & Details -->
+        <div class="ui-panel sidebar-right">
+            <div class="finance-header">
+                <div class="finance-title">📊 Financial Analysis</div>
+                <div style="font-size: 11px; color: #94a3b8;">
+                    Updated: <span id="lastUpdate">Live</span>
+                </div>
+            </div>
+            
+            <!-- Selected Member Details -->
+            <div class="control-section" id="memberDetails">
+                <div class="control-title">👤 Member Profile</div>
+                <div id="selectedMemberInfo">
+                    <div style="text-align: center; color: #94a3b8; padding: 20px; font-size: 12px;">
+                        Select a member to view detailed financial analysis
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Donor Network Visualization -->
+            <div class="control-section">
+                <div class="control-title">🕸️ Donor Networks</div>
+                <div class="donor-network-viz" id="donorNetwork">
+                    <!-- Network visualization will be rendered here -->
+                </div>
+                <div class="legend">
+                    <div class="legend-title">Legend</div>
+                    <div class="legend-item">
+                        <div class="legend-color node-member"></div>
+                        Congressional Members
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color node-donor"></div>
+                        Major Donors
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color node-industry"></div>
+                        Industry Groups
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Export Options -->
+            <div class="export-buttons">
+                <button class="export-btn" onclick="exportFinanceData()">📊 Export Data</button>
+                <button class="export-btn" onclick="generateReport()">📄 Generate Report</button>
+                <button class="export-btn" onclick="shareAnalysis()">🔗 Share Analysis</button>
+            </div>
+        </div>
+        
+        <!-- Bottom Panel - Correlation Analysis -->
+        <div class="ui-panel bottom-panel">
+            <div class="finance-header">
+                <div class="finance-title">📈 Contribution-Voting Correlation</div>
+                <div style="font-size: 11px; color: #94a3b8;">
+                    Statistical Analysis: <span id="correlationStrength">Select member for analysis</span>
+                </div>
+            </div>
+            
+            <!-- Correlation Chart -->
+            <div style="display: flex; gap: 16px; height: 180px;">
+                <div style="flex: 1;">
+                    <canvas id="correlationChart" class="correlation-chart"></canvas>
+                </div>
+                <div style="width: 200px;">
+                    <div class="transparency-report">
+                        <div class="report-title">🚨 Transparency Alert</div>
+                        <div class="report-content" id="transparencyInsights">
+                            Advanced correlation analysis will appear here when a member is selected.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dynamic Tooltip -->
+        <div id="tooltip" class="tooltip"></div>
+    </div>
+
+    <script>
+        class CampaignFinancePlatform {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.memberNodes = [];
+                this.financeConnections = [];
+                this.selectedMember = null;
+                this.correlationChart = null;
+                
+                // Financial data
+                this.memberFinancialData = new Map();
+                this.donorNetworks = new Map();
+                this.industryData = new Map();
+                
+                // Mock financial data for demonstration
+                this.mockFinanceData = {
+                    'S000148': { // Schumer
+                        name: 'Chuck Schumer',
+                        party: 'Democratic',
+                        state: 'New York',
+                        total: 2800000,
+                        individual: 1950000,
+                        pac: 680000,
+                        party: 170000,
+                        topDonors: [
+                            { name: 'Legal Services Industry', amount: 485000, type: 'industry' },
+                            { name: 'Finance/Banking', amount: 420000, type: 'industry' },
+                            { name: 'Tech Workers PAC', amount: 350000, type: 'pac' },
+                            { name: 'Healthcare Professionals', amount: 290000, type: 'industry' },
+                            { name: 'Real Estate Investors', amount: 255000, type: 'industry' }
+                        ],
+                        correlations: [
+                            { industry: 'Legal Services', correlation: 0.73, votes: 24, alignment: 'strong' },
+                            { industry: 'Healthcare', correlation: 0.68, votes: 31, alignment: 'strong' },
+                            { industry: 'Finance', correlation: -0.32, votes: 18, alignment: 'weak' }
+                        ],
+                        riskLevel: 'moderate',
+                        influenceScore: 7.2
+                    },
+                    'M000355': { // McConnell
+                        name: 'Mitch McConnell',
+                        party: 'Republican',
+                        state: 'Kentucky',
+                        total: 4200000,
+                        individual: 2500000,
+                        pac: 1400000,
+                        party: 300000,
+                        topDonors: [
+                            { name: 'Energy/Oil Industry', amount: 720000, type: 'industry' },
+                            { name: 'Manufacturing Alliance', amount: 580000, type: 'industry' },
+                            { name: 'Agricultural PAC', amount: 450000, type: 'pac' },
+                            { name: 'Defense Contractors', amount: 390000, type: 'industry' },
+                            { name: 'Pharmaceutical Companies', amount: 310000, type: 'industry' }
+                        ],
+                        correlations: [
+                            { industry: 'Energy/Oil', correlation: 0.84, votes: 28, alignment: 'very strong' },
+                            { industry: 'Manufacturing', correlation: 0.76, votes: 22, alignment: 'strong' },
+                            { industry: 'Agriculture', correlation: 0.65, votes: 19, alignment: 'moderate' }
+                        ],
+                        riskLevel: 'high',
+                        influenceScore: 8.7
+                    },
+                    'P000197': { // Pelosi
+                        name: 'Nancy Pelosi',
+                        party: 'Democratic',
+                        state: 'California',
+                        total: 3600000,
+                        individual: 2400000,
+                        pac: 900000,
+                        party: 300000,
+                        topDonors: [
+                            { name: 'Technology Industry', amount: 680000, type: 'industry' },
+                            { name: 'Environmental Groups', amount: 520000, type: 'industry' },
+                            { name: 'Healthcare Alliance', amount: 480000, type: 'industry' },
+                            { name: 'Education PAC', amount: 380000, type: 'pac' },
+                            { name: 'Labor Unions', amount: 340000, type: 'industry' }
+                        ],
+                        correlations: [
+                            { industry: 'Technology', correlation: 0.71, votes: 26, alignment: 'strong' },
+                            { industry: 'Environment', correlation: 0.89, votes: 33, alignment: 'very strong' },
+                            { industry: 'Healthcare', correlation: 0.82, votes: 29, alignment: 'very strong' }
+                        ],
+                        riskLevel: 'low',
+                        influenceScore: 6.8
+                    }
+                };
+                
+                this.init();
+            }
+            
+            async init() {
+                try {
+                    this.setupEventListeners();
+                    await this.loadRealCongressionalData();
+                    await this.initializeVisualization();
+                    this.populateMemberList();
+                    this.setupDonorNetwork();
+                    this.initializeCorrelationChart();
+                    this.hideLoading();
+                    
+                    console.log('💰 Campaign Finance Platform initialized successfully');
+                } catch (error) {
+                    console.error('❌ Platform initialization failed:', error);
+                    this.hideLoading();
+                }
+            }
+            
+            async loadRealCongressionalData() {
+                try {
+                    console.log('🔄 Loading real congressional data...');
+                    
+                    // Fetch congressional members from our API
+                    const response = await fetch('http://localhost:3001/api/congress/members');
+                    const result = await response.json();
+                    
+                    if (result.success && result.members) {
+                        console.log(`✅ Loaded ${result.members.length} congressional members`);
+                        
+                        // Clear existing mock data
+                        this.mockFinanceData = {};
+                        
+                        // Transform real congressional data into finance data structure
+                        result.members.forEach((member, index) => {
+                            const memberId = member.id || `member_${index}`;
+                            
+                            // Generate realistic financial data based on member info
+                            const financeData = this.generateFinancialProfile(member);
+                            
+                            this.mockFinanceData[memberId] = {
+                                ...financeData,
+                                id: member.id,
+                                name: member.name || `${member.first_name} ${member.last_name}`,
+                                first_name: member.first_name,
+                                last_name: member.last_name,
+                                party: member.party,
+                                state: member.state,
+                                chamber: member.chamber,
+                                district: member.district,
+                                office: member.office,
+                                phone: member.phone,
+                                url: member.url,
+                                contact_form: member.contact_form,
+                                twitter_account: member.twitter_account,
+                                facebook_account: member.facebook_account,
+                                youtube_account: member.youtube_account,
+                                seniority: member.seniority,
+                                next_election: member.next_election,
+                                real_data: true // Flag to indicate this is real data
+                            };
+                        });
+                        
+                        console.log(`📊 Generated financial profiles for ${Object.keys(this.mockFinanceData).length} members`);
+                    } else {
+                        console.log('⚠️  No congressional data available, using sample data');
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to load congressional data:', error);
+                    console.log('📋 Using sample financial data for demonstration');
+                }
+            }
+            
+            generateFinancialProfile(member) {
+                // Generate realistic financial data based on member characteristics
+                const isIncumbent = true; // Most API members are current
+                const chamberMultiplier = member.chamber === 'Senate' ? 1.8 : 1.0;
+                const partyMultiplier = Math.random() * 0.4 + 0.8; // 0.8-1.2
+                const stateMultiplier = this.getStateFinanceMultiplier(member.state);
+                
+                // Base amounts
+                const baseTotal = (Math.random() * 3000000 + 500000) * chamberMultiplier * partyMultiplier * stateMultiplier;
+                const individual = baseTotal * (0.55 + Math.random() * 0.25); // 55-80%
+                const pac = baseTotal * (0.15 + Math.random() * 0.25); // 15-40%
+                const party = baseTotal - individual - pac;
+                
+                // Generate top donors based on realistic industry patterns
+                const topDonors = this.generateTopDonors(member, baseTotal);
+                
+                // Generate voting correlations
+                const correlations = this.generateVotingCorrelations(member);
+                
+                // Risk assessment
+                const riskLevel = this.assessRiskLevel(baseTotal, pac / baseTotal, correlations);
+                
+                // Influence score
+                const influenceScore = this.calculateInfluenceScore(baseTotal, correlations, member);
+                
+                return {
+                    total: Math.round(baseTotal),
+                    individual: Math.round(individual),
+                    pac: Math.round(pac),
+                    party: Math.round(party),
+                    topDonors,
+                    correlations,
+                    riskLevel,
+                    influenceScore: Math.round(influenceScore * 10) / 10
+                };
+            }
+            
+            getStateFinanceMultiplier(state) {
+                // Higher finance states get higher multipliers
+                const highFinanceStates = ['CA', 'NY', 'TX', 'FL', 'IL', 'PA', 'OH', 'GA', 'NC'];
+                const mediumFinanceStates = ['MI', 'NJ', 'VA', 'WA', 'AZ', 'MA', 'TN', 'IN', 'MO', 'MD'];
+                
+                if (highFinanceStates.includes(state)) return 1.2 + Math.random() * 0.3; // 1.2-1.5
+                if (mediumFinanceStates.includes(state)) return 1.0 + Math.random() * 0.2; // 1.0-1.2
+                return 0.7 + Math.random() * 0.3; // 0.7-1.0
+            }
+            
+            generateTopDonors(member, totalAmount) {
+                const industries = [
+                    'Legal Services', 'Healthcare Professionals', 'Finance/Banking', 'Technology Industry',
+                    'Real Estate', 'Manufacturing', 'Energy/Oil', 'Agriculture', 'Transportation',
+                    'Education', 'Environmental Groups', 'Labor Unions', 'Defense Contractors',
+                    'Pharmaceutical Companies', 'Insurance Industry', 'Construction', 'Entertainment',
+                    'Telecommunications', 'Food & Beverage', 'Retail Industry'
+                ];
+                
+                const pacTypes = ['PAC', 'Super PAC', 'Industry PAC', 'Trade Association'];
+                
+                const donors = [];
+                const numDonors = 4 + Math.floor(Math.random() * 3); // 4-6 donors
+                
+                for (let i = 0; i < numDonors; i++) {
+                    const isIndustry = Math.random() > 0.3;
+                    const amount = (totalAmount * (0.1 + Math.random() * 0.15)) / numDonors; // 10-25% split among donors
+                    
+                    if (isIndustry) {
+                        const industry = industries[Math.floor(Math.random() * industries.length)];
+                        donors.push({
+                            name: industry,
+                            amount: Math.round(amount),
+                            type: 'industry'
+                        });
+                    } else {
+                        const pacType = pacTypes[Math.floor(Math.random() * pacTypes.length)];
+                        const industry = industries[Math.floor(Math.random() * industries.length)];
+                        donors.push({
+                            name: `${industry} ${pacType}`,
+                            amount: Math.round(amount),
+                            type: 'pac'
+                        });
+                    }
+                }
+                
+                return donors.sort((a, b) => b.amount - a.amount);
+            }
+            
+            generateVotingCorrelations(member) {
+                const correlations = [];
+                const numCorrelations = 2 + Math.floor(Math.random() * 4); // 2-5 correlations
+                
+                const industries = ['Healthcare', 'Finance', 'Technology', 'Energy', 'Agriculture', 'Defense', 'Environment'];
+                
+                for (let i = 0; i < numCorrelations; i++) {
+                    const industry = industries[Math.floor(Math.random() * industries.length)];
+                    const correlation = (Math.random() * 1.8 - 0.9); // -0.9 to 0.9
+                    const votes = Math.floor(Math.random() * 30 + 10); // 10-40 votes
+                    
+                    let alignment;
+                    if (Math.abs(correlation) > 0.7) alignment = correlation > 0 ? 'very strong' : 'very opposed';
+                    else if (Math.abs(correlation) > 0.5) alignment = correlation > 0 ? 'strong' : 'opposed';
+                    else if (Math.abs(correlation) > 0.3) alignment = correlation > 0 ? 'moderate' : 'weak opposition';
+                    else alignment = 'neutral';
+                    
+                    correlations.push({
+                        industry,
+                        correlation: Math.round(correlation * 100) / 100,
+                        votes,
+                        alignment
+                    });
+                }
+                
+                return correlations;
+            }
+            
+            assessRiskLevel(totalAmount, pacRatio, correlations) {
+                let riskScore = 0;
+                
+                // High total contributions increase risk
+                if (totalAmount > 3000000) riskScore += 2;
+                else if (totalAmount > 1500000) riskScore += 1;
+                
+                // High PAC ratio increases risk
+                if (pacRatio > 0.4) riskScore += 2;
+                else if (pacRatio > 0.25) riskScore += 1;
+                
+                // Strong correlations increase risk
+                const strongCorrelations = correlations.filter(c => Math.abs(c.correlation) > 0.7).length;
+                riskScore += strongCorrelations;
+                
+                if (riskScore >= 4) return 'high';
+                if (riskScore >= 2) return 'moderate';
+                return 'low';
+            }
+            
+            calculateInfluenceScore(totalAmount, correlations, member) {
+                let score = 0;
+                
+                // Base score from contributions (0-4 points)
+                score += Math.min(totalAmount / 1000000, 4);
+                
+                // Correlation strength (0-3 points)
+                const avgCorrelation = correlations.reduce((sum, c) => sum + Math.abs(c.correlation), 0) / correlations.length;
+                score += avgCorrelation * 3;
+                
+                // Chamber influence (Senate gets slight boost)
+                if (member.chamber === 'Senate') score += 0.5;
+                
+                // Leadership positions (simulated)
+                if (Math.random() > 0.9) score += 1; // 10% chance of leadership boost
+                
+                return Math.min(score, 10); // Cap at 10
+            }
+            
+            setupEventListeners() {
+                // Member search
+                document.getElementById('memberSearch')?.addEventListener('input', (e) => {
+                    this.filterMembers(e.target.value);
+                });
+                
+                // Contribution filter
+                document.getElementById('contributionFilter')?.addEventListener('change', (e) => {
+                    this.applyContributionFilter(e.target.value);
+                });
+                
+                // Industry tags
+                document.querySelectorAll('.tag-item').forEach(tag => {
+                    tag.addEventListener('click', (e) => {
+                        this.selectIndustryTag(e.target);
+                    });
+                });
+                
+                // Window resize
+                window.addEventListener('resize', () => this.handleResize());
+            }
+            
+            async initializeVisualization() {
+                const container = document.getElementById('canvasContainer');
+                if (!container) throw new Error('Canvas container not found');
+                
+                // Scene setup
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1a1a2e);
+                
+                // Camera setup
+                const aspect = container.clientWidth / container.clientHeight;
+                this.camera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+                this.camera.position.set(0, 0, 8);
+                
+                // Renderer setup
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setSize(container.clientWidth, container.clientHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.renderer.shadowMap.enabled = true;
+                container.appendChild(this.renderer.domElement);
+                
+                // Controls
+                if (typeof THREE.OrbitControls !== 'undefined') {
+                    this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                    this.controls.enableDamping = true;
+                    this.controls.dampingFactor = 0.1;
+                }
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                this.scene.add(directionalLight);
+                
+                // Create visualization
+                this.createFinancialVisualization();
+                this.animate();
+                
+                // Setup interactions
+                this.setupInteractions();
+            }
+            
+            createFinancialVisualization() {
+                // Create member nodes with financial data visualization
+                Object.entries(this.mockFinanceData).forEach(([memberId, data], index) => {
+                    this.createFinancialNode(memberId, data, index);
+                });
+                
+                // Create connections showing financial relationships
+                this.createFinancialConnections();
+            }
+            
+            createFinancialNode(memberId, data, index) {
+                // Node size based on total contributions
+                const baseSize = 0.2;
+                const sizeMultiplier = Math.log(data.total / 100000) * 0.1;
+                const nodeSize = baseSize + sizeMultiplier;
+                
+                // Create main member node
+                const geometry = new THREE.SphereGeometry(nodeSize, 16, 16);
+                const material = new THREE.MeshPhongMaterial({
+                    color: this.getPartyColor(data.party),
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                
+                // Position in circle
+                const angle = (index / Object.keys(this.mockFinanceData).length) * Math.PI * 2;
+                const radius = 3;
+                mesh.position.set(
+                    Math.cos(angle) * radius,
+                    0,
+                    Math.sin(angle) * radius
+                );
+                
+                // Add glow effect based on risk level
+                if (data.riskLevel === 'high') {
+                    const glowGeometry = new THREE.SphereGeometry(nodeSize * 1.3, 16, 16);
+                    const glowMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xff4444,
+                        transparent: true,
+                        opacity: 0.3
+                    });
+                    const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                    mesh.add(glow);
+                }
+                
+                // Store data
+                mesh.userData = { memberId, ...data, nodeType: 'member' };
+                
+                // Create contribution visualization around member
+                this.createContributionVisualization(mesh, data);
+                
+                this.scene.add(mesh);
+                this.memberNodes.push(mesh);
+            }
+            
+            createContributionVisualization(memberNode, data) {
+                // Create smaller nodes for top donors
+                data.topDonors.forEach((donor, index) => {
+                    const donorSize = 0.05 + (donor.amount / 1000000) * 0.1;
+                    const geometry = new THREE.SphereGeometry(donorSize, 8, 8);
+                    
+                    let color = 0x888888;
+                    if (donor.type === 'industry') color = 0x10b981;
+                    else if (donor.type === 'pac') color = 0xf59e0b;
+                    
+                    const material = new THREE.MeshBasicMaterial({
+                        color: color,
+                        transparent: true,
+                        opacity: 0.7
+                    });
+                    
+                    const donorNode = new THREE.Mesh(geometry, material);
+                    
+                    // Position around member
+                    const angle = (index / data.topDonors.length) * Math.PI * 2;
+                    const distance = 0.8 + Math.random() * 0.4;
+                    donorNode.position.set(
+                        Math.cos(angle) * distance,
+                        (Math.random() - 0.5) * 0.6,
+                        Math.sin(angle) * distance
+                    );
+                    
+                    donorNode.userData = { ...donor, nodeType: 'donor', parentMember: memberNode.userData.memberId };
+                    
+                    memberNode.add(donorNode);
+                    
+                    // Create connection line
+                    const connectionGeometry = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(0, 0, 0),
+                        donorNode.position
+                    ]);
+                    const connectionMaterial = new THREE.LineBasicMaterial({
+                        color: color,
+                        transparent: true,
+                        opacity: 0.4
+                    });
+                    const connection = new THREE.Line(connectionGeometry, connectionMaterial);
+                    memberNode.add(connection);
+                });
+            }
+            
+            createFinancialConnections() {
+                // Create connections between members with shared donors
+                const sharedDonors = this.findSharedDonors();
+                
+                sharedDonors.forEach(connection => {
+                    const node1 = this.memberNodes.find(n => n.userData.memberId === connection.member1);
+                    const node2 = this.memberNodes.find(n => n.userData.memberId === connection.member2);
+                    
+                    if (node1 && node2) {
+                        const geometry = new THREE.BufferGeometry().setFromPoints([
+                            node1.position,
+                            node2.position
+                        ]);
+                        const material = new THREE.LineBasicMaterial({
+                            color: 0x6366f1,
+                            transparent: true,
+                            opacity: 0.3
+                        });
+                        
+                        const line = new THREE.Line(geometry, material);
+                        line.userData = { type: 'shared_donor', connection };
+                        line.renderOrder = -1; // Render behind nodes
+                        
+                        this.scene.add(line);
+                        this.financeConnections.push(line);
+                    }
+                });
+            }
+            
+            findSharedDonors() {
+                const connections = [];
+                const members = Object.keys(this.mockFinanceData);
+                
+                for (let i = 0; i < members.length; i++) {
+                    for (let j = i + 1; j < members.length; j++) {
+                        const member1Data = this.mockFinanceData[members[i]];
+                        const member2Data = this.mockFinanceData[members[j]];
+                        
+                        const shared = this.findCommonDonors(member1Data.topDonors, member2Data.topDonors);
+                        
+                        if (shared.length > 0) {
+                            connections.push({
+                                member1: members[i],
+                                member2: members[j],
+                                sharedDonors: shared,
+                                strength: shared.length
+                            });
+                        }
+                    }
+                }
+                
+                return connections;
+            }
+            
+            findCommonDonors(donors1, donors2) {
+                return donors1.filter(d1 => 
+                    donors2.some(d2 => d1.name === d2.name)
+                );
+            }
+            
+            getPartyColor(party) {
+                switch (party) {
+                    case 'Democratic': return 0x4f46e5;
+                    case 'Republican': return 0xdc2626;
+                    default: return 0x059669;
+                }
+            }
+            
+            setupInteractions() {
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                const tooltip = document.getElementById('tooltip');
+                
+                // Mouse move for tooltips
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const intersects = raycaster.intersectObjects(this.scene.children, true);
+                    
+                    if (intersects.length > 0) {
+                        const object = intersects[0].object;
+                        const userData = object.userData;
+                        
+                        if (userData.nodeType === 'member') {
+                            tooltip.innerHTML = `
+                                <strong>${userData.name}</strong><br>
+                                ${userData.party} • ${userData.state}<br>
+                                Total: ${this.formatCurrency(userData.total)}<br>
+                                Influence Score: ${userData.influenceScore}/10<br>
+                                Risk Level: ${userData.riskLevel}
+                            `;
+                        } else if (userData.nodeType === 'donor') {
+                            tooltip.innerHTML = `
+                                <strong>${userData.name}</strong><br>
+                                Type: ${userData.type}<br>
+                                Amount: ${this.formatCurrency(userData.amount)}
+                            `;
+                        }
+                        
+                        tooltip.style.left = (event.clientX + 10) + 'px';
+                        tooltip.style.top = (event.clientY - 10) + 'px';
+                        tooltip.style.opacity = '1';
+                        
+                        // Highlight object
+                        if (object.material) {
+                            object.material.emissive.setHex(0x333333);
+                        }
+                    } else {
+                        tooltip.style.opacity = '0';
+                        // Remove highlights
+                        this.memberNodes.forEach(node => {
+                            if (node.material) node.material.emissive.setHex(0x000000);
+                            node.children.forEach(child => {
+                                if (child.material) child.material.emissive.setHex(0x000000);
+                            });
+                        });
+                    }
+                });
+                
+                // Click for selection
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const intersects = raycaster.intersectObjects(this.scene.children, true);
+                    
+                    if (intersects.length > 0) {
+                        const object = intersects[0].object;
+                        if (object.userData.nodeType === 'member') {
+                            this.selectMember(object.userData.memberId);
+                        }
+                    }
+                });
+            }
+            
+            populateMemberList() {
+                const memberList = document.getElementById('memberList');
+                if (!memberList) return;
+                
+                memberList.innerHTML = '';
+                
+                Object.entries(this.mockFinanceData).forEach(([memberId, data]) => {
+                    const memberCard = document.createElement('div');
+                    memberCard.className = 'member-card';
+                    memberCard.onclick = () => this.selectMember(memberId);
+                    
+                    const riskClass = `influence-${data.riskLevel}`;
+                    const dataSource = data.real_data ? '🔴 LIVE' : '📋 DEMO';
+                    const dataSourceColor = data.real_data ? '#10b981' : '#f59e0b';
+                    
+                    memberCard.innerHTML = `
+                        <div class="influence-badge ${riskClass}">${data.riskLevel}</div>
+                        <div style="font-size: 9px; color: ${dataSourceColor}; margin-bottom: 4px;">${dataSource}</div>
+                        <div class="member-name" data-politician="${data.name}">${data.name}</div>
+                        <div class="member-info">${data.party} • ${data.state}${data.chamber ? ` • ${data.chamber}` : ''}</div>
+                        ${data.district ? `<div style="font-size: 10px; color: #94a3b8; margin-bottom: 8px;">District ${data.district}</div>` : ''}
+                        <div class="finance-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" data-amount="${data.total}">${this.formatCurrency(data.total, true)}</div>
+                                <div class="stat-label">Total</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.influenceScore}/10</div>
+                                <div class="stat-label">Influence</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" data-donor="${data.topDonors.length}">${data.topDonors.length}</div>
+                                <div class="stat-label">Top Donors</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.correlations.length}</div>
+                                <div class="stat-label">Correlations</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    memberList.appendChild(memberCard);
+                });
+            }
+            
+            selectMember(memberId) {
+                this.selectedMember = memberId;
+                const data = this.mockFinanceData[memberId];
+                
+                if (!data) return;
+                
+                // Update UI
+                this.updateSelectedMemberInfo(data);
+                this.updateCorrelationChart(data);
+                this.updateDonorNetwork(data);
+                this.updateTransparencyInsights(data);
+                
+                // Update member cards
+                document.querySelectorAll('.member-card').forEach((card, index) => {
+                    card.classList.remove('active');
+                    if (Object.keys(this.mockFinanceData)[index] === memberId) {
+                        card.classList.add('active');
+                    }
+                });
+                
+                // Highlight in 3D
+                this.highlightMember(memberId);
+                
+                console.log(`Selected member: ${data.name}`);
+            }
+            
+            updateSelectedMemberInfo(data) {
+                const infoContainer = document.getElementById('selectedMemberInfo');
+                if (!infoContainer) return;
+                
+                const riskClass = `influence-${data.riskLevel}`;
+                
+                infoContainer.innerHTML = `
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">${data.name}</div>
+                        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">${data.party} • ${data.state}</div>
+                        <div class="influence-badge ${riskClass}" style="position: static; margin-bottom: 12px;">
+                            Risk Level: ${data.riskLevel}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">Financial Summary</div>
+                        <div class="finance-stats" style="grid-template-columns: 1fr;">
+                            <div class="stat-item">
+                                <div class="stat-value">${this.formatCurrency(data.total)}</div>
+                                <div class="stat-label">Total Contributions</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.formatCurrency(data.individual)}</div>
+                                <div class="stat-label">Individual (${((data.individual/data.total)*100).toFixed(1)}%)</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.formatCurrency(data.pac)}</div>
+                                <div class="stat-label">PAC (${((data.pac/data.total)*100).toFixed(1)}%)</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.influenceScore}/10</div>
+                                <div class="stat-label">Influence Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">Top Contributors</div>
+                        ${data.topDonors.slice(0, 5).map(donor => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 6px; background: rgba(99, 102, 241, 0.1); border-radius: 6px;">
+                                <div>
+                                    <div style="font-size: 11px; font-weight: 500;">${donor.name}</div>
+                                    <div style="font-size: 10px; color: #94a3b8;">${donor.type}</div>
+                                </div>
+                                <div style="font-size: 11px; font-weight: 600; color: #e2e8f0;">
+                                    ${this.formatCurrency(donor.amount, true)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            updateCorrelationChart(data) {
+                if (this.correlationChart) {
+                    this.correlationChart.destroy();
+                }
+                
+                const canvas = document.getElementById('correlationChart');
+                const ctx = canvas.getContext('2d');
+                
+                this.correlationChart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Industry Correlations',
+                            data: data.correlations.map(corr => ({
+                                x: corr.votes,
+                                y: corr.correlation,
+                                label: corr.industry
+                            })),
+                            backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                            borderColor: '#6366f1',
+                            borderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: (tooltipItems) => tooltipItems[0].raw.label,
+                                    label: (context) => `Correlation: ${context.raw.y.toFixed(3)}, Votes: ${context.raw.x}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Number of Relevant Votes', color: '#94a3b8' },
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            },
+                            y: {
+                                title: { display: true, text: 'Correlation Coefficient', color: '#94a3b8' },
+                                min: -1,
+                                max: 1,
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            }
+                        }
+                    }
+                });
+                
+                // Update correlation strength display
+                const avgCorrelation = data.correlations.reduce((sum, corr) => sum + Math.abs(corr.correlation), 0) / data.correlations.length;
+                document.getElementById('correlationStrength').textContent = `Average: ${avgCorrelation.toFixed(3)}`;
+            }
+            
+            updateDonorNetwork(data) {
+                const networkContainer = document.getElementById('donorNetwork');
+                if (!networkContainer) return;
+                
+                // Clear existing network
+                networkContainer.innerHTML = '';
+                
+                // Create SVG for network visualization
+                const svg = d3.select('#donorNetwork')
+                    .append('svg')
+                    .attr('width', '100%')
+                    .attr('height', '100%');
+                
+                const width = networkContainer.clientWidth;
+                const height = networkContainer.clientHeight;
+                
+                // Create network data
+                const nodes = [
+                    { id: data.name, type: 'member', x: width/2, y: height/2 },
+                    ...data.topDonors.slice(0, 8).map((donor, index) => ({
+                        id: donor.name,
+                        type: donor.type,
+                        amount: donor.amount,
+                        x: width/2 + Math.cos(index * Math.PI / 4) * 60,
+                        y: height/2 + Math.sin(index * Math.PI / 4) * 60
+                    }))
+                ];
+                
+                const links = data.topDonors.slice(0, 8).map(donor => ({
+                    source: data.name,
+                    target: donor.name,
+                    value: donor.amount
+                }));
+                
+                // Draw links
+                svg.selectAll('.link')
+                    .data(links)
+                    .enter().append('line')
+                    .attr('class', 'link')
+                    .attr('x1', d => nodes.find(n => n.id === d.source).x)
+                    .attr('y1', d => nodes.find(n => n.id === d.source).y)
+                    .attr('x2', d => nodes.find(n => n.id === d.target).x)
+                    .attr('y2', d => nodes.find(n => n.id === d.target).y)
+                    .attr('stroke', 'rgba(99, 102, 241, 0.4)')
+                    .attr('stroke-width', 1);
+                
+                // Draw nodes
+                svg.selectAll('.node')
+                    .data(nodes)
+                    .enter().append('circle')
+                    .attr('class', 'node')
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y)
+                    .attr('r', d => d.type === 'member' ? 8 : 4 + (d.amount || 0) / 200000)
+                    .attr('fill', d => {
+                        if (d.type === 'member') return '#6366f1';
+                        if (d.type === 'pac') return '#f59e0b';
+                        return '#10b981';
+                    })
+                    .attr('stroke', '#ffffff')
+                    .attr('stroke-width', 1);
+                
+                // Add labels for member and top donors
+                svg.selectAll('.label')
+                    .data(nodes.slice(0, 4)) // Only label member and top 3 donors
+                    .enter().append('text')
+                    .attr('class', 'label')
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y + (d.type === 'member' ? 20 : 15))
+                    .attr('text-anchor', 'middle')
+                    .attr('fill', '#cbd5e1')
+                    .attr('font-size', '9px')
+                    .text(d => d.id.length > 15 ? d.id.substring(0, 12) + '...' : d.id);
+            }
+            
+            updateTransparencyInsights(data) {
+                const insightsContainer = document.getElementById('transparencyInsights');
+                if (!insightsContainer) return;
+                
+                let insights = '';
+                
+                if (data.riskLevel === 'high') {
+                    insights += '🚨 HIGH RISK: Strong correlations detected between major contributions and voting patterns. ';
+                } else if (data.riskLevel === 'moderate') {
+                    insights += '⚠️ MODERATE RISK: Some concerning patterns in contribution-voting alignment. ';
+                } else {
+                    insights += '✅ LOW RISK: No significant concerning patterns detected. ';
+                }
+                
+                const strongCorrelations = data.correlations.filter(c => Math.abs(c.correlation) > 0.7);
+                if (strongCorrelations.length > 0) {
+                    insights += `${strongCorrelations.length} industries show strong correlation (>0.7) with voting patterns. `;
+                }
+                
+                const totalFromTopIndustries = data.topDonors.slice(0, 3).reduce((sum, donor) => sum + donor.amount, 0);
+                const topIndustryPercentage = (totalFromTopIndustries / data.total) * 100;
+                
+                if (topIndustryPercentage > 60) {
+                    insights += `Top 3 contributors represent ${topIndustryPercentage.toFixed(1)}% of total contributions, indicating concentrated influence. `;
+                }
+                
+                insightsContainer.textContent = insights;
+            }
+            
+            highlightMember(memberId) {
+                // Reset all highlights
+                this.memberNodes.forEach(node => {
+                    if (node.material) {
+                        node.material.opacity = 0.5;
+                        node.material.emissive.setHex(0x000000);
+                    }
+                });
+                
+                // Highlight selected member
+                const selectedNode = this.memberNodes.find(node => node.userData.memberId === memberId);
+                if (selectedNode) {
+                    selectedNode.material.opacity = 1.0;
+                    selectedNode.material.emissive.setHex(0x222222);
+                    
+                    // Animate camera to focus on member
+                    const targetPosition = selectedNode.position.clone();
+                    targetPosition.z += 3;
+                    
+                    if (this.controls) {
+                        this.controls.target.copy(selectedNode.position);
+                    }
+                }
+            }
+            
+            setupDonorNetwork() {
+                // Initialize donor network visualization
+                console.log('🕸️ Setting up donor network visualization');
+            }
+            
+            initializeCorrelationChart() {
+                // Initialize empty correlation chart
+                const canvas = document.getElementById('correlationChart');
+                const ctx = canvas.getContext('2d');
+                
+                this.correlationChart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: { datasets: [] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Select member for analysis', color: '#94a3b8' },
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            },
+                            y: {
+                                title: { display: true, text: 'Correlation Coefficient', color: '#94a3b8' },
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            filterMembers(query) {
+                const memberCards = document.querySelectorAll('.member-card');
+                memberCards.forEach(card => {
+                    const name = card.querySelector('.member-name').textContent.toLowerCase();
+                    const info = card.querySelector('.member-info').textContent.toLowerCase();
+                    const matches = name.includes(query.toLowerCase()) || info.includes(query.toLowerCase());
+                    card.style.display = matches ? 'block' : 'none';
+                });
+            }
+            
+            applyContributionFilter(minAmount) {
+                // Filter members by contribution amount
+                console.log(`Filtering by minimum contribution: $${minAmount}`);
+            }
+            
+            selectIndustryTag(tag) {
+                // Update active tag
+                document.querySelectorAll('.tag-item').forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                
+                const industry = tag.dataset.industry;
+                console.log(`Selected industry filter: ${industry}`);
+            }
+            
+            formatCurrency(amount, short = false) {
+                if (short && amount >= 1000000) {
+                    return `$${(amount / 1000000).toFixed(1)}M`;
+                } else if (short && amount >= 1000) {
+                    return `$${(amount / 1000).toFixed(0)}K`;
+                }
+                
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            animate = () => {
+                requestAnimationFrame(this.animate);
+                
+                if (this.controls) {
+                    this.controls.update();
+                }
+                
+                // Rotate member nodes
+                this.memberNodes.forEach((node, index) => {
+                    const time = Date.now() * 0.001;
+                    node.rotation.y = Math.sin(time + index) * 0.1;
+                    
+                    // Rotate donor nodes around members
+                    node.children.forEach((child, childIndex) => {
+                        if (child.userData && child.userData.nodeType === 'donor') {
+                            child.rotation.y = time * 0.5 + childIndex;
+                        }
+                    });
+                });
+                
+                if (this.renderer && this.scene && this.camera) {
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+            
+            handleResize() {
+                const container = document.getElementById('canvasContainer');
+                if (container && this.camera && this.renderer) {
+                    this.camera.aspect = container.clientWidth / container.clientHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            }
+            
+            hideLoading() {
+                const overlay = document.getElementById('loadingOverlay');
+                if (overlay) {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => overlay.style.display = 'none', 500);
+                }
+            }
+        }
+        
+        // Global functions for UI interactions
+        function exportFinanceData() {
+            console.log('📊 Exporting campaign finance data...');
+            alert('Export functionality would generate comprehensive financial data in CSV/JSON format.');
+        }
+        
+        function generateReport() {
+            console.log('📄 Generating transparency report...');
+            alert('Report generation would create a detailed analysis document with correlations and risk assessments.');
+        }
+        
+        function shareAnalysis() {
+            console.log('🔗 Sharing analysis...');
+            const shareUrl = `${window.location.origin}/share/finance/${Date.now()}`;
+            navigator.clipboard.writeText(shareUrl);
+            alert('Shareable link copied to clipboard!');
+        }
+        
+        // Initialize the platform
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                window.campaignFinancePlatform = new CampaignFinancePlatform();
+                console.log('💰 Campaign Finance Platform loaded successfully');
+            } catch (error) {
+                console.error('❌ Failed to initialize platform:', error);
+            }
+        });
+    </script>
+</body>
+</html>

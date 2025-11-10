@@ -1,0 +1,49 @@
+{
+  "name": "Citizen Engagement Automation",
+  "description": "Intelligent citizen support and engagement system",
+  "steps": [
+    {
+      "id": "query_analysis",
+      "server": "composio",
+      "action": "analyze_citizen_query",
+      "config": {
+        "nlp_processing": true,
+        "intent_detection": true,
+        "context_extraction": true
+      }
+    },
+    {
+      "id": "information_gathering",
+      "server": "apify",
+      "action": "gather_relevant_data",
+      "config": {
+        "sources": [
+          "government_databases",
+          "recent_news",
+          "social_sentiment"
+        ],
+        "real_time": true
+      }
+    },
+    {
+      "id": "response_generation",
+      "server": "composio",
+      "action": "generate_intelligent_response",
+      "config": {
+        "include_sources": true,
+        "suggest_actions": true,
+        "personalization": true
+      }
+    },
+    {
+      "id": "response_delivery",
+      "server": "pipedream",
+      "action": "deliver_response",
+      "config": {
+        "preferred_channel": "auto_detect",
+        "follow_up_scheduling": true,
+        "satisfaction_tracking": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - 3D Constellation View</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* Additional styles for 3D visualization */
+        .constellation-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0c1445 0%, #1a1f3a 50%, #2d1b69 100%);
+        }
+
+        .constellation-ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            max-width: 200px;
+        }
+
+        .constellation-legend {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .constellation-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            display: flex;
+            gap: 5px;
+        }
+
+        .control-btn {
+            background: rgba(102, 126, 234, 0.8);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(102, 126, 234, 1);
+        }
+
+        .node-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -100%);
+        }
+
+        .connection-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px;
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            max-width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Navigate the constellation of civic perspectives</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Constellation Assessment</h2>
+                <p>Discover your place in the 3D constellation of civic values. Watch how your choices position you among other participants in this living map of democracy.</p>
+                <button class="start-btn" id="startAssessment">Enter the Constellation</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">alignment with constellation</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="refinements-container" id="refinementsContainer">
+                    <!-- Refinement options appear here -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>View Your Constellation</button>
+                </div>
+            </section>
+
+            <!-- 3D Constellation Results Screen -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Constellation Position</h2>
+                
+                <div class="constellation-container" id="constellationContainer">
+                    <!-- 3D Three.js visualization will be rendered here -->
+                    <div class="constellation-ui" id="constellationUI">
+                        <div><strong>Your Node:</strong> <span style="color: #ff4757;">●</span> Red</div>
+                        <div><strong>Communities:</strong> <span style="color: #667eea;">●</span> Blue</div>
+                        <div><strong>Individuals:</strong> <span style="color: #2ed573;">●</span> Green</div>
+                        <div style="margin-top: 8px; font-size: 10px; opacity: 0.8;">
+                            Mouse: Rotate view<br>
+                            Scroll: Zoom<br>
+                            Click nodes for details
+                        </div>
+                    </div>
+
+                    <div class="constellation-controls">
+                        <button class="control-btn" id="resetViewBtn">Reset View</button>
+                        <button class="control-btn" id="toggleConnectionsBtn">Toggle Connections</button>
+                        <button class="control-btn" id="focusUserBtn">Focus Me</button>
+                    </div>
+
+                    <div class="constellation-legend" id="constellationLegend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(255, 255, 255, 0.8);"></div>
+                            <span>Connection: Shared Values</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(255, 71, 87, 0.6);"></div>
+                            <span>Strong Connection (>70%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(255, 193, 7, 0.6);"></div>
+                            <span>Weak Connection (<40%)</span>
+                        </div>
+                    </div>
+
+                    <div class="connection-info" id="connectionInfo" style="display: none;">
+                        <div id="connectionDetails"></div>
+                    </div>
+                </div>
+                
+                <div class="nearby-communities" id="nearbyCommunities">
+                    <h3>Connected Nodes</h3>
+                    <!-- Community cards will be populated -->
+                </div>
+
+                <div class="action-options" id="actionOptions">
+                    <!-- Join/Create options will appear here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Agreement Radius Visualization -->
+        <div class="agreement-radius" id="agreementRadius">
+            <div class="radius-circle" id="radiusCircle"></div>
+            <div class="radius-label">Constellation Reach</div>
+        </div>
+    </div>
+
+    <script>
+        // Union Platform - 3D Constellation Implementation
+        console.log('Union 3D Constellation Loading...');
+
+        // Enhanced Values Data with 3D positioning
+        const UNION_DATA = {
+            baseValues: [
+                {
+                    id: 'justice',
+                    label: 'Justice',
+                    icon: '⚖️',
+                    description: 'Fair treatment and accountability for all',
+                    baseAgreement: 0.72,
+                    color: '#E74C3C',
+                    position3D: { x: -2, y: 3, z: 1 }
+                },
+                {
+                    id: 'sustainability', 
+                    label: 'Sustainability',
+                    icon: '🌱',
+                    description: 'Long-term environmental and economic health',
+                    baseAgreement: 0.68,
+                    color: '#27AE60',
+                    position3D: { x: -1, y: -4, z: 2 }
+                },
+                {
+                    id: 'security',
+                    label: 'Security', 
+                    icon: '🛡️',
+                    description: 'Safety and protection for individuals and communities',
+                    baseAgreement: 0.75,
+                    color: '#3498DB',
+                    position3D: { x: 3, y: 2, z: -1 }
+                },
+                {
+                    id: 'innovation',
+                    label: 'Innovation',
+                    icon: '🚀',
+                    description: 'Progress through creativity and technological advancement', 
+                    baseAgreement: 0.65,
+                    color: '#9B59B6',
+                    position3D: { x: 4, y: -3, z: 0 }
+                },
+                {
+                    id: 'tradition',
+                    label: 'Tradition',
+                    icon: '🏛️', 
+                    description: 'Preserving cultural heritage and established institutions',
+                    baseAgreement: 0.58,
+                    color: '#795548',
+                    position3D: { x: 2, y: 4, z: -2 }
+                },
+                {
+                    id: 'equality',
+                    label: 'Equality',
+                    icon: '🤝',
+                    description: 'Equal opportunities and treatment for everyone',
+                    baseAgreement: 0.70,
+                    color: '#FF9800',
+                    position3D: { x: -4, y: 1, z: 1 }
+                },
+                {
+                    id: 'freedom',
+                    label: 'Freedom', 
+                    icon: '🗽',
+                    description: 'Individual liberty and personal autonomy',
+                    baseAgreement: 0.73,
+                    color: '#607D8B',
+                    position3D: { x: 3, y: -2, z: 3 }
+                },
+                {
+                    id: 'community',
+                    label: 'Community',
+                    icon: '👥',
+                    description: 'Strong social bonds and collective support',
+                    baseAgreement: 0.66,
+                    color: '#E91E63',
+                    position3D: { x: -3, y: -1, z: -2 }
+                }
+            ],
+            refinements: [
+                {
+                    id: 'restorative',
+                    appliesTo: ['justice'],
+                    label: 'Restorative',
+                    description: 'Focus on healing and rehabilitation over punishment',
+                    impact: -0.25,
+                    positionShift3D: { x: -0.5, y: -0.3, z: 0.2 }
+                },
+                {
+                    id: 'punitive', 
+                    appliesTo: ['justice'],
+                    label: 'Punitive',
+                    description: 'Strong consequences and deterrence for wrongdoing',
+                    impact: -0.30,
+                    positionShift3D: { x: 0.4, y: 0.2, z: -0.3 }
+                },
+                {
+                    id: 'local',
+                    appliesTo: ['sustainability', 'community'],
+                    label: 'Local Focus',
+                    description: 'Prioritize local solutions and community control',
+                    impact: -0.15,
+                    positionShift3D: { x: -0.2, y: 0.1, z: 0.3 }
+                },
+                {
+                    id: 'global',
+                    appliesTo: ['sustainability', 'innovation'],
+                    label: 'Global Scale', 
+                    description: 'Address challenges through international cooperation',
+                    impact: -0.20,
+                    positionShift3D: { x: 0.3, y: -0.2, z: -0.1 }
+                }
+            ]
+        };
+
+        // Enhanced Mock Communities with 3D positions
+        const MOCK_COMMUNITIES = [
+            {
+                id: 'community_0',
+                name: 'Environmental Justice Coalition',
+                values: ['sustainability', 'justice', 'community'],
+                refinements: { justice: 'restorative', sustainability: 'local' },
+                members: 45,
+                position3D: { x: -2.5, y: -1, z: 1.5 },
+                description: 'Working for environmental protection and social equity.',
+                nodeType: 'community'
+            },
+            {
+                id: 'community_1',
+                name: 'Innovation & Progress Alliance',
+                values: ['innovation', 'freedom', 'equality'],
+                refinements: { innovation: 'global' },
+                members: 32,
+                position3D: { x: 3.5, y: -2.5, z: 1 },
+                description: 'Promoting technological advancement and economic growth.',
+                nodeType: 'community'
+            },
+            {
+                id: 'community_2',
+                name: 'Community Security Network',
+                values: ['security', 'community', 'tradition'],
+                refinements: {},
+                members: 28,
+                position3D: { x: 1, y: 3, z: -1.5 },
+                description: 'Building safer neighborhoods through community engagement.',
+                nodeType: 'community'
+            },
+            {
+                id: 'community_3',
+                name: 'Digital Rights Collective',
+                values: ['freedom', 'innovation', 'equality'],
+                refinements: {},
+                members: 38,
+                position3D: { x: 2, y: -1, z: 2 },
+                description: 'Protecting digital privacy and online freedoms.',
+                nodeType: 'community'
+            }
+        ];
+
+        // Generate simulated individual users in 3D space
+        function generateSimulatedUsers3D(count = 50) {
+            const users = [];
+            const valueIds = UNION_DATA.baseValues.map(v => v.id);
+            
+            for (let i = 0; i < count; i++) {
+                // Random value selection (1-4 values)
+                const numValues = 1 + Math.floor(Math.random() * 4);
+                const selectedValues = shuffleArray(valueIds).slice(0, numValues);
+                
+                // Calculate 3D position based on values
+                let x = 0, y = 0, z = 0;
+                selectedValues.forEach(valueId => {
+                    const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                    if (value) {
+                        x += value.position3D.x;
+                        y += value.position3D.y;
+                        z += value.position3D.z;
+                    }
+                });
+                
+                // Average and add some randomness
+                x = (x / selectedValues.length) + (Math.random() - 0.5) * 2;
+                y = (y / selectedValues.length) + (Math.random() - 0.5) * 2;
+                z = (z / selectedValues.length) + (Math.random() - 0.5) * 2;
+                
+                users.push({
+                    id: `user_${i}`,
+                    values: selectedValues,
+                    position3D: { x, y, z },
+                    agreement: Math.random() * 0.4 + 0.2, // 20-60% agreement range
+                    nodeType: 'individual'
+                });
+            }
+            
+            return users;
+        }
+
+        // 3D Constellation Visualizer Class
+        class ConstellationVisualizer {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.nodes = [];
+                this.connections = [];
+                this.userNode = null;
+                
+                this.showConnections = true;
+                this.hoveredNode = null;
+                this.selectedNode = null;
+                
+                this.init();
+            }
+
+            init() {
+                // Scene setup
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a1a);
+
+                // Camera setup
+                this.camera = new THREE.PerspectiveCamera(
+                    75, 
+                    this.container.clientWidth / this.container.clientHeight, 
+                    0.1, 
+                    1000
+                );
+                this.camera.position.set(0, 0, 15);
+
+                // Renderer setup
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.container.appendChild(this.renderer.domElement);
+
+                // Controls setup
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 5;
+
+                // Add starfield background
+                this.createStarfield();
+
+                // Event listeners
+                this.bindEvents();
+
+                // Start render loop
+                this.animate();
+            }
+
+            createStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 1000;
+                const positions = new Float32Array(starCount * 3);
+
+                for (let i = 0; i < starCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 200;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 200;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 200;
+                }
+
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const starMaterial = new THREE.PointsMaterial({ 
+                    color: 0xffffff, 
+                    size: 0.5,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const starfield = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(starfield);
+            }
+
+            addUserNode(position3D, userData) {
+                const geometry = new THREE.SphereGeometry(0.3, 16, 16);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: 0xff4757,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                node.position.set(position3D.x, position3D.y, position3D.z);
+                node.userData = { 
+                    ...userData, 
+                    nodeType: 'user',
+                    name: 'You',
+                    values: Array.from(appState.selectedValues)
+                };
+                
+                this.userNode = node;
+                this.scene.add(node);
+                
+                // Add glow effect
+                this.addNodeGlow(node, 0xff4757, 0.6);
+                
+                return node;
+            }
+
+            addCommunityNode(community) {
+                const size = Math.max(0.2, Math.min(0.5, community.members / 100));
+                const geometry = new THREE.SphereGeometry(size, 12, 12);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: 0x667eea,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                node.position.set(community.position3D.x, community.position3D.y, community.position3D.z);
+                node.userData = community;
+                
+                this.nodes.push(node);
+                this.scene.add(node);
+                
+                // Add subtle glow
+                this.addNodeGlow(node, 0x667eea, 0.3);
+                
+                return node;
+            }
+
+            addIndividualNode(user) {
+                const geometry = new THREE.SphereGeometry(0.15, 8, 8);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: 0x2ed573,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                node.position.set(user.position3D.x, user.position3D.y, user.position3D.z);
+                node.userData = user;
+                
+                this.nodes.push(node);
+                this.scene.add(node);
+                
+                return node;
+            }
+
+            addNodeGlow(node, color, intensity) {
+                const glowGeometry = node.geometry.clone();
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: intensity * 0.3,
+                    side: THREE.BackSide
+                });
+                
+                const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                glow.scale.multiplyScalar(1.2);
+                node.add(glow);
+            }
+
+            addConnection(nodeA, nodeB, strength) {
+                const points = [nodeA.position, nodeB.position];
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                // Connection color based on strength
+                let color, opacity;
+                if (strength > 0.7) {
+                    color = 0xff4757; // Red for strong connections
+                    opacity = 0.6;
+                } else if (strength > 0.4) {
+                    color = 0xffc107; // Yellow for medium connections
+                    opacity = 0.4;
+                } else {
+                    color = 0xffffff; // White for weak connections
+                    opacity = 0.2;
+                }
+                
+                const material = new THREE.LineBasicMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: opacity
+                });
+                
+                const connection = new THREE.Line(geometry, material);
+                connection.userData = { nodeA, nodeB, strength };
+                
+                this.connections.push(connection);
+                this.scene.add(connection);
+                
+                return connection;
+            }
+
+            calculateNodeConnections() {
+                if (!this.userNode) return;
+                
+                // Clear existing connections
+                this.connections.forEach(connection => {
+                    this.scene.remove(connection);
+                });
+                this.connections = [];
+                
+                if (!this.showConnections) return;
+                
+                // Connect user to relevant nodes
+                [...this.nodes].forEach(node => {
+                    const strength = this.calculateConnectionStrength(this.userNode, node);
+                    
+                    if (strength > 0.2) { // Only show meaningful connections
+                        this.addConnection(this.userNode, node, strength);
+                    }
+                });
+                
+                // Connect communities with high overlap
+                for (let i = 0; i < this.nodes.length; i++) {
+                    for (let j = i + 1; j < this.nodes.length; j++) {
+                        const nodeA = this.nodes[i];
+                        const nodeB = this.nodes[j];
+                        
+                        if (nodeA.userData.nodeType === 'community' && 
+                            nodeB.userData.nodeType === 'community') {
+                            
+                            const strength = this.calculateConnectionStrength(nodeA, nodeB);
+                            if (strength > 0.5) {
+                                this.addConnection(nodeA, nodeB, strength);
+                            }
+                        }
+                    }
+                }
+            }
+
+            calculateConnectionStrength(nodeA, nodeB) {
+                const valuesA = nodeA.userData.values || [];
+                const valuesB = nodeB.userData.values || [];
+                
+                if (valuesA.length === 0 || valuesB.length === 0) return 0;
+                
+                const sharedValues = valuesA.filter(v => valuesB.includes(v));
+                const totalValues = new Set([...valuesA, ...valuesB]).size;
+                
+                return sharedValues.length / totalValues;
+            }
+
+            focusOnUser() {
+                if (this.userNode) {
+                    const userPos = this.userNode.position;
+                    this.controls.target.copy(userPos);
+                    this.camera.position.set(userPos.x + 5, userPos.y + 3, userPos.z + 8);
+                    this.controls.update();
+                }
+            }
+
+            toggleConnections() {
+                this.showConnections = !this.showConnections;
+                this.calculateNodeConnections();
+            }
+
+            resetView() {
+                this.controls.target.set(0, 0, 0);
+                this.camera.position.set(0, 0, 15);
+                this.controls.update();
+            }
+
+            bindEvents() {
+                // Mouse interaction
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const allNodes = [this.userNode, ...this.nodes].filter(n => n);
+                    const intersects = raycaster.intersectObjects(allNodes);
+                    
+                    if (intersects.length > 0) {
+                        const node = intersects[0].object;
+                        if (node !== this.hoveredNode) {
+                            this.hoveredNode = node;
+                            this.showNodeTooltip(node, event);
+                        }
+                    } else {
+                        this.hoveredNode = null;
+                        this.hideNodeTooltip();
+                    }
+                });
+                
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    if (this.hoveredNode) {
+                        this.selectNode(this.hoveredNode);
+                    }
+                });
+                
+                // Window resize
+                window.addEventListener('resize', () => {
+                    const width = this.container.clientWidth;
+                    const height = this.container.clientHeight;
+                    
+                    this.camera.aspect = width / height;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(width, height);
+                });
+            }
+
+            showNodeTooltip(node, event) {
+                const tooltip = this.getOrCreateTooltip();
+                const userData = node.userData;
+                
+                let content = `<strong>${userData.name || 'Unknown Node'}</strong><br>`;
+                
+                if (userData.nodeType === 'community') {
+                    content += `${userData.members} members<br>`;
+                    content += `Values: ${userData.values.join(', ')}`;
+                } else if (userData.nodeType === 'individual') {
+                    content += `Values: ${userData.values.join(', ')}<br>`;
+                    content += `Agreement: ${Math.round(userData.agreement * 100)}%`;
+                } else if (userData.nodeType === 'user') {
+                    content += `Your position<br>`;
+                    content += `Values: ${userData.values.join(', ')}`;
+                }
+                
+                tooltip.innerHTML = content;
+                tooltip.style.display = 'block';
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = event.clientY + 'px';
+            }
+
+            hideNodeTooltip() {
+                const tooltip = document.getElementById('nodeTooltip');
+                if (tooltip) {
+                    tooltip.style.display = 'none';
+                }
+            }
+
+            getOrCreateTooltip() {
+                let tooltip = document.getElementById('nodeTooltip');
+                if (!tooltip) {
+                    tooltip = document.createElement('div');
+                    tooltip.id = 'nodeTooltip';
+                    tooltip.className = 'node-tooltip';
+                    document.body.appendChild(tooltip);
+                }
+                return tooltip;
+            }
+
+            selectNode(node) {
+                this.selectedNode = node;
+                const userData = node.userData;
+                
+                // Update connection info
+                const connectionInfo = document.getElementById('connectionInfo');
+                const connectionDetails = document.getElementById('connectionDetails');
+                
+                if (userData.nodeType === 'community') {
+                    const strength = this.calculateConnectionStrength(this.userNode, node);
+                    connectionDetails.innerHTML = `
+                        <strong>${userData.name}</strong><br>
+                        Connection Strength: ${Math.round(strength * 100)}%<br>
+                        Members: ${userData.members}<br>
+                        Shared Values: ${userData.values.filter(v => 
+                            Array.from(appState.selectedValues).includes(v)
+                        ).join(', ') || 'None'}
+                    `;
+                    connectionInfo.style.display = 'block';
+                }
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                this.controls.update();
+                
+                // Rotate nodes slightly for visual interest
+                this.nodes.forEach(node => {
+                    node.rotation.y += 0.005;
+                });
+                
+                if (this.userNode) {
+                    this.userNode.rotation.y += 0.01;
+                }
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            addUserToConstellation(userPosition, userData) {
+                this.addUserNode(userPosition, userData);
+                
+                // Add communities
+                MOCK_COMMUNITIES.forEach(community => {
+                    this.addCommunityNode(community);
+                });
+                
+                // Add some individual users
+                const individuals = generateSimulatedUsers3D(30);
+                individuals.forEach(user => {
+                    this.addIndividualNode(user);
+                });
+                
+                // Calculate connections
+                this.calculateNodeConnections();
+                
+                // Focus on user initially
+                setTimeout(() => {
+                    this.focusOnUser();
+                }, 1000);
+            }
+        }
+
+        // Global app state
+        let appState = {
+            currentScreen: 'welcome',
+            selectedValues: new Set(),
+            selectedRefinements: new Map(),
+            userPosition3D: { x: 0, y: 0, z: 0 },
+            agreement: 0,
+            constellation: null
+        };
+
+        // Utility functions
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Initialize app when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing Union 3D Constellation...');
+            initializeApp();
+        });
+
+        function initializeApp() {
+            bindEvents();
+            console.log('Union 3D Constellation initialized successfully!');
+        }
+
+        function bindEvents() {
+            // Start assessment
+            const startBtn = document.getElementById('startAssessment');
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    console.log('Entering constellation...');
+                    showScreen('values');
+                    loadValues();
+                });
+            }
+
+            // Continue to constellation view
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.addEventListener('click', () => {
+                    console.log('Viewing constellation...');
+                    showScreen('results');
+                    showConstellation();
+                });
+            }
+
+            // Constellation controls
+            document.getElementById('resetViewBtn').addEventListener('click', () => {
+                if (appState.constellation) appState.constellation.resetView();
+            });
+
+            document.getElementById('toggleConnectionsBtn').addEventListener('click', () => {
+                if (appState.constellation) appState.constellation.toggleConnections();
+            });
+
+            document.getElementById('focusUserBtn').addEventListener('click', () => {
+                if (appState.constellation) appState.constellation.focusOnUser();
+            });
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.assessment-container section');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            // Show target screen
+            const targetScreen = document.getElementById(`${screenName}Screen`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                appState.currentScreen = screenName;
+            }
+        }
+
+        function loadValues() {
+            const container = document.getElementById('valuesContainer');
+            container.innerHTML = '';
+
+            UNION_DATA.baseValues.forEach(value => {
+                const card = createValueCard(value);
+                container.appendChild(card);
+            });
+        }
+
+        function createValueCard(value) {
+            const card = document.createElement('div');
+            card.className = 'value-card';
+            card.dataset.valueId = value.id;
+            
+            const agreementPercent = Math.round(value.baseAgreement * 100);
+            
+            card.innerHTML = `
+                <div class="value-agreement">${agreementPercent}%</div>
+                <span class="value-icon">${value.icon}</span>
+                <h3 class="value-title">${value.label}</h3>
+                <p class="value-description">${value.description}</p>
+            `;
+
+            card.addEventListener('click', () => toggleValue(value.id, card));
+            
+            return card;
+        }
+
+        function toggleValue(valueId, cardElement) {
+            if (appState.selectedValues.has(valueId)) {
+                // Deselect
+                appState.selectedValues.delete(valueId);
+                appState.selectedRefinements.delete(valueId);
+                cardElement.classList.remove('selected');
+            } else {
+                // Select
+                appState.selectedValues.add(valueId);
+                cardElement.classList.add('selected');
+            }
+
+            updateUI();
+            showRefinements();
+        }
+
+        function showRefinements() {
+            const container = document.getElementById('refinementsContainer');
+            
+            if (appState.selectedValues.size === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            const availableRefinements = UNION_DATA.refinements.filter(refinement =>
+                refinement.appliesTo.some(valueId => appState.selectedValues.has(valueId))
+            );
+
+            if (availableRefinements.length === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            container.innerHTML = `
+                <h3 class="refinements-title">Refine your constellation position:</h3>
+                <div class="refinements-grid" id="refinementsGrid"></div>
+            `;
+
+            const grid = document.getElementById('refinementsGrid');
+            availableRefinements.forEach(refinement => {
+                const option = createRefinementOption(refinement);
+                grid.appendChild(option);
+            });
+
+            container.classList.add('active');
+        }
+
+        function createRefinementOption(refinement) {
+            const option = document.createElement('div');
+            option.className = 'refinement-option';
+            option.dataset.refinementId = refinement.id;
+
+            const impactPercent = Math.abs(Math.round(refinement.impact * 100));
+            const isSelected = Array.from(appState.selectedRefinements.values()).includes(refinement.id);
+            
+            if (isSelected) {
+                option.classList.add('selected');
+            }
+
+            option.innerHTML = `
+                <div class="refinement-title">${refinement.label}</div>
+                <div class="refinement-description">${refinement.description}</div>
+                <div class="refinement-impact">Shifts position -${impactPercent}% alignment</div>
+            `;
+
+            option.addEventListener('click', () => toggleRefinement(refinement, option));
+            return option;
+        }
+
+        function toggleRefinement(refinement, optionElement) {
+            const applicableValue = refinement.appliesTo.find(valueId => 
+                appState.selectedValues.has(valueId)
+            );
+
+            if (!applicableValue) return;
+
+            if (optionElement.classList.contains('selected')) {
+                // Deselect
+                appState.selectedRefinements.delete(applicableValue);
+                optionElement.classList.remove('selected');
+            } else {
+                // Select (clear others for this value first)
+                appState.selectedRefinements.set(applicableValue, refinement.id);
+                
+                // Update UI
+                const allOptions = document.querySelectorAll('.refinement-option');
+                allOptions.forEach(opt => {
+                    const refId = opt.dataset.refinementId;
+                    const ref = UNION_DATA.refinements.find(r => r.id === refId);
+                    if (ref && ref.appliesTo.includes(applicableValue)) {
+                        opt.classList.remove('selected');
+                    }
+                });
+                optionElement.classList.add('selected');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update selection count
+            document.getElementById('selectionCount').textContent = appState.selectedValues.size;
+
+            // Update continue button
+            document.getElementById('continueBtn').disabled = appState.selectedValues.size < 3;
+
+            // Calculate and update agreement
+            const agreement = calculateCurrentAgreement();
+            appState.agreement = agreement;
+            
+            const percentage = Math.round(agreement * 100);
+            document.getElementById('agreementPercentage').textContent = `${percentage}%`;
+
+            // Update agreement radius
+            updateAgreementRadius(agreement);
+
+            // Calculate 3D position
+            appState.userPosition3D = calculateUser3DPosition();
+        }
+
+        function calculateCurrentAgreement() {
+            if (appState.selectedValues.size === 0) return 0;
+
+            let totalAgreement = 0;
+
+            // Base agreement from selected values
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value) {
+                    totalAgreement += value.baseAgreement;
+                }
+            });
+
+            // Apply refinement impacts
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement) {
+                    totalAgreement += refinement.impact; // impact is negative
+                }
+            });
+
+            const avgAgreement = totalAgreement / appState.selectedValues.size;
+            return Math.max(0, Math.min(1, avgAgreement));
+        }
+
+        function calculateUser3DPosition() {
+            if (appState.selectedValues.size === 0) return { x: 0, y: 0, z: 0 };
+
+            let x = 0, y = 0, z = 0, count = 0;
+
+            // Base position from selected values
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value && value.position3D) {
+                    x += value.position3D.x;
+                    y += value.position3D.y;
+                    z += value.position3D.z;
+                    count++;
+                }
+            });
+
+            // Apply refinement shifts
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement && refinement.positionShift3D) {
+                    x += refinement.positionShift3D.x;
+                    y += refinement.positionShift3D.y;
+                    z += refinement.positionShift3D.z;
+                }
+            });
+
+            if (count === 0) return { x: 0, y: 0, z: 0 };
+
+            return {
+                x: x / count,
+                y: y / count,
+                z: z / count
+            };
+        }
+
+        function updateAgreementRadius(agreement) {
+            const radiusEl = document.getElementById('agreementRadius');
+            
+            radiusEl.classList.remove('high', 'medium', 'low');
+            
+            if (agreement > 0.7) {
+                radiusEl.classList.add('high');
+            } else if (agreement > 0.3) {
+                radiusEl.classList.add('medium');
+            } else {
+                radiusEl.classList.add('low');
+            }
+        }
+
+        function showConstellation() {
+            // Initialize 3D constellation visualizer
+            appState.constellation = new ConstellationVisualizer('constellationContainer');
+            
+            // Add user to constellation
+            appState.constellation.addUserToConstellation(appState.userPosition3D, {
+                name: 'You',
+                values: Array.from(appState.selectedValues),
+                agreement: appState.agreement
+            });
+            
+            // Display connected communities
+            displayConnectedCommunities();
+            
+            // Show action options
+            displayActionOptions();
+        }
+
+        function displayConnectedCommunities() {
+            const container = document.getElementById('nearbyCommunities');
+            
+            // Keep title, clear rest
+            const title = container.querySelector('h3');
+            container.innerHTML = '';
+            if (title) container.appendChild(title);
+
+            // Calculate connections with communities
+            const connectedCommunities = MOCK_COMMUNITIES.map(community => {
+                const sharedValues = community.values.filter(v => appState.selectedValues.has(v));
+                const agreement = sharedValues.length / Math.max(community.values.length, appState.selectedValues.size);
+                
+                return { ...community, agreement, sharedValues };
+            }).sort((a, b) => b.agreement - a.agreement).slice(0, 3);
+
+            connectedCommunities.forEach(community => {
+                const card = document.createElement('div');
+                card.className = 'community-card';
+                
+                const agreementPercent = Math.round(community.agreement * 100);
+                
+                card.innerHTML = `
+                    <div class="community-name">${community.name}</div>
+                    <div class="community-agreement">${agreementPercent}% connection strength</div>
+                    <div class="community-values">Shared: ${community.sharedValues.join(', ') || 'None'}</div>
+                    <div class="community-members">${community.members} nodes in constellation</div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function displayActionOptions() {
+            const container = document.getElementById('actionOptions');
+            container.innerHTML = '';
+
+            // Action buttons based on constellation position
+            if (appState.agreement > 0.6) {
+                const joinBtn = document.createElement('button');
+                joinBtn.className = 'action-btn primary';
+                joinBtn.textContent = 'Join Aligned Constellation';
+                joinBtn.onclick = () => alert('🌟 You\'ve joined a highly aligned constellation cluster!');
+                container.appendChild(joinBtn);
+            } else {
+                const createBtn = document.createElement('button');
+                createBtn.className = 'action-btn primary';
+                createBtn.textContent = 'Form New Constellation';
+                createBtn.onclick = () => {
+                    const name = prompt('Name your constellation:', Array.from(appState.selectedValues).join(' & ') + ' Cluster');
+                    if (name) alert(`✨ "${name}" constellation formed in 3D space!`);
+                };
+                container.appendChild(createBtn);
+            }
+
+            const bridgeBtn = document.createElement('button');
+            bridgeBtn.className = 'action-btn';
+            bridgeBtn.textContent = 'Bridge Distant Nodes';
+            bridgeBtn.onclick = () => alert('🌉 Creating connections across the constellation!');
+            container.appendChild(bridgeBtn);
+
+            const exploreBtn = document.createElement('button');
+            exploreBtn.className = 'action-btn';
+            exploreBtn.textContent = 'Explore Constellation';
+            exploreBtn.onclick = () => {
+                if (appState.constellation) {
+                    appState.constellation.resetView();
+                    alert('🔭 Navigate the 3D space to discover connections!');
+                }
+            };
+            container.appendChild(exploreBtn);
+        }
+
+        console.log('Union 3D Constellation script loaded successfully!');
+    </script>
+</body>
+</html>

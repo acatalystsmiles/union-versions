@@ -1,0 +1,67 @@
+{
+  "name": "union-democratic-system",
+  "version": "1.0.0",
+  "description": "Democratic civilization platform with comprehensive testing",
+  "main": "Union - Core System.html",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "test:codegen": "playwright codegen",
+    "serve": "python -m http.server 8000",
+    "serve:php": "php -S localhost:8000",
+    "serve:node": "npx http-server -p 8000",
+    "test:watch": "playwright test --watch",
+    "test:core": "playwright test tests/union-core-system.spec.js",
+    "test:assessment": "playwright test tests/union-assessment-engine.spec.js",
+    "test:workflows": "playwright test tests/union-democratic-workflows.spec.js",
+    "test:accessibility": "playwright test tests/union-accessibility.spec.js",
+    "test:performance": "playwright test tests/union-performance.spec.js",
+    "test:visual": "playwright test tests/union-visual-regression.spec.js",
+    "test:democratic": "playwright test tests/union-core-system.spec.js tests/union-assessment-engine.spec.js tests/union-democratic-workflows.spec.js",
+    "test:enhanced": "playwright test tests/union-accessibility.spec.js tests/union-performance.spec.js tests/union-visual-regression.spec.js",
+    "test:ui-design": "playwright test tests/ui-design-system.spec.js",
+    "test:ui-visual": "playwright test tests/ui-visual-iteration.spec.js",
+    "ui:analyze": "playwright test tests/ui-design-system.spec.js --headed",
+    "ui:iterate": "playwright test tests/ui-visual-iteration.spec.js --headed",
+    "ui:enhance": "node scripts/ui-enhancement-generator.js",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:smoke": "playwright test --grep=\"should load\"",
+    "test:e2e": "playwright test tests/union-democratic-workflows.spec.js",
+    "lint:playwright": "npx playwright test --dry-run",
+    "install:browsers": "npx playwright install"
+  },
+  "keywords": [
+    "democracy",
+    "collaboration",
+    "civic-tech",
+    "testing",
+    "playwright"
+  ],
+  "author": "Union Development Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.55.0",
+    "playwright-lighthouse": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "union-democratic-system"
+  },
+  "bugs": {
+    "url": "https://github.com/union-democratic-system/issues"
+  },
+  "homepage": "https://union-democratic-system.org",
+  "dependencies": {
+    "playwright": "^1.55.1",
+    "redis": "^5.8.2"
+  }
+}

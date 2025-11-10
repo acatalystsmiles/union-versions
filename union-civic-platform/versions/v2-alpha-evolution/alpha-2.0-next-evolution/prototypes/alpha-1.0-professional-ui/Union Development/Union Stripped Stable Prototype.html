@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Democratic Constellation Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            padding: 20px;
+            margin: 0;
+        }
+        .btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px 5px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        .option {
+            background: #333;
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        .option:hover { border-color: #4ECDC4; }
+        .option.selected { border-color: #4ECDC4; background: #2a4a4a; }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 5px;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        h1 { font-size: 3rem; color: #4ECDC4; text-align: center; }
+        h2 { color: #4ECDC4; margin-bottom: 15px; }
+        
+        .debug {
+            background: #333;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        #galaxy-container {
+            width: 400px;
+            height: 300px;
+            border: 1px solid #555;
+            margin: 20px auto;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="debug" id="status">Loading...</div>
+        
+        <!-- Welcome -->
+        <div id="welcome">
+            <h1>Union</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">Like astrology, but for democracy</p>
+            <button class="btn" onclick="startJourney()">Begin Your Journey</button>
+        </div>
+        
+        <!-- Assessment -->
+        <div id="assessment" style="display: none;">
+            <h2>What moves you?</h2>
+            <p>What feels most alive and urgent in your life right now?</p>
+            <textarea id="input" placeholder="Share what captures your energy and focus..."></textarea>
+            <button class="btn" onclick="nextStep()">Continue</button>
+        </div>
+        
+        <!-- Question 2 -->
+        <div id="question2" style="display: none;">
+            <h2>How do you create change?</h2>
+            <p>When you care deeply about something, how do you approach making it happen?</p>
+            
+            <div class="option" onclick="selectOption('builder')">
+                <strong>Builder & Creator</strong><br>
+                I create solutions and build systems that work better
+            </div>
+            <div class="option" onclick="selectOption('connector')">
+                <strong>Connector & Bridge</strong><br>
+                I bring people together and facilitate understanding
+            </div>
+            <div class="option" onclick="selectOption('catalyst')">
+                <strong>Catalyst & Challenger</strong><br>
+                I spark new thinking and push for breakthrough
+            </div>
+            <div class="option" onclick="selectOption('nurturer')">
+                <strong>Nurturer & Healer</strong><br>
+                I care for what exists and help things flourish
+            </div>
+            
+            <button class="btn" onclick="showResults()" id="q2btn" disabled>Generate Constellation</button>
+        </div>
+        
+        <!-- Results -->
+        <div id="results" style="display: none;">
+            <h2 id="constellation">Your Democratic Constellation</h2>
+            <p id="description">Calculating your unique democratic DNA...</p>
+            
+            <div id="galaxy-container">
+                <canvas id="galaxy-canvas" width="400" height="300"></canvas>
+            </div>
+            
+            <button class="btn" onclick="enterCommunity()">Enter Your Community</button>
+            <button class="btn" onclick="restart()">Start Over</button>
+        </div>
+        
+        <!-- Community -->
+        <div id="community" style="display: none;">
+            <h2>Your Community</h2>
+            <div id="community-content" style="background: #333; padding: 20px; border-radius: 10px; text-align: left;">
+                <!-- Community content will be generated here -->
+            </div>
+            <button class="btn" onclick="backToGalaxy()">Back to Galaxy</button>
+            <button class="btn" onclick="restart()">Start Over</button>
+        </div>
+    </div>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        console.log('Script starting...');
+        
+        let userData = {
+            coreDrive: '',
+            approach: ''
+        };
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+            console.log(message);
+        }
+        
+        function hideAll() {
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('assessment').style.display = 'none';
+            document.getElementById('question2').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('community').style.display = 'none';
+        }
+        
+        function startJourney() {
+            updateStatus('Starting assessment...');
+            hideAll();
+            document.getElementById('assessment').style.display = 'block';
+        }
+        
+        function nextStep() {
+            const input = document.getElementById('input').value;
+            if (!input.trim()) {
+                alert('Please enter what moves you first!');
+                return;
+            }
+            
+            userData.coreDrive = input;
+            updateStatus('Moving to approach selection...');
+            hideAll();
+            document.getElementById('question2').style.display = 'block';
+        }
+        
+        function selectOption(value) {
+            updateStatus('Selected approach: ' + value);
+            userData.approach = value;
+            
+            // Clear selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            event.target.classList.add('selected');
+            
+            // Enable button
+            document.getElementById('q2btn').disabled = false;
+        }
+        
+        function showResults() {
+            updateStatus('Generating constellation...');
+            
+            const signatures = {
+                'builder': 'Innovation Architect',
+                'connector': 'Community Weaver', 
+                'catalyst': 'Change Revolutionary',
+                'nurturer': 'Healing Guardian'
+            };
+            
+            const signature = signatures[userData.approach] || 'Democratic Navigator';
+            const description = 'You are a ' + signature + ', focused on creating positive change through ' + userData.approach + ' energy.';
+            
+            document.getElementById('constellation').textContent = signature;
+            document.getElementById('description').textContent = description;
+            
+            hideAll();
+            document.getElementById('results').style.display = 'block';
+            
+            // Create galaxy after a delay
+            setTimeout(createGalaxy, 500);
+        }
+        
+        function createGalaxy() {
+            updateStatus('Creating 3D galaxy...');
+            
+            try {
+                const canvas = document.getElementById('galaxy-canvas');
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, 400/300, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas: canvas });
+                
+                renderer.setSize(400, 300);
+                scene.background = new THREE.Color(0x000011);
+                
+                // User node
+                const userGeometry = new THREE.SphereGeometry(1, 16, 16);
+                const userMaterial = new THREE.MeshBasicMaterial({ color: 0x4ECDC4 });
+                const userMesh = new THREE.Mesh(userGeometry, userMaterial);
+                scene.add(userMesh);
+                
+                // Community nodes
+                const colors = [0xFF6B6B, 0xFFD93D, 0x6BCF7F, 0x4D96FF];
+                for (let i = 0; i < 8; i++) {
+                    const nodeGeometry = new THREE.SphereGeometry(0.5, 12, 12);
+                    const nodeMaterial = new THREE.MeshBasicMaterial({ 
+                        color: colors[i % colors.length] 
+                    });
+                    const nodeMesh = new THREE.Mesh(nodeGeometry, nodeMaterial);
+                    
+                    const angle = (i / 8) * Math.PI * 2;
+                    const radius = 5;
+                    nodeMesh.position.set(
+                        Math.cos(angle) * radius,
+                        (Math.random() - 0.5) * 2,
+                        Math.sin(angle) * radius
+                    );
+                    
+                    scene.add(nodeMesh);
+                }
+                
+                camera.position.z = 10;
+                
+                function animate() {
+                    requestAnimationFrame(animate);
+                    userMesh.rotation.y += 0.01;
+                    renderer.render(scene, camera);
+                }
+                
+                animate();
+                updateStatus('Galaxy created successfully!');
+                
+            } catch (error) {
+                updateStatus('Galaxy error: ' + error.message);
+            }
+        }
+        
+        function enterCommunity() {
+            updateStatus('Entering community...');
+            
+            const communityNames = {
+                'builder': 'Innovation Builders Network',
+                'connector': 'Community Weavers Alliance',
+                'catalyst': 'Change Catalyst Collective',
+                'nurturer': 'Healing & Care Circle'
+            };
+            
+            const name = communityNames[userData.approach] || 'Democratic Innovation Hub';
+            
+            const content = `
+                <div style="background: rgba(78, 205, 196, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #4ECDC4; margin-bottom: 10px;">${name}</h3>
+                    <div style="background: rgba(46, 213, 115, 0.2); color: #2ED573; padding: 8px 16px; border-radius: 15px; display: inline-block;">
+                        🗳️ Voting Member • 89% Agreement
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: #4ECDC4;">Welcome!</h4>
+                    <p>Based on your ${userData.approach} approach, you have high compatibility with this community. You can participate in discussions and vote on proposals.</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: #4ECDC4;">Active Discussions</h4>
+                    
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #4ECDC4;">
+                        <div style="font-weight: bold;">🔥 Community Resource Sharing</div>
+                        <div style="font-size: 0.8rem; opacity: 0.7; margin: 5px 0;">Posted by Sarah Chen • 3 hours ago • 15 replies</div>
+                        <div>Let's create a system for sharing tools and skills within our community...</div>
+                    </div>
+                    
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #4ECDC4;">
+                        <div style="font-weight: bold;">💡 Monthly Collaboration Workshop</div>
+                        <div style="font-size: 0.8rem; opacity: 0.7; margin: 5px 0;">Posted by Alex Rivera • 1 day ago • 23 replies</div>
+                        <div>What if we organized monthly workshops to strengthen our ${userData.approach} skills...</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="alert('Feature coming soon!')">Join Discussion</button>
+                    <button class="btn" onclick="alert('Feature coming soon!')">Create Proposal</button>
+                </div>
+            `;
+            
+            document.getElementById('community-content').innerHTML = content;
+            hideAll();
+            document.getElementById('community').style.display = 'block';
+        }
+        
+        function backToGalaxy() {
+            updateStatus('Returning to galaxy...');
+            hideAll();
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function restart() {
+            updateStatus('Restarting...');
+            userData = { coreDrive: '', approach: '' };
+            
+            document.getElementById('input').value = '';
+            document.getElementById('q2btn').disabled = true;
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            hideAll();
+            document.getElementById('welcome').style.display = 'block';
+        }
+        
+        updateStatus('Ready - click Begin Your Journey!');
+        console.log('Script complete');
+    </script>
+</body>
+</html>

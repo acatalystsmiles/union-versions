@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Values-Based Community Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Discover your place in the civic landscape</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Values Assessment</h2>
+                <p>Select values that matter to you most. Watch how your choices connect you with others in your community.</p>
+                <button class="start-btn" id="startAssessment">Begin Assessment</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">agree with your values</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="refinements-container" id="refinementsContainer">
+                    <!-- Refinement options appear here -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>Continue to Results</button>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Position</h2>
+                <div class="position-visualization" id="positionViz">
+                    <!-- 2D map will be rendered here -->
+                </div>
+                
+                <div class="nearby-communities" id="nearbyCommunities">
+                    <h3>Nearby Communities</h3>
+                    <!-- Community cards will be populated -->
+                </div>
+
+                <div class="action-options" id="actionOptions">
+                    <!-- Join/Create options will appear here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Agreement Radius Visualization -->
+        <div class="agreement-radius" id="agreementRadius">
+            <div class="radius-circle" id="radiusCircle"></div>
+            <div class="radius-label">Agreement Reach</div>
+        </div>
+    </div>
+
+    <script>
+        // Union Platform - Complete Implementation (No ES6 Modules)
+        console.log('Union Platform Loading...');
+
+        // Values Data (inline instead of JSON file)
+        const UNION_DATA = {
+            baseValues: [
+                {
+                    id: 'justice',
+                    label: 'Justice',
+                    icon: '⚖️',
+                    description: 'Fair treatment and accountability for all',
+                    baseAgreement: 0.72,
+                    color: '#E74C3C',
+                    position: { x: -0.2, y: 0.3 }
+                },
+                {
+                    id: 'sustainability', 
+                    label: 'Sustainability',
+                    icon: '🌱',
+                    description: 'Long-term environmental and economic health',
+                    baseAgreement: 0.68,
+                    color: '#27AE60',
+                    position: { x: -0.1, y: -0.4 }
+                },
+                {
+                    id: 'security',
+                    label: 'Security', 
+                    icon: '🛡️',
+                    description: 'Safety and protection for individuals and communities',
+                    baseAgreement: 0.75,
+                    color: '#3498DB',
+                    position: { x: 0.3, y: 0.2 }
+                },
+                {
+                    id: 'innovation',
+                    label: 'Innovation',
+                    icon: '🚀',
+                    description: 'Progress through creativity and technological advancement', 
+                    baseAgreement: 0.65,
+                    color: '#9B59B6',
+                    position: { x: 0.4, y: -0.3 }
+                },
+                {
+                    id: 'tradition',
+                    label: 'Tradition',
+                    icon: '🏛️', 
+                    description: 'Preserving cultural heritage and established institutions',
+                    baseAgreement: 0.58,
+                    color: '#795548',
+                    position: { x: 0.2, y: 0.4 }
+                },
+                {
+                    id: 'equality',
+                    label: 'Equality',
+                    icon: '🤝',
+                    description: 'Equal opportunities and treatment for everyone',
+                    baseAgreement: 0.70,
+                    color: '#FF9800',
+                    position: { x: -0.4, y: 0.1 }
+                },
+                {
+                    id: 'freedom',
+                    label: 'Freedom', 
+                    icon: '🗽',
+                    description: 'Individual liberty and personal autonomy',
+                    baseAgreement: 0.73,
+                    color: '#607D8B',
+                    position: { x: 0.3, y: -0.2 }
+                },
+                {
+                    id: 'community',
+                    label: 'Community',
+                    icon: '👥',
+                    description: 'Strong social bonds and collective support',
+                    baseAgreement: 0.66,
+                    color: '#E91E63',
+                    position: { x: -0.3, y: -0.1 }
+                }
+            ],
+            refinements: [
+                {
+                    id: 'restorative',
+                    appliesTo: ['justice'],
+                    label: 'Restorative',
+                    description: 'Focus on healing and rehabilitation over punishment',
+                    impact: -0.25,
+                    positionShift: { x: -0.2, y: -0.1 }
+                },
+                {
+                    id: 'punitive', 
+                    appliesTo: ['justice'],
+                    label: 'Punitive',
+                    description: 'Strong consequences and deterrence for wrongdoing',
+                    impact: -0.30,
+                    positionShift: { x: 0.2, y: 0.1 }
+                },
+                {
+                    id: 'local',
+                    appliesTo: ['sustainability', 'community'],
+                    label: 'Local Focus',
+                    description: 'Prioritize local solutions and community control',
+                    impact: -0.15,
+                    positionShift: { x: -0.1, y: 0.0 }
+                },
+                {
+                    id: 'global',
+                    appliesTo: ['sustainability', 'innovation'],
+                    label: 'Global Scale', 
+                    description: 'Address challenges through international cooperation',
+                    impact: -0.20,
+                    positionShift: { x: 0.1, y: -0.1 }
+                }
+            ]
+        };
+
+        // Mock communities data
+        const MOCK_COMMUNITIES = [
+            {
+                id: 'community_0',
+                name: 'Environmental Justice Coalition',
+                values: ['sustainability', 'justice', 'community'],
+                refinements: { justice: 'restorative', sustainability: 'local' },
+                members: 45,
+                position: { x: -0.2, y: -0.1 },
+                description: 'Working for environmental protection and social equity in underserved communities.'
+            },
+            {
+                id: 'community_1',
+                name: 'Innovation & Progress Alliance',
+                values: ['innovation', 'freedom', 'equality'],
+                refinements: { innovation: 'global' },
+                members: 32,
+                position: { x: 0.3, y: -0.2 },
+                description: 'Promoting technological advancement and economic growth through free market solutions.'
+            },
+            {
+                id: 'community_2',
+                name: 'Community Security Network',
+                values: ['security', 'community', 'tradition'],
+                refinements: {},
+                members: 28,
+                position: { x: 0.2, y: 0.3 },
+                description: 'Building safer neighborhoods through community engagement and traditional values.'
+            }
+        ];
+
+        // Global app state
+        let appState = {
+            currentScreen: 'welcome',
+            selectedValues: new Set(),
+            selectedRefinements: new Map(),
+            userPosition: { x: 0, y: 0 },
+            agreement: 0
+        };
+
+        // Initialize app when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing Union Platform...');
+            initializeApp();
+        });
+
+        function initializeApp() {
+            bindEvents();
+            console.log('Union Platform initialized successfully!');
+        }
+
+        function bindEvents() {
+            // Start assessment
+            const startBtn = document.getElementById('startAssessment');
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    console.log('Starting assessment...');
+                    showScreen('values');
+                    loadValues();
+                });
+            }
+
+            // Continue to results  
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.addEventListener('click', () => {
+                    console.log('Continuing to results...');
+                    showScreen('results');
+                    showResults();
+                });
+            }
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.assessment-container section');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            // Show target screen
+            const targetScreen = document.getElementById(`${screenName}Screen`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                appState.currentScreen = screenName;
+            }
+        }
+
+        function loadValues() {
+            const container = document.getElementById('valuesContainer');
+            container.innerHTML = '';
+
+            UNION_DATA.baseValues.forEach(value => {
+                const card = createValueCard(value);
+                container.appendChild(card);
+            });
+        }
+
+        function createValueCard(value) {
+            const card = document.createElement('div');
+            card.className = 'value-card';
+            card.dataset.valueId = value.id;
+            
+            const agreementPercent = Math.round(value.baseAgreement * 100);
+            
+            card.innerHTML = `
+                <div class="value-agreement">${agreementPercent}%</div>
+                <span class="value-icon">${value.icon}</span>
+                <h3 class="value-title">${value.label}</h3>
+                <p class="value-description">${value.description}</p>
+            `;
+
+            card.addEventListener('click', () => toggleValue(value.id, card));
+            
+            return card;
+        }
+
+        function toggleValue(valueId, cardElement) {
+            if (appState.selectedValues.has(valueId)) {
+                // Deselect
+                appState.selectedValues.delete(valueId);
+                appState.selectedRefinements.delete(valueId);
+                cardElement.classList.remove('selected');
+            } else {
+                // Select
+                appState.selectedValues.add(valueId);
+                cardElement.classList.add('selected');
+            }
+
+            updateUI();
+            showRefinements();
+        }
+
+        function showRefinements() {
+            const container = document.getElementById('refinementsContainer');
+            
+            if (appState.selectedValues.size === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            const availableRefinements = UNION_DATA.refinements.filter(refinement =>
+                refinement.appliesTo.some(valueId => appState.selectedValues.has(valueId))
+            );
+
+            if (availableRefinements.length === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            // Create refinements UI
+            container.innerHTML = `
+                <h3 class="refinements-title">Refine your position:</h3>
+                <div class="refinements-grid" id="refinementsGrid"></div>
+            `;
+
+            const grid = document.getElementById('refinementsGrid');
+            availableRefinements.forEach(refinement => {
+                const option = createRefinementOption(refinement);
+                grid.appendChild(option);
+            });
+
+            container.classList.add('active');
+        }
+
+        function createRefinementOption(refinement) {
+            const option = document.createElement('div');
+            option.className = 'refinement-option';
+            option.dataset.refinementId = refinement.id;
+
+            const impactPercent = Math.abs(Math.round(refinement.impact * 100));
+            const isSelected = Array.from(appState.selectedRefinements.values()).includes(refinement.id);
+            
+            if (isSelected) {
+                option.classList.add('selected');
+            }
+
+            option.innerHTML = `
+                <div class="refinement-title">${refinement.label}</div>
+                <div class="refinement-description">${refinement.description}</div>
+                <div class="refinement-impact">-${impactPercent}% agreement</div>
+            `;
+
+            option.addEventListener('click', () => toggleRefinement(refinement, option));
+            return option;
+        }
+
+        function toggleRefinement(refinement, optionElement) {
+            const applicableValue = refinement.appliesTo.find(valueId => 
+                appState.selectedValues.has(valueId)
+            );
+
+            if (!applicableValue) return;
+
+            if (optionElement.classList.contains('selected')) {
+                // Deselect
+                appState.selectedRefinements.delete(applicableValue);
+                optionElement.classList.remove('selected');
+            } else {
+                // Select (clear others for this value first)
+                appState.selectedRefinements.set(applicableValue, refinement.id);
+                
+                // Update UI
+                const allOptions = document.querySelectorAll('.refinement-option');
+                allOptions.forEach(opt => {
+                    const refId = opt.dataset.refinementId;
+                    const ref = UNION_DATA.refinements.find(r => r.id === refId);
+                    if (ref && ref.appliesTo.includes(applicableValue)) {
+                        opt.classList.remove('selected');
+                    }
+                });
+                optionElement.classList.add('selected');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update selection count
+            document.getElementById('selectionCount').textContent = appState.selectedValues.size;
+
+            // Update continue button
+            document.getElementById('continueBtn').disabled = appState.selectedValues.size < 3;
+
+            // Calculate and update agreement
+            const agreement = calculateCurrentAgreement();
+            appState.agreement = agreement;
+            
+            const percentage = Math.round(agreement * 100);
+            document.getElementById('agreementPercentage').textContent = `${percentage}%`;
+
+            // Update agreement radius
+            updateAgreementRadius(agreement);
+
+            // Calculate position
+            appState.userPosition = calculateUserPosition();
+        }
+
+        function calculateCurrentAgreement() {
+            if (appState.selectedValues.size === 0) return 0;
+
+            let totalAgreement = 0;
+
+            // Base agreement from selected values
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value) {
+                    totalAgreement += value.baseAgreement;
+                }
+            });
+
+            // Apply refinement impacts
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement) {
+                    totalAgreement += refinement.impact; // impact is negative
+                }
+            });
+
+            const avgAgreement = totalAgreement / appState.selectedValues.size;
+            return Math.max(0, Math.min(1, avgAgreement));
+        }
+
+        function calculateUserPosition() {
+            if (appState.selectedValues.size === 0) return { x: 0, y: 0 };
+
+            let x = 0, y = 0, count = 0;
+
+            // Base position from selected values
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value && value.position) {
+                    x += value.position.x;
+                    y += value.position.y;
+                    count++;
+                }
+            });
+
+            // Apply refinement shifts
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement && refinement.positionShift) {
+                    x += refinement.positionShift.x;
+                    y += refinement.positionShift.y;
+                }
+            });
+
+            if (count === 0) return { x: 0, y: 0 };
+
+            return {
+                x: Math.max(-1, Math.min(1, x / count)),
+                y: Math.max(-1, Math.min(1, y / count))
+            };
+        }
+
+        function updateAgreementRadius(agreement) {
+            const radiusEl = document.getElementById('agreementRadius');
+            
+            radiusEl.classList.remove('high', 'medium', 'low');
+            
+            if (agreement > 0.7) {
+                radiusEl.classList.add('high');
+            } else if (agreement > 0.3) {
+                radiusEl.classList.add('medium');
+            } else {
+                radiusEl.classList.add('low');
+            }
+        }
+
+        function showResults() {
+            // Create simple visualization
+            createSimpleVisualization();
+            
+            // Show nearby communities
+            displayNearbyCommunities();
+            
+            // Show action options
+            displayActionOptions();
+        }
+
+        function createSimpleVisualization() {
+            const container = document.getElementById('positionViz');
+            
+            container.innerHTML = `
+                <div style="position: relative; width: 100%; height: 400px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px solid #e0e6ed;">
+                    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #666;">Progressive</div>
+                    <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #666;">Traditional</div>
+                    <div style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 12px; color: #666;">Individual</div>
+                    <div style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 12px; color: #666;">Collective</div>
+                    
+                    <div style="position: absolute; width: 20px; height: 20px; background: #e74c3c; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4); left: ${50 + (appState.userPosition.x * 35)}%; top: ${50 - (appState.userPosition.y * 35)}%; transform: translate(-50%, -50%);"></div>
+                    
+                    <div style="position: absolute; bottom: 10px; right: 10px; font-size: 10px; color: #999;">Your Position</div>
+                </div>
+            `;
+        }
+
+        function displayNearbyCommunities() {
+            const container = document.getElementById('nearbyCommunities');
+            
+            // Keep the title, clear the rest
+            const title = container.querySelector('h3');
+            container.innerHTML = '';
+            if (title) container.appendChild(title);
+
+            // Calculate distances and show closest communities
+            const communitiesWithDistance = MOCK_COMMUNITIES.map(community => {
+                const distance = Math.sqrt(
+                    Math.pow(community.position.x - appState.userPosition.x, 2) +
+                    Math.pow(community.position.y - appState.userPosition.y, 2)
+                );
+                
+                // Simple agreement calculation based on shared values
+                const sharedValues = community.values.filter(v => appState.selectedValues.has(v));
+                const agreement = sharedValues.length / Math.max(community.values.length, appState.selectedValues.size);
+                
+                return { ...community, distance, agreement };
+            });
+
+            communitiesWithDistance
+                .sort((a, b) => b.agreement - a.agreement)
+                .slice(0, 3)
+                .forEach(community => {
+                    const card = document.createElement('div');
+                    card.className = 'community-card';
+                    
+                    const agreementPercent = Math.round(community.agreement * 100);
+                    
+                    card.innerHTML = `
+                        <div class="community-name">${community.name}</div>
+                        <div class="community-agreement">${agreementPercent}% agreement</div>
+                        <div class="community-values">Values: ${community.values.join(', ')}</div>
+                        <div class="community-members">${community.members} members</div>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+        }
+
+        function displayActionOptions() {
+            const container = document.getElementById('actionOptions');
+            container.innerHTML = '';
+
+            // Simple action buttons based on agreement levels
+            const hasHighAgreement = appState.agreement > 0.7;
+            
+            if (hasHighAgreement) {
+                const joinBtn = document.createElement('button');
+                joinBtn.className = 'action-btn primary';
+                joinBtn.textContent = 'Join High-Agreement Community';
+                joinBtn.onclick = () => alert('🎉 Welcome to your new community!');
+                container.appendChild(joinBtn);
+            } else {
+                const createBtn = document.createElement('button');
+                createBtn.className = 'action-btn primary';
+                createBtn.textContent = 'Create New Community';
+                createBtn.onclick = () => {
+                    const name = prompt('Name your community:', Array.from(appState.selectedValues).join(' & ') + ' Alliance');
+                    if (name) alert(`🏛️ "${name}" created successfully!`);
+                };
+                container.appendChild(createBtn);
+            }
+
+            const bridgeBtn = document.createElement('button');
+            bridgeBtn.className = 'action-btn';
+            bridgeBtn.textContent = 'Bridge Communities';
+            bridgeBtn.onclick = () => alert('🌉 Bridge proposal sent to nearby communities!');
+            container.appendChild(bridgeBtn);
+        }
+
+        console.log('Union Platform script loaded successfully!');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Economic Cooperation Platform</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --economic-color: #2e7d32;
+            --cooperation-color: #ff5722;
+            --resource-color: #ffc107;
+            --exchange-color: #9c27b0;
+            --abundance-color: #00e676;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --critical-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .economic-platform {
+            max-width: 1900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .platform-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--economic-color), var(--abundance-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .economic-stats {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--economic-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .platform-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .platform-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--economic-color);
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--economic-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .economic-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .economic-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .cooperation-active {
+            border-color: var(--cooperation-color);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        .resource-sharing {
+            border-color: var(--resource-color);
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+        .exchange-system {
+            border-color: var(--exchange-color);
+            background: rgba(156, 39, 176, 0.05);
+        }
+
+        .abundance-network {
+            border-color: var(--abundance-color);
+            background: rgba(0, 230, 118, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .card-type {
+            background: var(--economic-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-type.cooperation { background: var(--cooperation-color); }
+        .card-type.resource { background: var(--resource-color); color: var(--bg-primary); }
+        .card-type.exchange { background: var(--exchange-color); }
+        .card-type.abundance { background: var(--abundance-color); color: var(--bg-primary); }
+
+        .card-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--economic-color);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .participants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .participant-community {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .community-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .community-contribution {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .community-benefit {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 10px;
+            color: var(--economic-color);
+        }
+
+        .economic-flow {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .flow-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--economic-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .flow-visualization {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .flow-element {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 2px solid var(--glass-border);
+        }
+
+        .flow-element.resource { border-color: var(--resource-color); }
+        .flow-element.exchange { border-color: var(--exchange-color); }
+        .flow-element.abundance { border-color: var(--abundance-color); }
+
+        .flow-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .flow-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .flow-value {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            animation: flow-pulse 2s ease-in-out infinite;
+        }
+
+        .economic-metrics {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .metrics-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--economic-color);
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--economic-color), var(--abundance-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--economic-color);
+            color: var(--economic-color);
+        }
+
+        .btn-resource {
+            background: var(--resource-color);
+            color: var(--bg-primary);
+        }
+
+        .btn-resource:hover {
+            background: #e6a100;
+            transform: translateY(-2px);
+        }
+
+        .btn-exchange {
+            background: var(--exchange-color);
+            color: white;
+        }
+
+        .btn-exchange:hover {
+            background: #7b1fa2;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--economic-color);
+        }
+
+        .economic-health {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .health-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--economic-color), var(--abundance-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .health-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .health-indicators {
+            display: grid;
+            gap: 10px;
+        }
+
+        .health-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .indicator-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .indicator-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--economic-color);
+        }
+
+        .recent-transactions {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--economic-color);
+        }
+
+        .transaction-item.resource {
+            border-left-color: var(--resource-color);
+        }
+
+        .transaction-item.exchange {
+            border-left-color: var(--exchange-color);
+        }
+
+        .transaction-item.abundance {
+            border-left-color: var(--abundance-color);
+        }
+
+        .transaction-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .transaction-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .opportunity-scanner {
+            display: grid;
+            gap: 10px;
+        }
+
+        .opportunity-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .opportunity-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--abundance-color);
+        }
+
+        .opportunity-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .opportunity-value {
+            font-size: 0.8rem;
+            color: var(--abundance-color);
+            background: rgba(0, 230, 118, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .economic-platform {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .economic-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .platform-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .economic-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-visualization {
+                flex-direction: column;
+            }
+        }
+
+        @keyframes flow-pulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+
+        .glow {
+            animation: glow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(46, 125, 50, 0.5); }
+            to { box-shadow: 0 0 25px rgba(46, 125, 50, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="economic-platform">
+        <!-- Main Economic Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="platform-header">
+                <h1 class="header-title">💰 Economic Cooperation Platform</h1>
+                <p class="header-subtitle">Post-scarcity economics through democratic resource sharing and abundance creation</p>
+                
+                <div class="economic-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-cooperatives">247</span>
+                        <span class="stat-label">Active Cooperatives</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="resource-pools">89</span>
+                        <span class="stat-label">Resource Pools</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="daily-exchanges">1.2K</span>
+                        <span class="stat-label">Daily Exchanges</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="abundance-index">94</span>
+                        <span class="stat-label">Abundance Index</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="cooperation-value">€2.7M</span>
+                        <span class="stat-label">Monthly Flow</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="community-wealth">€47.8M</span>
+                        <span class="stat-label">Community Wealth</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Economic Content -->
+            <div class="platform-container">
+                <!-- Economic Tabs -->
+                <div class="platform-tabs">
+                    <button class="tab-button active" data-tab="cooperatives">🏢 Cooperatives</button>
+                    <button class="tab-button" data-tab="resources">🔄 Resource Sharing</button>
+                    <button class="tab-button" data-tab="exchange">💱 Value Exchange</button>
+                    <button class="tab-button" data-tab="abundance">🌟 Abundance Networks</button>
+                </div>
+
+                <!-- Cooperatives Tab -->
+                <div class="tab-content active" id="cooperatives-tab">
+                    <div id="economic-cooperatives">
+                        <!-- Cooperatives will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Resource Sharing Tab -->
+                <div class="tab-content" id="resources-tab">
+                    <div id="resource-sharing">
+                        <!-- Resource sharing systems will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Value Exchange Tab -->
+                <div class="tab-content" id="exchange-tab">
+                    <div id="value-exchange">
+                        <!-- Value exchange networks will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Abundance Networks Tab -->
+                <div class="tab-content" id="abundance-tab">
+                    <div id="abundance-networks">
+                        <!-- Abundance networks will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Economic Health -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Economic Health</h3>
+                
+                <div class="economic-health">
+                    <span class="health-score">92</span>
+                    <span class="health-label">Cooperation Index</span>
+                </div>
+
+                <div class="health-indicators">
+                    <div class="health-indicator">
+                        <span class="indicator-name">Resource Utilization</span>
+                        <span class="indicator-value">94%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Exchange Velocity</span>
+                        <span class="indicator-value">1.2K/day</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Cooperative Growth</span>
+                        <span class="indicator-value">+18%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Abundance Creation</span>
+                        <span class="indicator-value">89%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Recent Activity</h3>
+                
+                <ul class="recent-transactions" id="recent-transactions">
+                    <!-- Transaction items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Opportunity Scanner -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Opportunity Scanner</h3>
+                
+                <div class="opportunity-scanner" id="opportunity-scanner">
+                    <!-- Opportunity items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Economic Cooperation Platform - Post-Scarcity Democracy
+        const EconomicCooperationPlatform = {
+            // Sample economic data
+            economicData: {
+                cooperatives: [
+                    {
+                        id: 'european-renewable-energy-coop',
+                        title: 'European Renewable Energy Cooperative',
+                        type: 'cooperation',
+                        status: 'thriving',
+                        communities: 47,
+                        members: 12400,
+                        description: 'Continental cooperative managing renewable energy production and distribution across 47 communities. Democratic ownership of solar farms, wind installations, and energy storage systems creating energy abundance through cooperation.',
+                        established: '14 months ago',
+                        governance: 'One community, one vote with proportional benefit sharing',
+                        assets: [
+                            '847 solar installations (234 MW capacity)',
+                            '156 wind turbines (89 MW capacity)',
+                            '23 community battery storage systems',
+                            '1,200 km of cooperative transmission lines'
+                        ],
+                        benefits: {
+                            'Energy Cost Reduction': '67%',
+                            'Grid Independence': '89%',
+                            'Carbon Reduction': '2.3M tons/year',
+                            'Community Ownership': '100%'
+                        },
+                        revenue_model: 'Democratic profit sharing based on energy contribution and consumption patterns',
+                        expansion: 'Adding 89 new communities in next 18 months'
+                    },
+                    {
+                        id: 'americas-food-security-network',
+                        title: 'Americas Food Security Cooperative Network',
+                        type: 'cooperation',
+                        status: 'expanding',
+                        communities: 134,
+                        members: 28900,
+                        description: 'Trans-continental food cooperative spanning from Alaska to Argentina, democratically managing food production, processing, and distribution. Ensuring food security through cooperative ownership and regenerative agriculture.',
+                        established: '2 years ago',
+                        governance: 'Bioregional councils with indigenous wisdom integration',
+                        assets: [
+                            '2,847 cooperative farms (450,000 hectares)',
+                            '89 processing and distribution centers',
+                            '456 seed banks and genetic preservation',
+                            '23 agricultural research and education centers'
+                        ],
+                        benefits: {
+                            'Food Security Coverage': '94%',
+                            'Organic Production': '78%',
+                            'Fair Producer Pricing': '156% above market',
+                            'Soil Health Improvement': '89%'
+                        },
+                        revenue_model: 'Solidarity economy with contribution according to ability, distribution according to need',
+                        expansion: 'Integrating with African and Asian food networks'
+                    }
+                ],
+
+                resourceSharing: [
+                    {
+                        id: 'global-knowledge-commons',
+                        title: 'Global Knowledge and Innovation Commons',
+                        type: 'resource',
+                        participants: 284700,
+                        communities: 847,
+                        description: 'Planetary commons for knowledge, research, innovation, and educational resources. All participating communities contribute knowledge and have access to the full collective intelligence of the network.',
+                        resources: [
+                            'Scientific research database (2.3M papers)',
+                            'Democratic innovation toolkit (47,000 methods)',
+                            'Cultural wisdom archive (156 traditions)',
+                            'Technical knowledge base (890,000 solutions)',
+                            'Educational curriculum library (23,000 courses)'
+                        ],
+                        sharing_model: 'Gift economy - contribute what you can, take what you need',
+                        impact: {
+                            'Research Acceleration': '340%',
+                            'Innovation Speed': '278%',
+                            'Knowledge Access': 'Universal',
+                            'Cultural Preservation': '97%'
+                        }
+                    },
+                    {
+                        id: 'community-tool-library-network',
+                        title: 'Inter-Community Tool and Equipment Library',
+                        type: 'resource',
+                        participants: 89000,
+                        communities: 456,
+                        description: 'Network of tool libraries enabling communities to share expensive equipment and specialized tools. Reduces individual ownership burden while ensuring everyone has access to needed tools.',
+                        resources: [
+                            'Construction and building tools (23,000 items)',
+                            'Manufacturing equipment (5,600 machines)',
+                            'Scientific instruments (2,800 devices)',
+                            'Transportation vehicles (890 shared)',
+                            'Specialized craft tools (12,000 items)'
+                        ],
+                        sharing_model: 'Democratic reservation system with maintenance cooperation',
+                        impact: {
+                            'Cost Reduction': '89%',
+                            'Resource Efficiency': '94%',
+                            'Access Improvement': '567%',
+                            'Waste Reduction': '78%'
+                        }
+                    }
+                ],
+
+                valueExchange: [
+                    {
+                        id: 'time-based-currency-network',
+                        title: 'Global Time-Based Currency Exchange',
+                        type: 'exchange',
+                        participants: 156800,
+                        transactions_daily: 4700,
+                        description: 'Democratic currency system based on time contribution rather than scarcity. One hour of community contribution equals one time credit, regardless of the type of work. Enables exchange across communities and cultures.',
+                        currency_units: '47.8M time credits in circulation',
+                        exchange_rate: '1 hour contribution = 1 time credit',
+                        governance: 'Democratic monetary policy through community assemblies',
+                        features: [
+                            'Inflation-proof (time always equals time)',
+                            'No interest or debt accumulation',
+                            'Democratic issuance through work contribution',
+                            'Cross-community exchange protocols',
+                            'Wealth accumulation limits'
+                        ],
+                        impact: {
+                            'Wealth Inequality': 'Eliminated',
+                            'Work Dignity': 'Equalized',
+                            'Exchange Fairness': '100%',
+                            'Economic Democracy': 'Full participation'
+                        }
+                    },
+                    {
+                        id: 'gift-economy-amplifier',
+                        title: 'Gift Economy Amplification Network',
+                        type: 'exchange',
+                        participants: 67200,
+                        gifts_monthly: 23000,
+                        description: 'Platform amplifying gift economy practices across communities. Facilitates giving without expectation of return, creating abundance through generosity and mutual aid.',
+                        gift_categories: [
+                            'Skills and knowledge sharing (45%)',
+                            'Material goods circulation (28%)',
+                            'Service offerings (18%)',
+                            'Creative works and art (9%)'
+                        ],
+                        abundance_metrics: {
+                            'Gift Circulation Velocity': '2.3x per month',
+                            'Reciprocity Emergence': '94%',
+                            'Community Wellbeing': '+67%',
+                            'Social Cohesion': '+89%'
+                        }
+                    }
+                ],
+
+                abundanceNetworks: [
+                    {
+                        id: 'post-scarcity-transition-network',
+                        title: 'Post-Scarcity Transition Alliance',
+                        type: 'abundance',
+                        status: 'accelerating',
+                        scope: 'planetary',
+                        participants: 284700,
+                        description: 'Global alliance of communities working together to transition from scarcity-based economics to post-scarcity abundance through democratic cooperation, advanced technology, and ecological regeneration.',
+                        transition_pillars: [
+                            'Democratic ownership of production means',
+                            'Automation liberation through cooperation',
+                            'Ecological regeneration and abundance',
+                            'Universal access to life necessities',
+                            'Creative and spiritual development focus'
+                        ],
+                        progress_indicators: {
+                            'Basic Needs Security': '89% of participants',
+                            'Automated Production': '67% of goods',
+                            'Ecological Regeneration': '78% improvement',
+                            'Work-Life Balance': '94% satisfaction',
+                            'Creative Expression': '+234% engagement'
+                        },
+                        timeline: '15-year transition plan with 5-year milestones',
+                        current_phase: 'Phase 2: Automation Integration and Ecological Healing'
+                    },
+                    {
+                        id: 'universal-basic-abundance',
+                        title: 'Universal Basic Abundance Protocol',
+                        type: 'abundance',
+                        status: 'piloting',
+                        scope: 'multi-regional',
+                        participants: 94600,
+                        description: 'Beyond Universal Basic Income - ensuring every community member has guaranteed access to housing, food, healthcare, education, and creative development resources through cooperative abundance creation.',
+                        guaranteed_provisions: [
+                            'Housing: Cooperative ownership models',
+                            'Food: Regenerative agriculture networks',
+                            'Healthcare: Community wellness cooperatives',
+                            'Education: Knowledge commons access',
+                            'Transportation: Shared mobility systems',
+                            'Communication: Open-source networks',
+                            'Creative tools: Maker space cooperatives'
+                        ],
+                        funding_model: 'Cooperative surplus sharing and automation dividends',
+                        success_metrics: {
+                            'Housing Security': '97%',
+                            'Food Security': '99%',
+                            'Health Access': '100%',
+                            'Educational Opportunity': 'Universal',
+                            'Creative Development': '+456% participation'
+                        }
+                    }
+                ]
+            },
+
+            // Recent transactions
+            recentTransactions: [
+                { title: 'Energy Cooperative dividend distribution', details: '47 communities, €2.3M shared', type: 'resource' },
+                { title: 'Cross-community tool sharing agreement', details: 'Construction equipment to 12 communities', type: 'exchange' },
+                { title: 'Knowledge commons contribution spike', details: '234 new research papers shared', type: 'abundance' },
+                { title: 'Time currency exchange completed', details: '4,700 hours traded across 89 communities', type: 'exchange' },
+                { title: 'Gift economy circulation record', details: '890 gifts shared in 24 hours', type: 'abundance' },
+                { title: 'Food cooperative harvest distribution', details: '67 communities receiving organic produce', type: 'resource' }
+            ],
+
+            // Economic opportunities
+            economicOpportunities: [
+                { text: 'African solar cooperative formation ready', value: '€23M' },
+                { text: 'Asian knowledge commons integration', value: '47 cultures' },
+                { text: 'Automation dividend pilot expansion', value: '156 communities' },
+                { text: 'Cross-continental tool sharing network', value: '€8.9M savings' },
+                { text: 'Universal basic abundance trials', value: '94K participants' }
+            ],
+
+            currentTab: 'cooperatives',
+
+            // Initialize the economic platform
+            init: function() {
+                console.log('💰 Economic Cooperation Platform Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startEconomicMonitoring();
+                
+                console.log('✅ Economic Cooperation Platform loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'cooperatives':
+                        this.loadCooperatives();
+                        break;
+                    case 'resources':
+                        this.loadResourceSharing();
+                        break;
+                    case 'exchange':
+                        this.loadValueExchange();
+                        break;
+                    case 'abundance':
+                        this.loadAbundanceNetworks();
+                        break;
+                }
+            },
+
+            // Load cooperatives
+            loadCooperatives: function() {
+                const container = document.getElementById('economic-cooperatives');
+                container.innerHTML = '';
+
+                this.economicData.cooperatives.forEach(cooperative => {
+                    const cooperativeElement = this.createCooperativeElement(cooperative);
+                    container.appendChild(cooperativeElement);
+                });
+            },
+
+            // Create cooperative element
+            createCooperativeElement: function(cooperative) {
+                const div = document.createElement('div');
+                div.className = 'economic-card cooperation-active glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type cooperation">Cooperative</div>
+                        <div class="card-status">${cooperative.status} - ${cooperative.members.toLocaleString()} members</div>
+                    </div>
+                    
+                    <div class="card-title">${cooperative.title}</div>
+                    <div class="card-description">${cooperative.description}</div>
+                    
+                    <div class="economic-flow">
+                        <div class="flow-title">Cooperative Structure</div>
+                        <div class="flow-visualization">
+                            <div class="flow-element resource">
+                                <span class="flow-icon">🏘️</span>
+                                <div class="flow-label">Communities</div>
+                                <div class="flow-value">${cooperative.communities} participating</div>
+                            </div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-element exchange">
+                                <span class="flow-icon">🤝</span>
+                                <div class="flow-label">Democratic Governance</div>
+                                <div class="flow-value">${cooperative.governance}</div>
+                            </div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-element abundance">
+                                <span class="flow-icon">🌟</span>
+                                <div class="flow-label">Shared Benefits</div>
+                                <div class="flow-value">${cooperative.revenue_model}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--cooperation-color); margin-bottom: 10px;">Cooperative Assets:</h4>
+                        ${cooperative.assets.map(asset => `<div style="margin: 5px 0;">• ${asset}</div>`).join('')}
+                    </div>
+                    
+                    <div class="economic-metrics">
+                        <div class="metrics-title">Cooperative Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(cooperative.benefits).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(255,87,34,0.05); border-radius: 8px; border: 1px solid var(--cooperation-color);">
+                        <strong>Established:</strong> ${cooperative.established}<br>
+                        <strong>Status:</strong> ${cooperative.status}<br>
+                        <strong>Expansion:</strong> ${cooperative.expansion}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="EconomicCooperationPlatform.joinCooperative('${cooperative.id}')">
+                            🏢 Join Cooperative
+                        </button>
+                        <button class="btn btn-resource" onclick="EconomicCooperationPlatform.contributeResources('${cooperative.id}')">
+                            💰 Contribute Resources
+                        </button>
+                        <button class="btn btn-secondary" onclick="EconomicCooperationPlatform.analyzeCooperative('${cooperative.id}')">
+                            📊 Economic Analysis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load resource sharing
+            loadResourceSharing: function() {
+                const container = document.getElementById('resource-sharing');
+                container.innerHTML = '';
+
+                this.economicData.resourceSharing.forEach(resource => {
+                    const resourceElement = this.createResourceElement(resource);
+                    container.appendChild(resourceElement);
+                });
+            },
+
+            // Create resource element
+            createResourceElement: function(resource) {
+                const div = document.createElement('div');
+                div.className = 'economic-card resource-sharing';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type resource">Resource Commons</div>
+                        <div class="card-status">${resource.participants.toLocaleString()} participants</div>
+                    </div>
+                    
+                    <div class="card-title">${resource.title}</div>
+                    <div class="card-description">${resource.description}</div>
+                    
+                    <div class="economic-flow">
+                        <div class="flow-title">Resource Sharing Model</div>
+                        <div class="flow-visualization">
+                            <div class="flow-element resource">
+                                <span class="flow-icon">🏛️</span>
+                                <div class="flow-label">Commons Pool</div>
+                                <div class="flow-value">${resource.communities} communities</div>
+                            </div>
+                            <div class="flow-arrow">⟷</div>
+                            <div class="flow-element abundance">
+                                <span class="flow-icon">🎁</span>
+                                <div class="flow-label">Sharing Model</div>
+                                <div class="flow-value">${resource.sharing_model}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--resource-color); margin-bottom: 10px;">Available Resources:</h4>
+                        ${resource.resources.map(item => `<div style="margin: 5px 0;">• ${item}</div>`).join('')}
+                    </div>
+                    
+                    <div class="economic-metrics">
+                        <div class="metrics-title">Sharing Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(resource.impact).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-resource" onclick="EconomicCooperationPlatform.accessResources('${resource.id}')">
+                            🔄 Access Resources
+                        </button>
+                        <button class="btn btn-primary" onclick="EconomicCooperationPlatform.contributeToCommons('${resource.id}')">
+                            📚 Contribute to Commons
+                        </button>
+                        <button class="btn btn-secondary" onclick="EconomicCooperationPlatform.trackResourceFlow('${resource.id}')">
+                            📈 Track Flow
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load value exchange
+            loadValueExchange: function() {
+                const container = document.getElementById('value-exchange');
+                container.innerHTML = '';
+
+                this.economicData.valueExchange.forEach(exchange => {
+                    const exchangeElement = this.createExchangeElement(exchange);
+                    container.appendChild(exchangeElement);
+                });
+            },
+
+            // Create exchange element
+            createExchangeElement: function(exchange) {
+                const div = document.createElement('div');
+                div.className = 'economic-card exchange-system';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type exchange">Value Exchange</div>
+                        <div class="card-status">${exchange.participants?.toLocaleString() || exchange.gifts_monthly?.toLocaleString()} active</div>
+                    </div>
+                    
+                    <div class="card-title">${exchange.title}</div>
+                    <div class="card-description">${exchange.description}</div>
+                    
+                    ${exchange.currency_units ? `
+                        <div class="economic-flow">
+                            <div class="flow-title">Currency Circulation</div>
+                            <div class="flow-visualization">
+                                <div class="flow-element exchange">
+                                    <span class="flow-icon">⏰</span>
+                                    <div class="flow-label">Time Credits</div>
+                                    <div class="flow-value">${exchange.currency_units}</div>
+                                </div>
+                                <div class="flow-arrow">⟷</div>
+                                <div class="flow-element resource">
+                                    <span class="flow-icon">💼</span>
+                                    <div class="flow-label">Daily Trades</div>
+                                    <div class="flow-value">${exchange.transactions_daily}</div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="economic-flow">
+                            <div class="flow-title">Gift Economy Flow</div>
+                            <div class="flow-visualization">
+                                <div class="flow-element abundance">
+                                    <span class="flow-icon">🎁</span>
+                                    <div class="flow-label">Monthly Gifts</div>
+                                    <div class="flow-value">${exchange.gifts_monthly}</div>
+                                </div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-element resource">
+                                    <span class="flow-icon">🌊</span>
+                                    <div class="flow-label">Circulation</div>
+                                    <div class="flow-value">${exchange.abundance_metrics['Gift Circulation Velocity']}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `}
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--exchange-color); margin-bottom: 10px;">${exchange.features ? 'Currency Features:' : 'Gift Categories:'}</h4>
+                        ${(exchange.features || exchange.gift_categories).map(item => `<div style="margin: 5px 0;">• ${item}</div>`).join('')}
+                    </div>
+                    
+                    <div class="economic-metrics">
+                        <div class="metrics-title">Exchange Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(exchange.impact || exchange.abundance_metrics).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-exchange" onclick="EconomicCooperationPlatform.joinExchange('${exchange.id}')">
+                            💱 Join Exchange
+                        </button>
+                        <button class="btn btn-primary" onclick="EconomicCooperationPlatform.facilitateExchange('${exchange.id}')">
+                            🤝 Facilitate Exchange
+                        </button>
+                        <button class="btn btn-secondary" onclick="EconomicCooperationPlatform.trackValue('${exchange.id}')">
+                            📊 Track Value Flow
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load abundance networks
+            loadAbundanceNetworks: function() {
+                const container = document.getElementById('abundance-networks');
+                container.innerHTML = '';
+
+                this.economicData.abundanceNetworks.forEach(network => {
+                    const networkElement = this.createAbundanceElement(network);
+                    container.appendChild(networkElement);
+                });
+            },
+
+            // Create abundance element
+            createAbundanceElement: function(network) {
+                const div = document.createElement('div');
+                div.className = 'economic-card abundance-network glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type abundance">Abundance Network</div>
+                        <div class="card-status">${network.status} - ${network.scope}</div>
+                    </div>
+                    
+                    <div class="card-title">${network.title}</div>
+                    <div class="card-description">${network.description}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--abundance-color); margin-bottom: 10px;">${network.transition_pillars ? 'Transition Pillars:' : 'Guaranteed Provisions:'}</h4>
+                        ${(network.transition_pillars || network.guaranteed_provisions).map(item => `<div style="margin: 5px 0;">• ${item}</div>`).join('')}
+                    </div>
+                    
+                    <div class="economic-metrics">
+                        <div class="metrics-title">Abundance Metrics</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(network.progress_indicators || network.success_metrics).slice(0, 4).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(0,230,118,0.05); border-radius: 8px; border: 1px solid var(--abundance-color);">
+                        <strong>Participants:</strong> ${network.participants.toLocaleString()}<br>
+                        ${network.timeline ? `<strong>Timeline:</strong> ${network.timeline}<br>` : ''}
+                        ${network.current_phase ? `<strong>Current Phase:</strong> ${network.current_phase}<br>` : ''}
+                        ${network.funding_model ? `<strong>Funding Model:</strong> ${network.funding_model}` : ''}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="EconomicCooperationPlatform.joinAbundanceNetwork('${network.id}')">
+                            🌟 Join Network
+                        </button>
+                        <button class="btn btn-resource" onclick="EconomicCooperationPlatform.contributeAbundance('${network.id}')">
+                            🚀 Contribute to Abundance
+                        </button>
+                        <button class="btn btn-secondary" onclick="EconomicCooperationPlatform.trackTransition('${network.id}')">
+                            📈 Track Transition
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load recent transactions
+                const transactionsContainer = document.getElementById('recent-transactions');
+                transactionsContainer.innerHTML = '';
+
+                this.recentTransactions.forEach(transaction => {
+                    const li = document.createElement('li');
+                    li.className = `transaction-item ${transaction.type}`;
+                    li.innerHTML = `
+                        <div class="transaction-title">${transaction.title}</div>
+                        <div class="transaction-details">${transaction.details}</div>
+                    `;
+                    transactionsContainer.appendChild(li);
+                });
+
+                // Load opportunities
+                const opportunityContainer = document.getElementById('opportunity-scanner');
+                opportunityContainer.innerHTML = '';
+
+                this.economicOpportunities.forEach(opportunity => {
+                    const div = document.createElement('div');
+                    div.className = 'opportunity-item';
+                    div.innerHTML = `
+                        <div class="opportunity-icon"></div>
+                        <div class="opportunity-text">${opportunity.text}</div>
+                        <div class="opportunity-value">${opportunity.value}</div>
+                    `;
+                    opportunityContainer.appendChild(div);
+                });
+            },
+
+            // Start economic monitoring
+            startEconomicMonitoring: function() {
+                // Simulate real-time economic updates
+                setInterval(() => {
+                    this.simulateEconomicUpdate();
+                }, 15000); // Every 15 seconds
+            },
+
+            // Simulate economic updates
+            simulateEconomicUpdate: function() {
+                const updates = [
+                    "💰 Energy cooperative generated €47K surplus - distributed to 23 communities",
+                    "🔄 Tool library network saved communities €890K this month",
+                    "💱 Time currency transactions increased 23% - 4,700 daily exchanges",
+                    "🎁 Gift economy circulation reached new record - 23,000 monthly gifts",
+                    "🌟 Post-scarcity pilot expanded to 12 new communities",
+                    "🏢 New food security cooperative formed across 34 communities"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('💰 Economic Update:', randomUpdate);
+            },
+
+            // Economic interaction methods
+            joinCooperative: function(cooperativeId) {
+                console.log('💰 Joining cooperative:', cooperativeId);
+                
+                const cooperative = this.economicData.cooperatives.find(c => c.id === cooperativeId);
+                if (cooperative) {
+                    alert(`🏢 Joining Economic Cooperative\n\n"${cooperative.title}"\n\nMembership Benefits:\n• Democratic ownership and decision-making\n• Profit sharing based on contribution\n• Access to cooperative resources and services\n• Protection from market volatility\n• Community economic security\n\nCooperative Network:\n✓ ${cooperative.communities} participating communities\n✓ ${cooperative.members.toLocaleString()} member owners\n✓ Democratic governance: ${cooperative.governance}\n✓ Shared assets worth millions in community wealth\n\nWelcome to post-capitalist economics through cooperation!`);
+                }
+            },
+
+            accessResources: function(resourceId) {
+                alert(`🔄 Accessing Resource Commons\n\nResource sharing activated:\n\n• Full access to knowledge and tool libraries\n• Reservation system for equipment sharing\n• Contribution tracking and reciprocity\n• Community maintenance cooperation\n• Gift economy participation\n\nCommitment: Contribute according to ability, access according to need. The commons grows stronger when everyone participates in both giving and receiving.`);
+            },
+
+            joinExchange: function(exchangeId) {
+                const exchange = this.economicData.valueExchange.find(e => e.id === exchangeId);
+                if (exchange) {
+                    const isTimeCurrency = exchange.currency_units;
+                    alert(`💱 Joining Value Exchange Network\n\n"${exchange.title}"\n\n${isTimeCurrency ? 
+                        'Time Currency Benefits:\n• 1 hour contribution = 1 time credit\n• Work valued equally regardless of type\n• No interest, debt, or wealth accumulation\n• Democratic monetary policy\n• Cross-community exchange' : 
+                        'Gift Economy Benefits:\n• Giving without expectation of return\n• Abundance creation through generosity\n• Community wellbeing focus\n• Social cohesion building\n• Reciprocity emergence through kindness'}\n\nParticipation enables fair exchange and abundance creation!`);
+                }
+            },
+
+            joinAbundanceNetwork: function(networkId) {
+                const network = this.economicData.abundanceNetworks.find(n => n.id === networkId);
+                if (network) {
+                    alert(`🌟 Joining Abundance Network\n\n"${network.title}"\n\nPost-Scarcity Transition:\n• Guaranteed access to life necessities\n• Democratic ownership of production\n• Automation benefits shared by all\n• Ecological regeneration focus\n• Creative and spiritual development priority\n\nParticipants: ${network.participants.toLocaleString()}\n\nTogether we're building an economy of abundance rather than artificial scarcity!`);
+                }
+            },
+
+            contributeResources: function(cooperativeId) {
+                alert(`💰 Contributing to Cooperative\n\nContribution options:\n\n• Financial investment with democratic returns\n• Labor contribution with time credits\n• Knowledge and skills sharing\n• Equipment and facility provision\n• Governance participation and leadership\n\nAll contributions valued and democratically managed. Cooperative wealth belongs to all member-owners collectively.`);
+            },
+
+            analyzeCooperative: function(cooperativeId) {
+                alert(`📊 Economic Cooperative Analysis\n\nComprehensive economic assessment:\n\n• Financial health and sustainability metrics\n• Democratic participation and governance effectiveness\n• Resource utilization and efficiency analysis\n• Member satisfaction and wellbeing indicators\n• Environmental and social impact measurement\n• Growth potential and expansion opportunities\n\nAnalysis supports evidence-based cooperative development and post-capitalist economic transformation.`);
+            },
+
+            trackValue: function(exchangeId) {
+                alert(`📊 Value Exchange Tracking\n\nExchange flow analysis:\n\n• Transaction velocity and circulation patterns\n• Fairness metrics and equality indicators\n• Community wealth distribution effects\n• Social cohesion and cooperation impacts\n• Abundance creation measurements\n• Democratic participation in economic decisions\n\nTracking demonstrates how alternative economics create genuine prosperity for all.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Economic Cooperation Platform');
+            EconomicCooperationPlatform.init();
+        });
+
+        // Make EconomicCooperationPlatform globally available
+        window.EconomicCooperationPlatform = EconomicCooperationPlatform;
+    </script>
+</body>
+</html>

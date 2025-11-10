@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Formation Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .formation-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            height: 100vh;
+        }
+
+        /* Left Panel */
+        .pattern-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-right: 1px solid rgba(46, 204, 113, 0.3);
+            overflow-y: auto;
+        }
+
+        .pattern-panel h2 {
+            color: #2ECC71;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .pattern-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .pattern-section h3 {
+            color: #2ECC71;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .algorithm-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .pattern-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .pattern-stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2ECC71;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #B8B8B8;
+            margin-top: 2px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #2ECC71, #27AE60);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        /* Main View */
+        .formation-view {
+            position: relative;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);
+            overflow: hidden;
+        }
+
+        .formation-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .community-node {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.8s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+            z-index: 10;
+        }
+
+        .community-node.bridge-active {
+            animation: pulse-bridge 2s infinite ease-in-out;
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.8);
+        }
+
+        @keyframes pulse-bridge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .formation-field {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(46, 204, 113, 0.4);
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 5;
+            animation: pulse-formation-field 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-formation-field {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .embryonic-community {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.3) 0%, rgba(46, 204, 113, 0.8) 100%);
+            border: 2px solid #2ECC71;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 15;
+            animation: pulse-embryonic 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-embryonic {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 20px rgba(46, 204, 113, 0.6);
+            }
+            50% { 
+                transform: scale(1.15); 
+                box-shadow: 0 0 30px rgba(46, 204, 113, 0.9);
+            }
+        }
+
+        .formation-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 25px;
+            border-radius: 25px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .formation-controls button {
+            background: rgba(46, 204, 113, 0.8);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .formation-controls button:hover {
+            background: rgba(46, 204, 113, 1);
+        }
+
+        /* Right Panel */
+        .genesis-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-left: 1px solid rgba(46, 204, 113, 0.3);
+            overflow-y: auto;
+        }
+
+        .genesis-panel h2 {
+            color: #2ECC71;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .incubation-chamber {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .embryonic-item {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: rgba(46, 204, 113, 0.08);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .embryonic-header {
+            font-weight: bold;
+            color: #2ECC71;
+            margin-bottom: 8px;
+        }
+
+        .embryonic-details {
+            color: #B8B8B8;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .ratification-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+
+        .ratification-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .ratification-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .ratification-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ECC71, #27AE60);
+            transition: width 0.5s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ratify-btn {
+            flex: 1;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #2ECC71, #27AE60);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .dismiss-btn {
+            flex: 1;
+            padding: 6px 12px;
+            background: rgba(231, 76, 60, 0.8);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .discovery-log {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            border-left: 3px solid #2ECC71;
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ECC71;
+        }
+
+        @keyframes birth-sparkle {
+            0% { opacity: 1; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="formation-container">
+        <!-- Left Pattern Detection Panel -->
+        <div class="pattern-panel">
+            <h2>🔍 Pattern Detection</h2>
+            
+            <div class="pattern-section">
+                <h3>Detection Algorithms</h3>
+                <div class="algorithm-toggle">
+                    <span>Cross-Pollination Active</span>
+                </div>
+                <div class="algorithm-toggle">
+                    <span>Critical Mass Active</span>
+                </div>
+                <div class="algorithm-toggle">
+                    <span>Gap Analysis Active</span>
+                </div>
+            </div>
+
+            <div class="pattern-section">
+                <h3>Pattern Statistics</h3>
+                <div class="pattern-stats">
+                    <div class="pattern-stat">
+                        <div class="stat-value" id="active-patterns">5</div>
+                        <div class="stat-label">Active Patterns</div>
+                    </div>
+                    <div class="pattern-stat">
+                        <div class="stat-value" id="incubating-ideas">2</div>
+                        <div class="stat-label">Incubating</div>
+                    </div>
+                    <div class="pattern-stat">
+                        <div class="stat-value" id="ready-formations">1</div>
+                        <div class="stat-label">Ready to Form</div>
+                    </div>
+                    <div class="pattern-stat">
+                        <div class="stat-value" id="serendipity-score">73%</div>
+                        <div class="stat-label">Serendipity Index</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pattern-section">
+                <h3>Actions</h3>
+                <button class="action-button" onclick="triggerSerendipity()">✨ Trigger Serendipity</button>
+                <button class="action-button" onclick="accelerateIncubation()">⚡ Accelerate Incubation</button>
+                <button class="action-button" onclick="pauseFormation()">⏸️ Pause Formation</button>
+            </div>
+        </div>
+
+        <!-- Main Formation View -->
+        <div class="formation-view">
+            <div class="formation-canvas" id="formation-canvas"></div>
+            
+            <div class="formation-controls">
+                <button onclick="addPattern()">Add Pattern</button>
+                <button onclick="createEmbryonic()">Create Embryonic</button>
+                <div style="color: #2ECC71; font-weight: bold;">Formation Active</div>
+            </div>
+        </div>
+
+        <!-- Right Genesis Panel -->
+        <div class="genesis-panel">
+            <h2>🌱 Community Genesis</h2>
+
+            <div class="incubation-chamber">
+                <h3>Incubation Chamber</h3>
+                <div id="incubation-container">
+                    <div class="embryonic-item">
+                        <div class="embryonic-header">Climate Adaptation Alliance</div>
+                        <div class="embryonic-details">
+                            Participants: 18 • Type: cross-pollination<br>
+                            Maturity: 67% • Strength: 84%
+                        </div>
+                        <div class="ratification-section">
+                            <div class="ratification-progress">
+                                <span style="font-size: 0.75rem; color: #B8B8B8;">Community Ratification</span>
+                                <span style="font-size: 0.75rem; color: #2ECC71; font-weight: bold;">4/6</span>
+                            </div>
+                            <div class="ratification-bar">
+                                <div class="ratification-fill" style="width: 67%"></div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="ratify-btn" onclick="ratify()">Ratify</button>
+                                <button class="dismiss-btn" onclick="dismiss()">Dismiss</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="embryonic-item">
+                        <div class="embryonic-header">Digital Privacy Collective</div>
+                        <div class="embryonic-details">
+                            Participants: 12 • Type: critical-mass<br>
+                            Maturity: 34% • Strength: 71%
+                        </div>
+                        <div class="ratification-section">
+                            <div class="ratification-progress">
+                                <span style="font-size: 0.75rem; color: #B8B8B8;">Community Ratification</span>
+                                <span style="font-size: 0.75rem; color: #2ECC71; font-weight: bold;">2/4</span>
+                            </div>
+                            <div class="ratification-bar">
+                                <div class="ratification-fill" style="width: 50%"></div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="ratify-btn" onclick="ratify()">Ratify</button>
+                                <button class="dismiss-btn" onclick="dismiss()">Dismiss</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="discovery-log">
+                <h3 style="color: #2ECC71; margin-bottom: 15px;">Discovery Log</h3>
+                <div id="discovery-log-container">
+                    <div class="log-entry">
+                        Pattern detected: Climate Adaptation cross-pollination between Security Network and Systems Thinkers
+                        <div style="opacity: 0.7; font-size: 0.7rem; margin-top: 3px;">2:47 PM</div>
+                    </div>
+                    <div class="log-entry">
+                        Embryonic community promoted: Digital Privacy Collective
+                        <div style="opacity: 0.7; font-size: 0.7rem; margin-top: 3px;">2:43 PM</div>
+                    </div>
+                    <div class="log-entry">
+                        Critical mass reached: 15 people discussing regenerative agriculture
+                        <div style="opacity: 0.7; font-size: 0.7rem; margin-top: 3px;">2:41 PM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class FormationEngine {
+            constructor() {
+                this.communities = [];
+                this.patterns = [];
+                this.embryonicCommunities = [];
+                this.detectionAlgorithms = {
+                    crossPollination: true,
+                    criticalMass: true,
+                    gapAnalysis: true,
+                    serendipity: false
+                };
+                this.simulationTime = 0;
+                this.init();
+            }
+
+            init() {
+                this.loadCommunities();
+                this.detectPatterns();
+                this.renderView();
+                this.startSimulation();
+            }
+
+            loadCommunities() {
+                this.communities = [
+                    { 
+                        id: 1, name: 'Security Network', x: -120, y: -80, size: 45, color: '#E74C3C', 
+                        bridgeActive: true, focus: 'security', bridgeStrength: 85,
+                        emergingTopics: ['Climate Adaptation', 'Community Resilience', 'Urban Safety']
+                    },
+                    { 
+                        id: 2, name: 'Connection Hub', x: 60, y: -100, size: 52, color: '#2ECC71', 
+                        bridgeActive: false, focus: 'connection', bridgeStrength: 92,
+                        emergingTopics: ['Digital Democracy', 'Community Networks', 'Social Bridges']
+                    },
+                    { 
+                        id: 3, name: 'Communication Guild', x: 100, y: 40, size: 38, color: '#3498DB', 
+                        bridgeActive: true, focus: 'communication', bridgeStrength: 88,
+                        emergingTopics: ['Digital Privacy', 'Media Literacy', 'Democratic Communication']
+                    },
+                    { 
+                        id: 4, name: 'Wisdom Council', x: -40, y: 80, size: 25, color: '#9B59B6', 
+                        bridgeActive: false, focus: 'wisdom', bridgeStrength: 94,
+                        emergingTopics: ['Regenerative Agriculture', 'Traditional Knowledge', 'Systems Wisdom']
+                    },
+                    { 
+                        id: 5, name: 'Systems Thinkers', x: 40, y: 120, size: 19, color: '#34495E', 
+                        bridgeActive: true, focus: 'systemic', bridgeStrength: 96,
+                        emergingTopics: ['Climate Adaptation', 'Regenerative Economy', 'Complex Systems']
+                    },
+                    { 
+                        id: 6, name: 'Collaborative Commons', x: -140, y: 20, size: 33, color: '#1ABC9C', 
+                        bridgeActive: false, focus: 'collaborative', bridgeStrength: 79,
+                        emergingTopics: ['Community Currencies', 'Mutual Aid', 'Cooperative Models']
+                    }
+                ];
+
+                this.embryonicCommunities = [
+                    { 
+                        id: 'emb1', name: 'Climate Adaptation Alliance', x: -30, y: 0, maturity: 67,
+                        type: 'cross-pollination', sourceCommunities: [1, 5], 
+                        topic: 'Climate Adaptation', participants: 18, strength: 84
+                    },
+                    { 
+                        id: 'emb2', name: 'Digital Privacy Collective', x: 70, y: -30, maturity: 34,
+                        type: 'critical-mass', sourceCommunities: [2, 3], 
+                        topic: 'Digital Privacy', participants: 12, strength: 71
+                    }
+                ];
+            }
+
+            detectPatterns() {
+                this.patterns = [];
+
+                if (this.detectionAlgorithms.crossPollination) {
+                    this.detectCrossPollination();
+                }
+                if (this.detectionAlgorithms.criticalMass) {
+                    this.detectCriticalMass();
+                }
+                if (this.detectionAlgorithms.gapAnalysis) {
+                    this.detectGaps();
+                }
+                if (this.detectionAlgorithms.serendipity) {
+                    this.detectSerendipity();
+                }
+
+                this.updatePatternStats();
+            }
+
+            detectCrossPollination() {
+                // Find bridge builders discussing shared topics across communities
+                const highBridgeCommunities = this.communities.filter(c => c.bridgeStrength > 80);
+                
+                for (let i = 0; i < highBridgeCommunities.length; i++) {
+                    for (let j = i + 1; j < highBridgeCommunities.length; j++) {
+                        const community1 = highBridgeCommunities[i];
+                        const community2 = highBridgeCommunities[j];
+                        
+                        const sharedTopics = this.findSharedTopics(community1.emergingTopics, community2.emergingTopics);
+                        
+                        if (sharedTopics.length > 0) {
+                            this.patterns.push({
+                                type: 'cross-pollination',
+                                communities: [community1.id, community2.id],
+                                topic: sharedTopics[0],
+                                strength: Math.min(community1.bridgeStrength, community2.bridgeStrength),
+                                participants: Math.floor((community1.size + community2.size) * 0.15),
+                                created: Date.now() - Math.random() * 60000 // Random age up to 1 minute
+                            });
+                        }
+                    }
+                }
+            }
+
+            detectCriticalMass() {
+                // Find topics gaining momentum across multiple communities
+                const topicCounts = {};
+                
+                this.communities.forEach(community => {
+                    community.emergingTopics.forEach(topic => {
+                        if (!topicCounts[topic]) {
+                            topicCounts[topic] = {
+                                communities: [],
+                                totalParticipants: 0,
+                                avgBridgeStrength: 0
+                            };
+                        }
+                        topicCounts[topic].communities.push(community.id);
+                        topicCounts[topic].totalParticipants += Math.floor(community.size * 0.2);
+                        topicCounts[topic].avgBridgeStrength += community.bridgeStrength;
+                    });
+                });
+
+                Object.entries(topicCounts).forEach(([topic, data]) => {
+                    if (data.totalParticipants >= 15 && data.communities.length >= 3) {
+                        this.patterns.push({
+                            type: 'critical-mass',
+                            topic: topic,
+                            communities: data.communities,
+                            participants: data.totalParticipants,
+                            strength: Math.round(data.avgBridgeStrength / data.communities.length),
+                            created: Date.now() - Math.random() * 120000 // Random age up to 2 minutes
+                        });
+                    }
+                });
+            }
+
+            detectGaps() {
+                // Identify missing connections in network topology
+                const potentialConnections = [
+                    { communities: [1, 6], topic: 'Security Cooperation', strength: 65 },
+                    { communities: [2, 4], topic: 'Wisdom Networks', strength: 72 },
+                    { communities: [3, 5], topic: 'Communication Systems', strength: 68 }
+                ];
+
+                potentialConnections.forEach(connection => {
+                    if (Math.random() < 0.4) { // 40% chance of detecting each gap
+                        this.patterns.push({
+                            type: 'gap-analysis',
+                            topic: connection.topic,
+                            communities: connection.communities,
+                            participants: Math.floor(Math.random() * 10) + 8,
+                            strength: connection.strength,
+                            created: Date.now() - Math.random() * 180000 // Random age up to 3 minutes
+                        });
+                    }
+                });
+            }
+
+            detectSerendipity() {
+                // Unexpected intersection discovery
+                const serendipityTopics = [
+                    'Biomimetic Governance', 'Quantum Consensus', 'Mycelial Democracy',
+                    'Collective Intelligence Networks', 'Emergent Leadership', 'Living Systems Politics'
+                ];
+
+                if (Math.random() < 0.3) { // 30% chance each detection cycle
+                    const randomCommunities = this.communities
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, Math.floor(Math.random() * 2) + 2);
+                    
+                    const serendipityTopic = serendipityTopics[Math.floor(Math.random() * serendipityTopics.length)];
+                    
+                    this.patterns.push({
+                        type: 'serendipity',
+                        topic: serendipityTopic,
+                        communities: randomCommunities.map(c => c.id),
+                        participants: Math.floor(Math.random() * 6) + 4,
+                        strength: Math.floor(Math.random() * 30) + 60,
+                        created: Date.now(),
+                        isUnexpected: true
+                    });
+                }
+            }
+
+            findSharedTopics(topics1, topics2) {
+                return topics1.filter(topic => topics2.includes(topic));
+            }
+
+            updatePatternStats() {
+                document.getElementById('active-patterns').textContent = this.patterns.length;
+                
+                const serendipityPatterns = this.patterns.filter(p => p.type === 'serendipity').length;
+                const serendipityScore = this.patterns.length > 0 ? 
+                    Math.round((serendipityPatterns / this.patterns.length) * 100) : 0;
+                document.getElementById('serendipity-score').textContent = `${serendipityScore}%`;
+            }
+
+            renderView() {
+                const canvas = document.getElementById('formation-canvas');
+                canvas.innerHTML = '';
+
+                const rect = canvas.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                // Render formation field
+                const field = document.createElement('div');
+                field.className = 'formation-field';
+                field.style.width = '180px';
+                field.style.height = '180px';
+                field.style.left = `${centerX - 90}px`;
+                field.style.top = `${centerY - 90}px`;
+                canvas.appendChild(field);
+
+                // Render communities
+                this.communities.forEach(community => {
+                    const node = document.createElement('div');
+                    node.className = 'community-node';
+                    if (community.bridgeActive) node.classList.add('bridge-active');
+
+                    const size = Math.max(25, Math.min(70, community.size));
+                    node.style.width = `${size}px`;
+                    node.style.height = `${size}px`;
+                    node.style.left = `${centerX + community.x - size/2}px`;
+                    node.style.top = `${centerY + community.y - size/2}px`;
+                    node.style.background = `linear-gradient(135deg, ${community.color}, ${this.lightenColor(community.color, 20)})`;
+
+                    node.innerHTML = `
+                        <div style="font-size: ${Math.max(7, size/7)}px;">
+                            ${community.name.split(' ')[0]}<br>
+                            <span style="font-size: ${Math.max(5, size/9)}px;">${community.size}</span>
+                        </div>
+                    `;
+
+                    canvas.appendChild(node);
+                });
+
+                // Render embryonic communities
+                this.embryonicCommunities.forEach(embryonic => {
+                    const node = document.createElement('div');
+                    node.className = 'embryonic-community';
+                    node.style.left = `${centerX + embryonic.x - 20}px`;
+                    node.style.top = `${centerY + embryonic.y - 20}px`;
+                    node.style.opacity = Math.max(0.6, embryonic.maturity / 100);
+
+                    node.innerHTML = `
+                        <div style="font-size: 0.6rem; text-align: center;">
+                            ${embryonic.name.split(' ')[0]}<br>
+                            <span style="font-size: 0.5rem;">${Math.round(embryonic.maturity)}%</span>
+                        </div>
+                    `;
+
+                    canvas.appendChild(node);
+                });
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace("#", ""), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+            }
+
+            startSimulation() {
+                setInterval(() => {
+                    this.simulationTime += 1;
+                    
+                    // Update embryonic maturity
+                    this.embryonicCommunities.forEach(embryonic => {
+                        embryonic.maturity = Math.min(100, embryonic.maturity + Math.random() * 1.5);
+                        
+                        // Check for community birth
+                        if (embryonic.maturity >= 100) {
+                            this.birthCommunity(embryonic);
+                        }
+                    });
+
+                    // Periodically detect new patterns
+                    if (this.simulationTime % 15 === 0) {
+                        this.detectPatterns();
+                    }
+
+                    // Update display periodically
+                    if (this.simulationTime % 5 === 0) {
+                        this.updatePatternStats();
+                        this.updateIncubationDisplay();
+                    }
+
+                    this.renderView();
+                }, 2000);
+            }
+
+            birthCommunity(embryonic) {
+                const newCommunity = {
+                    id: this.communities.length + 1,
+                    name: embryonic.name,
+                    x: embryonic.x,
+                    y: embryonic.y,
+                    size: embryonic.participants,
+                    color: '#2ECC71',
+                    bridgeActive: true,
+                    focus: 'collaborative',
+                    bridgeStrength: Math.min(100, embryonic.strength + 10),
+                    emergingTopics: [embryonic.topic]
+                };
+
+                this.communities.push(newCommunity);
+                
+                // Remove from embryonic
+                const embryonicIndex = this.embryonicCommunities.indexOf(embryonic);
+                this.embryonicCommunities.splice(embryonicIndex, 1);
+                
+                this.log(`🎉 Community born: ${newCommunity.name}!`);
+                this.log(`   ${newCommunity.size} members • Focus: ${newCommunity.focus}`);
+                
+                this.createBirthEffect(newCommunity);
+            }
+
+            createBirthEffect(community) {
+                // Add temporary birth glow effect
+                setTimeout(() => {
+                    const canvas = document.getElementById('formation-canvas');
+                    const rect = canvas.getBoundingClientRect();
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    for (let i = 0; i < 6; i++) {
+                        const particle = document.createElement('div');
+                        particle.style.position = 'absolute';
+                        particle.style.width = '8px';
+                        particle.style.height = '8px';
+                        particle.style.borderRadius = '50%';
+                        particle.style.background = '#F1C40F';
+                        particle.style.boxShadow = '0 0 15px #F1C40F';
+                        particle.style.left = `${centerX + community.x + (Math.random() - 0.5) * 60}px`;
+                        particle.style.top = `${centerY + community.y + (Math.random() - 0.5) * 60}px`;
+                        particle.style.zIndex = '20';
+                        particle.style.animation = 'birth-sparkle 2s ease-out forwards';
+                        
+                        canvas.appendChild(particle);
+                        
+                        setTimeout(() => {
+                            if (particle.parentNode) {
+                                particle.parentNode.removeChild(particle);
+                            }
+                        }, 2000);
+                    }
+                }, 100);
+            }
+
+            updateStats() {
+                document.getElementById('active-patterns').textContent = Math.floor(Math.random() * 3) + 4;
+                document.getElementById('incubating-ideas').textContent = this.embryonicCommunities.length;
+                document.getElementById('ready-formations').textContent = 
+                    this.embryonicCommunities.filter(e => e.maturity > 80).length;
+                document.getElementById('serendipity-score').textContent = 
+                    `${Math.floor(Math.random() * 20) + 65}%`;
+            }
+
+            addPattern() {
+                this.detectPatterns();
+                const latestPattern = this.patterns[this.patterns.length - 1];
+                if (latestPattern) {
+                    this.log(`🔍 New ${latestPattern.type} pattern detected: ${latestPattern.topic}`);
+                    this.log(`   Communities: ${this.getCommunitiesNames(latestPattern.communities)}`);
+                    this.log(`   Strength: ${latestPattern.strength}% • Participants: ${latestPattern.participants}`);
+                } else {
+                    this.log('🔍 Pattern detection scan complete - no new patterns found');
+                }
+                this.renderView();
+            }
+
+            createEmbryonic() {
+                // Promote strongest pattern to embryonic community
+                const strongestPattern = this.patterns
+                    .filter(p => p.strength > 70)
+                    .sort((a, b) => b.strength - a.strength)[0];
+
+                if (strongestPattern) {
+                    const newEmbryo = {
+                        id: `emb${Date.now()}`,
+                        name: `${strongestPattern.topic} Alliance`,
+                        x: this.calculatePatternPosition(strongestPattern).x,
+                        y: this.calculatePatternPosition(strongestPattern).y,
+                        maturity: 15,
+                        type: strongestPattern.type,
+                        sourceCommunities: strongestPattern.communities,
+                        topic: strongestPattern.topic,
+                        participants: strongestPattern.participants,
+                        strength: strongestPattern.strength
+                    };
+                    
+                    this.embryonicCommunities.push(newEmbryo);
+                    
+                    // Remove the pattern that was promoted
+                    const patternIndex = this.patterns.indexOf(strongestPattern);
+                    this.patterns.splice(patternIndex, 1);
+                    
+                    this.log(`🌱 Embryonic community created: ${newEmbryo.name}`);
+                    this.log(`   Type: ${newEmbryo.type} • Strength: ${newEmbryo.strength}%`);
+                } else {
+                    this.log('⚠️ No strong patterns available for embryonic promotion');
+                }
+                
+                this.renderView();
+                this.updateIncubationDisplay();
+            }
+
+            calculatePatternPosition(pattern) {
+                const relevantCommunities = this.communities.filter(c => 
+                    pattern.communities.includes(c.id)
+                );
+                
+                if (relevantCommunities.length === 0) return { x: 0, y: 0 };
+
+                const avgX = relevantCommunities.reduce((sum, c) => sum + c.x, 0) / relevantCommunities.length;
+                const avgY = relevantCommunities.reduce((sum, c) => sum + c.y, 0) / relevantCommunities.length;
+                
+                return {
+                    x: avgX + (Math.random() - 0.5) * 40,
+                    y: avgY + (Math.random() - 0.5) * 40
+                };
+            }
+
+            getCommunitiesNames(communityIds) {
+                return communityIds.map(id => {
+                    const community = this.communities.find(c => c.id === id);
+                    return community ? community.name.split(' ')[0] : `Community${id}`;
+                }).join(', ');
+            }
+
+            updateIncubationDisplay() {
+                const container = document.getElementById('incubation-container');
+                container.innerHTML = '';
+
+                if (this.embryonicCommunities.length === 0) {
+                    container.innerHTML = '<div style="color: #B8B8B8; text-align: center; padding: 20px;">No communities currently incubating</div>';
+                    return;
+                }
+
+                this.embryonicCommunities.forEach((embryonic, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'embryonic-item';
+                    
+                    const ratificationProgress = Math.min(100, (embryonic.maturity - 20) * 2);
+                    const requiredRatifications = Math.floor(embryonic.participants / 3);
+                    const currentRatifications = Math.floor(ratificationProgress / 25);
+                    
+                    item.innerHTML = `
+                        <div class="embryonic-header">${embryonic.name}</div>
+                        <div class="embryonic-details">
+                            Participants: ${embryonic.participants} • Type: ${embryonic.type}<br>
+                            Maturity: ${Math.round(embryonic.maturity)}% • Strength: ${Math.round(embryonic.strength)}%<br>
+                            Source: ${this.getCommunitiesNames(embryonic.sourceCommunities)}
+                        </div>
+                        <div class="ratification-section">
+                            <div class="ratification-progress">
+                                <span style="font-size: 0.75rem; color: #B8B8B8;">Community Ratification</span>
+                                <span style="font-size: 0.75rem; color: #2ECC71; font-weight: bold;">${currentRatifications}/${requiredRatifications}</span>
+                            </div>
+                            <div class="ratification-bar">
+                                <div class="ratification-fill" style="width: ${Math.max(0, ratificationProgress)}%"></div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="ratify-btn" onclick="ratifySpecific(${index})">Ratify</button>
+                                <button class="dismiss-btn" onclick="dismissSpecific(${index})">Dismiss</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(item);
+                });
+            }
+
+            log(message) {
+                const container = document.getElementById('discovery-log-container');
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerHTML = `
+                    ${message}
+                    <div style="opacity: 0.7; font-size: 0.7rem; margin-top: 3px;">${new Date().toLocaleTimeString()}</div>
+                `;
+                container.insertBefore(entry, container.firstChild);
+                
+                while (container.children.length > 10) {
+                    container.removeChild(container.lastChild);
+                }
+            }
+        }
+
+        // Global functions
+        function triggerSerendipity() {
+            engine.detectionAlgorithms.serendipity = true;
+            engine.detectSerendipity();
+            engine.log('✨ Serendipity engine activated - scanning for unexpected connections');
+            engine.renderView();
+            
+            // Turn off after a few seconds
+            setTimeout(() => {
+                engine.detectionAlgorithms.serendipity = false;
+            }, 10000);
+        }
+
+        function accelerateIncubation() {
+            engine.embryonicCommunities.forEach(e => {
+                e.maturity = Math.min(100, e.maturity + 25);
+            });
+            engine.log('⚡ Incubation accelerated - all embryonic communities boosted');
+            engine.updateIncubationDisplay();
+            engine.renderView();
+        }
+
+        function pauseFormation() {
+            engine.log('⏸️ Formation engine paused');
+        }
+
+        function addPattern() {
+            engine.addPattern();
+        }
+
+        function createEmbryonic() {
+            engine.createEmbryonic();
+        }
+
+        function ratify() {
+            engine.log('✅ Community ratification received');
+        }
+
+        function dismiss() {
+            engine.log('❌ Community formation dismissed');
+        }
+
+        function ratifySpecific(index) {
+            const embryonic = engine.embryonicCommunities[index];
+            if (embryonic) {
+                embryonic.maturity = Math.min(100, embryonic.maturity + 15);
+                engine.log(`✅ ${embryonic.name} ratification received (+15% maturity)`);
+                engine.updateIncubationDisplay();
+            }
+        }
+
+        function dismissSpecific(index) {
+            const embryonic = engine.embryonicCommunities[index];
+            if (embryonic) {
+                engine.log(`❌ ${embryonic.name} formation dismissed`);
+                engine.embryonicCommunities.splice(index, 1);
+                engine.updateIncubationDisplay();
+                engine.renderView();
+            }
+        }
+
+        // Initialize
+        let engine;
+        window.addEventListener('DOMContentLoaded', () => {
+            engine = new FormationEngine();
+        });
+    </script>
+</body>
+</html>

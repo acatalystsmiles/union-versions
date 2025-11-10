@@ -1,0 +1,188 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\backend\\playwright.config.js",
+    "rootDir": "C:/Users/ttaylor/Documents/Claude Code Demo/Alpha-2.0-Next-Evolution/backend",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "C:/Users/ttaylor/Documents/Claude Code Demo/Alpha-2.0-Next-Evolution/backend/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "integration-tests",
+        "name": "integration-tests",
+        "testDir": "C:/Users/ttaylor/Documents/Claude Code Demo/Alpha-2.0-Next-Evolution/backend",
+        "testIgnore": [],
+        "testMatch": [
+          "**/playwright-integration-test.js"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.55.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "playwright-integration-test.js",
+      "file": "playwright-integration-test.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Phase 4: Advanced Analytics Integration Tests",
+          "file": "playwright-integration-test.js",
+          "line": 239,
+          "column": 6,
+          "specs": [
+            {
+              "title": "4.5: Real-time Streaming System",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "integration-tests",
+                  "projectName": "integration-tests",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "🚀 Starting backend server...\n"
+                        },
+                        {
+                          "text": "SERVER: 🧪 Union Civic Platform Test Server Started\n"
+                        },
+                        {
+                          "text": "SERVER: ✅ Server running on port 3001\n📊 API Documentation: http://localhost:3001/api\n🏥 Health Check: http://localhost:3001/health\n🎯 Ready for integration testing!\n"
+                        },
+                        {
+                          "text": "✅ Backend server started successfully\n"
+                        },
+                        {
+                          "text": "✅ Streaming service status endpoint working\n"
+                        },
+                        {
+                          "text": "📊 Active connections: 0\n"
+                        },
+                        {
+                          "text": "SERVER: ::1 - - [29/Aug/2025:16:41:02 +0000] \"GET /api/streaming/status HTTP/1.1\" 200 196 \"-\" \"node\"\n"
+                        },
+                        {
+                          "text": "✅ Streaming configuration endpoint working\n"
+                        },
+                        {
+                          "text": "SERVER: ::1 - - [29/Aug/2025:16:41:02 +0000] \"GET /api/streaming/config HTTP/1.1\" 200 196 \"-\" \"node\"\n"
+                        },
+                        {
+                          "text": "SERVER: ::1 - - [29/Aug/2025:16:41:02 +0000] \"GET /api/streaming/feed?limit=5 HTTP/1.1\" 200 - \"-\" \"node\"\n"
+                        },
+                        {
+                          "text": "✅ Data feed working: 5 feed items\n"
+                        },
+                        {
+                          "text": "🛑 Stopping backend server...\n"
+                        },
+                        {
+                          "text": "✅ Backend server stopped\n"
+                        },
+                        {
+                          "text": "\n🎯 INTEGRATION TEST SUMMARY\n"
+                        },
+                        {
+                          "text": "============================\n"
+                        },
+                        {
+                          "text": "Phase 3: Live Data Integration - Tests completed\n"
+                        },
+                        {
+                          "text": "Phase 4: Advanced Analytics - Tests completed\n"
+                        },
+                        {
+                          "text": "Frontend Integration - Tests completed\n"
+                        },
+                        {
+                          "text": "Error Handling - Tests completed\n"
+                        },
+                        {
+                          "text": "Performance - Tests completed\n"
+                        },
+                        {
+                          "text": "\nFor detailed results, review the test output above.\n"
+                        },
+                        {
+                          "text": "If any tests failed, refer to the action plan documentation.\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-08-29T16:40:59.357Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "503e546ebe11df62fec0-a2c08ac1d9ba2bdc7675",
+              "file": "playwright-integration-test.js",
+              "line": 367,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2025-08-29T16:40:58.585Z",
+    "duration": 6169.816,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

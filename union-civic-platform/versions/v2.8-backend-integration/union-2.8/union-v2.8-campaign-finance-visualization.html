@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Campaign Finance Data Visualization System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-v2.8-components.css">
+    <link rel="stylesheet" href="union-v2.8-campaign-finance.css">
+    <style>
+        .demo-page {
+            background: var(--color-bg-primary);
+            min-height: 100vh;
+        }
+        .demo-header {
+            background: linear-gradient(135deg, var(--color-civic-blue) 0%, var(--color-state-tier) 100%);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+        .demo-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-4xl);
+            font-weight: var(--weight-semibold);
+            margin-bottom: 1rem;
+        }
+        .demo-subtitle {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .demo-section {
+            margin: 4rem 0;
+            padding: 2rem 0;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-3xl);
+            color: var(--color-text-primary);
+            margin-bottom: 1rem;
+        }
+        .section-description {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            color: var(--color-text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: var(--leading-relaxed);
+        }
+    </style>
+</head>
+<body class="demo-page">
+    <a href="#main-content" class="skip-nav">Skip to main content</a>
+
+    <header class="demo-header">
+        <div class="container">
+            <h1 class="demo-title">Campaign Finance Data Visualization</h1>
+            <p class="demo-subtitle">
+                Empowering civic engagement through accessible, AI-powered campaign finance intelligence
+                built on Union's sophisticated design foundation
+            </p>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- Representative Campaign Finance Profile -->
+        <section class="demo-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Representative Campaign Finance Profile</h2>
+                    <p class="section-description">
+                        Comprehensive financial overview with progressive disclosure from summary to detailed analysis
+                    </p>
+                </div>
+
+                <div class="campaign-finance-profile">
+                    <!-- Tier 1: Quick Overview -->
+                    <div class="finance-overview-card">
+                        <div class="card-header">
+                            <div class="representative-summary">
+                                <img src="https://via.placeholder.com/80x80/2B4C7E/FFFFFF?text=JS"
+                                     alt="Senator John Smith" class="rep-photo">
+                                <div class="rep-info">
+                                    <h3 class="rep-name">Senator John Smith</h3>
+                                    <p class="rep-office">U.S. Senator - California</p>
+                                    <div class="data-quality-indicator">
+                                        <div class="quality-icon quality-high"></div>
+                                        <span>High Confidence AI Analysis</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="finance-summary">
+                                <div class="total-raised">
+                                    <span class="amount">$3.2M</span>
+                                    <span class="label">Total Raised</span>
+                                </div>
+                                <div class="cycle-period">2023-2024 Election Cycle</div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Insights -->
+                        <div class="quick-insights">
+                            <div class="insight-item">
+                                <div class="insight-icon">🏢</div>
+                                <div class="insight-content">
+                                    <span class="insight-title">Top Industry</span>
+                                    <span class="insight-value">Technology (32%)</span>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-icon">📊</div>
+                                <div class="insight-content">
+                                    <span class="insight-title">Voting Prediction</span>
+                                    <span class="insight-value">Pro-Tech 85%</span>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-icon">📍</div>
+                                <div class="insight-content">
+                                    <span class="insight-title">Primary Source</span>
+                                    <span class="insight-value">California (67%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div class="finance-actions">
+                            <button class="btn-primary" onclick="expandFinanceDetails()">
+                                View Detailed Analysis
+                            </button>
+                            <button class="btn-secondary" onclick="showComparison()">
+                                Compare to Peers
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tier 2: Industry Breakdown (Initially Hidden) -->
+                    <div id="detailed-analysis" class="detailed-finance-analysis" style="display: none;">
+
+                        <!-- Industry Contribution Breakdown -->
+                        <div class="visualization-container">
+                            <div class="viz-header">
+                                <h3 class="viz-title">Industry Contribution Breakdown</h3>
+                                <div class="viz-controls">
+                                    <button class="view-toggle active" data-view="donut">Donut Chart</button>
+                                    <button class="view-toggle" data-view="bar">Bar Chart</button>
+                                    <button class="help-trigger" onclick="showHelp('industry-breakdown')">
+                                        <span class="sr-only">What does this mean?</span>
+                                        ?
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="industry-donut-container" id="donut-view">
+                                <div class="industry-donut">
+                                    <svg class="industry-chart" viewBox="0 0 300 300">
+                                        <!-- Technology: 32% -->
+                                        <circle class="donut-segment tech-segment"
+                                                cx="150" cy="150" r="100"
+                                                stroke="#2B4C7E" stroke-width="40"
+                                                stroke-dasharray="201 628"
+                                                stroke-dashoffset="0"
+                                                data-industry="Technology"
+                                                data-amount="$1,024,000"
+                                                data-percentage="32%">
+                                        </circle>
+                                        <!-- Healthcare: 22% -->
+                                        <circle class="donut-segment health-segment"
+                                                cx="150" cy="150" r="100"
+                                                stroke="#5D7C5A" stroke-width="40"
+                                                stroke-dasharray="138 628"
+                                                stroke-dashoffset="-201"
+                                                data-industry="Healthcare"
+                                                data-amount="$704,000"
+                                                data-percentage="22%">
+                                        </circle>
+                                        <!-- Finance: 18% -->
+                                        <circle class="donut-segment finance-segment"
+                                                cx="150" cy="150" r="100"
+                                                stroke="#C4946A" stroke-width="40"
+                                                stroke-dasharray="113 628"
+                                                stroke-dashoffset="-339"
+                                                data-industry="Finance"
+                                                data-amount="$576,000"
+                                                data-percentage="18%">
+                                        </circle>
+                                        <!-- Energy: 12% -->
+                                        <circle class="donut-segment energy-segment"
+                                                cx="150" cy="150" r="100"
+                                                stroke="#A67B3A" stroke-width="40"
+                                                stroke-dasharray="75 628"
+                                                stroke-dashoffset="-452"
+                                                data-industry="Energy"
+                                                data-amount="$384,000"
+                                                data-percentage="12%">
+                                        </circle>
+                                        <!-- Other: 16% -->
+                                        <circle class="donut-segment other-segment"
+                                                cx="150" cy="150" r="100"
+                                                stroke="#8B7B6B" stroke-width="40"
+                                                stroke-dasharray="100 628"
+                                                stroke-dashoffset="-527"
+                                                data-industry="Other Industries"
+                                                data-amount="$512,000"
+                                                data-percentage="16%">
+                                        </circle>
+                                    </svg>
+                                    <div class="donut-center">
+                                        <span class="center-amount">$3.2M</span>
+                                        <span class="center-label">Total Raised</span>
+                                    </div>
+                                </div>
+
+                                <div class="industry-legend">
+                                    <div class="legend-item" data-industry="Technology">
+                                        <div class="legend-color" style="background: #2B4C7E;"></div>
+                                        <span class="legend-text">Technology</span>
+                                        <span class="legend-percentage">32%</span>
+                                        <span class="legend-amount">$1.02M</span>
+                                    </div>
+                                    <div class="legend-item" data-industry="Healthcare">
+                                        <div class="legend-color" style="background: #5D7C5A;"></div>
+                                        <span class="legend-text">Healthcare</span>
+                                        <span class="legend-percentage">22%</span>
+                                        <span class="legend-amount">$704K</span>
+                                    </div>
+                                    <div class="legend-item" data-industry="Finance">
+                                        <div class="legend-color" style="background: #C4946A;"></div>
+                                        <span class="legend-text">Finance</span>
+                                        <span class="legend-percentage">18%</span>
+                                        <span class="legend-amount">$576K</span>
+                                    </div>
+                                    <div class="legend-item" data-industry="Energy">
+                                        <div class="legend-color" style="background: #A67B3A;"></div>
+                                        <span class="legend-text">Energy</span>
+                                        <span class="legend-percentage">12%</span>
+                                        <span class="legend-amount">$384K</span>
+                                    </div>
+                                    <div class="legend-item" data-industry="Other">
+                                        <div class="legend-color" style="background: #8B7B6B;"></div>
+                                        <span class="legend-text">Other Industries</span>
+                                        <span class="legend-percentage">16%</span>
+                                        <span class="legend-amount">$512K</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alternative Bar Chart View -->
+                            <div class="industry-bar-container" id="bar-view" style="display: none;">
+                                <div class="industry-bars">
+                                    <div class="bar-item">
+                                        <div class="bar-header">
+                                            <span class="industry-name">Technology</span>
+                                            <span class="bar-amount">$1.02M</span>
+                                        </div>
+                                        <div class="bar-visual">
+                                            <div class="bar-fill tech-fill" style="width: 100%;" data-percentage="32"></div>
+                                        </div>
+                                        <span class="bar-percentage">32%</span>
+                                    </div>
+                                    <div class="bar-item">
+                                        <div class="bar-header">
+                                            <span class="industry-name">Healthcare</span>
+                                            <span class="bar-amount">$704K</span>
+                                        </div>
+                                        <div class="bar-visual">
+                                            <div class="bar-fill health-fill" style="width: 69%;" data-percentage="22"></div>
+                                        </div>
+                                        <span class="bar-percentage">22%</span>
+                                    </div>
+                                    <div class="bar-item">
+                                        <div class="bar-header">
+                                            <span class="industry-name">Finance</span>
+                                            <span class="bar-amount">$576K</span>
+                                        </div>
+                                        <div class="bar-visual">
+                                            <div class="bar-fill finance-fill" style="width: 56%;" data-percentage="18"></div>
+                                        </div>
+                                        <span class="bar-percentage">18%</span>
+                                    </div>
+                                    <div class="bar-item">
+                                        <div class="bar-header">
+                                            <span class="industry-name">Energy</span>
+                                            <span class="bar-amount">$384K</span>
+                                        </div>
+                                        <div class="bar-visual">
+                                            <div class="bar-fill energy-fill" style="width: 38%;" data-percentage="12"></div>
+                                        </div>
+                                        <span class="bar-percentage">12%</span>
+                                    </div>
+                                    <div class="bar-item">
+                                        <div class="bar-header">
+                                            <span class="industry-name">Other Industries</span>
+                                            <span class="bar-amount">$512K</span>
+                                        </div>
+                                        <div class="bar-visual">
+                                            <div class="bar-fill other-fill" style="width: 50%;" data-percentage="16"></div>
+                                        </div>
+                                        <span class="bar-percentage">16%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Confidence Indicator -->
+                            <div class="ai-confidence-panel">
+                                <div class="confidence-header">
+                                    <h4>AI Analysis Confidence</h4>
+                                    <button class="help-trigger" onclick="showHelp('ai-confidence')">?</button>
+                                </div>
+                                <div class="confidence-meters">
+                                    <div class="confidence-item">
+                                        <span class="confidence-label">Data Completeness</span>
+                                        <div class="confidence-bar">
+                                            <div class="confidence-fill" style="width: 87%;"></div>
+                                        </div>
+                                        <span class="confidence-value">87%</span>
+                                    </div>
+                                    <div class="confidence-item">
+                                        <span class="confidence-label">Industry Classification</span>
+                                        <div class="confidence-bar">
+                                            <div class="confidence-fill" style="width: 94%;"></div>
+                                        </div>
+                                        <span class="confidence-value">94%</span>
+                                    </div>
+                                    <div class="confidence-item">
+                                        <span class="confidence-label">Voting Prediction</span>
+                                        <div class="confidence-bar">
+                                            <div class="confidence-fill" style="width: 78%;"></div>
+                                        </div>
+                                        <span class="confidence-value">78%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Voting Prediction Correlation -->
+                        <div class="visualization-container">
+                            <div class="viz-header">
+                                <h3 class="viz-title">Voting Prediction Analysis</h3>
+                                <button class="help-trigger" onclick="showHelp('voting-prediction')">?</button>
+                            </div>
+
+                            <div class="prediction-grid">
+                                <div class="prediction-category">
+                                    <h4 class="category-title">Economic Policy</h4>
+                                    <div class="prediction-meter">
+                                        <div class="meter-label">Pro-Business</div>
+                                        <div class="meter-bar">
+                                            <div class="meter-fill pro-business" style="width: 78%;"></div>
+                                        </div>
+                                        <div class="meter-value">78%</div>
+                                    </div>
+                                    <div class="prediction-insights">
+                                        <p>High tech industry contributions correlate with pro-business voting patterns</p>
+                                    </div>
+                                </div>
+
+                                <div class="prediction-category">
+                                    <h4 class="category-title">Environmental Policy</h4>
+                                    <div class="prediction-meter">
+                                        <div class="meter-label">Pro-Environment</div>
+                                        <div class="meter-bar">
+                                            <div class="meter-fill pro-environment" style="width: 65%;"></div>
+                                        </div>
+                                        <div class="meter-value">65%</div>
+                                    </div>
+                                    <div class="prediction-insights">
+                                        <p>Mixed signals: Tech support vs. some energy industry contributions</p>
+                                    </div>
+                                </div>
+
+                                <div class="prediction-category">
+                                    <h4 class="category-title">Social Issues</h4>
+                                    <div class="prediction-meter">
+                                        <div class="meter-label">Progressive</div>
+                                        <div class="meter-bar">
+                                            <div class="meter-fill progressive" style="width: 82%;"></div>
+                                        </div>
+                                        <div class="meter-value">82%</div>
+                                    </div>
+                                    <div class="prediction-insights">
+                                        <p>Tech industry funding strongly aligns with progressive social positions</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contribution Timeline -->
+                        <div class="visualization-container">
+                            <div class="viz-header">
+                                <h3 class="viz-title">Contribution Timeline</h3>
+                                <div class="timeline-controls">
+                                    <button class="timeline-period active" data-period="2024">2024</button>
+                                    <button class="timeline-period" data-period="2023">2023</button>
+                                    <button class="timeline-period" data-period="all">All Time</button>
+                                </div>
+                            </div>
+
+                            <div class="contribution-timeline">
+                                <div class="timeline-chart">
+                                    <div class="timeline-month" data-month="Jan">
+                                        <div class="month-bar" style="height: 45%;" data-amount="$145K"></div>
+                                        <span class="month-label">Jan</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Feb">
+                                        <div class="month-bar" style="height: 62%;" data-amount="$198K"></div>
+                                        <span class="month-label">Feb</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Mar">
+                                        <div class="month-bar" style="height: 38%;" data-amount="$122K"></div>
+                                        <span class="month-label">Mar</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Apr">
+                                        <div class="month-bar" style="height: 75%;" data-amount="$241K"></div>
+                                        <span class="month-label">Apr</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="May">
+                                        <div class="month-bar" style="height: 55%;" data-amount="$176K"></div>
+                                        <span class="month-label">May</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Jun">
+                                        <div class="month-bar" style="height: 88%;" data-amount="$282K"></div>
+                                        <span class="month-label">Jun</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Jul">
+                                        <div class="month-bar" style="height: 42%;" data-amount="$134K"></div>
+                                        <span class="month-label">Jul</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Aug">
+                                        <div class="month-bar" style="height: 67%;" data-amount="$215K"></div>
+                                        <span class="month-label">Aug</span>
+                                    </div>
+                                    <div class="timeline-month" data-month="Sep">
+                                        <div class="month-bar" style="height: 100%;" data-amount="$320K"></div>
+                                        <span class="month-label">Sep</span>
+                                    </div>
+                                </div>
+                                <div class="timeline-insights">
+                                    <div class="insight-card">
+                                        <strong>Peak Fundraising:</strong> September 2024 - $320K raised
+                                        <br><small>Coincides with major tech policy announcements</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparative Analysis Section -->
+        <section class="demo-section" style="background: var(--color-bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Peer Comparison Analysis</h2>
+                    <p class="section-description">
+                        How does this representative's funding compare to similar representatives?
+                    </p>
+                </div>
+
+                <div class="comparison-container">
+                    <div class="comparison-selector">
+                        <label for="peer-selection">Compare to:</label>
+                        <select id="peer-selection" class="peer-dropdown">
+                            <option value="similar-state">California Senators</option>
+                            <option value="similar-party">Independent Senators</option>
+                            <option value="tech-committee">Tech Committee Members</option>
+                        </select>
+                    </div>
+
+                    <div class="comparison-chart">
+                        <div class="chart-header">
+                            <h3>Total Fundraising Comparison</h3>
+                            <span class="chart-period">2023-2024 Cycle</span>
+                        </div>
+
+                        <div class="comparison-bars">
+                            <div class="comparison-bar current-rep">
+                                <div class="rep-info">
+                                    <img src="https://via.placeholder.com/40x40/2B4C7E/FFFFFF?text=JS" alt="John Smith">
+                                    <div>
+                                        <div class="rep-name">John Smith</div>
+                                        <div class="rep-note">You're viewing</div>
+                                    </div>
+                                </div>
+                                <div class="bar-visualization">
+                                    <div class="comparison-fill current" style="width: 85%;"></div>
+                                </div>
+                                <div class="amount-display">$3.2M</div>
+                            </div>
+
+                            <div class="comparison-bar">
+                                <div class="rep-info">
+                                    <img src="https://via.placeholder.com/40x40/5D7C5A/FFFFFF?text=DF" alt="Diane Feinstein">
+                                    <div>
+                                        <div class="rep-name">Diane Feinstein</div>
+                                        <div class="rep-note">CA Senior Senator</div>
+                                    </div>
+                                </div>
+                                <div class="bar-visualization">
+                                    <div class="comparison-fill peer" style="width: 100%;"></div>
+                                </div>
+                                <div class="amount-display">$3.8M</div>
+                            </div>
+
+                            <div class="comparison-bar">
+                                <div class="rep-info">
+                                    <img src="https://via.placeholder.com/40x40/A67B3A/FFFFFF?text=AS" alt="Alex Smith">
+                                    <div>
+                                        <div class="rep-name">Alex Padilla</div>
+                                        <div class="rep-note">CA Junior Senator</div>
+                                    </div>
+                                </div>
+                                <div class="bar-visualization">
+                                    <div class="comparison-fill peer" style="width: 65%;"></div>
+                                </div>
+                                <div class="amount-display">$2.5M</div>
+                            </div>
+                        </div>
+
+                        <div class="comparison-insights">
+                            <div class="insight-item">
+                                <div class="insight-icon">📊</div>
+                                <div class="insight-text">
+                                    <strong>Above State Average:</strong> Raised 28% more than CA average
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-icon">🏭</div>
+                                <div class="insight-text">
+                                    <strong>Industry Focus:</strong> Higher tech concentration than peers
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Overlay System Demo -->
+        <section class="demo-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Educational Tooltips & Explanations</h2>
+                    <p class="section-description">
+                        Interactive help system that explains complex campaign finance concepts
+                    </p>
+                </div>
+
+                <div class="education-demo">
+                    <p class="demo-text">
+                        Campaign finance data includes
+                        <span class="tooltip-trigger" data-tooltip="campaign-contributions">campaign contributions</span>,
+                        <span class="tooltip-trigger" data-tooltip="pac-donations">PAC donations</span>, and
+                        <span class="tooltip-trigger" data-tooltip="super-pac">Super PAC</span> expenditures.
+                        Our AI models analyze these patterns to predict
+                        <span class="tooltip-trigger" data-tooltip="voting-patterns">voting behavior</span>
+                        with varying levels of
+                        <span class="tooltip-trigger" data-tooltip="confidence-levels">confidence</span>.
+                    </p>
+
+                    <div class="help-cards">
+                        <div class="help-card">
+                            <div class="help-icon">💰</div>
+                            <h4>Why This Matters</h4>
+                            <p>Campaign finance transparency helps citizens understand potential influences on their representatives' decision-making.</p>
+                        </div>
+                        <div class="help-card">
+                            <div class="help-icon">🤖</div>
+                            <h4>AI-Powered Analysis</h4>
+                            <p>Our models analyze patterns across thousands of representatives to predict policy positions based on funding sources.</p>
+                        </div>
+                        <div class="help-card">
+                            <div class="help-icon">⚖️</div>
+                            <h4>Non-Partisan Approach</h4>
+                            <p>We present data without political bias, focusing on transparency and factual analysis to empower informed civic participation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Educational Tooltips -->
+    <div class="tooltip" id="tooltip-campaign-contributions">
+        <div class="tooltip-content">
+            <h4>Campaign Contributions</h4>
+            <p>Direct donations to a candidate's campaign committee. Limited to $2,900 per individual per election (2024 limit).</p>
+            <div class="tooltip-source">Source: Federal Election Commission</div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip-pac-donations">
+        <div class="tooltip-content">
+            <h4>PAC Donations</h4>
+            <p>Political Action Committees that can donate up to $5,000 per candidate per election. Must disclose donors.</p>
+            <div class="tooltip-source">Source: Federal Election Commission</div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip-super-pac">
+        <div class="tooltip-content">
+            <h4>Super PAC</h4>
+            <p>Independent expenditure committees that can raise unlimited funds but cannot coordinate with campaigns.</p>
+            <div class="tooltip-source">Source: Federal Election Commission</div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip-voting-patterns">
+        <div class="tooltip-content">
+            <h4>Voting Pattern Prediction</h4>
+            <p>AI analysis of historical correlation between funding sources and voting records across similar representatives.</p>
+            <div class="tooltip-source">Union AI Analysis</div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip-confidence-levels">
+        <div class="tooltip-content">
+            <h4>Confidence Levels</h4>
+            <p>Statistical measure of how certain our AI models are about predictions, based on data completeness and pattern strength.</p>
+            <div class="tooltip-source">Union AI Methodology</div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="help-modal" id="help-modal">
+        <div class="help-content">
+            <div class="help-header">
+                <h3 id="help-title">Campaign Finance Analysis</h3>
+                <button class="close-help" onclick="closeHelp()">×</button>
+            </div>
+            <div class="help-body" id="help-body">
+                <!-- Dynamic content -->
+            </div>
+            <div class="help-footer">
+                <button class="btn-secondary" onclick="closeHelp()">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="union-v2.8-campaign-finance.js"></script>
+</body>
+</html>

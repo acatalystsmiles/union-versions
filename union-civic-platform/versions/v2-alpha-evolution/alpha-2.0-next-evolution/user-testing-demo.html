@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - User Testing & Feedback System Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .feature-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 12px;
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-card h3 {
+            color: #34d399;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-card ul {
+            list-style: none;
+        }
+        
+        .feature-card li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .feature-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .metrics-dashboard {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric-item {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+        
+        .metric-label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .floating-feedback-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-feedback-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6);
+        }
+        
+        .feedback-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .feedback-content {
+            background: #0f172a;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .feedback-title {
+            margin: 0;
+            color: #10b981;
+            font-size: 24px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            color: #e2e8f0;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background: #1e293b;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .rating-stars {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .rating-star {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.2s ease;
+        }
+        
+        .rating-star.active {
+            color: #fbbf24;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            z-index: 10001;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+        
+        .success-message.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .analytics-display {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .analytics-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="header">
+            <h1>📋 User Testing & Feedback System</h1>
+            <p>Comprehensive analytics and feedback collection for Union Civic Platform</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>📊 Analytics Integration</h3>
+                <ul>
+                    <li>Privacy-respecting user behavior tracking</li>
+                    <li>User journey mapping and flow analysis</li>
+                    <li>Feature usage statistics</li>
+                    <li>Session duration and engagement metrics</li>
+                    <li>Drop-off point identification</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>💬 Feedback Collection</h3>
+                <ul>
+                    <li>Contextual feedback prompts</li>
+                    <li>5-star rating system</li>
+                    <li>Categorized feedback types</li>
+                    <li>Bug reporting with context</li>
+                    <li>Feature request submission</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🧪 A/B Testing</h3>
+                <ul>
+                    <li>Interface variation testing</li>
+                    <li>Conversion rate measurement</li>
+                    <li>Statistical significance tracking</li>
+                    <li>User segment analysis</li>
+                    <li>Automated test deployment</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <h3>⚡ Performance Monitoring</h3>
+                <ul>
+                    <li>Real-time FPS tracking</li>
+                    <li>Memory usage monitoring</li>
+                    <li>Load time measurements</li>
+                    <li>Network request analysis</li>
+                    <li>Error tracking and reporting</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="metrics-dashboard">
+            <h3 style="color: #60a5fa; margin-bottom: 20px;">📈 Live Metrics Dashboard</h3>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-value" id="session-duration">0:00</div>
+                    <div class="metric-label">Session Duration</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value" id="interactions-count">0</div>
+                    <div class="metric-label">Interactions</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value" id="fps-display">60</div>
+                    <div class="metric-label">Current FPS</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value" id="feedback-count">0</div>
+                    <div class="metric-label">Feedback Items</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="analytics-display">
+            <h4 style="color: #34d399; margin-bottom: 15px;">📊 Recent Analytics Events</h4>
+            <div id="analytics-log">
+                <div class="analytics-item">🔄 Session started - User testing demo loaded</div>
+                <div class="analytics-item">📱 Device detected - Desktop, 1920x1080 viewport</div>
+                <div class="analytics-item">⚡ Performance baseline - 60 FPS initial</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Feedback Button -->
+    <button class="floating-feedback-btn" onclick="showFeedbackModal()" aria-label="Provide feedback">
+        💬
+    </button>
+    
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="feedback-modal">
+        <div class="feedback-content">
+            <div class="feedback-header">
+                <h2 class="feedback-title">💬 Help Improve Union</h2>
+                <button class="close-btn" onclick="hideFeedbackModal()" aria-label="Close feedback modal">×</button>
+            </div>
+            
+            <form id="feedback-form" onsubmit="submitFeedback(event)">
+                <div class="form-group">
+                    <label for="feedback-type" class="form-label">What type of feedback do you have?</label>
+                    <select id="feedback-type" class="form-select">
+                        <option value="general">General feedback</option>
+                        <option value="bug">Bug report</option>
+                        <option value="feature">Feature request</option>
+                        <option value="accessibility">Accessibility issue</option>
+                        <option value="performance">Performance issue</option>
+                        <option value="usability">Usability suggestion</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">How would you rate your experience?</label>
+                    <div class="rating-stars">
+                        <button type="button" class="rating-star" data-rating="1" onclick="setRating(1)">⭐</button>
+                        <button type="button" class="rating-star" data-rating="2" onclick="setRating(2)">⭐</button>
+                        <button type="button" class="rating-star" data-rating="3" onclick="setRating(3)">⭐</button>
+                        <button type="button" class="rating-star" data-rating="4" onclick="setRating(4)">⭐</button>
+                        <button type="button" class="rating-star" data-rating="5" onclick="setRating(5)">⭐</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="feedback-message" class="form-label">Your feedback (optional)</label>
+                    <textarea id="feedback-message" class="form-textarea" 
+                              placeholder="Tell us about your experience, suggestions, or issues..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hideFeedbackModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Success Message -->
+    <div id="success-message" class="success-message">
+        ✓ Thank you for your feedback!
+    </div>
+    
+    <script>
+        // User Testing Manager
+        class UserTestingManager {
+            constructor() {
+                this.sessionStart = Date.now();
+                this.interactions = [];
+                this.feedback = [];
+                this.currentRating = 0;
+                this.fpsHistory = [];
+                
+                this.init();
+            }
+            
+            init() {
+                console.log('📋 User Testing Manager initialized');
+                this.startSessionTracking();
+                this.startPerformanceMonitoring();
+                this.setupEventTracking();
+                this.updateMetrics();
+                
+                // Track initial load
+                this.trackEvent('session_start', {
+                    timestamp: Date.now(),
+                    viewport: {
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    }
+                });
+            }
+            
+            trackEvent(eventName, data = {}) {
+                const event = {
+                    name: eventName,
+                    timestamp: Date.now(),
+                    sessionTime: Date.now() - this.sessionStart,
+                    ...data
+                };
+                
+                this.interactions.push(event);
+                this.logAnalyticsEvent(eventName, data);
+                this.updateMetrics();
+                
+                console.log(`📊 Event tracked: ${eventName}`, event);
+            }
+            
+            logAnalyticsEvent(eventName, data) {
+                const log = document.getElementById('analytics-log');
+                const item = document.createElement('div');
+                item.className = 'analytics-item';
+                
+                const time = new Date().toLocaleTimeString();
+                const emoji = this.getEventEmoji(eventName);
+                
+                item.textContent = `${emoji} [${time}] ${eventName} - ${this.formatEventData(data)}`;
+                
+                log.insertBefore(item, log.firstChild);
+                
+                // Keep only last 10 events
+                while (log.children.length > 10) {
+                    log.removeChild(log.lastChild);
+                }
+            }
+            
+            getEventEmoji(eventName) {
+                const emojiMap = {
+                    'session_start': '🔄',
+                    'feedback_submitted': '💬',
+                    'button_clicked': '👆',
+                    'modal_opened': '🔓',
+                    'modal_closed': '🔒',
+                    'rating_changed': '⭐',
+                    'page_interaction': '🎯'
+                };
+                return emojiMap[eventName] || '📊';
+            }
+            
+            formatEventData(data) {
+                if (data.rating) return `Rating: ${data.rating}/5`;
+                if (data.type) return `Type: ${data.type}`;
+                if (data.element) return `Element: ${data.element}`;
+                return 'User interaction';
+            }
+            
+            startSessionTracking() {
+                setInterval(() => {
+                    this.updateSessionDuration();
+                }, 1000);
+            }
+            
+            startPerformanceMonitoring() {
+                let frameCount = 0;
+                let lastTime = performance.now();
+                
+                const measureFPS = (currentTime) => {
+                    frameCount++;
+                    
+                    if (currentTime - lastTime >= 1000) {
+                        const fps = Math.round(frameCount * 1000 / (currentTime - lastTime));
+                        this.fpsHistory.push(fps);
+                        
+                        document.getElementById('fps-display').textContent = fps;
+                        
+                        frameCount = 0;
+                        lastTime = currentTime;
+                    }
+                    
+                    requestAnimationFrame(measureFPS);
+                };
+                
+                requestAnimationFrame(measureFPS);
+            }
+            
+            setupEventTracking() {
+                // Track all button clicks
+                document.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON') {
+                        this.trackEvent('button_clicked', {
+                            element: e.target.textContent.trim(),
+                            id: e.target.id || 'unnamed'
+                        });
+                    }
+                });
+                
+                // Track page interactions
+                document.addEventListener('click', () => {
+                    this.trackEvent('page_interaction', {
+                        x: event.clientX,
+                        y: event.clientY
+                    });
+                });
+            }
+            
+            updateSessionDuration() {
+                const duration = Date.now() - this.sessionStart;
+                const minutes = Math.floor(duration / 60000);
+                const seconds = Math.floor((duration % 60000) / 1000);
+                
+                document.getElementById('session-duration').textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            updateMetrics() {
+                document.getElementById('interactions-count').textContent = this.interactions.length;
+                document.getElementById('feedback-count').textContent = this.feedback.length;
+            }
+            
+            submitFeedback(feedbackData) {
+                const feedback = {
+                    id: 'feedback_' + Date.now(),
+                    timestamp: Date.now(),
+                    sessionTime: Date.now() - this.sessionStart,
+                    ...feedbackData
+                };
+                
+                this.feedback.push(feedback);
+                
+                // Store in localStorage
+                const existingFeedback = JSON.parse(localStorage.getItem('union_feedback') || '[]');
+                existingFeedback.push(feedback);
+                localStorage.setItem('union_feedback', JSON.stringify(existingFeedback));
+                
+                this.trackEvent('feedback_submitted', {
+                    type: feedbackData.type,
+                    rating: feedbackData.rating
+                });
+                
+                this.updateMetrics();
+                
+                console.log('💬 Feedback submitted:', feedback);
+                return feedback;
+            }
+        }
+        
+        // Initialize the User Testing Manager
+        const userTesting = new UserTestingManager();
+        
+        // Feedback Modal Functions
+        function showFeedbackModal() {
+            document.getElementById('feedback-modal').style.display = 'flex';
+            userTesting.trackEvent('modal_opened', { modal: 'feedback' });
+        }
+        
+        function hideFeedbackModal() {
+            document.getElementById('feedback-modal').style.display = 'none';
+            userTesting.trackEvent('modal_closed', { modal: 'feedback' });
+        }
+        
+        function setRating(rating) {
+            userTesting.currentRating = rating;
+            
+            // Update star display
+            const stars = document.querySelectorAll('.rating-star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            
+            userTesting.trackEvent('rating_changed', { rating: rating });
+        }
+        
+        function submitFeedback(event) {
+            event.preventDefault();
+            
+            const feedbackData = {
+                type: document.getElementById('feedback-type').value,
+                rating: userTesting.currentRating,
+                message: document.getElementById('feedback-message').value
+            };
+            
+            userTesting.submitFeedback(feedbackData);
+            
+            // Show success message
+            const successMsg = document.getElementById('success-message');
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+            
+            // Reset form and close modal
+            document.getElementById('feedback-form').reset();
+            setRating(0);
+            hideFeedbackModal();
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('feedback-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'feedback-modal') {
+                hideFeedbackModal();
+            }
+        });
+        
+        // Demo interactions
+        setInterval(() => {
+            // Simulate some background activity for demo purposes
+            userTesting.trackEvent('background_activity', {
+                type: 'demo_simulation',
+                value: Math.random()
+            });
+        }, 10000);
+        
+        console.log('📋 User Testing & Feedback System Demo loaded successfully!');
+        console.log('💡 Try clicking the feedback button to test the system!');
+    </script>
+</body>
+</html>

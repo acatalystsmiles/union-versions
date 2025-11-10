@@ -1,0 +1,11 @@
+{
+  "server": "fetch",
+  "status": "connected",
+  "timestamp": "2025-09-22T21:39:57.175Z",
+  "capabilities_verified": [
+    "Web content fetching",
+    "HTML to markdown conversion",
+    "Content extraction"
+  ],
+  "ready_for_production": true
+}

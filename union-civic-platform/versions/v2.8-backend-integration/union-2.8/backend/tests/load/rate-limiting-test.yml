@@ -1,0 +1,134 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    # Test normal operation
+    - duration: 30
+      arrivalRate: 5
+      name: "Baseline - Normal Traffic"
+
+    # Gradually increase to test rate limiting
+    - duration: 60
+      arrivalRate: 15
+      name: "Moderate Load"
+
+    # Burst traffic to trigger rate limits
+    - duration: 45
+      arrivalRate: 40
+      name: "Rate Limit Trigger"
+
+    # Recovery testing
+    - duration: 60
+      arrivalRate: 8
+      name: "Rate Limit Recovery"
+
+  processor: "./rate-limit-processor.js"
+
+  http:
+    timeout: 3000
+    pool: 30
+
+  variables:
+    # Test different user scenarios
+    userTypes:
+      - "regular"
+      - "power"
+      - "api"
+
+scenarios:
+  - name: "Rate Limit Test - API Endpoints"
+    weight: 60
+    flow:
+      # Test representatives endpoint (most common)
+      - get:
+          url: "/api/representatives"
+          headers:
+            User-Agent: "Rate Limit Test - {{ userType }}"
+            X-Test-User-Type: "{{ $pick(userTypes) }}"
+          capture:
+            - header: "x-ratelimit-limit"
+              as: "rateLimit"
+            - header: "x-ratelimit-remaining"
+              as: "rateLimitRemaining"
+            - header: "x-ratelimit-reset"
+              as: "rateLimitReset"
+          expect:
+            - statusCode: [200, 429]
+
+      - think: 1
+
+      # Test ZIP code endpoint
+      - get:
+          url: "/api/representatives/zip/90210"
+          expect:
+            - statusCode: [200, 429]
+
+      - think: 2
+
+      # Test campaign finance endpoint
+      - get:
+          url: "/api/campaign-finance"
+          qs:
+            name: "Johnson"
+            party: "Democrat"
+          expect:
+            - statusCode: [200, 400, 429]
+
+  - name: "Rate Limit Test - Burst Traffic"
+    weight: 30
+    flow:
+      # Rapid-fire requests to trigger rate limiting
+      - loop:
+          count: 5
+          over:
+            - get:
+                url: "/api/representatives"
+                expect:
+                  - statusCode: [200, 429]
+            - think: 0.1
+
+  - name: "Rate Limit Test - Health Endpoints"
+    weight: 10
+    flow:
+      # Health endpoints should have different (more lenient) rate limits
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200
+
+      - get:
+          url: "/api/health"
+          expect:
+            - statusCode: 200
+
+      - get:
+          url: "/api/monitoring/health"
+          expect:
+            - statusCode: 200
+
+# Test different rate limit scenarios
+environments:
+  local:
+    target: 'http://localhost:3000'
+    phases:
+      - duration: 20
+        arrivalRate: 10
+
+  ci:
+    target: 'http://localhost:3000'
+    phases:
+      - duration: 30
+        arrivalRate: 20
+
+# Performance expectations for rate limiting
+ensure:
+  # Health checks should always be accessible
+  - p95: 100
+    url: "/health"
+
+  # Rate limit headers should be present
+  - statusCode: [200, 429]
+    url: "/api/representatives"
+
+  # System should recover from rate limiting quickly
+  - errorRate:
+      max: 50  # Allow up to 50% 429 responses during burst

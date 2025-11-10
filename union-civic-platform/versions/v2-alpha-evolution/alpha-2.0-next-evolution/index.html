@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Values-Based Community Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Discover your place in the civic landscape</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Values Assessment</h2>
+                <p>Select values that matter to you most. Watch how your choices connect you with others in your community.</p>
+                <button class="start-btn" id="startAssessment">Begin Assessment</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">agree with your values</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="refinements-container" id="refinementsContainer">
+                    <!-- Refinement options appear here -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>Continue to Results</button>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Position</h2>
+                <div class="position-visualization" id="positionViz">
+                    <!-- 2D map will be rendered here -->
+                </div>
+                
+                <div class="nearby-communities" id="nearbyCommunities">
+                    <h3>Nearby Communities</h3>
+                    <!-- Community cards will be populated -->
+                </div>
+
+                <div class="action-options" id="actionOptions">
+                    <!-- Join/Create options will appear here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Agreement Radius Visualization -->
+        <div class="agreement-radius" id="agreementRadius">
+            <div class="radius-circle" id="radiusCircle"></div>
+            <div class="radius-label">Agreement Reach</div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script type="module" src="js/assessment.js"></script>
+    <script type="module" src="js/calculator.js"></script>
+    <script type="module" src="js/visualizer.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

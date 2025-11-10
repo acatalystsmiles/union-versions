@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic - Real-Time Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .notification-bell {
+            position: relative;
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .notification-bell:hover {
+            background: #3182ce;
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #f56565;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-weight: 500;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+
+        .alert-settings {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            grid-column: span 2;
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Live Feed */
+        .live-feed {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .feed-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .feed-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .feed-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .feed-btn:hover {
+            background: #3182ce;
+        }
+
+        .feed-btn.active {
+            background: #38a169;
+        }
+
+        /* Feed Items */
+        .feed-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideIn 0.5s ease forwards;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feed-item.urgent {
+            border-left-color: #f56565;
+            background: linear-gradient(135deg, #fed7d7, #ffffff);
+        }
+
+        .feed-item.high {
+            border-left-color: #ed8936;
+            background: linear-gradient(135deg, #fef5e7, #ffffff);
+        }
+
+        .feed-item.new {
+            box-shadow: 0 0 20px rgba(66, 153, 225, 0.3);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-type {
+            background: #4299e1;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .item-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .item-priority {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4299e1;
+        }
+
+        .item-priority.urgent {
+            background: #f56565;
+            animation: urgentPulse 1s infinite;
+        }
+
+        .item-priority.high {
+            background: #ed8936;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+
+        .item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .item-content {
+            color: #4a5568;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-source {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .action-btn.primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #3182ce;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        /* Live Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        /* Trending Topics */
+        .trending-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+
+        .trending-topic {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .trending-count {
+            background: #4299e1;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Recent Alerts */
+        .alert-item {
+            background: #f7fafc;
+            border-left: 3px solid #4299e1;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .alert-item.urgent {
+            border-left-color: #f56565;
+            background: #fed7d7;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid #4299e1;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.urgent {
+            border-left-color: #f56565;
+        }
+
+        .toast.high {
+            border-left-color: #ed8936;
+        }
+
+        .toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #718096;
+            font-size: 1.2rem;
+        }
+
+        .toast-content {
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        /* Historical Timeline Toggle */
+        .timeline-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 20px rgba(66, 153, 225, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-toggle:hover {
+            background: #3182ce;
+            transform: scale(1.1);
+        }
+
+        /* Historical Timeline Modal */
+        .timeline-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .timeline-modal.active {
+            display: flex;
+        }
+
+        .timeline-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .timeline-close {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-settings {
+                grid-column: span 1;
+            }
+
+            .toast-container {
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+        }
+
+        /* Connection Status */
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f56565;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: none;
+            z-index: 1500;
+        }
+
+        .connection-status.disconnected {
+            display: block;
+        }
+
+        .connection-status.reconnecting {
+            background: #ed8936;
+            display: block;
+        }
+
+        /* Loading States */
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0, #e0e0e0, #f0f0f0);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+            height: 20px;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">
+        📡 Reconnecting to live data stream...
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>
+                🏛️ Union Civic Real-Time Dashboard
+            </h1>
+            <div class="status-indicator">
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>LIVE</span>
+                </div>
+                <button class="notification-bell" onclick="toggleNotifications()">
+                    🔔
+                    <div class="notification-badge" id="notificationCount">3</div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="filter-group">
+                <label class="filter-label">Data Source</label>
+                <select class="filter-select" id="sourceFilter" onchange="applyFilters()">
+                    <option value="all">All Sources</option>
+                    <option value="rss">RSS Feeds</option>
+                    <option value="social">Social Media</option>
+                    <option value="websites">Government Sites</option>
+                    <option value="community">Community</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Location</label>
+                <input type="text" class="filter-input" id="locationFilter"
+                       placeholder="Filter by location..." onchange="applyFilters()">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Priority</label>
+                <select class="filter-select" id="priorityFilter" onchange="applyFilters()">
+                    <option value="all">All Priorities</option>
+                    <option value="urgent">Urgent Only</option>
+                    <option value="high">High & Urgent</option>
+                    <option value="normal">Normal & Above</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Keywords</label>
+                <input type="text" class="filter-input" id="keywordFilter"
+                       placeholder="Search keywords..." onchange="applyFilters()">
+            </div>
+
+            <div class="alert-settings">
+                <h3 style="margin-bottom: 1rem; color: #2d3748;">Custom Alerts</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="alertBreaking" checked>
+                        <span>Breaking News</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="alertLocal" checked>
+                        <span>Local Updates</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="alertBudget">
+                        <span>Budget Changes</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="alertElections" checked>
+                        <span>Election Info</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Live Feed -->
+            <div class="live-feed">
+                <div class="feed-header">
+                    <h2 class="feed-title">Live Civic Data Stream</h2>
+                    <div class="feed-controls">
+                        <button class="feed-btn active" onclick="pauseResumeFeed()">⏸️ Pause</button>
+                        <button class="feed-btn" onclick="clearFeed()">🗑️ Clear</button>
+                        <button class="feed-btn" onclick="exportFeed()">💾 Export</button>
+                    </div>
+                </div>
+
+                <div id="liveFeed">
+                    <!-- Feed items will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Live Metrics -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Live Metrics</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value" id="eventsPerMinute">24</div>
+                            <div class="metric-label">Events/Min</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="totalToday">1,847</div>
+                            <div class="metric-label">Total Today</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="urgentAlerts">3</div>
+                            <div class="metric-label">Urgent Alerts</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="dataQuality">94.2%</div>
+                            <div class="metric-label">Data Quality</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trending Topics -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Trending Topics</h3>
+                    <div id="trendingTopics">
+                        <div class="trending-item">
+                            <span class="trending-topic">#Budget2024</span>
+                            <span class="trending-count">147</span>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-topic">#CityCouncil</span>
+                            <span class="trending-count">89</span>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-topic">#Elections</span>
+                            <span class="trending-count">76</span>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-topic">#Infrastructure</span>
+                            <span class="trending-count">54</span>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-topic">#Education</span>
+                            <span class="trending-count">42</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Recent Alerts</h3>
+                    <div id="recentAlerts">
+                        <div class="alert-item urgent">
+                            Emergency City Council session scheduled for tonight
+                        </div>
+                        <div class="alert-item">
+                            New budget proposal published - $2.5M infrastructure
+                        </div>
+                        <div class="alert-item">
+                            Voting location changed for District 7
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer">
+        <!-- Toast notifications will appear here -->
+    </div>
+
+    <!-- Historical Timeline Toggle -->
+    <button class="timeline-toggle" onclick="openTimeline()">
+        📈
+    </button>
+
+    <!-- Historical Timeline Modal -->
+    <div class="timeline-modal" id="timelineModal">
+        <div class="timeline-content">
+            <div class="timeline-header">
+                <h2>Historical Timeline</h2>
+                <button class="timeline-close" onclick="closeTimeline()">✕</button>
+            </div>
+            <div id="timelineContent">
+                <!-- Timeline content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real-time Dashboard State
+        let dashboard = {
+            isConnected: true,
+            isPaused: false,
+            filters: {
+                source: 'all',
+                location: '',
+                priority: 'all',
+                keywords: ''
+            },
+            events: [],
+            subscribers: new Set(),
+            notificationCount: 0,
+            ws: null
+        };
+
+        // Mock WebSocket connection for real-time updates
+        class MockWebSocket {
+            constructor() {
+                this.readyState = 1; // OPEN
+                setTimeout(() => this.onopen?.(), 100);
+                this.startMockData();
+            }
+
+            startMockData() {
+                setInterval(() => {
+                    if (dashboard.isPaused) return;
+
+                    const mockEvent = this.generateMockEvent();
+                    this.onmessage?.({ data: JSON.stringify(mockEvent) });
+                }, 2000 + Math.random() * 3000); // Random interval 2-5 seconds
+            }
+
+            generateMockEvent() {
+                const types = ['rss_update', 'social_mention', 'website_change', 'community_contribution'];
+                const priorities = ['normal', 'high', 'urgent'];
+                const sources = ['Congress.gov', 'WhiteHouse.gov', 'Twitter', 'Reddit', 'Community'];
+
+                const type = types[Math.floor(Math.random() * types.length)];
+                const priority = priorities[Math.floor(Math.random() * priorities.length)];
+                const source = sources[Math.floor(Math.random() * sources.length)];
+
+                const events = {
+                    rss_update: {
+                        title: 'New Bill Introduced: Infrastructure Investment Act',
+                        content: 'A comprehensive infrastructure bill has been introduced in Congress with bipartisan support...',
+                        url: 'https://congress.gov/bill/117th-congress/house-bill/3684'
+                    },
+                    social_mention: {
+                        title: 'Trending Discussion: City Budget Meeting',
+                        content: 'Citizens are actively discussing the upcoming city budget meeting on social media...',
+                        url: 'https://twitter.com/hashtag/CityBudget'
+                    },
+                    website_change: {
+                        title: 'Government Website Updated: New Policy Page',
+                        content: 'The official government website has been updated with new policy information...',
+                        url: 'https://whitehouse.gov/policy/new-initiative'
+                    },
+                    community_contribution: {
+                        title: 'Community Report: Voting Location Change',
+                        content: 'A community member has reported that the voting location for District 5 has changed...',
+                        url: '/community/report/12345'
+                    }
+                };
+
+                return {
+                    id: `event_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                    type,
+                    priority,
+                    source,
+                    timestamp: Date.now(),
+                    data: events[type]
+                };
+            }
+        }
+
+        // Initialize dashboard
+        function initializeDashboard() {
+            console.log('Initializing real-time civic dashboard...');
+
+            // Initialize WebSocket connection
+            dashboard.ws = new MockWebSocket();
+
+            dashboard.ws.onopen = () => {
+                console.log('Connected to real-time data stream');
+                updateConnectionStatus('connected');
+            };
+
+            dashboard.ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleNewEvent(data);
+            };
+
+            dashboard.ws.onclose = () => {
+                console.log('Disconnected from real-time data stream');
+                updateConnectionStatus('disconnected');
+                // Attempt to reconnect
+                setTimeout(() => {
+                    updateConnectionStatus('reconnecting');
+                    dashboard.ws = new MockWebSocket();
+                }, 3000);
+            };
+
+            dashboard.ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus('error');
+            };
+
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            // Initialize service worker for push notifications
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(console.error);
+            }
+
+            // Start metric updates
+            setInterval(updateMetrics, 5000);
+
+            console.log('Dashboard initialization complete');
+        }
+
+        // Handle new events
+        function handleNewEvent(event) {
+            // Apply filters
+            if (!passesFilters(event)) {
+                return;
+            }
+
+            // Add to events array
+            dashboard.events.unshift(event);
+
+            // Keep only last 100 events
+            if (dashboard.events.length > 100) {
+                dashboard.events.pop();
+            }
+
+            // Add to live feed
+            addEventToFeed(event);
+
+            // Check for notifications
+            checkNotificationTriggers(event);
+
+            // Update metrics
+            updateEventMetrics(event);
+        }
+
+        function passesFilters(event) {
+            const filters = dashboard.filters;
+
+            // Source filter
+            if (filters.source !== 'all' && !event.type.includes(filters.source)) {
+                return false;
+            }
+
+            // Location filter
+            if (filters.location && !event.data.content.toLowerCase().includes(filters.location.toLowerCase())) {
+                return false;
+            }
+
+            // Priority filter
+            if (filters.priority !== 'all') {
+                const priorityOrder = { urgent: 3, high: 2, normal: 1 };
+                const filterLevel = priorityOrder[filters.priority.split(' ')[0]];
+                const eventLevel = priorityOrder[event.priority];
+                if (eventLevel < filterLevel) {
+                    return false;
+                }
+            }
+
+            // Keywords filter
+            if (filters.keywords) {
+                const keywords = filters.keywords.toLowerCase().split(' ');
+                const content = (event.data.title + ' ' + event.data.content).toLowerCase();
+                if (!keywords.some(keyword => content.includes(keyword))) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function addEventToFeed(event) {
+            const feed = document.getElementById('liveFeed');
+            const eventElement = createEventElement(event);
+
+            feed.insertBefore(eventElement, feed.firstChild);
+
+            // Remove old events to prevent memory issues
+            while (feed.children.length > 50) {
+                feed.removeChild(feed.lastChild);
+            }
+
+            // Highlight new events
+            setTimeout(() => {
+                eventElement.classList.add('new');
+                setTimeout(() => eventElement.classList.remove('new'), 3000);
+            }, 100);
+        }
+
+        function createEventElement(event) {
+            const div = document.createElement('div');
+            div.className = `feed-item ${event.priority}`;
+            div.id = `event-${event.id}`;
+
+            const timeAgo = formatTimeAgo(event.timestamp);
+            const sourceIcon = getSourceIcon(event.type);
+
+            div.innerHTML = `
+                <div class="item-priority ${event.priority}"></div>
+                <div class="item-header">
+                    <span class="item-type">${sourceIcon} ${event.type.replace('_', ' ').toUpperCase()}</span>
+                    <span class="item-time">${timeAgo}</span>
+                </div>
+                <h3 class="item-title">${event.data.title}</h3>
+                <p class="item-content">${event.data.content}</p>
+                <p class="item-source">Source: ${event.source}</p>
+                <div class="item-actions">
+                    <button class="action-btn primary" onclick="viewEvent('${event.id}')">View Details</button>
+                    <button class="action-btn" onclick="shareEvent('${event.id}')">Share</button>
+                    <button class="action-btn" onclick="saveEvent('${event.id}')">Save</button>
+                    ${event.priority === 'urgent' ? '<button class="action-btn" onclick="reportFalseAlarm(\''+event.id+'\')">Report False Alarm</button>' : ''}
+                </div>
+            `;
+
+            return div;
+        }
+
+        function getSourceIcon(type) {
+            const icons = {
+                rss_update: '📰',
+                social_mention: '🐦',
+                website_change: '🔄',
+                community_contribution: '👥'
+            };
+            return icons[type] || '📢';
+        }
+
+        function formatTimeAgo(timestamp) {
+            const diff = Date.now() - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            return `${days}d ago`;
+        }
+
+        // Notification system
+        function checkNotificationTriggers(event) {
+            let shouldNotify = false;
+            let notificationType = 'normal';
+
+            // Check alert settings
+            if (event.priority === 'urgent' && document.getElementById('alertBreaking').checked) {
+                shouldNotify = true;
+                notificationType = 'urgent';
+            } else if (event.priority === 'high' && document.getElementById('alertLocal').checked) {
+                shouldNotify = true;
+                notificationType = 'high';
+            }
+
+            // Check specific alert types
+            const content = event.data.content.toLowerCase();
+            if (content.includes('budget') && document.getElementById('alertBudget').checked) {
+                shouldNotify = true;
+            }
+            if (content.includes('election') && document.getElementById('alertElections').checked) {
+                shouldNotify = true;
+            }
+
+            if (shouldNotify) {
+                showToastNotification(event, notificationType);
+                showPushNotification(event);
+                updateNotificationCount();
+            }
+        }
+
+        function showToastNotification(event, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            toast.innerHTML = `
+                <div class="toast-header">
+                    <span class="toast-title">${getSourceIcon(event.type)} ${event.data.title}</span>
+                    <button class="toast-close" onclick="this.parentElement.parentElement.remove()">✕</button>
+                </div>
+                <div class="toast-content">${event.data.content.substring(0, 100)}...</div>
+            `;
+
+            document.getElementById('toastContainer').appendChild(toast);
+
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function showPushNotification(event) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const notification = new Notification(event.data.title, {
+                    body: event.data.content.substring(0, 150) + '...',
+                    icon: '/favicon.ico',
+                    tag: event.id,
+                    requireInteraction: event.priority === 'urgent'
+                });
+
+                notification.onclick = () => {
+                    window.focus();
+                    viewEvent(event.id);
+                    notification.close();
+                };
+
+                // Auto-close after 10 seconds
+                setTimeout(() => notification.close(), 10000);
+            }
+        }
+
+        function updateNotificationCount() {
+            dashboard.notificationCount++;
+            document.getElementById('notificationCount').textContent = dashboard.notificationCount;
+        }
+
+        // Filter and control functions
+        function applyFilters() {
+            dashboard.filters = {
+                source: document.getElementById('sourceFilter').value,
+                location: document.getElementById('locationFilter').value,
+                priority: document.getElementById('priorityFilter').value,
+                keywords: document.getElementById('keywordFilter').value
+            };
+
+            // Re-render feed with filtered events
+            refreshFeed();
+        }
+
+        function refreshFeed() {
+            const feed = document.getElementById('liveFeed');
+            feed.innerHTML = '';
+
+            const filteredEvents = dashboard.events.filter(passesFilters);
+            filteredEvents.forEach(event => {
+                feed.appendChild(createEventElement(event));
+            });
+        }
+
+        function pauseResumeFeed() {
+            dashboard.isPaused = !dashboard.isPaused;
+            const button = event.target;
+
+            if (dashboard.isPaused) {
+                button.innerHTML = '▶️ Resume';
+                button.style.background = '#38a169';
+            } else {
+                button.innerHTML = '⏸️ Pause';
+                button.style.background = '#4299e1';
+            }
+        }
+
+        function clearFeed() {
+            if (confirm('Clear all events from the feed?')) {
+                document.getElementById('liveFeed').innerHTML = '';
+                dashboard.events = [];
+            }
+        }
+
+        function exportFeed() {
+            const data = {
+                exportTime: new Date().toISOString(),
+                events: dashboard.events.slice(0, 50), // Export last 50 events
+                filters: dashboard.filters
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `civic-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Event actions
+        function viewEvent(eventId) {
+            const event = dashboard.events.find(e => e.id === eventId);
+            if (event && event.data.url) {
+                window.open(event.data.url, '_blank');
+            }
+        }
+
+        function shareEvent(eventId) {
+            const event = dashboard.events.find(e => e.id === eventId);
+            if (event && navigator.share) {
+                navigator.share({
+                    title: event.data.title,
+                    text: event.data.content,
+                    url: event.data.url
+                });
+            } else {
+                // Fallback to copying to clipboard
+                navigator.clipboard.writeText(`${event.data.title}\n${event.data.content}\n${event.data.url}`);
+                showToastNotification({ data: { title: 'Copied to clipboard', content: 'Event details copied to clipboard' } }, 'normal');
+            }
+        }
+
+        function saveEvent(eventId) {
+            // In a real implementation, this would save to user's saved events
+            showToastNotification({ data: { title: 'Event saved', content: 'Event has been saved to your collection' } }, 'normal');
+        }
+
+        function reportFalseAlarm(eventId) {
+            if (confirm('Report this as a false alarm? This will help improve our detection algorithms.')) {
+                // In a real implementation, this would send feedback to the system
+                showToastNotification({ data: { title: 'Report submitted', content: 'Thank you for your feedback' } }, 'normal');
+            }
+        }
+
+        // Connection status
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+
+            statusEl.className = `connection-status ${status}`;
+
+            switch (status) {
+                case 'connected':
+                    statusEl.style.display = 'none';
+                    dashboard.isConnected = true;
+                    break;
+                case 'disconnected':
+                    statusEl.textContent = '📡 Connection lost - attempting to reconnect...';
+                    dashboard.isConnected = false;
+                    break;
+                case 'reconnecting':
+                    statusEl.textContent = '📡 Reconnecting to live data stream...';
+                    dashboard.isConnected = false;
+                    break;
+                case 'error':
+                    statusEl.textContent = '⚠️ Connection error - please refresh the page';
+                    dashboard.isConnected = false;
+                    break;
+            }
+        }
+
+        // Metrics updates
+        function updateMetrics() {
+            // Update events per minute
+            const recentEvents = dashboard.events.filter(e => Date.now() - e.timestamp < 60000);
+            document.getElementById('eventsPerMinute').textContent = recentEvents.length;
+
+            // Update total today
+            const todayEvents = dashboard.events.filter(e => {
+                const today = new Date();
+                const eventDate = new Date(e.timestamp);
+                return eventDate.toDateString() === today.toDateString();
+            });
+            document.getElementById('totalToday').textContent = todayEvents.length.toLocaleString();
+
+            // Update urgent alerts
+            const urgentEvents = dashboard.events.filter(e => e.priority === 'urgent');
+            document.getElementById('urgentAlerts').textContent = urgentEvents.length;
+
+            // Simulate data quality (would be real calculation in production)
+            const quality = 94.2 + (Math.random() - 0.5) * 2;
+            document.getElementById('dataQuality').textContent = quality.toFixed(1) + '%';
+        }
+
+        function updateEventMetrics(event) {
+            // Update real-time metrics based on new events
+            // This would integrate with the actual metrics collection system
+        }
+
+        // Timeline functions
+        function openTimeline() {
+            document.getElementById('timelineModal').classList.add('active');
+            loadHistoricalTimeline();
+        }
+
+        function closeTimeline() {
+            document.getElementById('timelineModal').classList.remove('active');
+        }
+
+        function loadHistoricalTimeline() {
+            const timelineContent = document.getElementById('timelineContent');
+            timelineContent.innerHTML = '<div class="loading-skeleton"></div>'.repeat(10);
+
+            // Simulate loading historical data
+            setTimeout(() => {
+                const historicalEvents = dashboard.events.slice().reverse(); // Show oldest first
+                timelineContent.innerHTML = '';
+
+                historicalEvents.forEach(event => {
+                    const timelineItem = createTimelineItem(event);
+                    timelineContent.appendChild(timelineItem);
+                });
+            }, 1000);
+        }
+
+        function createTimelineItem(event) {
+            const div = document.createElement('div');
+            div.className = 'feed-item';
+            div.innerHTML = `
+                <div class="item-header">
+                    <span class="item-type">${getSourceIcon(event.type)} ${event.type.replace('_', ' ').toUpperCase()}</span>
+                    <span class="item-time">${new Date(event.timestamp).toLocaleString()}</span>
+                </div>
+                <h3 class="item-title">${event.data.title}</h3>
+                <p class="item-content">${event.data.content}</p>
+            `;
+            return div;
+        }
+
+        // Notification panel
+        function toggleNotifications() {
+            // Toggle notification panel (would show recent notifications)
+            dashboard.notificationCount = 0;
+            document.getElementById('notificationCount').textContent = '0';
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                // Page is hidden, can reduce update frequency
+                console.log('Page hidden - reducing update frequency');
+            } else {
+                // Page is visible again
+                console.log('Page visible - resuming normal updates');
+                dashboard.notificationCount = 0;
+                document.getElementById('notificationCount').textContent = '0';
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (dashboard.ws) {
+                dashboard.ws.close();
+            }
+        });
+    </script>
+</body>
+</html>

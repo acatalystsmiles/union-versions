@@ -1,0 +1,64 @@
+/* Union Alpha 3.1 - Global Styles */
+
+:root {
+  /* Color Palette */
+  --space-void: #0A0A0F;
+  --thought-bright: #E8F4FF;
+  --thought-neutral: #FFE4B8;
+  --thought-dim: #4A3A3A;
+  --thought-dark: #1A0808;
+  --accent-connection: #00D4FF;
+
+  /* Typography */
+  --font-ui: 'IBM Plex Mono', monospace;
+  --font-thought: 'Crimson Text', serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--space-void);
+  color: var(--thought-bright);
+  font-family: var(--font-ui);
+  margin: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Smooth transitions */
+* {
+  transition-property: opacity, transform;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}
+
+/* Remove default browser styling */
+button, input, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+/* Hide scrollbars */
+::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Cursor styles */
+.cursor-hidden {
+  cursor: none;
+}

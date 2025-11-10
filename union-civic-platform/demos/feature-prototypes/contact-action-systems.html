@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Contact Action Systems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-responsive-foundation.css">
+    <style>
+        /* Contact Action Systems Styles */
+
+        /* Mobile One-Tap Actions */
+        .contact-actions-mobile {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            padding: var(--space-4);
+            z-index: var(--z-fixed);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--space-4);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            min-height: var(--touch-target);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .quick-action:active {
+            transform: scale(0.95);
+            background: var(--civic-blue-dark);
+        }
+
+        .quick-action-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: var(--space-2);
+        }
+
+        .quick-action.call {
+            background: var(--success);
+        }
+
+        .quick-action.email {
+            background: var(--earth-stone);
+        }
+
+        .quick-action.social {
+            background: var(--earth-sage);
+        }
+
+        .emergency-contact {
+            width: 100%;
+            padding: var(--space-4);
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-base);
+            font-weight: 600;
+            min-height: var(--touch-target);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .emergency-contact:active {
+            transform: scale(0.98);
+            background: #B91C1C;
+        }
+
+        /* One-Tap Call Interface */
+        .call-interface {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--success);
+            color: white;
+            padding: var(--space-6);
+            transform: translateY(100%);
+            transition: transform var(--transition-normal);
+            z-index: var(--z-modal);
+        }
+
+        .call-interface.active {
+            transform: translateY(0);
+        }
+
+        .call-header {
+            text-align: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .call-rep-name {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+        }
+
+        .call-rep-title {
+            font-size: var(--text-base);
+            opacity: 0.9;
+        }
+
+        .call-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        .call-btn {
+            padding: var(--space-5);
+            background: white;
+            color: var(--success);
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            min-height: 60px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .call-btn:active {
+            transform: scale(0.95);
+            background: var(--neutral-100);
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .cancel-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Contact Logging */
+        .contact-log {
+            position: fixed;
+            top: var(--space-4);
+            right: var(--space-4);
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-4);
+            max-width: 300px;
+            z-index: var(--z-toast);
+            transform: translateX(100%);
+            transition: transform var(--transition-normal);
+        }
+
+        .contact-log.show {
+            transform: translateX(0);
+        }
+
+        .log-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: var(--space-3);
+        }
+
+        .log-title {
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--space-2);
+        }
+
+        .log-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--civic-blue);
+        }
+
+        .log-text {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+
+        /* Desktop Multi-Modal Interface */
+        .contact-desktop {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--space-6);
+        }
+
+        .contact-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .contact-title {
+            font-size: var(--text-3xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-3);
+        }
+
+        .contact-subtitle {
+            font-size: var(--text-lg);
+            color: var(--neutral-600);
+        }
+
+        .contact-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .contact-method {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+            text-align: center;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .contact-method:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--civic-blue);
+        }
+
+        .method-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto var(--space-4);
+            color: var(--civic-blue);
+        }
+
+        .method-title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+            color: var(--neutral-800);
+        }
+
+        .method-description {
+            font-size: var(--text-base);
+            color: var(--neutral-600);
+            margin-bottom: var(--space-4);
+            line-height: var(--leading-relaxed);
+        }
+
+        .method-action {
+            width: 100%;
+            padding: var(--space-3) var(--space-5);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .method-action:hover {
+            background: var(--civic-blue-dark);
+        }
+
+        /* Advanced Contact Form */
+        .advanced-contact {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-8);
+            margin-bottom: var(--space-6);
+        }
+
+        .form-section {
+            margin-bottom: var(--space-6);
+        }
+
+        .form-section-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-2);
+            border-bottom: 2px solid var(--neutral-200);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: var(--space-2);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            transition: border-color var(--transition-fast);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--civic-blue);
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        .topic-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+        }
+
+        .topic-tag {
+            padding: var(--space-2) var(--space-3);
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .topic-tag:hover {
+            background: var(--neutral-200);
+        }
+
+        .topic-tag.selected {
+            background: var(--civic-blue);
+            color: white;
+            border-color: var(--civic-blue);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: flex-end;
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--neutral-200);
+        }
+
+        .form-btn {
+            padding: var(--space-3) var(--space-6);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .form-btn-primary {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        .form-btn-primary:hover {
+            background: var(--civic-blue-dark);
+        }
+
+        .form-btn-secondary {
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .form-btn-secondary:hover {
+            background: var(--neutral-200);
+        }
+
+        /* Contact History */
+        .contact-history {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+
+        .history-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+        .history-filter {
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+        }
+
+        .history-list {
+            space-y: var(--space-3);
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            padding: var(--space-4);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--civic-blue);
+        }
+
+        .history-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--civic-blue);
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-method {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-1);
+        }
+
+        .history-details {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+
+        .history-date {
+            font-size: var(--text-sm);
+            color: var(--neutral-500);
+        }
+
+        /* Social Media Integration */
+        .social-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .social-action {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-5);
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .social-action:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto var(--space-3);
+        }
+
+        .social-platform {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-2);
+        }
+
+        .social-handle {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            margin-bottom: var(--space-3);
+        }
+
+        .social-btn {
+            width: 100%;
+            padding: var(--space-2) var(--space-4);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .social-btn.twitter {
+            background: #1DA1F2;
+        }
+
+        .social-btn.facebook {
+            background: #1877F2;
+        }
+
+        .social-btn.instagram {
+            background: #E4405F;
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 768px) {
+            .contact-actions-mobile {
+                display: none;
+            }
+
+            .contact-desktop {
+                display: block;
+            }
+
+            .call-interface {
+                max-width: 400px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100%);
+                border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            }
+
+            .call-interface.active {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Accessibility Enhancements */
+        @media (prefers-reduced-motion: reduce) {
+            .quick-action:active,
+            .emergency-contact:active,
+            .call-btn:active {
+                transform: none;
+            }
+
+            .contact-method:hover {
+                transform: none;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .contact-actions-mobile,
+            .call-interface,
+            .contact-log {
+                display: none;
+            }
+
+            .contact-method {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Mobile One-Tap Actions -->
+        <div class="contact-actions-mobile">
+            <div class="quick-actions-grid">
+                <button class="quick-action call" onclick="initiateCall()">
+                    <svg class="quick-action-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    Call Now
+                </button>
+
+                <button class="quick-action email" onclick="quickEmail()">
+                    <svg class="quick-action-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                    Email
+                </button>
+
+                <button class="quick-action social" onclick="openSocial()">
+                    <svg class="quick-action-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96C18.34 21.21 22 17.06 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/>
+                    </svg>
+                    Social
+                </button>
+            </div>
+
+            <button class="emergency-contact" onclick="emergencyContact()">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                Urgent: Call District Office
+            </button>
+        </div>
+
+        <!-- One-Tap Call Interface -->
+        <div class="call-interface" id="callInterface">
+            <div class="call-header">
+                <div class="call-rep-name">Elizabeth Warren</div>
+                <div class="call-rep-title">U.S. Senator • Massachusetts</div>
+            </div>
+
+            <div class="call-actions">
+                <button class="call-btn" onclick="makeCall('washington')">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    DC Office
+                </button>
+
+                <button class="call-btn" onclick="makeCall('district')">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                    Local Office
+                </button>
+            </div>
+
+            <div class="call-actions" style="margin-top: var(--space-4);">
+                <button class="call-btn cancel-btn" onclick="closeCallInterface()">
+                    Cancel
+                </button>
+                <button class="call-btn" onclick="scheduleCallback()">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                    </svg>
+                    Schedule Call
+                </button>
+            </div>
+        </div>
+
+        <!-- Contact Log -->
+        <div class="contact-log" id="contactLog">
+            <div class="log-header">
+                <div class="log-title">Contact Log</div>
+                <button onclick="closeContactLog()" style="background: none; border: none; color: var(--neutral-500);">×</button>
+            </div>
+            <div id="logEntries">
+                <!-- Log entries will be populated here -->
+            </div>
+        </div>
+
+        <!-- Desktop Multi-Modal Interface -->
+        <div class="contact-desktop">
+            <div class="contact-header">
+                <h1 class="contact-title">Contact Your Representatives</h1>
+                <p class="contact-subtitle">Choose your preferred method to reach out to your elected officials</p>
+            </div>
+
+            <div class="contact-methods">
+                <div class="contact-method" onclick="showPhoneOptions()">
+                    <svg class="method-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    <h3 class="method-title">Phone Call</h3>
+                    <p class="method-description">Speak directly with staff members in Washington DC or local district offices</p>
+                    <button class="method-action">View Phone Numbers</button>
+                </div>
+
+                <div class="contact-method" onclick="showEmailForm()">
+                    <svg class="method-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                    <h3 class="method-title">Email Message</h3>
+                    <p class="method-description">Send a detailed message through official congressional contact forms</p>
+                    <button class="method-action">Compose Message</button>
+                </div>
+
+                <div class="contact-method" onclick="showMailingInfo()">
+                    <svg class="method-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zM12 11L4 6h16l-8 5z"/>
+                    </svg>
+                    <h3 class="method-title">Written Letter</h3>
+                    <p class="method-description">Send a formal letter to congressional offices for maximum impact</p>
+                    <button class="method-action">Get Addresses</button>
+                </div>
+
+                <div class="contact-method" onclick="showMeetingOptions()">
+                    <svg class="method-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <h3 class="method-title">In-Person Meeting</h3>
+                    <p class="method-description">Request a meeting during town halls or office hours</p>
+                    <button class="method-action">Schedule Meeting</button>
+                </div>
+            </div>
+
+            <!-- Advanced Contact Form -->
+            <div class="advanced-contact" id="emailForm" style="display: none;">
+                <form onsubmit="submitContactForm(event)">
+                    <div class="form-section">
+                        <h3 class="form-section-title">Your Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">First Name *</label>
+                                <input type="text" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name *</label>
+                                <input type="text" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Address *</label>
+                                <input type="email" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Street Address *</label>
+                            <input type="text" class="form-input" placeholder="123 Main Street" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">City *</label>
+                                <input type="text" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">State *</label>
+                                <select class="form-input form-select" required>
+                                    <option value="">Select State</option>
+                                    <option value="MA">Massachusetts</option>
+                                    <option value="CA">California</option>
+                                    <option value="NY">New York</option>
+                                    <!-- More states -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ZIP Code *</label>
+                                <input type="text" class="form-input" pattern="[0-9]{5}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Message Details</h3>
+                        <div class="form-group">
+                            <label class="form-label">Topic *</label>
+                            <select class="form-input form-select" required>
+                                <option value="">Select Topic</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="economy">Economy & Jobs</option>
+                                <option value="environment">Environment</option>
+                                <option value="education">Education</option>
+                                <option value="immigration">Immigration</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Issue Tags</label>
+                            <div class="topic-tags">
+                                <span class="topic-tag" onclick="toggleTag(this)">Climate Change</span>
+                                <span class="topic-tag" onclick="toggleTag(this)">Voting Rights</span>
+                                <span class="topic-tag" onclick="toggleTag(this)">Student Debt</span>
+                                <span class="topic-tag" onclick="toggleTag(this)">Infrastructure</span>
+                                <span class="topic-tag" onclick="toggleTag(this)">COVID-19</span>
+                                <span class="topic-tag" onclick="toggleTag(this)">Immigration</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Your Message *</label>
+                            <textarea class="form-input form-textarea"
+                                    placeholder="Dear [Representative Name],&#10;&#10;I am writing to you as your constituent to..."
+                                    required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Requested Response</label>
+                            <select class="form-input form-select">
+                                <option value="any">Any response appreciated</option>
+                                <option value="position">Please share your position</option>
+                                <option value="vote">How will you vote?</option>
+                                <option value="meeting">Request a meeting</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="form-btn form-btn-secondary" onclick="hideEmailForm()">
+                            Cancel
+                        </button>
+                        <button type="button" class="form-btn form-btn-secondary">
+                            Save Draft
+                        </button>
+                        <button type="submit" class="form-btn form-btn-primary">
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contact History -->
+            <div class="contact-history">
+                <div class="history-header">
+                    <h3 class="history-title">Recent Contact History</h3>
+                    <select class="history-filter">
+                        <option>All Representatives</option>
+                        <option>Elizabeth Warren</option>
+                        <option>Ed Markey</option>
+                    </select>
+                </div>
+
+                <div class="history-list">
+                    <div class="history-item">
+                        <svg class="history-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        <div class="history-content">
+                            <div class="history-method">Email to Elizabeth Warren</div>
+                            <div class="history-details">Re: Student Debt Relief - Response received</div>
+                        </div>
+                        <div class="history-date">3 days ago</div>
+                    </div>
+
+                    <div class="history-item">
+                        <svg class="history-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                        </svg>
+                        <div class="history-content">
+                            <div class="history-method">Phone call to Ed Markey</div>
+                            <div class="history-details">DC Office - Climate action discussion</div>
+                        </div>
+                        <div class="history-date">1 week ago</div>
+                    </div>
+
+                    <div class="history-item">
+                        <svg class="history-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        <div class="history-content">
+                            <div class="history-method">Town Hall attendance</div>
+                            <div class="history-details">Elizabeth Warren - Infrastructure Q&A</div>
+                        </div>
+                        <div class="history-date">2 weeks ago</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Integration -->
+            <div class="social-actions">
+                <div class="social-action">
+                    <svg class="social-icon" fill="#1DA1F2" viewBox="0 0 24 24">
+                        <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                    </svg>
+                    <div class="social-platform">Twitter</div>
+                    <div class="social-handle">@SenWarren</div>
+                    <button class="social-btn twitter" onclick="openTwitter('SenWarren')">Follow & Tweet</button>
+                </div>
+
+                <div class="social-action">
+                    <svg class="social-icon" fill="#1877F2" viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    <div class="social-platform">Facebook</div>
+                    <div class="social-handle">ElizabethWarren</div>
+                    <button class="social-btn facebook" onclick="openFacebook('ElizabethWarren')">Like & Message</button>
+                </div>
+
+                <div class="social-action">
+                    <svg class="social-icon" fill="#E4405F" viewBox="0 0 24 24">
+                        <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987 6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.611-3.132-1.551-.684-.94-.684-2.082 0-3.022.684-.94 1.835-1.551 3.132-1.551s2.448.611 3.132 1.551c.684.94.684 2.082 0 3.022-.684.94-1.835 1.551-3.132 1.551z"/>
+                    </svg>
+                    <div class="social-platform">Instagram</div>
+                    <div class="social-handle">@senwarren</div>
+                    <button class="social-btn instagram" onclick="openInstagram('senwarren')">Follow & DM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contact Action Systems Logic
+        let contactHistory = [];
+        let currentRepresentative = {
+            name: 'Elizabeth Warren',
+            title: 'U.S. Senator',
+            state: 'Massachusetts',
+            phones: {
+                washington: '(202) 224-4543',
+                district: '(617) 565-3170'
+            },
+            email: 'contact@warren.senate.gov',
+            social: {
+                twitter: 'SenWarren',
+                facebook: 'ElizabethWarren',
+                instagram: 'senwarren'
+            }
+        };
+
+        // Mobile One-Tap Actions
+        function initiateCall() {
+            document.getElementById('callInterface').classList.add('active');
+
+            // Haptic feedback if supported
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        }
+
+        function closeCallInterface() {
+            document.getElementById('callInterface').classList.remove('active');
+        }
+
+        function makeCall(office) {
+            const phoneNumber = currentRepresentative.phones[office];
+
+            // Log the contact attempt
+            logContact('phone', `Called ${office} office`, phoneNumber);
+
+            // Initiate the call
+            window.location.href = `tel:${phoneNumber}`;
+
+            // Close interface
+            closeCallInterface();
+
+            // Show contact log
+            showContactLog();
+        }
+
+        function scheduleCallback() {
+            // In real implementation, open calendar picker
+            showNotification('Callback scheduling opened');
+            closeCallInterface();
+        }
+
+        function quickEmail() {
+            if (window.innerWidth < 768) {
+                // Mobile: Open simple mailto
+                const subject = encodeURIComponent('Message from Constituent');
+                const body = encodeURIComponent(`Dear ${currentRepresentative.name},\n\nI am writing to you as your constituent to discuss...\n\nThank you for your time.\n\nSincerely,\n[Your Name]`);
+                window.location.href = `mailto:${currentRepresentative.email}?subject=${subject}&body=${body}`;
+
+                logContact('email', 'Quick email sent', currentRepresentative.email);
+                showContactLog();
+            } else {
+                // Desktop: Show full form
+                showEmailForm();
+            }
+        }
+
+        function openSocial() {
+            // Show social media options
+            const options = [
+                { platform: 'Twitter', handle: currentRepresentative.social.twitter, action: () => openTwitter(currentRepresentative.social.twitter) },
+                { platform: 'Facebook', handle: currentRepresentative.social.facebook, action: () => openFacebook(currentRepresentative.social.facebook) },
+                { platform: 'Instagram', handle: currentRepresentative.social.instagram, action: () => openInstagram(currentRepresentative.social.instagram) }
+            ];
+
+            // In mobile, show bottom sheet with options
+            showSocialOptions(options);
+        }
+
+        function emergencyContact() {
+            // Immediate call to district office
+            const phoneNumber = currentRepresentative.phones.district;
+
+            logContact('emergency', 'Emergency contact to district office', phoneNumber);
+            window.location.href = `tel:${phoneNumber}`;
+
+            showContactLog();
+        }
+
+        // Desktop Multi-Modal Functions
+        function showPhoneOptions() {
+            const modal = createModal(
+                'Phone Contact Options',
+                `
+                <div class="space-y-4">
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Washington D.C. Office</h4>
+                        <p class="text-sm text-neutral-600 mb-3">Main congressional office</p>
+                        <button class="w-full p-3 bg-civic text-white rounded-lg" onclick="window.location.href='tel:${currentRepresentative.phones.washington}'">
+                            Call: ${currentRepresentative.phones.washington}
+                        </button>
+                    </div>
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">District Office</h4>
+                        <p class="text-sm text-neutral-600 mb-3">Local Massachusetts office</p>
+                        <button class="w-full p-3 bg-civic text-white rounded-lg" onclick="window.location.href='tel:${currentRepresentative.phones.district}'">
+                            Call: ${currentRepresentative.phones.district}
+                        </button>
+                    </div>
+                </div>
+                `
+            );
+            document.body.appendChild(modal);
+        }
+
+        function showEmailForm() {
+            document.getElementById('emailForm').style.display = 'block';
+            document.getElementById('emailForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function hideEmailForm() {
+            document.getElementById('emailForm').style.display = 'none';
+        }
+
+        function showMailingInfo() {
+            const modal = createModal(
+                'Mailing Addresses',
+                `
+                <div class="space-y-4">
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Washington D.C. Office</h4>
+                        <address class="text-sm not-italic">
+                            Senator Elizabeth Warren<br>
+                            309 Hart Senate Office Building<br>
+                            Washington, DC 20510
+                        </address>
+                    </div>
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Boston Office</h4>
+                        <address class="text-sm not-italic">
+                            Senator Elizabeth Warren<br>
+                            2400 JFK Federal Building<br>
+                            15 New Sudbury Street<br>
+                            Boston, MA 02203
+                        </address>
+                    </div>
+                </div>
+                `
+            );
+            document.body.appendChild(modal);
+        }
+
+        function showMeetingOptions() {
+            const modal = createModal(
+                'Meeting Opportunities',
+                `
+                <div class="space-y-4">
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Town Halls</h4>
+                        <p class="text-sm text-neutral-600 mb-3">Public forums held regularly</p>
+                        <button class="w-full p-2 bg-civic text-white rounded">View Schedule</button>
+                    </div>
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Office Hours</h4>
+                        <p class="text-sm text-neutral-600 mb-3">Individual meetings by appointment</p>
+                        <button class="w-full p-2 bg-civic text-white rounded">Request Meeting</button>
+                    </div>
+                    <div class="p-4 bg-neutral-50 rounded-lg">
+                        <h4 class="font-semibold mb-2">Coffee Hours</h4>
+                        <p class="text-sm text-neutral-600 mb-3">Informal constituent meetings</p>
+                        <button class="w-full p-2 bg-civic text-white rounded">Find Events</button>
+                    </div>
+                </div>
+                `
+            );
+            document.body.appendChild(modal);
+        }
+
+        // Form Handling
+        function submitContactForm(event) {
+            event.preventDefault();
+
+            // Collect form data
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            // Get selected tags
+            const selectedTags = Array.from(document.querySelectorAll('.topic-tag.selected'))
+                .map(tag => tag.textContent);
+
+            // Log contact
+            logContact('email', `Email about ${data.topic}`, currentRepresentative.email, {
+                tags: selectedTags,
+                message: data.message?.substring(0, 100) + '...'
+            });
+
+            // Show success
+            showNotification('Message sent successfully! You should receive a response within 2-3 business days.');
+
+            // Hide form
+            hideEmailForm();
+
+            // Show contact log
+            showContactLog();
+        }
+
+        function toggleTag(tag) {
+            tag.classList.toggle('selected');
+        }
+
+        // Contact Logging
+        function logContact(type, description, contact, metadata = {}) {
+            const entry = {
+                id: Date.now(),
+                type,
+                description,
+                contact,
+                metadata,
+                timestamp: new Date(),
+                representative: currentRepresentative.name
+            };
+
+            contactHistory.unshift(entry);
+
+            // Store in localStorage
+            localStorage.setItem('unionContactHistory', JSON.stringify(contactHistory));
+
+            updateContactLog();
+        }
+
+        function showContactLog() {
+            document.getElementById('contactLog').classList.add('show');
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                closeContactLog();
+            }, 5000);
+        }
+
+        function closeContactLog() {
+            document.getElementById('contactLog').classList.remove('show');
+        }
+
+        function updateContactLog() {
+            const container = document.getElementById('logEntries');
+
+            if (contactHistory.length === 0) {
+                container.innerHTML = '<div class="log-text">No recent contacts</div>';
+                return;
+            }
+
+            container.innerHTML = contactHistory.slice(0, 3).map(entry => {
+                const icon = getContactIcon(entry.type);
+                const timeAgo = getTimeAgo(entry.timestamp);
+
+                return `
+                    <div class="log-entry">
+                        ${icon}
+                        <div class="log-text">
+                            <div>${entry.description}</div>
+                            <div style="font-size: var(--text-xs); color: var(--neutral-500);">${timeAgo}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getContactIcon(type) {
+            const icons = {
+                phone: '<svg class="log-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>',
+                email: '<svg class="log-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>',
+                emergency: '<svg class="log-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+                social: '<svg class="log-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96C18.34 21.21 22 17.06 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/></svg>'
+            };
+            return icons[type] || icons.phone;
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+            return `${Math.floor(seconds / 86400)}d ago`;
+        }
+
+        // Social Media Functions
+        function openTwitter(handle) {
+            window.open(`https://twitter.com/${handle}`, '_blank');
+            logContact('social', `Visited Twitter: @${handle}`, `@${handle}`);
+        }
+
+        function openFacebook(handle) {
+            window.open(`https://facebook.com/${handle}`, '_blank');
+            logContact('social', `Visited Facebook: ${handle}`, handle);
+        }
+
+        function openInstagram(handle) {
+            window.open(`https://instagram.com/${handle}`, '_blank');
+            logContact('social', `Visited Instagram: @${handle}`, `@${handle}`);
+        }
+
+        // Utility Functions
+        function createModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-90vh overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold">${title}</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-neutral-500 hover:text-neutral-700">
+                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    ${content}
+                </div>
+            `;
+
+            // Close on backdrop click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+
+            return modal;
+        }
+
+        function showSocialOptions(options) {
+            const content = options.map(option => `
+                <button class="w-full p-4 bg-neutral-50 hover:bg-neutral-100 rounded-lg text-left transition-colors"
+                        onclick="${option.action.toString().match(/[^{]+/)[0].trim()}(); this.closest('.fixed').remove();">
+                    <div class="font-semibold">${option.platform}</div>
+                    <div class="text-sm text-neutral-600">${option.handle}</div>
+                </button>
+            `).join('');
+
+            const modal = createModal('Social Media Contact', `<div class="space-y-3">${content}</div>`);
+            document.body.appendChild(modal);
+        }
+
+        function showNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-success text-white px-6 py-3 rounded-lg z-50 transition-all';
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load contact history from localStorage
+            const stored = localStorage.getItem('unionContactHistory');
+            if (stored) {
+                contactHistory = JSON.parse(stored).map(entry => ({
+                    ...entry,
+                    timestamp: new Date(entry.timestamp)
+                }));
+                updateContactLog();
+            }
+
+            // Set up responsive behavior
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    // Close mobile interfaces on desktop
+                    closeCallInterface();
+                    closeContactLog();
+                }
+            });
+
+            // Add touch feedback for mobile buttons
+            if ('ontouchstart' in window) {
+                document.querySelectorAll('.quick-action, .emergency-contact').forEach(btn => {
+                    btn.addEventListener('touchstart', () => {
+                        if ('vibrate' in navigator) {
+                            navigator.vibrate(10);
+                        }
+                    });
+                });
+            }
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeCallInterface();
+                    closeContactLog();
+                    // Close any open modals
+                    document.querySelectorAll('.fixed.inset-0').forEach(modal => modal.remove());
+                }
+            });
+        });
+    </script>
+</body>
+</html>

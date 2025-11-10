@@ -1,0 +1,71 @@
+{
+  "summary": {
+    "files_copied": 8815,
+    "directories_created": 887,
+    "errors": 0,
+    "elapsed_time": "0:00:10.270962"
+  },
+  "errors": [],
+  "sample_mappings": {
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.claude\\settings.local.json": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.claude\\settings.local.json"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.env": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.env"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.env.example": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.env.example"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.env.production": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.env.production"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.env.staging": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.env.staging"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\.gitignore": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\.gitignore"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\ACTION_PLAN.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\ACTION_PLAN.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\3D Visualization Enhancement Strategy.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\3D Visualization Enhancement Strategy.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\ALPHA-2.0-EXECUTION.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\ALPHA-2.0-EXECUTION.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\ALPHA-2.5-ROADMAP.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\ALPHA-2.5-ROADMAP.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\Available-Data-Integration-Plan.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\Available-Data-Integration-Plan.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\BUTTON-FUNCTIONALITY-IMPLEMENTATION-PLAN.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\BUTTON-FUNCTIONALITY-IMPLEMENTATION-PLAN.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\Claude Code Implementation Prompts.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\Claude Code Implementation Prompts.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\CLAUDE_CODE_PROMPTS (Achieved).md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\CLAUDE_CODE_PROMPTS (Achieved).md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\DEVELOPMENT-PROMPTS.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\DEVELOPMENT-PROMPTS.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\FREE-Data-Integration-Plan.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\FREE-Data-Integration-Plan.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\FREE-Data-Prompt-Guide.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\FREE-Data-Prompt-Guide.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\guides\\Union Alpha 2.0 Advanced Front End 1.0.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\guides\\Union Alpha 2.0 Advanced Front End 1.0.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\guides\\Union Alpha 2.0 Implementation Guide.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\guides\\Union Alpha 2.0 Implementation Guide.md"
+    ],
+    "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\Alpha-2.0-Next-Evolution\\Alpha-2.5\\_IMPLEMENTED\\IMPLEMENTATION-PROMPTS.md": [
+      "C:\\Users\\ttaylor\\Documents\\Claude Code Demo\\union-civic-platform-organized\\versions\\v2-alpha-evolution\\alpha-2.0-next-evolution\\Alpha-2.5\\_IMPLEMENTED\\IMPLEMENTATION-PROMPTS.md"
+    ]
+  }
+}

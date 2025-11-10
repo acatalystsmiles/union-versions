@@ -1,0 +1,103 @@
+# =============================================================================
+# Union Civic Platform - Git Ignore File
+# This file tells GitHub what NOT to upload (keeps secrets safe!)
+# =============================================================================
+
+# NEVER upload these sensitive files to GitHub!
+.env
+.env.local
+.env.production
+.env.staging
+*.key
+*.pem
+*.p12
+secrets/
+
+# =============================================================================
+# NODE.JS & NPM
+# =============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+.stylelintcache
+
+# =============================================================================
+# LOGS & TEMPORARY FILES
+# =============================================================================
+logs/
+*.log
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+
+# =============================================================================
+# DATABASE & BACKUPS
+# =============================================================================
+*.sqlite
+*.sqlite3
+*.db
+backups/
+dumps/
+
+# =============================================================================
+# OPERATING SYSTEM FILES
+# =============================================================================
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =============================================================================
+# IDE & EDITOR FILES
+# =============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# DEVELOPMENT & BUILD FILES
+# =============================================================================
+dist/
+build/
+.next/
+.nuxt/
+coverage/
+.nyc_output/
+
+# =============================================================================
+# SPECIFIC TO THIS PROJECT
+# =============================================================================
+# Don't upload test files or temporary data
+test-data/
+temp-files/
+*.test.js.backup
+
+# Don't upload generated documentation
+docs/generated/
+
+# Don't upload user uploads or data
+uploads/
+user-data/
+
+# =============================================================================
+# SECURITY NOTE
+# =============================================================================
+# This .gitignore file helps protect your secrets and sensitive data.
+# Always double-check before committing that no passwords or API keys
+# are included in your code!

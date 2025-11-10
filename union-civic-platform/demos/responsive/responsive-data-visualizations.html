@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Responsive Data Visualizations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-responsive-foundation.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* Responsive Data Visualization Styles */
+
+        /* Mobile-First Data Cards */
+        .data-container {
+            padding: var(--space-4);
+        }
+
+        .data-section {
+            margin-bottom: var(--space-8);
+        }
+
+        .section-header {
+            margin-bottom: var(--space-6);
+        }
+
+        .section-title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-2);
+        }
+
+        .section-subtitle {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            line-height: var(--leading-relaxed);
+        }
+
+        /* Mobile Data Cards */
+        .mobile-data-cards {
+            display: grid;
+            gap: var(--space-4);
+        }
+
+        .data-card-mobile {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-5);
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .data-card-mobile:active {
+            transform: scale(0.98);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header-mobile {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+
+        .card-title-mobile {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--civic-blue);
+        }
+
+        .data-highlight {
+            text-align: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .highlight-value {
+            display: block;
+            font-size: var(--text-3xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-1);
+        }
+
+        .highlight-label {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-trend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+
+        .trend-indicator {
+            width: 16px;
+            height: 16px;
+        }
+
+        .trend-positive {
+            color: var(--success);
+        }
+
+        .trend-negative {
+            color: var(--error);
+        }
+
+        .trend-neutral {
+            color: var(--neutral-500);
+        }
+
+        .trend-text {
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        /* Mobile Chart Container */
+        .chart-mobile {
+            position: relative;
+            height: 200px;
+            margin-bottom: var(--space-4);
+        }
+
+        .chart-mobile canvas {
+            border-radius: var(--border-radius);
+        }
+
+        /* Simplified Data Bars for Mobile */
+        .data-bars-mobile {
+            space-y: var(--space-3);
+        }
+
+        .data-bar-mobile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .bar-label {
+            flex: 0 0 100px;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--neutral-700);
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--neutral-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--civic-blue);
+            border-radius: 4px;
+            transition: width var(--transition-slow);
+        }
+
+        .bar-value {
+            flex: 0 0 60px;
+            text-align: right;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--neutral-700);
+        }
+
+        /* Touch-Optimized Controls */
+        .mobile-controls {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+            overflow-x: auto;
+            padding-bottom: var(--space-2);
+        }
+
+        .control-btn {
+            flex: 0 0 auto;
+            padding: var(--space-2) var(--space-4);
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-height: var(--touch-target);
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .control-btn.active {
+            background: var(--civic-blue);
+            color: white;
+            border-color: var(--civic-blue);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Desktop Enhanced Visualizations */
+        .desktop-data {
+            display: none;
+        }
+
+        .data-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: var(--space-8);
+            margin-bottom: var(--space-8);
+        }
+
+        .main-chart-container {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-8);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+
+        .chart-title {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .chart-desktop {
+            position: relative;
+            height: 400px;
+            margin-bottom: var(--space-6);
+        }
+
+        /* Desktop Sidebar Stats */
+        .stats-sidebar {
+            display: grid;
+            gap: var(--space-4);
+            height: fit-content;
+        }
+
+        .stat-card-desktop {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card-desktop:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            color: var(--civic-blue);
+        }
+
+        .stat-title {
+            font-size: var(--text-base);
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+        .stat-value-large {
+            font-size: var(--text-4xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            line-height: 1;
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+        }
+
+        /* Advanced Chart Types */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+            transition: all var(--transition-normal);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .chart-card-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+        .chart-options {
+            position: relative;
+        }
+
+        .options-btn {
+            padding: var(--space-2);
+            background: none;
+            border: none;
+            color: var(--neutral-500);
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: all var(--transition-fast);
+        }
+
+        .options-btn:hover {
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+        }
+
+        .chart-medium {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Interactive Elements */
+        .data-tooltip {
+            position: absolute;
+            background: var(--neutral-900);
+            color: white;
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            pointer-events: none;
+            z-index: var(--z-tooltip);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            max-width: 200px;
+        }
+
+        .data-tooltip.show {
+            opacity: 1;
+        }
+
+        .tooltip-title {
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+        }
+
+        .tooltip-value {
+            color: var(--civic-blue);
+            font-weight: 600;
+        }
+
+        /* AI Insights Panel */
+        .ai-insights {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .ai-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .ai-title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+        }
+
+        .ai-subtitle {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .insight-grid {
+            display: grid;
+            gap: var(--space-4);
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: var(--space-4);
+            backdrop-filter: blur(10px);
+        }
+
+        .insight-category {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.9;
+        }
+
+        .insight-text {
+            font-size: var(--text-base);
+            line-height: var(--leading-relaxed);
+        }
+
+        .confidence-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            transition: width var(--transition-normal);
+        }
+
+        .confidence-text {
+            font-size: var(--text-xs);
+            opacity: 0.9;
+        }
+
+        /* Comparison Tools */
+        .comparison-view {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .comparison-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+
+        .comparison-controls {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .comparison-item {
+            text-align: center;
+            padding: var(--space-4);
+            border: 2px solid var(--neutral-200);
+            border-radius: var(--border-radius-lg);
+            transition: all var(--transition-fast);
+        }
+
+        .comparison-item.highlight {
+            border-color: var(--civic-blue);
+            background: rgba(43, 76, 126, 0.05);
+        }
+
+        .comparison-name {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-2);
+        }
+
+        .comparison-value {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+        }
+
+        .comparison-change {
+            font-size: var(--text-sm);
+            margin-top: var(--space-2);
+        }
+
+        /* Progressive Enhancement */
+        .enhanced-features {
+            display: none;
+        }
+
+        /* Export Controls */
+        .export-controls {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .export-btn {
+            padding: var(--space-2) var(--space-4);
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .export-btn:hover {
+            background: var(--neutral-200);
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 768px) {
+            .mobile-data-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-mobile {
+                height: 250px;
+            }
+
+            .desktop-data {
+                display: block;
+            }
+
+            .data-container {
+                padding: var(--space-6);
+            }
+
+            .section-title {
+                font-size: var(--text-2xl);
+            }
+
+            .insight-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .enhanced-features {
+                display: block;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .mobile-data-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .data-dashboard {
+                grid-template-columns: 1fr 350px;
+            }
+
+            .chart-desktop {
+                height: 500px;
+            }
+
+            .insight-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .mobile-data-cards {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .chart-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            .data-card-mobile,
+            .stat-card-desktop,
+            .chart-card,
+            .main-chart-container,
+            .comparison-view {
+                background: var(--neutral-800);
+                color: var(--neutral-100);
+            }
+
+            .card-title-mobile,
+            .stat-title,
+            .chart-card-title,
+            .chart-title {
+                color: var(--neutral-100);
+            }
+
+            .data-tooltip {
+                background: var(--neutral-100);
+                color: var(--neutral-800);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .mobile-controls,
+            .chart-controls,
+            .export-controls,
+            .options-btn {
+                display: none;
+            }
+
+            .data-card-mobile,
+            .chart-card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid var(--neutral-300);
+            }
+
+            .ai-insights {
+                background: var(--neutral-100);
+                color: var(--neutral-800);
+            }
+        }
+
+        /* Animation for data loading */
+        @keyframes dataLoad {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .data-card-mobile,
+        .stat-card-desktop,
+        .chart-card {
+            animation: dataLoad 0.6s ease-out;
+        }
+
+        /* Staggered animation */
+        .data-card-mobile:nth-child(1) { animation-delay: 0.1s; }
+        .data-card-mobile:nth-child(2) { animation-delay: 0.2s; }
+        .data-card-mobile:nth-child(3) { animation-delay: 0.3s; }
+        .data-card-mobile:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="container data-container">
+        <!-- Mobile Data Cards -->
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Representative Performance</h2>
+                <p class="section-subtitle">Key metrics and voting patterns for your elected officials</p>
+            </div>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-controls md:hidden">
+                <button class="control-btn active" data-period="current">Current Term</button>
+                <button class="control-btn" data-period="year">This Year</button>
+                <button class="control-btn" data-period="career">Full Career</button>
+                <button class="control-btn" data-period="compare">Compare</button>
+            </div>
+
+            <div class="mobile-data-cards md:hidden">
+                <div class="data-card-mobile" onclick="expandChart('voting')">
+                    <div class="card-header-mobile">
+                        <h3 class="card-title-mobile">Voting Record</h3>
+                        <svg class="card-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                    </div>
+
+                    <div class="data-highlight">
+                        <span class="highlight-value">89%</span>
+                        <span class="highlight-label">Attendance Rate</span>
+                        <div class="data-trend">
+                            <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 14l5-5 5 5z"/>
+                            </svg>
+                            <span class="trend-text trend-positive">+3% from last term</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-mobile">
+                        <canvas id="votingChartMobile"></canvas>
+                    </div>
+                </div>
+
+                <div class="data-card-mobile" onclick="expandChart('funding')">
+                    <div class="card-header-mobile">
+                        <h3 class="card-title-mobile">Campaign Finance</h3>
+                        <svg class="card-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                        </svg>
+                    </div>
+
+                    <div class="data-highlight">
+                        <span class="highlight-value">$2.3M</span>
+                        <span class="highlight-label">Total Raised</span>
+                        <div class="data-trend">
+                            <svg class="trend-indicator trend-negative" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 10l5 5 5-5z"/>
+                            </svg>
+                            <span class="trend-text trend-negative">-5% vs 2020</span>
+                        </div>
+                    </div>
+
+                    <div class="data-bars-mobile">
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Individual</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 78%"></div>
+                            </div>
+                            <div class="bar-value">78%</div>
+                        </div>
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Labor</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 12%"></div>
+                            </div>
+                            <div class="bar-value">12%</div>
+                        </div>
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Other</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 10%"></div>
+                            </div>
+                            <div class="bar-value">10%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card-mobile" onclick="expandChart('bills')">
+                    <div class="card-header-mobile">
+                        <h3 class="card-title-mobile">Legislative Impact</h3>
+                        <svg class="card-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                        </svg>
+                    </div>
+
+                    <div class="data-highlight">
+                        <span class="highlight-value">156</span>
+                        <span class="highlight-label">Bills Sponsored</span>
+                        <div class="data-trend">
+                            <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 14l5-5 5 5z"/>
+                            </svg>
+                            <span class="trend-text trend-positive">+12 this year</span>
+                        </div>
+                    </div>
+
+                    <div class="data-bars-mobile">
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Passed</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 23%"></div>
+                            </div>
+                            <div class="bar-value">36</div>
+                        </div>
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Committee</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 45%"></div>
+                            </div>
+                            <div class="bar-value">70</div>
+                        </div>
+                        <div class="data-bar-mobile">
+                            <div class="bar-label">Introduced</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 32%"></div>
+                            </div>
+                            <div class="bar-value">50</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card-mobile" onclick="expandChart('approval')">
+                    <div class="card-header-mobile">
+                        <h3 class="card-title-mobile">Approval Rating</h3>
+                        <svg class="card-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+
+                    <div class="data-highlight">
+                        <span class="highlight-value">67%</span>
+                        <span class="highlight-label">Approval Rate</span>
+                        <div class="data-trend">
+                            <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 14l5-5 5 5z"/>
+                            </svg>
+                            <span class="trend-text trend-positive">+2% this month</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-mobile">
+                        <canvas id="approvalChartMobile"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Data Dashboard -->
+            <div class="desktop-data hidden md:block">
+                <div class="data-dashboard">
+                    <div class="main-chart-container">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Voting Patterns & Performance</h3>
+                            <div class="chart-controls">
+                                <button class="control-btn active" data-chart="voting">Voting Record</button>
+                                <button class="control-btn" data-chart="funding">Campaign Finance</button>
+                                <button class="control-btn" data-chart="bills">Bills Sponsored</button>
+                                <button class="control-btn" data-chart="approval">Approval Rating</button>
+                            </div>
+                        </div>
+
+                        <div class="chart-desktop">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+
+                        <div class="enhanced-features export-controls">
+                            <button class="export-btn" onclick="exportChart('png')">
+                                📊 Export PNG
+                            </button>
+                            <button class="export-btn" onclick="exportChart('csv')">
+                                📋 Export Data
+                            </button>
+                            <button class="export-btn" onclick="shareChart()">
+                                🔗 Share Chart
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-sidebar">
+                        <div class="stat-card-desktop">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                                </svg>
+                                <div class="stat-title">Voting Attendance</div>
+                            </div>
+                            <div class="stat-value-large">89%</div>
+                            <div class="stat-change">
+                                <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M7 14l5-5 5 5z"/>
+                                </svg>
+                                <span class="trend-positive">+3% vs last term</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-desktop">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                                </svg>
+                                <div class="stat-title">Campaign Funds</div>
+                            </div>
+                            <div class="stat-value-large">$2.3M</div>
+                            <div class="stat-change">
+                                <svg class="trend-indicator trend-negative" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M7 10l5 5 5-5z"/>
+                                </svg>
+                                <span class="trend-negative">-5% vs 2020</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-desktop">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                                </svg>
+                                <div class="stat-title">Bills Sponsored</div>
+                            </div>
+                            <div class="stat-value-large">156</div>
+                            <div class="stat-change">
+                                <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M7 14l5-5 5 5z"/>
+                                </svg>
+                                <span class="trend-positive">+12 this year</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-desktop">
+                            <div class="stat-header">
+                                <svg class="stat-icon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <div class="stat-title">Approval Rating</div>
+                            </div>
+                            <div class="stat-value-large">67%</div>
+                            <div class="stat-change">
+                                <svg class="trend-indicator trend-positive" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M7 14l5-5 5 5z"/>
+                                </svg>
+                                <span class="trend-positive">+2% this month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insights Panel -->
+                <div class="ai-insights">
+                    <div class="ai-header">
+                        <svg class="ai-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        <div>
+                            <div class="ai-title">AI-Powered Insights</div>
+                            <div class="ai-subtitle">Predictive analysis based on voting patterns and funding data</div>
+                        </div>
+                    </div>
+
+                    <div class="insight-grid">
+                        <div class="insight-card">
+                            <div class="insight-category">Voting Prediction</div>
+                            <div class="insight-text">
+                                High likelihood of supporting upcoming climate legislation based on historical voting patterns and campaign statements.
+                            </div>
+                            <div class="confidence-indicator">
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 85%"></div>
+                                </div>
+                                <span class="confidence-text">85% confidence</span>
+                            </div>
+                        </div>
+
+                        <div class="insight-card">
+                            <div class="insight-category">Funding Analysis</div>
+                            <div class="insight-text">
+                                Individual donor percentage significantly above average, suggesting strong grassroots support but potential vulnerability in large-scale campaigns.
+                            </div>
+                            <div class="confidence-indicator">
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 72%"></div>
+                                </div>
+                                <span class="confidence-text">72% confidence</span>
+                            </div>
+                        </div>
+
+                        <div class="insight-card">
+                            <div class="insight-category">Legislative Focus</div>
+                            <div class="insight-text">
+                                Primary focus areas include financial regulation, healthcare reform, and consumer protection based on bill sponsorship patterns.
+                            </div>
+                            <div class="confidence-indicator">
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 91%"></div>
+                                </div>
+                                <span class="confidence-text">91% confidence</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison View -->
+                <div class="comparison-view">
+                    <div class="comparison-header">
+                        <h3 class="chart-title">Peer Comparison</h3>
+                        <div class="comparison-controls">
+                            <select class="control-btn">
+                                <option>Democratic Senators</option>
+                                <option>Massachusetts Delegation</option>
+                                <option>Banking Committee</option>
+                            </select>
+                            <button class="control-btn">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="comparison-grid">
+                        <div class="comparison-item">
+                            <div class="comparison-name">Elizabeth Warren</div>
+                            <div class="comparison-value">89%</div>
+                            <div class="comparison-change trend-positive">+3%</div>
+                        </div>
+
+                        <div class="comparison-item highlight">
+                            <div class="comparison-name">Ed Markey</div>
+                            <div class="comparison-value">92%</div>
+                            <div class="comparison-change trend-positive">+5%</div>
+                        </div>
+
+                        <div class="comparison-item">
+                            <div class="comparison-name">Bernie Sanders</div>
+                            <div class="comparison-value">87%</div>
+                            <div class="comparison-change trend-neutral">±0%</div>
+                        </div>
+
+                        <div class="comparison-item">
+                            <div class="comparison-name">Amy Klobuchar</div>
+                            <div class="comparison-value">94%</div>
+                            <div class="comparison-change trend-positive">+1%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Chart Grid -->
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h4 class="chart-card-title">Industry Contributions</h4>
+                            <div class="chart-options">
+                                <button class="options-btn">⋮</button>
+                            </div>
+                        </div>
+                        <div class="chart-medium">
+                            <canvas id="industryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h4 class="chart-card-title">Vote Alignment</h4>
+                            <div class="chart-options">
+                                <button class="options-btn">⋮</button>
+                            </div>
+                        </div>
+                        <div class="chart-medium">
+                            <canvas id="alignmentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h4 class="chart-card-title">Bill Success Rate</h4>
+                            <div class="chart-options">
+                                <button class="options-btn">⋮</button>
+                            </div>
+                        </div>
+                        <div class="chart-medium">
+                            <canvas id="successChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h4 class="chart-card-title">Approval Trends</h4>
+                            <div class="chart-options">
+                                <button class="options-btn">⋮</button>
+                            </div>
+                        </div>
+                        <div class="chart-medium">
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tooltip -->
+    <div class="data-tooltip" id="dataTooltip">
+        <div class="tooltip-title"></div>
+        <div class="tooltip-value"></div>
+    </div>
+
+    <script>
+        // Responsive Data Visualization Logic
+        let isMobile = window.innerWidth < 768;
+        let charts = {};
+        let currentDataset = 'voting';
+
+        // Chart.js Configuration
+        Chart.defaults.font.family = 'IBM Plex Sans';
+        Chart.defaults.color = '#525252';
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeMobileCharts();
+            initializeDesktopCharts();
+            setupEventListeners();
+        });
+
+        function initializeMobileCharts() {
+            // Mobile Voting Chart
+            const votingCtx = document.getElementById('votingChartMobile');
+            if (votingCtx) {
+                charts.votingMobile = new Chart(votingCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Attendance %',
+                            data: [85, 87, 89, 88, 91, 89],
+                            borderColor: '#2B4C7E',
+                            backgroundColor: 'rgba(43, 76, 126, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#262626',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF',
+                                borderColor: '#2B4C7E',
+                                borderWidth: 1
+                            }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: { display: false }
+                        },
+                        elements: {
+                            point: {
+                                hoverBackgroundColor: '#2B4C7E'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Mobile Approval Chart
+            const approvalCtx = document.getElementById('approvalChartMobile');
+            if (approvalCtx) {
+                charts.approvalMobile = new Chart(approvalCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Approve', 'Disapprove', 'Undecided'],
+                        datasets: [{
+                            data: [67, 25, 8],
+                            backgroundColor: ['#2B4C7E', '#DC2626', '#A3A3A3'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#262626',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF'
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+        }
+
+        function initializeDesktopCharts() {
+            if (isMobile) return;
+
+            // Main Desktop Chart
+            const mainCtx = document.getElementById('mainChart');
+            if (mainCtx) {
+                charts.main = new Chart(mainCtx, {
+                    type: 'line',
+                    data: getChartData('voting'),
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#262626',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF',
+                                borderColor: '#2B4C7E',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                padding: 12,
+                                displayColors: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: '#E5E5E5' },
+                                ticks: { color: '#737373' }
+                            },
+                            y: {
+                                grid: { color: '#E5E5E5' },
+                                ticks: { color: '#737373' },
+                                beginAtZero: true
+                            }
+                        },
+                        elements: {
+                            line: { tension: 0.4 },
+                            point: {
+                                radius: 4,
+                                hoverRadius: 8,
+                                hoverBackgroundColor: '#2B4C7E'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Industry Contributions Chart
+            const industryCtx = document.getElementById('industryChart');
+            if (industryCtx) {
+                charts.industry = new Chart(industryCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Individual', 'Labor', 'Business', 'Ideological', 'Other'],
+                        datasets: [{
+                            data: [1794000, 276000, 145000, 85000, 0],
+                            backgroundColor: ['#2B4C7E', '#059669', '#D97706', '#8B7B6B', '#A3A3A3'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#262626',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF',
+                                callbacks: {
+                                    label: function(context) {
+                                        return '$' + context.raw.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#737373', maxRotation: 45 }
+                            },
+                            y: {
+                                grid: { color: '#E5E5E5' },
+                                ticks: {
+                                    color: '#737373',
+                                    callback: function(value) {
+                                        return '$' + (value / 1000) + 'K';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Vote Alignment Chart
+            const alignmentCtx = document.getElementById('alignmentChart');
+            if (alignmentCtx) {
+                charts.alignment = new Chart(alignmentCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Party', 'Constituency', 'Labor', 'Environment', 'Business'],
+                        datasets: [{
+                            label: 'Elizabeth Warren',
+                            data: [92, 78, 89, 95, 23],
+                            borderColor: '#2B4C7E',
+                            backgroundColor: 'rgba(43, 76, 126, 0.2)',
+                            pointBackgroundColor: '#2B4C7E',
+                            pointBorderColor: '#2B4C7E'
+                        }, {
+                            label: 'Senate Average',
+                            data: [85, 65, 70, 60, 55],
+                            borderColor: '#A3A3A3',
+                            backgroundColor: 'rgba(163, 163, 163, 0.1)',
+                            pointBackgroundColor: '#A3A3A3',
+                            pointBorderColor: '#A3A3A3'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { usePointStyle: true }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { display: false },
+                                pointLabels: { color: '#737373' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Bill Success Rate Chart
+            const successCtx = document.getElementById('successChart');
+            if (successCtx) {
+                charts.success = new Chart(successCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Passed', 'In Committee', 'Introduced'],
+                        datasets: [{
+                            data: [36, 70, 50],
+                            backgroundColor: ['#059669', '#D97706', '#2B4C7E'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { usePointStyle: true }
+                            },
+                            tooltip: {
+                                backgroundColor: '#262626',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF'
+                            }
+                        },
+                        cutout: '50%'
+                    }
+                });
+            }
+
+            // Approval Trends Chart
+            const trendsCtx = document.getElementById('trendsChart');
+            if (trendsCtx) {
+                charts.trends = new Chart(trendsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Q1 2022', 'Q2 2022', 'Q3 2022', 'Q4 2022', 'Q1 2023', 'Q2 2023'],
+                        datasets: [{
+                            label: 'Approval %',
+                            data: [71, 69, 65, 63, 65, 67],
+                            borderColor: '#2B4C7E',
+                            backgroundColor: 'rgba(43, 76, 126, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'National Average',
+                            data: [58, 56, 54, 52, 54, 55],
+                            borderColor: '#A3A3A3',
+                            backgroundColor: 'rgba(163, 163, 163, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { usePointStyle: true }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: '#E5E5E5' },
+                                ticks: { color: '#737373' }
+                            },
+                            y: {
+                                grid: { color: '#E5E5E5' },
+                                ticks: { color: '#737373' },
+                                min: 40,
+                                max: 80
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function getChartData(type) {
+            const datasets = {
+                voting: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Voting Attendance %',
+                        data: [85, 87, 89, 88, 91, 89, 92, 88, 90, 87, 89, 91],
+                        borderColor: '#2B4C7E',
+                        backgroundColor: 'rgba(43, 76, 126, 0.1)',
+                        fill: true
+                    }, {
+                        label: 'Senate Average %',
+                        data: [82, 84, 83, 85, 86, 84, 87, 85, 86, 84, 85, 87],
+                        borderColor: '#A3A3A3',
+                        backgroundColor: 'rgba(163, 163, 163, 0.1)',
+                        fill: true
+                    }]
+                },
+                funding: {
+                    labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+                    datasets: [{
+                        label: 'Total Raised ($M)',
+                        data: [1.8, 2.1, 2.4, 1.9, 2.2, 2.3],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        fill: true
+                    }]
+                },
+                bills: {
+                    labels: ['2019', '2020', '2021', '2022', '2023'],
+                    datasets: [{
+                        label: 'Bills Sponsored',
+                        data: [42, 38, 51, 45, 48],
+                        borderColor: '#D97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        fill: true
+                    }, {
+                        label: 'Bills Passed',
+                        data: [8, 6, 12, 9, 11],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        fill: true
+                    }]
+                },
+                approval: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                    datasets: [{
+                        label: 'Approval %',
+                        data: [65, 67, 69, 67],
+                        borderColor: '#2B4C7E',
+                        backgroundColor: 'rgba(43, 76, 126, 0.1)',
+                        fill: true
+                    }]
+                }
+            };
+
+            return datasets[type] || datasets.voting;
+        }
+
+        function setupEventListeners() {
+            // Mobile control buttons
+            document.querySelectorAll('.mobile-controls .control-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mobile-controls .control-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const period = btn.dataset.period;
+                    updateMobileData(period);
+                });
+            });
+
+            // Desktop chart controls
+            document.querySelectorAll('.chart-controls .control-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.chart-controls .control-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const chartType = btn.dataset.chart;
+                    if (charts.main) {
+                        charts.main.data = getChartData(chartType);
+                        charts.main.update('active');
+                    }
+                });
+            });
+
+            // Mobile card expansion
+            window.expandChart = function(type) {
+                if (window.innerWidth < 768) {
+                    // Show expanded view in mobile
+                    showExpandedChart(type);
+                }
+            };
+
+            // Responsive handling
+            window.addEventListener('resize', () => {
+                const wasMobile = isMobile;
+                isMobile = window.innerWidth < 768;
+
+                if (wasMobile !== isMobile) {
+                    // Reinitialize charts if breakpoint changed
+                    Object.values(charts).forEach(chart => chart.destroy());
+                    charts = {};
+
+                    setTimeout(() => {
+                        initializeMobileCharts();
+                        initializeDesktopCharts();
+                    }, 100);
+                }
+            });
+
+            // Touch gestures for mobile
+            if ('ontouchstart' in window) {
+                setupTouchGestures();
+            }
+        }
+
+        function updateMobileData(period) {
+            // Update mobile cards based on selected period
+            console.log('Updating mobile data for period:', period);
+
+            // In real implementation, fetch new data from API
+            // For demo, just show loading states
+            document.querySelectorAll('.data-card-mobile').forEach(card => {
+                card.style.opacity = '0.7';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                }, 300);
+            });
+        }
+
+        function showExpandedChart(type) {
+            // Create modal with expanded chart for mobile
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">${type.charAt(0).toUpperCase() + type.slice(1)} Details</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-neutral-500">✕</button>
+                    </div>
+                    <div style="height: 300px;">
+                        <canvas id="expandedChart${type}"></canvas>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Initialize expanded chart
+            const ctx = document.getElementById(`expandedChart${type}`);
+            new Chart(ctx, {
+                type: type === 'approval' ? 'doughnut' : 'line',
+                data: getChartData(type),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Close on backdrop click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        function setupTouchGestures() {
+            let startX, startY;
+
+            document.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            });
+
+            document.addEventListener('touchend', (e) => {
+                if (!startX || !startY) return;
+
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+
+                const deltaX = startX - endX;
+                const deltaY = startY - endY;
+
+                // Horizontal swipe on data cards
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 100) {
+                    const card = e.target.closest('.data-card-mobile');
+                    if (card) {
+                        if (deltaX > 0) {
+                            // Swipe left - show more details
+                            expandChart(card.dataset.type || 'voting');
+                        } else {
+                            // Swipe right - previous card
+                            console.log('Previous card');
+                        }
+                    }
+                }
+
+                startX = startY = null;
+            });
+        }
+
+        // Export Functions
+        window.exportChart = function(format) {
+            if (format === 'png') {
+                const canvas = charts.main?.canvas;
+                if (canvas) {
+                    const link = document.createElement('a');
+                    link.download = 'chart.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }
+            } else if (format === 'csv') {
+                // Export data as CSV
+                const data = charts.main?.data;
+                if (data) {
+                    let csv = 'Label,Value\n';
+                    data.datasets[0].data.forEach((value, index) => {
+                        csv += `${data.labels[index]},${value}\n`;
+                    });
+
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const link = document.createElement('a');
+                    link.download = 'chart-data.csv';
+                    link.href = URL.createObjectURL(blob);
+                    link.click();
+                }
+            }
+        };
+
+        window.shareChart = function() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Representative Performance Data',
+                    text: 'Check out this voting and performance data',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    showNotification('Chart link copied to clipboard');
+                });
+            }
+        };
+
+        function showNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-civic text-white px-6 py-3 rounded-lg z-50';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Performance optimization: Lazy load charts
+        if ('IntersectionObserver' in window) {
+            const chartObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const chartId = entry.target.id;
+                        if (!charts[chartId]) {
+                            // Initialize chart when it becomes visible
+                            console.log('Lazy loading chart:', chartId);
+                        }
+                    }
+                });
+            });
+
+            // Observe all chart canvases
+            document.querySelectorAll('canvas').forEach(canvas => {
+                chartObserver.observe(canvas);
+            });
+        }
+    </script>
+</body>
+</html>

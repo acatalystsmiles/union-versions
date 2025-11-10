@@ -1,0 +1,57 @@
+{
+  "name": "Civic Data Processing Pipeline",
+  "description": "Automated workflow for collecting, validating, and distributing civic information",
+  "steps": [
+    {
+      "id": "data_collection",
+      "server": "apify",
+      "action": "scrape_government_sources",
+      "config": {
+        "sources": [
+          "city_website",
+          "county_portal",
+          "state_database"
+        ],
+        "data_types": [
+          "meetings",
+          "budgets",
+          "policies",
+          "officials"
+        ]
+      }
+    },
+    {
+      "id": "data_validation",
+      "server": "composio",
+      "action": "cross_reference_validation",
+      "config": {
+        "validation_sources": [
+          "official_apis",
+          "news_verification",
+          "historical_data"
+        ],
+        "minimum_confidence": 0.85
+      }
+    },
+    {
+      "id": "citizen_notification",
+      "server": "pipedream",
+      "action": "multi_channel_notification",
+      "config": {
+        "channels": [
+          "email",
+          "sms",
+          "push",
+          "social_media"
+        ],
+        "personalization": true,
+        "tracking": true
+      }
+    }
+  ],
+  "triggers": [
+    "scheduled_daily_scrape",
+    "real_time_government_update",
+    "citizen_information_request"
+  ]
+}

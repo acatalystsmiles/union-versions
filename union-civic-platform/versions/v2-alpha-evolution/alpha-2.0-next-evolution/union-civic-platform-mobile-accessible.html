@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Union Civic Platform - Mobile-first accessible civic engagement platform with real-time congressional data and 3D visualizations">
+    <title>Union Civic Platform - Mobile Accessible</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://accounts.google.com">
+    
+    <!-- Service Worker for offline functionality -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+    </script>
+    
+    <!-- Three.js with fallback -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js" 
+            onerror="window.THREE_FAILED = true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js" 
+            onerror="window.CONTROLS_FAILED = true"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google OAuth with error handling -->
+    <script src="https://accounts.google.com/gsi/client" async defer 
+            onerror="window.GOOGLE_AUTH_FAILED = true"></script>
+    
+    <style>
+        /* CSS Custom Properties for consistency and theming */
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #5b5bf6;
+            --secondary-color: #1e1b4b;
+            --accent-color: #a5b4fc;
+            --background-primary: #0f172a;
+            --background-secondary: rgba(15, 23, 42, 0.95);
+            --text-primary: #f1f5f9;
+            --text-secondary: #e2e8f0;
+            --border-color: rgba(99, 102, 241, 0.3);
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            --border-radius: 8px;
+            --transition: all 0.2s ease;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --z-index-dropdown: 1000;
+            --z-index-modal: 2000;
+            --z-index-tooltip: 3000;
+        }
+
+        /* Base styles with accessibility focus */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px; /* Base for rem calculations */
+        }
+
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #312e81 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Skip to content link for screen readers */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            z-index: 100000;
+            font-weight: 600;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
+        /* Focus management */
+        *:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .focus-trap:focus {
+            outline: none;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: rgba(99, 102, 241, 0.8);
+                --background-secondary: rgba(0, 0, 0, 0.9);
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .parallax {
+                transform: none !important;
+            }
+        }
+
+        /* Container and layout */
+        #container { 
+            position: relative; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #canvasContainer { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Loading states */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--background-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* UI Panel base styles */
+        .ui-panel {
+            position: absolute;
+            background: var(--background-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-heavy);
+            z-index: 10;
+            max-width: 90vw;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        /* Mobile-first responsive navigation */
+        .main-nav {
+            top: var(--spacing-md);
+            left: var(--spacing-md);
+            width: 280px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) transparent;
+        }
+
+        .main-nav::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .main-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .main-nav::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        /* Mobile hamburger menu */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: var(--spacing-md);
+            left: var(--spacing-md);
+            z-index: 1001;
+            background: var(--background-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .mobile-menu-toggle:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .hamburger {
+            width: 24px;
+            height: 20px;
+            position: relative;
+        }
+
+        .hamburger span {
+            display: block;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 4px 0;
+            transition: var(--transition);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* Mode controls */
+        .mode-controls {
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            width: 320px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        /* Bottom info panel */
+        .bottom-info {
+            bottom: var(--spacing-md);
+            left: 320px;
+            right: 360px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Button styles with enhanced accessibility */
+        .nav-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            line-height: 1.5;
+            text-decoration: none;
+            position: relative;
+            min-height: 44px; /* Touch target minimum */
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-button:hover,
+        .nav-button:focus {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateX(4px);
+        }
+
+        .nav-button:active {
+            transform: translateX(2px);
+            transition: transform 0.1s ease;
+        }
+
+        .nav-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: var(--primary-color);
+            transform: translateX(8px);
+        }
+
+        .nav-button.active::after {
+            content: '';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+
+        /* Feature sections */
+        .feature-section {
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .feature-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .feature-title {
+            color: var(--accent-color);
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* Control sections */
+        .control-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .control-label {
+            display: block;
+            font-size: var(--font-size-sm);
+            color: var(--accent-color);
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+        }
+
+        .control-input {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: var(--font-size-sm);
+            transition: var(--transition);
+            min-height: 44px;
+        }
+
+        .control-input:focus {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        /* Touch gesture indicators */
+        .touch-hint {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--background-secondary);
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            opacity: 0.8;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .touch-hint.hide {
+            opacity: 0;
+        }
+
+        /* Accessibility enhancements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: var(--spacing-xs);
+            background: #6b7280;
+        }
+
+        .status-indicator.online {
+            background: #10b981;
+        }
+
+        .status-indicator.offline {
+            background: #f59e0b;
+        }
+
+        .status-indicator.error {
+            background: #ef4444;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            z-index: var(--z-index-tooltip);
+            max-width: 400px;
+        }
+
+        .toast {
+            background: var(--background-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-medium);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            :root {
+                --spacing-md: 12px;
+                --spacing-lg: 16px;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .main-nav {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 85vw;
+                max-width: 300px;
+                height: 100vh;
+                background: var(--background-primary);
+                z-index: 1000;
+                transition: left 0.3s ease;
+                padding: 60px 20px 20px;
+            }
+
+            .main-nav.open {
+                left: 0;
+            }
+
+            .nav-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s ease, visibility 0.3s ease;
+            }
+
+            .nav-overlay.show {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .mode-controls {
+                top: 60px;
+                right: var(--spacing-md);
+                width: calc(100vw - 24px);
+                max-width: 340px;
+            }
+
+            .bottom-info {
+                position: relative;
+                left: auto;
+                right: auto;
+                bottom: auto;
+                margin: var(--spacing-md);
+                max-height: none;
+            }
+
+            .ui-panel {
+                padding: var(--spacing-md);
+            }
+
+            .touch-hint {
+                bottom: 60px;
+                font-size: var(--font-size-xs);
+            }
+
+            /* Make buttons more touch-friendly */
+            .nav-button {
+                min-height: 48px;
+                font-size: var(--font-size-base);
+                margin: 8px 0;
+            }
+
+            .control-input {
+                min-height: 48px;
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+
+        /* Tablet styles */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .main-nav {
+                width: 260px;
+            }
+
+            .mode-controls {
+                width: 300px;
+            }
+
+            .bottom-info {
+                left: 280px;
+                right: 320px;
+            }
+        }
+
+        /* Large screen optimizations */
+        @media (min-width: 1200px) {
+            .main-nav {
+                width: 320px;
+            }
+
+            .mode-controls {
+                width: 360px;
+            }
+
+            .bottom-info {
+                left: 360px;
+                right: 400px;
+            }
+        }
+
+        /* Touch device specific enhancements */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-button:hover {
+                transform: none;
+            }
+
+            .nav-button:active {
+                background: rgba(99, 102, 241, 0.3);
+                transform: scale(0.98);
+            }
+
+            .touch-hint {
+                display: block;
+            }
+        }
+
+        /* Desktop only styles */
+        @media (hover: hover) and (pointer: fine) {
+            .touch-hint {
+                display: none;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .ui-panel,
+            .touch-hint,
+            .mobile-menu-toggle {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+                color: black;
+            }
+
+            #canvasContainer {
+                display: none;
+            }
+        }
+
+        /* Dark mode override for devices that prefer light */
+        @media (prefers-color-scheme: light) {
+            .force-dark {
+                color-scheme: dark;
+            }
+        }
+
+        /* Animation definitions */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes slideInFromRight {
+            from { 
+                opacity: 0; 
+                transform: translateX(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+
+        @keyframes slideInFromLeft {
+            from { 
+                opacity: 0; 
+                transform: translateX(-20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .slide-in-right {
+            animation: slideInFromRight 0.3s ease;
+        }
+
+        .slide-in-left {
+            animation: slideInFromLeft 0.3s ease;
+        }
+
+        /* Enhanced authentication styles */
+        .hover-login {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            z-index: 100;
+        }
+
+        .hover-login-trigger {
+            background: var(--background-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .hover-login-trigger:hover,
+        .hover-login-trigger:focus {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .hover-login-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            width: 320px;
+            background: var(--background-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-heavy);
+            padding: var(--spacing-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .hover-login-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Offline indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #f59e0b;
+            color: #000;
+            padding: 8px;
+            text-align: center;
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            z-index: 10000;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .offline-indicator.show {
+            transform: translateY(0);
+        }
+
+        /* Progressive Web App styles */
+        .pwa-install-prompt {
+            position: fixed;
+            bottom: var(--spacing-md);
+            left: var(--spacing-md);
+            right: var(--spacing-md);
+            background: var(--background-secondary);
+            border: 1px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-heavy);
+            z-index: var(--z-index-modal);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .pwa-install-prompt.show {
+            transform: translateY(0);
+        }
+
+        .pwa-install-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .pwa-button {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 44px;
+        }
+
+        .pwa-button.primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .pwa-button:hover,
+        .pwa-button:focus {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .pwa-button.primary:hover,
+        .pwa-button.primary:focus {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body class="force-dark">
+    <!-- Skip to main content for screen readers -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+        <div class="loading-spinner" role="img" aria-label="Loading civic platform"></div>
+        <span class="sr-only">Loading Union Civic Platform</span>
+    </div>
+    
+    <!-- Offline indicator -->
+    <div class="offline-indicator" id="offlineIndicator" role="alert">
+        <span class="status-indicator offline" aria-hidden="true"></span>
+        You're offline. Some features may be limited.
+    </div>
+    
+    <!-- Toast notification container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-label="Notifications"></div>
+    
+    <!-- PWA install prompt -->
+    <div class="pwa-install-prompt" id="pwaInstallPrompt" role="dialog" aria-labelledby="pwa-title" aria-hidden="true">
+        <h3 id="pwa-title" style="margin: 0 0 8px 0; font-size: var(--font-size-lg);">Install Civic Platform</h3>
+        <p style="margin: 0 0 16px 0; font-size: var(--font-size-sm); opacity: 0.9;">
+            Get faster access and offline functionality by installing this app on your device.
+        </p>
+        <div class="pwa-install-buttons">
+            <button class="pwa-button primary" id="pwaInstallButton">Install</button>
+            <button class="pwa-button" id="pwaDeclineButton">Not now</button>
+        </div>
+    </div>
+    
+    <div id="container">
+        <!-- Main content landmark -->
+        <main id="main-content" role="main" aria-label="Union Civic Platform">
+            <div id="canvasContainer" aria-label="3D Civic Visualization"></div>
+        </main>
+        
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" 
+                aria-label="Open navigation menu" 
+                aria-expanded="false" 
+                aria-controls="mainNav">
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </button>
+        
+        <!-- Navigation overlay for mobile -->
+        <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
+        
+        <!-- Main Navigation -->
+        <nav class="ui-panel main-nav" id="mainNav" role="navigation" aria-label="Main navigation">
+            <div class="feature-section">
+                <h2 class="feature-title">Civic Exploration Modes</h2>
+                <button class="nav-button" id="congressMode" 
+                        aria-describedby="congress-desc"
+                        data-mode="congress">
+                    <span aria-hidden="true">🏛️</span> Congressional Network
+                </button>
+                <div id="congress-desc" class="visually-hidden">
+                    Explore relationships between members of Congress and their voting patterns
+                </div>
+                
+                <button class="nav-button" id="localMode" 
+                        aria-describedby="local-desc"
+                        data-mode="local">
+                    <span aria-hidden="true">🏘️</span> Local Democracy
+                </button>
+                <div id="local-desc" class="visually-hidden">
+                    View local government officials and civic engagement opportunities
+                </div>
+                
+                <button class="nav-button" id="votingMode" 
+                        aria-describedby="voting-desc"
+                        data-mode="voting">
+                    <span aria-hidden="true">🗳️</span> Voting Analysis
+                </button>
+                <div id="voting-desc" class="visually-hidden">
+                    Analyze voting patterns and legislative outcomes
+                </div>
+                
+                <button class="nav-button" id="campaignMode" 
+                        aria-describedby="campaign-desc"
+                        data-mode="campaign">
+                    <span aria-hidden="true">📢</span> Civic Campaigns
+                </button>
+                <div id="campaign-desc" class="visually-hidden">
+                    Participate in and track civic campaigns and initiatives
+                </div>
+                
+                <button class="nav-button" id="educationMode" 
+                        aria-describedby="education-desc"
+                        data-mode="education">
+                    <span aria-hidden="true">📚</span> Civic Education
+                </button>
+                <div id="education-desc" class="visually-hidden">
+                    Learn about democratic processes and civic engagement
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <h3 class="feature-title">Platform Features</h3>
+                <button class="nav-button" id="searchMode" 
+                        aria-describedby="search-desc">
+                    <span aria-hidden="true">🔍</span> Search Representatives
+                </button>
+                <div id="search-desc" class="visually-hidden">
+                    Find and research your elected representatives
+                </div>
+                
+                <button class="nav-button" id="trendsMode" 
+                        aria-describedby="trends-desc">
+                    <span aria-hidden="true">📈</span> Political Trends
+                </button>
+                <div id="trends-desc" class="visually-hidden">
+                    View current political trends and analysis
+                </div>
+                
+                <button class="nav-button" id="alertsMode" 
+                        aria-describedby="alerts-desc">
+                    <span aria-hidden="true">🔔</span> Civic Alerts
+                </button>
+                <div id="alerts-desc" class="visually-hidden">
+                    Get notifications about important civic events and deadlines
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <h3 class="feature-title">Connection Status</h3>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <span class="status-indicator online" id="connectionStatus" aria-hidden="true"></span>
+                    <span id="connectionText">Online</span>
+                </div>
+                <div style="font-size: var(--font-size-xs); opacity: 0.7;" id="lastUpdateTime">
+                    Last updated: Just now
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Enhanced Authentication -->
+        <div class="hover-login" id="authSection">
+            <button class="hover-login-trigger" id="authTrigger" 
+                    aria-expanded="false" 
+                    aria-controls="authDropdown"
+                    aria-label="Account menu">
+                <span class="status-indicator" id="authStatus" aria-hidden="true"></span>
+                <span id="authText">Guest Mode</span>
+                <span aria-hidden="true">▼</span>
+            </button>
+            
+            <div class="hover-login-dropdown" id="authDropdown" role="menu" aria-hidden="true">
+                <div id="guestContent">
+                    <h3 style="margin: 0 0 12px 0; font-size: var(--font-size-lg);">Welcome, Civic Explorer!</h3>
+                    <p style="margin: 0 0 16px 0; font-size: var(--font-size-sm); opacity: 0.9;">
+                        You have full access to all platform features. Create an account to sync your preferences across devices.
+                    </p>
+                    
+                    <div style="margin-bottom: 16px;">
+                        <h4 style="margin: 0 0 8px 0; font-size: var(--font-size-sm); color: var(--accent-color);">
+                            Why create an account?
+                        </h4>
+                        <ul style="margin: 0; padding-left: 16px; font-size: var(--font-size-xs); opacity: 0.8;">
+                            <li>Save your favorite representatives and bills</li>
+                            <li>Get personalized civic alerts</li>
+                            <li>Sync across all your devices</li>
+                            <li>Join civic campaigns and discussions</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                        <button class="pwa-button primary" style="flex: 1;" id="createAccountBtn">
+                            Create Account
+                        </button>
+                        <button class="pwa-button" style="flex: 1;" id="signInBtn">
+                            Sign In
+                        </button>
+                    </div>
+                    
+                    <div id="googleAuthButton" style="margin-bottom: 12px;"></div>
+                    
+                    <div style="text-align: center; font-size: var(--font-size-xs); opacity: 0.6;">
+                        <span class="status-indicator online" aria-hidden="true"></span>
+                        All features available without account
+                    </div>
+                </div>
+                
+                <div id="authenticatedContent" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div style="width: 40px; height: 40px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;" id="userAvatar">
+                            U
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;" id="userName">User Name</div>
+                            <div style="font-size: var(--font-size-xs); opacity: 0.7;" id="userEmail">user@example.com</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                        <button class="pwa-button" style="flex: 1;" id="settingsBtn">
+                            Settings
+                        </button>
+                        <button class="pwa-button" style="flex: 1;" id="signOutBtn">
+                            Sign Out
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; font-size: var(--font-size-xs); opacity: 0.6;">
+                        <span class="status-indicator online" aria-hidden="true"></span>
+                        Account synced
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mode Controls -->
+        <aside class="ui-panel mode-controls" id="modeControls" role="complementary" aria-label="Visualization controls">
+            <div class="control-section">
+                <h3 class="feature-title">Visualization Settings</h3>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="viewModeSelect" class="control-label">View Mode</label>
+                    <select id="viewModeSelect" class="control-input" aria-describedby="view-mode-help">
+                        <option value="network">Network View</option>
+                        <option value="geographic">Geographic View</option>
+                        <option value="timeline">Timeline View</option>
+                        <option value="hierarchical">Hierarchical View</option>
+                    </select>
+                    <div id="view-mode-help" class="visually-hidden">
+                        Choose how to display the civic data visualization
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="filterInput" class="control-label">Filter by State/Issue</label>
+                    <input type="text" 
+                           id="filterInput" 
+                           class="control-input" 
+                           placeholder="e.g., California, healthcare"
+                           aria-describedby="filter-help">
+                    <div id="filter-help" class="visually-hidden">
+                        Filter representatives or issues by state or topic
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="timeRangeSlider" class="control-label">Time Range</label>
+                    <input type="range" 
+                           id="timeRangeSlider" 
+                           min="0" 
+                           max="24" 
+                           value="12" 
+                           class="control-input"
+                           aria-describedby="time-range-help"
+                           aria-valuemin="0"
+                           aria-valuemax="24"
+                           aria-valuenow="12"
+                           aria-valuetext="12 months">
+                    <div id="time-range-help" class="visually-hidden">
+                        Adjust the time range for historical data analysis
+                    </div>
+                    <div style="font-size: var(--font-size-xs); opacity: 0.7; text-align: center;" id="timeRangeValue">
+                        Last 12 months
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="feature-title">Interaction Options</h3>
+                
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="animationsEnabled" checked 
+                               style="width: 16px; height: 16px;">
+                        <span>Enable Animations</span>
+                    </label>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="soundEnabled" 
+                               style="width: 16px; height: 16px;">
+                        <span>Sound Effects</span>
+                    </label>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="highContrastMode" 
+                               style="width: 16px; height: 16px;">
+                        <span>High Contrast Mode</span>
+                    </label>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="reducedMotion" 
+                               style="width: 16px; height: 16px;">
+                        <span>Reduce Motion</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="feature-title">Performance</h3>
+                <div style="font-size: var(--font-size-xs); opacity: 0.8;">
+                    <div style="margin-bottom: 4px;">
+                        <span class="status-indicator online" aria-hidden="true"></span>
+                        System: <span id="performanceStatus">Good</span>
+                    </div>
+                    <div style="margin-bottom: 4px;">
+                        FPS: <span id="fpsCounter">60</span>
+                    </div>
+                    <div>
+                        Quality: <select id="qualitySelect" style="font-size: 11px; background: transparent; border: 1px solid var(--border-color); color: inherit; border-radius: 4px; padding: 2px;">
+                            <option value="auto">Auto</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Bottom Info Panel -->
+        <div class="ui-panel bottom-info" id="bottomInfo" role="status" aria-live="polite" aria-label="Current information">
+            <div id="infoContent">
+                <h3 style="margin: 0 0 8px 0; font-size: var(--font-size-base);">Welcome to Union Civic Platform</h3>
+                <p style="margin: 0; font-size: var(--font-size-sm); opacity: 0.9;">
+                    Explore interactive civic data and engage with democracy through immersive 3D visualizations.
+                    Select a mode from the navigation to begin.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Touch gesture hints for mobile -->
+        <div class="touch-hint" id="touchHint" aria-live="polite">
+            👆 Tap and drag to rotate • Pinch to zoom • Two fingers to pan
+        </div>
+    </div>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        // Service Worker for offline functionality
+        const SW_VERSION = '1.0.0';
+        const CACHE_NAME = `union-civic-v${SW_VERSION}`;
+        
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('SW registered:', registration);
+                    
+                    // Update available
+                    registration.addEventListener('updatefound', () => {
+                        showToast('New version available! Refresh to update.', 'info');
+                    });
+                } catch (error) {
+                    console.log('SW registration failed:', error);
+                }
+            });
+        }
+    </script>
+    
+    <!-- Main Application Script -->
+    <script>
+        class UnionCivicPlatformMobile {
+            constructor() {
+                this.isGuest = true;
+                this.guestId = this.generateGuestId();
+                this.userPreferences = this.loadGuestPreferences();
+                this.authToken = localStorage.getItem('authToken');
+                this.currentMode = 'congress';
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.isMobile = this.detectMobile();
+                this.isTablet = this.detectTablet();
+                this.touchStartTime = 0;
+                this.touchStartPos = { x: 0, y: 0 };
+                this.isOnline = navigator.onLine;
+                this.offlineData = this.loadOfflineData();
+                this.performanceMetrics = {
+                    fps: 0,
+                    frameCount: 0,
+                    lastTime: performance.now()
+                };
+                
+                this.init();
+            }
+            
+            detectMobile() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+                       (window.innerWidth <= 768);
+            }
+            
+            detectTablet() {
+                return /iPad|Android/i.test(navigator.userAgent) && 
+                       window.innerWidth > 768 && window.innerWidth <= 1024;
+            }
+            
+            generateGuestId() {
+                return `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            }
+            
+            loadGuestPreferences() {
+                const saved = localStorage.getItem('guestPreferences');
+                return saved ? JSON.parse(saved) : {
+                    theme: 'dark',
+                    animations: true,
+                    sound: false,
+                    highContrast: false,
+                    reducedMotion: false,
+                    quality: 'auto'
+                };
+            }
+            
+            saveGuestPreferences() {
+                localStorage.setItem('guestPreferences', JSON.stringify(this.userPreferences));
+            }
+            
+            loadOfflineData() {
+                const saved = localStorage.getItem('offlineData');
+                return saved ? JSON.parse(saved) : {
+                    representatives: [],
+                    bills: [],
+                    lastUpdate: null
+                };
+            }
+            
+            saveOfflineData(data) {
+                this.offlineData = { ...this.offlineData, ...data, lastUpdate: Date.now() };
+                localStorage.setItem('offlineData', JSON.stringify(this.offlineData));
+            }
+            
+            async init() {
+                try {
+                    this.setupEventListeners();
+                    this.setupAccessibility();
+                    this.initializeAuth();
+                    await this.initializeVisualization();
+                    this.setupPerformanceMonitoring();
+                    this.setupOfflineSupport();
+                    this.setupPWAInstall();
+                    this.hideLoading();
+                    
+                    // Show touch hints on mobile for first-time users
+                    if (this.isMobile && !localStorage.getItem('touchHintsShown')) {
+                        setTimeout(() => this.showTouchHints(), 2000);
+                        localStorage.setItem('touchHintsShown', 'true');
+                    }
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    this.handleInitializationError(error);
+                }
+            }
+            
+            setupEventListeners() {
+                // Mobile menu toggle
+                const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+                const mainNav = document.getElementById('mainNav');
+                const navOverlay = document.getElementById('navOverlay');
+                
+                mobileMenuToggle?.addEventListener('click', () => this.toggleMobileMenu());
+                navOverlay?.addEventListener('click', () => this.closeMobileMenu());
+                
+                // Navigation buttons
+                document.querySelectorAll('.nav-button[data-mode]').forEach(button => {
+                    button.addEventListener('click', (e) => this.switchMode(e.target.dataset.mode));
+                });
+                
+                // Auth system
+                const authTrigger = document.getElementById('authTrigger');
+                const authDropdown = document.getElementById('authDropdown');
+                
+                authTrigger?.addEventListener('click', () => this.toggleAuthDropdown());
+                
+                // Control inputs
+                this.setupControlEventListeners();
+                
+                // Touch gestures for 3D canvas
+                this.setupTouchGestures();
+                
+                // Keyboard navigation
+                this.setupKeyboardNavigation();
+                
+                // Online/offline detection
+                window.addEventListener('online', () => this.handleOnlineStatusChange(true));
+                window.addEventListener('offline', () => this.handleOnlineStatusChange(false));
+                
+                // Resize handling
+                window.addEventListener('resize', () => this.handleResize());
+                
+                // Visibility change (for performance)
+                document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
+                
+                // Preference changes
+                document.getElementById('animationsEnabled')?.addEventListener('change', (e) => {
+                    this.userPreferences.animations = e.target.checked;
+                    this.saveGuestPreferences();
+                    this.updateAnimationSettings();
+                });
+                
+                document.getElementById('soundEnabled')?.addEventListener('change', (e) => {
+                    this.userPreferences.sound = e.target.checked;
+                    this.saveGuestPreferences();
+                });
+                
+                document.getElementById('highContrastMode')?.addEventListener('change', (e) => {
+                    this.userPreferences.highContrast = e.target.checked;
+                    this.saveGuestPreferences();
+                    this.updateContrastMode();
+                });
+                
+                document.getElementById('reducedMotion')?.addEventListener('change', (e) => {
+                    this.userPreferences.reducedMotion = e.target.checked;
+                    this.saveGuestPreferences();
+                    this.updateMotionSettings();
+                });
+                
+                document.getElementById('qualitySelect')?.addEventListener('change', (e) => {
+                    this.userPreferences.quality = e.target.value;
+                    this.saveGuestPreferences();
+                    this.updateQualitySettings();
+                });
+            }
+            
+            setupControlEventListeners() {
+                const viewModeSelect = document.getElementById('viewModeSelect');
+                const filterInput = document.getElementById('filterInput');
+                const timeRangeSlider = document.getElementById('timeRangeSlider');
+                
+                viewModeSelect?.addEventListener('change', (e) => this.updateViewMode(e.target.value));
+                filterInput?.addEventListener('input', (e) => this.updateFilter(e.target.value));
+                timeRangeSlider?.addEventListener('input', (e) => this.updateTimeRange(e.target.value));
+            }
+            
+            setupAccessibility() {
+                // Set initial ARIA attributes
+                this.updateConnectionStatus();
+                
+                // Update screen reader announcements
+                const infoContent = document.getElementById('infoContent');
+                if (infoContent) {
+                    infoContent.setAttribute('role', 'status');
+                    infoContent.setAttribute('aria-live', 'polite');
+                }
+                
+                // Set up preference checkboxes with current values
+                document.getElementById('animationsEnabled').checked = this.userPreferences.animations;
+                document.getElementById('soundEnabled').checked = this.userPreferences.sound;
+                document.getElementById('highContrastMode').checked = this.userPreferences.highContrast;
+                document.getElementById('reducedMotion').checked = this.userPreferences.reducedMotion;
+                
+                // Apply accessibility settings
+                if (this.userPreferences.highContrast) this.updateContrastMode();
+                if (this.userPreferences.reducedMotion) this.updateMotionSettings();
+            }
+            
+            setupKeyboardNavigation() {
+                // Handle keyboard navigation for custom elements
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.closeMobileMenu();
+                        this.closeAuthDropdown();
+                    }
+                    
+                    // Tab trapping in modals
+                    if (e.key === 'Tab') {
+                        this.handleTabNavigation(e);
+                    }
+                    
+                    // Arrow key navigation for buttons
+                    if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+                        this.handleArrowNavigation(e);
+                    }
+                });
+            }
+            
+            setupTouchGestures() {
+                const canvas = document.getElementById('canvasContainer');
+                if (!canvas) return;
+                
+                let isTouch = false;
+                let touchCount = 0;
+                let lastTouchDistance = 0;
+                let lastTouchCenter = { x: 0, y: 0 };
+                
+                // Touch start
+                canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    isTouch = true;
+                    touchCount = e.touches.length;
+                    this.touchStartTime = Date.now();
+                    
+                    if (touchCount === 1) {
+                        this.touchStartPos.x = e.touches[0].clientX;
+                        this.touchStartPos.y = e.touches[0].clientY;
+                    } else if (touchCount === 2) {
+                        const touch1 = e.touches[0];
+                        const touch2 = e.touches[1];
+                        lastTouchDistance = this.getTouchDistance(touch1, touch2);
+                        lastTouchCenter = this.getTouchCenter(touch1, touch2);
+                    }
+                    
+                    this.hideTouchHints();
+                }, { passive: false });
+                
+                // Touch move
+                canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    
+                    if (touchCount === 1) {
+                        // Single finger - rotate
+                        const deltaX = e.touches[0].clientX - this.touchStartPos.x;
+                        const deltaY = e.touches[0].clientY - this.touchStartPos.y;
+                        this.handleRotateGesture(deltaX, deltaY);
+                    } else if (touchCount === 2) {
+                        const touch1 = e.touches[0];
+                        const touch2 = e.touches[1];
+                        
+                        // Two fingers - zoom and pan
+                        const currentDistance = this.getTouchDistance(touch1, touch2);
+                        const currentCenter = this.getTouchCenter(touch1, touch2);
+                        
+                        // Zoom
+                        if (lastTouchDistance > 0) {
+                            const scale = currentDistance / lastTouchDistance;
+                            this.handleZoomGesture(scale);
+                        }
+                        
+                        // Pan
+                        const panDeltaX = currentCenter.x - lastTouchCenter.x;
+                        const panDeltaY = currentCenter.y - lastTouchCenter.y;
+                        this.handlePanGesture(panDeltaX, panDeltaY);
+                        
+                        lastTouchDistance = currentDistance;
+                        lastTouchCenter = currentCenter;
+                    }
+                }, { passive: false });
+                
+                // Touch end
+                canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    
+                    const touchDuration = Date.now() - this.touchStartTime;
+                    const touchDistance = Math.sqrt(
+                        Math.pow(e.changedTouches[0].clientX - this.touchStartPos.x, 2) +
+                        Math.pow(e.changedTouches[0].clientY - this.touchStartPos.y, 2)
+                    );
+                    
+                    // Tap detection
+                    if (touchDuration < 300 && touchDistance < 10 && touchCount === 1) {
+                        this.handleTap(e.changedTouches[0]);
+                    }
+                    
+                    touchCount = e.touches.length;
+                    if (touchCount === 0) {
+                        isTouch = false;
+                    }
+                }, { passive: false });
+            }
+            
+            getTouchDistance(touch1, touch2) {
+                return Math.sqrt(
+                    Math.pow(touch2.clientX - touch1.clientX, 2) +
+                    Math.pow(touch2.clientY - touch1.clientY, 2)
+                );
+            }
+            
+            getTouchCenter(touch1, touch2) {
+                return {
+                    x: (touch1.clientX + touch2.clientX) / 2,
+                    y: (touch1.clientY + touch2.clientY) / 2
+                };
+            }
+            
+            handleRotateGesture(deltaX, deltaY) {
+                if (this.controls) {
+                    // Implement rotation based on touch delta
+                    console.log('Rotate gesture:', deltaX, deltaY);
+                    // This would integrate with Three.js OrbitControls
+                }
+            }
+            
+            handleZoomGesture(scale) {
+                if (this.controls) {
+                    console.log('Zoom gesture:', scale);
+                    // This would integrate with Three.js OrbitControls
+                }
+            }
+            
+            handlePanGesture(deltaX, deltaY) {
+                if (this.controls) {
+                    console.log('Pan gesture:', deltaX, deltaY);
+                    // This would integrate with Three.js OrbitControls
+                }
+            }
+            
+            handleTap(touch) {
+                // Convert touch coordinates to 3D world coordinates for object selection
+                const rect = document.getElementById('canvasContainer').getBoundingClientRect();
+                const x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+                const y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                console.log('Tap at:', x, y);
+                // Implement raycasting for object selection
+                this.handleObjectSelection(x, y);
+            }
+            
+            async initializeVisualization() {
+                if (typeof THREE === 'undefined' || window.THREE_FAILED) {
+                    throw new Error('Three.js failed to load');
+                }
+                
+                const container = document.getElementById('canvasContainer');
+                if (!container) {
+                    throw new Error('Canvas container not found');
+                }
+                
+                // Initialize Three.js with mobile optimizations
+                this.setupThreeJS(container);
+                
+                // Load initial data
+                await this.loadInitialData();
+                
+                // Start render loop
+                this.animate();
+                
+                console.log('3D visualization initialized');
+            }
+            
+            setupThreeJS(container) {
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1a1a2e);
+                
+                // Camera with mobile-friendly settings
+                const aspect = container.clientWidth / container.clientHeight;
+                this.camera = new THREE.PerspectiveCamera(
+                    this.isMobile ? 70 : 60, // Wider FOV on mobile
+                    aspect,
+                    0.1,
+                    1000
+                );
+                this.camera.position.set(0, 0, 5);
+                
+                // Renderer with mobile optimizations
+                this.renderer = new THREE.WebGLRenderer({
+                    antialias: !this.isMobile || this.userPreferences.quality === 'high',
+                    alpha: true,
+                    powerPreference: this.isMobile ? 'low-power' : 'high-performance'
+                });
+                
+                this.renderer.setSize(container.clientWidth, container.clientHeight);
+                this.renderer.setPixelRatio(this.getMobilePixelRatio());
+                container.appendChild(this.renderer.domElement);
+                
+                // Controls
+                if (typeof THREE.OrbitControls !== 'undefined' && !window.CONTROLS_FAILED) {
+                    this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                    this.controls.enableDamping = true;
+                    this.controls.dampingFactor = 0.25;
+                    this.controls.screenSpacePanning = false;
+                    this.controls.maxPolarAngle = Math.PI / 2;
+                    
+                    // Mobile-specific control settings
+                    if (this.isMobile) {
+                        this.controls.rotateSpeed = 0.5;
+                        this.controls.zoomSpeed = 0.8;
+                        this.controls.panSpeed = 0.5;
+                        this.controls.touches = {
+                            ONE: THREE.TOUCH.ROTATE,
+                            TWO: THREE.TOUCH.DOLLY_PAN
+                        };
+                    }
+                }
+                
+                // Add basic lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(1, 1, 1);
+                this.scene.add(directionalLight);
+                
+                // Add some placeholder objects
+                this.addPlaceholderObjects();
+            }
+            
+            getMobilePixelRatio() {
+                const pixelRatio = window.devicePixelRatio || 1;
+                if (this.isMobile) {
+                    // Cap pixel ratio on mobile for performance
+                    return Math.min(pixelRatio, this.userPreferences.quality === 'high' ? 2 : 1.5);
+                }
+                return pixelRatio;
+            }
+            
+            addPlaceholderObjects() {
+                // Add some sample objects for demonstration
+                const geometry = new THREE.SphereGeometry(1, 32, 32);
+                const material = new THREE.MeshPhongMaterial({ color: 0x6366f1 });
+                
+                for (let i = 0; i < (this.isMobile ? 20 : 50); i++) {
+                    const mesh = new THREE.Mesh(geometry, material.clone());
+                    mesh.position.set(
+                        Math.random() * 10 - 5,
+                        Math.random() * 10 - 5,
+                        Math.random() * 10 - 5
+                    );
+                    mesh.scale.setScalar(Math.random() * 0.5 + 0.1);
+                    this.scene.add(mesh);
+                }
+            }
+            
+            async loadInitialData() {
+                try {
+                    // Try to load from network first, fallback to offline data
+                    if (this.isOnline) {
+                        const data = await this.fetchCivicData();
+                        this.saveOfflineData(data);
+                        this.updateVisualizationData(data);
+                    } else {
+                        this.updateVisualizationData(this.offlineData);
+                        showToast('Using offline data', 'info');
+                    }
+                } catch (error) {
+                    console.error('Data loading error:', error);
+                    if (this.offlineData.lastUpdate) {
+                        this.updateVisualizationData(this.offlineData);
+                        showToast('Using cached data', 'warning');
+                    }
+                }
+            }
+            
+            async fetchCivicData() {
+                // Mock API call - replace with actual API endpoints
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve({
+                            representatives: [
+                                { id: 1, name: 'Rep. Sample', state: 'CA', party: 'D' }
+                            ],
+                            bills: [
+                                { id: 1, title: 'Sample Bill', status: 'active' }
+                            ]
+                        });
+                    }, 1000);
+                });
+            }
+            
+            updateVisualizationData(data) {
+                // Update 3D visualization with new data
+                console.log('Updating visualization with:', data);
+                this.updateInfoPanel(data);
+            }
+            
+            updateInfoPanel(data) {
+                const infoContent = document.getElementById('infoContent');
+                if (infoContent && data.representatives) {
+                    infoContent.innerHTML = `
+                        <h3 style="margin: 0 0 8px 0; font-size: var(--font-size-base);">
+                            Civic Data Overview
+                        </h3>
+                        <p style="margin: 0 0 8px 0; font-size: var(--font-size-sm);">
+                            Representatives: ${data.representatives.length} | 
+                            Bills: ${data.bills?.length || 0}
+                        </p>
+                        <p style="margin: 0; font-size: var(--font-size-xs); opacity: 0.7;">
+                            ${data.lastUpdate ? `Last updated: ${new Date(data.lastUpdate).toLocaleDateString()}` : 'Live data'}
+                        </p>
+                    `;
+                }
+            }
+            
+            animate = () => {
+                requestAnimationFrame(this.animate);
+                
+                // Performance monitoring
+                this.updatePerformanceMetrics();
+                
+                // Skip rendering if page is hidden
+                if (document.hidden) return;
+                
+                if (this.controls) {
+                    this.controls.update();
+                }
+                
+                if (this.renderer && this.scene && this.camera) {
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+            
+            setupPerformanceMonitoring() {
+                setInterval(() => {
+                    const fps = Math.round(this.performanceMetrics.fps);
+                    document.getElementById('fpsCounter').textContent = fps;
+                    
+                    // Auto-adjust quality based on performance
+                    if (this.userPreferences.quality === 'auto') {
+                        if (fps < 30 && this.renderer) {
+                            this.renderer.setPixelRatio(1);
+                        } else if (fps > 50 && this.renderer) {
+                            this.renderer.setPixelRatio(this.getMobilePixelRatio());
+                        }
+                    }
+                    
+                    // Update performance status
+                    const statusElement = document.getElementById('performanceStatus');
+                    if (statusElement) {
+                        if (fps > 45) statusElement.textContent = 'Excellent';
+                        else if (fps > 30) statusElement.textContent = 'Good';
+                        else if (fps > 20) statusElement.textContent = 'Fair';
+                        else statusElement.textContent = 'Poor';
+                    }
+                }, 1000);
+            }
+            
+            updatePerformanceMetrics() {
+                this.performanceMetrics.frameCount++;
+                const currentTime = performance.now();
+                const deltaTime = currentTime - this.performanceMetrics.lastTime;
+                
+                if (deltaTime >= 1000) {
+                    this.performanceMetrics.fps = (this.performanceMetrics.frameCount * 1000) / deltaTime;
+                    this.performanceMetrics.frameCount = 0;
+                    this.performanceMetrics.lastTime = currentTime;
+                }
+            }
+            
+            setupOfflineSupport() {
+                // Cache essential assets
+                if ('serviceWorker' in navigator && 'caches' in window) {
+                    this.cacheEssentialAssets();
+                }
+                
+                // Update connection status
+                this.updateConnectionStatus();
+            }
+            
+            async cacheEssentialAssets() {
+                const cache = await caches.open(CACHE_NAME);
+                const assetsToCache = [
+                    '/',
+                    '/union-civic-platform-mobile-accessible.html',
+                    'https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js',
+                    'https://cdn.tailwindcss.com'
+                ];
+                
+                try {
+                    await cache.addAll(assetsToCache);
+                    console.log('Assets cached for offline use');
+                } catch (error) {
+                    console.warn('Asset caching failed:', error);
+                }
+            }
+            
+            setupPWAInstall() {
+                let deferredPrompt;
+                
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    this.showPWAInstallPrompt();
+                });
+                
+                document.getElementById('pwaInstallButton')?.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        const choiceResult = await deferredPrompt.userChoice;
+                        console.log('PWA install choice:', choiceResult.outcome);
+                        deferredPrompt = null;
+                        this.hidePWAInstallPrompt();
+                    }
+                });
+                
+                document.getElementById('pwaDeclineButton')?.addEventListener('click', () => {
+                    this.hidePWAInstallPrompt();
+                    localStorage.setItem('pwaPromptDeclined', Date.now());
+                });
+            }
+            
+            showPWAInstallPrompt() {
+                const lastDeclined = localStorage.getItem('pwaPromptDeclined');
+                if (lastDeclined && Date.now() - parseInt(lastDeclined) < 7 * 24 * 60 * 60 * 1000) {
+                    return; // Don't show again for a week
+                }
+                
+                const prompt = document.getElementById('pwaInstallPrompt');
+                if (prompt) {
+                    prompt.classList.add('show');
+                    prompt.setAttribute('aria-hidden', 'false');
+                }
+            }
+            
+            hidePWAInstallPrompt() {
+                const prompt = document.getElementById('pwaInstallPrompt');
+                if (prompt) {
+                    prompt.classList.remove('show');
+                    prompt.setAttribute('aria-hidden', 'true');
+                }
+            }
+            
+            initializeAuth() {
+                this.updateAuthDisplay();
+                
+                // Initialize Google OAuth if available
+                if (typeof google !== 'undefined' && !window.GOOGLE_AUTH_FAILED) {
+                    this.initializeGoogleAuth();
+                }
+            }
+            
+            updateAuthDisplay() {
+                const authStatus = document.getElementById('authStatus');
+                const authText = document.getElementById('authText');
+                
+                if (this.isGuest) {
+                    authStatus?.classList.remove('online');
+                    authStatus?.classList.add('offline');
+                    if (authText) authText.textContent = 'Guest Mode';
+                } else {
+                    authStatus?.classList.remove('offline');
+                    authStatus?.classList.add('online');
+                    if (authText) authText.textContent = 'Signed In';
+                }
+            }
+            
+            initializeGoogleAuth() {
+                try {
+                    google.accounts.id.initialize({
+                        client_id: 'your-google-client-id',
+                        callback: this.handleGoogleAuth.bind(this)
+                    });
+                    
+                    google.accounts.id.renderButton(
+                        document.getElementById('googleAuthButton'),
+                        {
+                            theme: 'filled_black',
+                            size: 'large',
+                            width: '100%'
+                        }
+                    );
+                } catch (error) {
+                    console.warn('Google Auth initialization failed:', error);
+                }
+            }
+            
+            handleGoogleAuth(response) {
+                console.log('Google auth response:', response);
+                // Implement Google OAuth handling
+                showToast('Google authentication not fully implemented', 'info');
+            }
+            
+            toggleMobileMenu() {
+                const mainNav = document.getElementById('mainNav');
+                const navOverlay = document.getElementById('navOverlay');
+                const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+                const hamburger = mobileMenuToggle?.querySelector('.hamburger');
+                
+                const isOpen = mainNav?.classList.contains('open');
+                
+                if (isOpen) {
+                    this.closeMobileMenu();
+                } else {
+                    mainNav?.classList.add('open');
+                    navOverlay?.classList.add('show');
+                    hamburger?.classList.add('active');
+                    mobileMenuToggle?.setAttribute('aria-expanded', 'true');
+                    mobileMenuToggle?.setAttribute('aria-label', 'Close navigation menu');
+                    navOverlay?.setAttribute('aria-hidden', 'false');
+                    
+                    // Trap focus in menu
+                    this.trapFocus(mainNav);
+                }
+            }
+            
+            closeMobileMenu() {
+                const mainNav = document.getElementById('mainNav');
+                const navOverlay = document.getElementById('navOverlay');
+                const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+                const hamburger = mobileMenuToggle?.querySelector('.hamburger');
+                
+                mainNav?.classList.remove('open');
+                navOverlay?.classList.remove('show');
+                hamburger?.classList.remove('active');
+                mobileMenuToggle?.setAttribute('aria-expanded', 'false');
+                mobileMenuToggle?.setAttribute('aria-label', 'Open navigation menu');
+                navOverlay?.setAttribute('aria-hidden', 'true');
+            }
+            
+            toggleAuthDropdown() {
+                const authTrigger = document.getElementById('authTrigger');
+                const authDropdown = document.getElementById('authDropdown');
+                
+                const isOpen = authDropdown?.classList.contains('show');
+                
+                if (isOpen) {
+                    this.closeAuthDropdown();
+                } else {
+                    authDropdown?.classList.add('show');
+                    authTrigger?.setAttribute('aria-expanded', 'true');
+                    authDropdown?.setAttribute('aria-hidden', 'false');
+                    
+                    // Focus first interactive element
+                    const firstButton = authDropdown?.querySelector('button');
+                    firstButton?.focus();
+                }
+            }
+            
+            closeAuthDropdown() {
+                const authTrigger = document.getElementById('authTrigger');
+                const authDropdown = document.getElementById('authDropdown');
+                
+                authDropdown?.classList.remove('show');
+                authTrigger?.setAttribute('aria-expanded', 'false');
+                authDropdown?.setAttribute('aria-hidden', 'true');
+            }
+            
+            switchMode(mode) {
+                this.currentMode = mode;
+                
+                // Update active button
+                document.querySelectorAll('.nav-button[data-mode]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                const activeButton = document.querySelector(`[data-mode="${mode}"]`);
+                activeButton?.classList.add('active');
+                
+                // Close mobile menu if open
+                if (this.isMobile) {
+                    this.closeMobileMenu();
+                }
+                
+                // Update visualization
+                this.updateModeVisualization(mode);
+                
+                // Announce mode change to screen readers
+                this.announceToScreenReader(`Switched to ${mode} mode`);
+                
+                showToast(`Switched to ${mode} mode`, 'success');
+            }
+            
+            updateModeVisualization(mode) {
+                console.log('Updating visualization for mode:', mode);
+                // Implement mode-specific visualization updates
+                
+                const infoContent = document.getElementById('infoContent');
+                if (infoContent) {
+                    const modeDescriptions = {
+                        congress: 'Viewing Congressional Network - Explore relationships between representatives and their legislative activities.',
+                        local: 'Viewing Local Democracy - Discover your local officials and civic engagement opportunities.',
+                        voting: 'Viewing Voting Analysis - Analyze voting patterns and legislative outcomes.',
+                        campaign: 'Viewing Civic Campaigns - Participate in and track active civic initiatives.',
+                        education: 'Viewing Civic Education - Learn about democratic processes and civic engagement.'
+                    };
+                    
+                    infoContent.innerHTML = `
+                        <h3 style="margin: 0 0 8px 0; font-size: var(--font-size-base);">
+                            ${mode.charAt(0).toUpperCase() + mode.slice(1)} Mode
+                        </h3>
+                        <p style="margin: 0; font-size: var(--font-size-sm); opacity: 0.9;">
+                            ${modeDescriptions[mode] || 'Loading mode information...'}
+                        </p>
+                    `;
+                }
+            }
+            
+            updateViewMode(viewMode) {
+                console.log('View mode changed:', viewMode);
+                this.announceToScreenReader(`View changed to ${viewMode} view`);
+            }
+            
+            updateFilter(filterValue) {
+                console.log('Filter changed:', filterValue);
+                // Implement filtering logic
+            }
+            
+            updateTimeRange(timeRange) {
+                const months = parseInt(timeRange);
+                const timeRangeValue = document.getElementById('timeRangeValue');
+                if (timeRangeValue) {
+                    timeRangeValue.textContent = `Last ${months} month${months !== 1 ? 's' : ''}`;
+                }
+                
+                // Update slider aria-valuetext
+                const slider = document.getElementById('timeRangeSlider');
+                if (slider) {
+                    slider.setAttribute('aria-valuetext', `${months} month${months !== 1 ? 's' : ''}`);
+                    slider.setAttribute('aria-valuenow', timeRange);
+                }
+                
+                console.log('Time range changed:', timeRange);
+            }
+            
+            handleOnlineStatusChange(isOnline) {
+                this.isOnline = isOnline;
+                this.updateConnectionStatus();
+                
+                const offlineIndicator = document.getElementById('offlineIndicator');
+                if (offlineIndicator) {
+                    if (isOnline) {
+                        offlineIndicator.classList.remove('show');
+                        showToast('Connection restored', 'success');
+                    } else {
+                        offlineIndicator.classList.add('show');
+                        showToast('You are now offline', 'warning');
+                    }
+                }
+            }
+            
+            updateConnectionStatus() {
+                const connectionStatus = document.getElementById('connectionStatus');
+                const connectionText = document.getElementById('connectionText');
+                const lastUpdateTime = document.getElementById('lastUpdateTime');
+                
+                if (connectionStatus && connectionText) {
+                    if (this.isOnline) {
+                        connectionStatus.classList.remove('offline', 'error');
+                        connectionStatus.classList.add('online');
+                        connectionText.textContent = 'Online';
+                    } else {
+                        connectionStatus.classList.remove('online');
+                        connectionStatus.classList.add('offline');
+                        connectionText.textContent = 'Offline';
+                    }
+                }
+                
+                if (lastUpdateTime) {
+                    lastUpdateTime.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+                }
+            }
+            
+            handleResize() {
+                if (this.renderer && this.camera) {
+                    const container = document.getElementById('canvasContainer');
+                    if (container) {
+                        this.camera.aspect = container.clientWidth / container.clientHeight;
+                        this.camera.updateProjectionMatrix();
+                        this.renderer.setSize(container.clientWidth, container.clientHeight);
+                    }
+                }
+            }
+            
+            handleVisibilityChange() {
+                if (document.hidden) {
+                    // Reduce performance when tab is hidden
+                    if (this.renderer) {
+                        this.renderer.setPixelRatio(1);
+                    }
+                } else {
+                    // Restore performance when tab is visible
+                    if (this.renderer) {
+                        this.renderer.setPixelRatio(this.getMobilePixelRatio());
+                    }
+                }
+            }
+            
+            updateAnimationSettings() {
+                const styleSheet = document.styleSheets[0];
+                if (this.userPreferences.animations) {
+                    styleSheet.insertRule('*, *::before, *::after { animation-play-state: running !important; }');
+                } else {
+                    styleSheet.insertRule('*, *::before, *::after { animation-play-state: paused !important; }');
+                }
+            }
+            
+            updateContrastMode() {
+                if (this.userPreferences.highContrast) {
+                    document.documentElement.style.setProperty('--border-color', 'rgba(99, 102, 241, 0.8)');
+                    document.documentElement.style.setProperty('--background-secondary', 'rgba(0, 0, 0, 0.9)');
+                } else {
+                    document.documentElement.style.removeProperty('--border-color');
+                    document.documentElement.style.removeProperty('--background-secondary');
+                }
+            }
+            
+            updateMotionSettings() {
+                const motionClass = 'reduce-motion';
+                if (this.userPreferences.reducedMotion) {
+                    document.body.classList.add(motionClass);
+                } else {
+                    document.body.classList.remove(motionClass);
+                }
+            }
+            
+            updateQualitySettings() {
+                if (this.renderer) {
+                    switch (this.userPreferences.quality) {
+                        case 'high':
+                            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                            break;
+                        case 'medium':
+                            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                            break;
+                        case 'low':
+                            this.renderer.setPixelRatio(1);
+                            break;
+                        case 'auto':
+                        default:
+                            this.renderer.setPixelRatio(this.getMobilePixelRatio());
+                            break;
+                    }
+                }
+            }
+            
+            showTouchHints() {
+                const touchHint = document.getElementById('touchHint');
+                if (touchHint) {
+                    touchHint.classList.remove('hide');
+                    setTimeout(() => this.hideTouchHints(), 5000);
+                }
+            }
+            
+            hideTouchHints() {
+                const touchHint = document.getElementById('touchHint');
+                if (touchHint) {
+                    touchHint.classList.add('hide');
+                }
+            }
+            
+            handleObjectSelection(x, y) {
+                // Implement raycasting for object selection
+                console.log('Object selection at:', x, y);
+                // This would use Three.js Raycaster to detect clicked objects
+                showToast('Object selection not yet implemented', 'info');
+            }
+            
+            trapFocus(element) {
+                const focusableElements = element.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                
+                const firstFocusableElement = focusableElements[0];
+                const lastFocusableElement = focusableElements[focusableElements.length - 1];
+                
+                firstFocusableElement?.focus();
+                
+                element.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab') {
+                        if (e.shiftKey) {
+                            if (document.activeElement === firstFocusableElement) {
+                                lastFocusableElement?.focus();
+                                e.preventDefault();
+                            }
+                        } else {
+                            if (document.activeElement === lastFocusableElement) {
+                                firstFocusableElement?.focus();
+                                e.preventDefault();
+                            }
+                        }
+                    }
+                });
+            }
+            
+            handleTabNavigation(e) {
+                // Implementation for tab navigation in custom components
+            }
+            
+            handleArrowNavigation(e) {
+                // Implementation for arrow key navigation
+                const currentElement = document.activeElement;
+                const navButtons = Array.from(document.querySelectorAll('.nav-button'));
+                const currentIndex = navButtons.indexOf(currentElement);
+                
+                if (currentIndex === -1) return;
+                
+                let nextIndex;
+                if (e.key === 'ArrowDown') {
+                    nextIndex = currentIndex + 1;
+                    if (nextIndex >= navButtons.length) nextIndex = 0;
+                } else if (e.key === 'ArrowUp') {
+                    nextIndex = currentIndex - 1;
+                    if (nextIndex < 0) nextIndex = navButtons.length - 1;
+                }
+                
+                if (nextIndex !== undefined) {
+                    e.preventDefault();
+                    navButtons[nextIndex].focus();
+                }
+            }
+            
+            announceToScreenReader(message) {
+                const announcement = document.createElement('div');
+                announcement.textContent = message;
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.setAttribute('aria-atomic', 'true');
+                announcement.style.position = 'absolute';
+                announcement.style.left = '-10000px';
+                announcement.style.width = '1px';
+                announcement.style.height = '1px';
+                announcement.style.overflow = 'hidden';
+                
+                document.body.appendChild(announcement);
+                
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 1000);
+            }
+            
+            hideLoading() {
+                const loadingOverlay = document.getElementById('loadingOverlay');
+                if (loadingOverlay) {
+                    loadingOverlay.classList.add('hidden');
+                    setTimeout(() => {
+                        loadingOverlay.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            handleInitializationError(error) {
+                console.error('Platform initialization failed:', error);
+                const errorMessage = this.isMobile ? 
+                    'Unable to load 3D visualization. Some features may be limited.' :
+                    'Platform initialization failed. Please refresh the page.';
+                
+                showToast(errorMessage, 'error');
+                this.hideLoading();
+                
+                // Provide fallback functionality
+                this.setupFallbackMode();
+            }
+            
+            setupFallbackMode() {
+                const canvasContainer = document.getElementById('canvasContainer');
+                if (canvasContainer) {
+                    canvasContainer.innerHTML = `
+                        <div style="
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            height: 100%;
+                            flex-direction: column;
+                            text-align: center;
+                            padding: 20px;
+                        ">
+                            <div style="font-size: 48px; margin-bottom: 16px;">🏛️</div>
+                            <h2 style="margin: 0 0 8px 0; font-size: 1.5rem;">Civic Platform</h2>
+                            <p style="margin: 0; opacity: 0.8;">
+                                3D visualization unavailable. Platform features still accessible via navigation.
+                            </p>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) return;
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toast.setAttribute('role', 'alert');
+            
+            toastContainer.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+        
+        // Initialize the platform when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                window.unionPlatform = new UnionCivicPlatformMobile();
+            } catch (error) {
+                console.error('Failed to initialize Union Civic Platform:', error);
+                showToast('Platform initialization failed', 'error');
+            }
+        });
+        
+        // Export for external access
+        window.showToast = showToast;
+    </script>
+</body>
+</html>

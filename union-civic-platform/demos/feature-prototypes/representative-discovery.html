@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Representative Discovery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-responsive-foundation.css">
+    <style>
+        /* Representative Discovery Component Styles */
+
+        /* Mobile-First Card Design */
+        .rep-grid-mobile {
+            display: grid;
+            gap: var(--space-4);
+            padding: var(--space-4);
+        }
+
+        .rep-card-mobile {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .rep-card-mobile:active {
+            transform: scale(0.98);
+            box-shadow: var(--shadow-md);
+        }
+
+        .rep-card-header {
+            position: relative;
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            padding: var(--space-5);
+            text-align: center;
+        }
+
+        .rep-photo-mobile {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin: 0 auto var(--space-3);
+            object-fit: cover;
+            background: var(--neutral-200);
+        }
+
+        .rep-name-mobile {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+            color: white;
+        }
+
+        .rep-title-mobile {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+            margin-bottom: var(--space-2);
+        }
+
+        .rep-party-badge {
+            display: inline-block;
+            padding: var(--space-1) var(--space-3);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(10px);
+        }
+
+        .rep-card-body {
+            padding: var(--space-5);
+        }
+
+        .rep-quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+        }
+
+        .quick-stat {
+            text-align: center;
+            padding: var(--space-3);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius);
+        }
+
+        .stat-value {
+            display: block;
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-1);
+        }
+
+        .stat-label {
+            font-size: var(--text-xs);
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .rep-actions-mobile {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .action-btn-mobile {
+            flex: 1;
+            padding: var(--space-3) var(--space-4);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            min-height: var(--touch-target);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .action-btn-mobile:first-child {
+            background: var(--success);
+        }
+
+        .action-btn-mobile:last-child {
+            background: var(--earth-stone);
+        }
+
+        .action-btn-mobile:active {
+            transform: scale(0.95);
+        }
+
+        .action-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Desktop Detailed Profiles */
+        .rep-grid-desktop {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-6);
+            padding: var(--space-6);
+        }
+
+        .rep-card-desktop {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .rep-card-desktop:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .rep-header-desktop {
+            display: flex;
+            align-items: center;
+            padding: var(--space-6);
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            position: relative;
+        }
+
+        .rep-photo-desktop {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--border-radius-lg);
+            border: 4px solid white;
+            margin-right: var(--space-5);
+            object-fit: cover;
+            background: var(--neutral-200);
+        }
+
+        .rep-info-desktop {
+            flex: 1;
+        }
+
+        .rep-name-desktop {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+            color: white;
+        }
+
+        .rep-title-desktop {
+            font-size: var(--text-base);
+            opacity: 0.9;
+            margin-bottom: var(--space-2);
+        }
+
+        .rep-meta-desktop {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .rep-party-desktop {
+            padding: var(--space-2) var(--space-4);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .rep-tenure {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .rep-body-desktop {
+            padding: var(--space-6);
+        }
+
+        .rep-stats-desktop {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .stat-desktop {
+            text-align: center;
+            padding: var(--space-4);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius-lg);
+            transition: all var(--transition-fast);
+        }
+
+        .stat-desktop:hover {
+            background: var(--neutral-100);
+            transform: translateY(-2px);
+        }
+
+        .stat-value-desktop {
+            display: block;
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-label-desktop {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            display: block;
+            font-size: var(--text-xs);
+            margin-top: var(--space-1);
+            color: var(--success);
+        }
+
+        .stat-trend.negative {
+            color: var(--error);
+        }
+
+        .rep-preview-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .preview-section {
+            padding: var(--space-4);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius);
+        }
+
+        .preview-title {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: var(--space-3);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .preview-content {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+            line-height: var(--leading-relaxed);
+        }
+
+        .funding-preview {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+
+        .funding-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--neutral-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .funding-fill {
+            height: 100%;
+            background: var(--civic-blue);
+            transition: width var(--transition-normal);
+        }
+
+        .recent-votes {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+
+        .vote-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: white;
+        }
+
+        .vote-yes {
+            background: var(--success);
+        }
+
+        .vote-no {
+            background: var(--error);
+        }
+
+        .vote-abstain {
+            background: var(--neutral-400);
+        }
+
+        .rep-actions-desktop {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .action-btn-desktop {
+            flex: 1;
+            padding: var(--space-3) var(--space-5);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .action-btn-desktop:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .action-btn-desktop.secondary {
+            background: var(--earth-stone);
+        }
+
+        .action-btn-desktop.secondary:hover {
+            background: var(--earth-warm);
+        }
+
+        .action-btn-desktop.outline {
+            background: transparent;
+            color: var(--civic-blue);
+            border: 2px solid var(--civic-blue);
+        }
+
+        .action-btn-desktop.outline:hover {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        /* Comparison Mode */
+        .comparison-toggle {
+            position: fixed;
+            top: var(--space-4);
+            right: var(--space-4);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--border-radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            z-index: var(--z-fixed);
+            transition: all var(--transition-fast);
+            display: none;
+        }
+
+        .comparison-toggle:hover {
+            background: var(--civic-blue-dark);
+        }
+
+        .comparison-mode .rep-card-desktop {
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .comparison-mode .rep-card-desktop.selected {
+            border-color: var(--civic-blue);
+            box-shadow: 0 0 0 4px rgba(43, 76, 126, 0.1);
+        }
+
+        .comparison-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            padding: var(--space-4);
+            transform: translateY(100%);
+            transition: transform var(--transition-normal);
+            z-index: var(--z-fixed);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .comparison-panel.active {
+            transform: translateY(0);
+        }
+
+        .comparison-content {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .selected-reps {
+            display: flex;
+            gap: var(--space-3);
+            flex: 1;
+        }
+
+        .selected-rep {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-4);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .selected-rep img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .compare-btn {
+            padding: var(--space-3) var(--space-6);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Progressive Disclosure */
+        .expand-btn {
+            width: 100%;
+            padding: var(--space-3);
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--border-radius);
+            color: var(--civic-blue);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-top: var(--space-4);
+        }
+
+        .expand-btn:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Loading States */
+        .rep-skeleton {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            padding: var(--space-5);
+        }
+
+        .skeleton-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .skeleton-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--neutral-200);
+            margin-right: var(--space-4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .skeleton-text {
+            height: 16px;
+            background: var(--neutral-200);
+            border-radius: 4px;
+            animation: pulse 2s ease-in-out infinite;
+            margin-bottom: var(--space-2);
+        }
+
+        .skeleton-text.wide {
+            width: 60%;
+        }
+
+        .skeleton-text.narrow {
+            width: 40%;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 768px) {
+            .rep-grid-mobile {
+                display: none;
+            }
+
+            .rep-grid-desktop {
+                display: grid;
+            }
+
+            .comparison-toggle {
+                display: block;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .rep-grid-desktop {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .rep-preview-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .rep-grid-desktop {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Accessibility Enhancements */
+        @media (prefers-reduced-motion: reduce) {
+            .rep-card-mobile,
+            .rep-card-desktop,
+            .action-btn-mobile,
+            .action-btn-desktop {
+                transition: none;
+            }
+
+            .rep-card-desktop:hover {
+                transform: none;
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: high) {
+            .rep-card-header,
+            .rep-header-desktop {
+                background: var(--neutral-900);
+            }
+
+            .rep-party-badge,
+            .rep-party-desktop {
+                background: var(--neutral-700);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .rep-actions-mobile,
+            .rep-actions-desktop,
+            .comparison-toggle,
+            .comparison-panel {
+                display: none;
+            }
+
+            .rep-card-mobile,
+            .rep-card-desktop {
+                box-shadow: none;
+                border: 1px solid var(--neutral-300);
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Mobile Representative Cards -->
+        <div class="rep-grid-mobile" id="repGridMobile">
+            <!-- Loading Skeletons -->
+            <div class="rep-skeleton">
+                <div class="skeleton-header">
+                    <div class="skeleton-photo"></div>
+                    <div class="flex-1">
+                        <div class="skeleton-text wide"></div>
+                        <div class="skeleton-text narrow"></div>
+                    </div>
+                </div>
+                <div class="skeleton-text"></div>
+                <div class="skeleton-text narrow"></div>
+            </div>
+
+            <!-- Representative Card Template (Mobile) -->
+            <div class="rep-card-mobile" data-rep="sen1">
+                <div class="rep-card-header">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23e5e5e5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999'%3ESenator%3C/text%3E%3C/svg%3E"
+                         alt="Senator Portrait" class="rep-photo-mobile">
+                    <h3 class="rep-name-mobile">Elizabeth Warren</h3>
+                    <div class="rep-title-mobile">U.S. Senator from Massachusetts</div>
+                    <span class="rep-party-badge">Democrat</span>
+                </div>
+
+                <div class="rep-card-body">
+                    <div class="rep-quick-stats">
+                        <div class="quick-stat">
+                            <span class="stat-value">89%</span>
+                            <span class="stat-label">Voting</span>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="stat-value">2012</span>
+                            <span class="stat-label">Since</span>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="stat-value">A+</span>
+                            <span class="stat-label">Grade</span>
+                        </div>
+                    </div>
+
+                    <div class="rep-actions-mobile">
+                        <button class="action-btn-mobile" onclick="callRepresentative('sen1')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            Call
+                        </button>
+                        <button class="action-btn-mobile" onclick="viewFullProfile('sen1')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rep-card-mobile" data-rep="sen2">
+                <div class="rep-card-header">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23e5e5e5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999'%3ESenator%3C/text%3E%3C/svg%3E"
+                         alt="Senator Portrait" class="rep-photo-mobile">
+                    <h3 class="rep-name-mobile">Ed Markey</h3>
+                    <div class="rep-title-mobile">U.S. Senator from Massachusetts</div>
+                    <span class="rep-party-badge">Democrat</span>
+                </div>
+
+                <div class="rep-card-body">
+                    <div class="rep-quick-stats">
+                        <div class="quick-stat">
+                            <span class="stat-value">92%</span>
+                            <span class="stat-label">Voting</span>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="stat-value">2020</span>
+                            <span class="stat-label">Since</span>
+                        </div>
+                        <div class="quick-stat">
+                            <span class="stat-value">A</span>
+                            <span class="stat-label">Grade</span>
+                        </div>
+                    </div>
+
+                    <div class="rep-actions-mobile">
+                        <button class="action-btn-mobile" onclick="callRepresentative('sen2')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            Call
+                        </button>
+                        <button class="action-btn-mobile" onclick="viewFullProfile('sen2')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Representative Profiles -->
+        <div class="rep-grid-desktop" id="repGridDesktop">
+            <div class="rep-card-desktop" data-rep="sen1">
+                <div class="rep-header-desktop">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e5e5e5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999'%3ESenator%3C/text%3E%3C/svg%3E"
+                         alt="Senator Portrait" class="rep-photo-desktop">
+                    <div class="rep-info-desktop">
+                        <h3 class="rep-name-desktop">Elizabeth Warren</h3>
+                        <div class="rep-title-desktop">U.S. Senator from Massachusetts</div>
+                        <div class="rep-meta-desktop">
+                            <span class="rep-party-desktop">Democrat</span>
+                            <span class="rep-tenure">In office since 2012</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rep-body-desktop">
+                    <div class="rep-stats-desktop">
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">89%</span>
+                            <span class="stat-label-desktop">Voting Record</span>
+                            <span class="stat-trend">+2% this term</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">156</span>
+                            <span class="stat-label-desktop">Bills Sponsored</span>
+                            <span class="stat-trend">+12 this year</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">$2.3M</span>
+                            <span class="stat-label-desktop">Campaign Funds</span>
+                            <span class="stat-trend negative">-5% vs 2020</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">A+</span>
+                            <span class="stat-label-desktop">Civic Grade</span>
+                            <span class="stat-trend">Improved</span>
+                        </div>
+                    </div>
+
+                    <div class="rep-preview-sections">
+                        <div class="preview-section">
+                            <div class="preview-title">Recent Votes</div>
+                            <div class="preview-content">
+                                Infrastructure Investment & Jobs Act, American Rescue Plan, Voting Rights Advancement Act
+                            </div>
+                            <div class="recent-votes">
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-no">N</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                            </div>
+                        </div>
+
+                        <div class="preview-section">
+                            <div class="preview-title">Top Funding Sources</div>
+                            <div class="preview-content">
+                                Individual contributions (78%), Labor unions (12%), Other (10%)
+                            </div>
+                            <div class="funding-preview">
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 78%"></div>
+                                </div>
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 12%"></div>
+                                </div>
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rep-actions-desktop">
+                        <button class="action-btn-desktop" onclick="contactRepresentative('sen1')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                            Contact
+                        </button>
+                        <button class="action-btn-desktop secondary" onclick="viewVotingRecord('sen1')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 11H7v6h2v-6zm4 0h-2v6h2v-6zm4 0h-2v6h2v-6zm2.5-9H16V0h-2v2H6V0H4v2H.5C-.17 2 0 2.17 0 2.5v15c0 .33.17.5.5.5h15c.33 0 .5-.17.5-.5v-15c0-.33-.17-.5-.5-.5zM14 16H2V7h12v9z"/>
+                            </svg>
+                            Voting Record
+                        </button>
+                        <button class="action-btn-desktop outline" onclick="addToComparison('sen1')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                            </svg>
+                            Compare
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rep-card-desktop" data-rep="sen2">
+                <div class="rep-header-desktop">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e5e5e5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999'%3ESenator%3C/text%3E%3C/svg%3E"
+                         alt="Senator Portrait" class="rep-photo-desktop">
+                    <div class="rep-info-desktop">
+                        <h3 class="rep-name-desktop">Ed Markey</h3>
+                        <div class="rep-title-desktop">U.S. Senator from Massachusetts</div>
+                        <div class="rep-meta-desktop">
+                            <span class="rep-party-desktop">Democrat</span>
+                            <span class="rep-tenure">In office since 2020</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rep-body-desktop">
+                    <div class="rep-stats-desktop">
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">92%</span>
+                            <span class="stat-label-desktop">Voting Record</span>
+                            <span class="stat-trend">+5% this term</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">89</span>
+                            <span class="stat-label-desktop">Bills Sponsored</span>
+                            <span class="stat-trend">+8 this year</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">$1.8M</span>
+                            <span class="stat-label-desktop">Campaign Funds</span>
+                            <span class="stat-trend">+12% vs 2020</span>
+                        </div>
+                        <div class="stat-desktop">
+                            <span class="stat-value-desktop">A</span>
+                            <span class="stat-label-desktop">Civic Grade</span>
+                            <span class="stat-trend">Steady</span>
+                        </div>
+                    </div>
+
+                    <div class="rep-preview-sections">
+                        <div class="preview-section">
+                            <div class="preview-title">Recent Votes</div>
+                            <div class="preview-content">
+                                Green New Deal, Climate Action Now Act, Clean Energy Jobs Act
+                            </div>
+                            <div class="recent-votes">
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-yes">Y</div>
+                                <div class="vote-indicator vote-abstain">A</div>
+                            </div>
+                        </div>
+
+                        <div class="preview-section">
+                            <div class="preview-title">Top Funding Sources</div>
+                            <div class="preview-content">
+                                Individual contributions (82%), Environmental groups (11%), Other (7%)
+                            </div>
+                            <div class="funding-preview">
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 82%"></div>
+                                </div>
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 11%"></div>
+                                </div>
+                                <div class="funding-bar">
+                                    <div class="funding-fill" style="width: 7%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rep-actions-desktop">
+                        <button class="action-btn-desktop" onclick="contactRepresentative('sen2')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                            Contact
+                        </button>
+                        <button class="action-btn-desktop secondary" onclick="viewVotingRecord('sen2')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 11H7v6h2v-6zm4 0h-2v6h2v-6zm4 0h-2v6h2v-6zm2.5-9H16V0h-2v2H6V0H4v2H.5C-.17 2 0 2.17 0 2.5v15c0 .33.17.5.5.5h15c.33 0 .5-.17.5-.5v-15c0-.33-.17-.5-.5-.5zM14 16H2V7h12v9z"/>
+                            </svg>
+                            Voting Record
+                        </button>
+                        <button class="action-btn-desktop outline" onclick="addToComparison('sen2')">
+                            <svg class="action-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                            </svg>
+                            Compare
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Toggle (Desktop) -->
+        <button class="comparison-toggle" onclick="toggleComparison()" id="comparisonToggle">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3zm5.98-1v-3L19 14l-4.01 4v-3H8v-2h6.99z"/>
+            </svg>
+            Compare Representatives
+        </button>
+
+        <!-- Comparison Panel -->
+        <div class="comparison-panel" id="comparisonPanel">
+            <div class="comparison-content">
+                <div class="selected-reps" id="selectedReps">
+                    <div class="text-neutral-600">Select representatives to compare</div>
+                </div>
+                <button class="compare-btn" onclick="performComparison()" id="compareBtn" disabled>
+                    Compare Selected
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Representative Discovery Component Logic
+        let comparisonMode = false;
+        let selectedReps = new Set();
+        let isMobile = window.innerWidth < 768;
+
+        // Mobile-specific functionality
+        function callRepresentative(repId) {
+            const repData = getRepresentativeData(repId);
+
+            if ('navigator' in window && 'contacts' in navigator) {
+                // Use Web Contact API if available
+                showContactOptions(repData);
+            } else {
+                // Fallback to phone call
+                window.location.href = `tel:${repData.phone}`;
+            }
+
+            // Log contact attempt
+            logContactAttempt(repId, 'call');
+        }
+
+        function showContactOptions(repData) {
+            // Show modal with contact options
+            const options = [
+                { type: 'call', label: 'Call Office', action: () => window.location.href = `tel:${repData.phone}` },
+                { type: 'email', label: 'Send Email', action: () => window.location.href = `mailto:${repData.email}` },
+                { type: 'website', label: 'Visit Website', action: () => window.open(repData.website) }
+            ];
+
+            // In a real implementation, show modal with options
+            console.log('Contact options for', repData.name, options);
+        }
+
+        function viewFullProfile(repId) {
+            // Animate to full profile view
+            const card = document.querySelector(`[data-rep="${repId}"]`);
+            card.style.transform = 'scale(1.02)';
+
+            setTimeout(() => {
+                card.style.transform = '';
+                // Navigate to full profile
+                window.location.href = `/representative/${repId}`;
+            }, 150);
+        }
+
+        // Desktop-specific functionality
+        function contactRepresentative(repId) {
+            const repData = getRepresentativeData(repId);
+
+            // Show comprehensive contact modal
+            showContactModal(repData);
+        }
+
+        function showContactModal(repData) {
+            // Create and show modal with multiple contact methods
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                    <h3 class="text-xl font-semibold mb-4">Contact ${repData.name}</h3>
+                    <div class="space-y-3">
+                        <button class="w-full p-3 bg-civic text-white rounded-lg hover:bg-civic-dark transition-colors"
+                                onclick="window.location.href='tel:${repData.phone}'">
+                            📞 Call Office: ${repData.phone}
+                        </button>
+                        <button class="w-full p-3 bg-earth-stone text-white rounded-lg hover:bg-earth-warm transition-colors"
+                                onclick="window.location.href='mailto:${repData.email}'">
+                            ✉️ Send Email
+                        </button>
+                        <button class="w-full p-3 bg-neutral-100 text-neutral-700 rounded-lg hover:bg-neutral-200 transition-colors"
+                                onclick="window.open('${repData.website}')">
+                            🌐 Visit Website
+                        </button>
+                    </div>
+                    <button class="w-full mt-4 p-2 text-neutral-600 hover:text-neutral-800"
+                            onclick="this.closest('.fixed').remove()">
+                        Close
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Close on backdrop click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        function viewVotingRecord(repId) {
+            // Open voting record in new tab/modal
+            window.open(`/representative/${repId}/voting-record`, '_blank');
+        }
+
+        function addToComparison(repId) {
+            if (!comparisonMode) {
+                toggleComparison();
+            }
+
+            const card = document.querySelector(`[data-rep="${repId}"]`);
+
+            if (selectedReps.has(repId)) {
+                selectedReps.delete(repId);
+                card.classList.remove('selected');
+            } else if (selectedReps.size < 3) {
+                selectedReps.add(repId);
+                card.classList.add('selected');
+            } else {
+                showNotification('Maximum 3 representatives can be compared');
+                return;
+            }
+
+            updateComparisonPanel();
+        }
+
+        function toggleComparison() {
+            comparisonMode = !comparisonMode;
+            const toggle = document.getElementById('comparisonToggle');
+            const grid = document.getElementById('repGridDesktop');
+
+            if (comparisonMode) {
+                grid.classList.add('comparison-mode');
+                toggle.textContent = 'Exit Comparison';
+                showNotification('Select up to 3 representatives to compare');
+            } else {
+                grid.classList.remove('comparison-mode');
+                toggle.textContent = 'Compare Representatives';
+                selectedReps.clear();
+                document.querySelectorAll('.rep-card-desktop').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                document.getElementById('comparisonPanel').classList.remove('active');
+            }
+        }
+
+        function updateComparisonPanel() {
+            const panel = document.getElementById('comparisonPanel');
+            const repsContainer = document.getElementById('selectedReps');
+            const compareBtn = document.getElementById('compareBtn');
+
+            if (selectedReps.size > 0) {
+                panel.classList.add('active');
+
+                repsContainer.innerHTML = Array.from(selectedReps).map(repId => {
+                    const repData = getRepresentativeData(repId);
+                    return `
+                        <div class="selected-rep">
+                            <img src="${repData.photo}" alt="${repData.name}">
+                            <span>${repData.name}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                compareBtn.disabled = selectedReps.size < 2;
+            } else {
+                panel.classList.remove('active');
+            }
+        }
+
+        function performComparison() {
+            if (selectedReps.size < 2) return;
+
+            const repIds = Array.from(selectedReps);
+            window.open(`/compare?reps=${repIds.join(',')}`, '_blank');
+        }
+
+        // Data and utility functions
+        function getRepresentativeData(repId) {
+            const data = {
+                sen1: {
+                    name: 'Elizabeth Warren',
+                    phone: '(202) 224-4543',
+                    email: 'contact@warren.senate.gov',
+                    website: 'https://warren.senate.gov',
+                    photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" fill="%23e5e5e5"/%3E%3C/svg%3E'
+                },
+                sen2: {
+                    name: 'Ed Markey',
+                    phone: '(202) 224-2742',
+                    email: 'contact@markey.senate.gov',
+                    website: 'https://markey.senate.gov',
+                    photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" fill="%23e5e5e5"/%3E%3C/svg%3E'
+                }
+            };
+            return data[repId];
+        }
+
+        function logContactAttempt(repId, type) {
+            // Log contact attempt for analytics
+            console.log(`Contact attempt: ${repId} via ${type}`);
+
+            // In real implementation, send to analytics
+            if ('navigator' in window && 'sendBeacon' in navigator) {
+                navigator.sendBeacon('/api/contact-log', JSON.stringify({
+                    repId,
+                    type,
+                    timestamp: Date.now()
+                }));
+            }
+        }
+
+        function showNotification(message) {
+            // Create toast notification
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-civic text-white px-6 py-3 rounded-lg z-50 transition-all';
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize component
+        document.addEventListener('DOMContentLoaded', () => {
+            // Remove skeleton loaders after short delay
+            setTimeout(() => {
+                document.querySelectorAll('.rep-skeleton').forEach(skeleton => {
+                    skeleton.remove();
+                });
+            }, 1500);
+
+            // Handle responsive behavior
+            window.addEventListener('resize', () => {
+                const wasMobile = isMobile;
+                isMobile = window.innerWidth < 768;
+
+                if (wasMobile !== isMobile && comparisonMode) {
+                    // Exit comparison mode on breakpoint change
+                    toggleComparison();
+                }
+            });
+
+            // Progressive enhancement for touch devices
+            if ('ontouchstart' in window) {
+                document.body.classList.add('touch-device');
+
+                // Add haptic feedback for supported devices
+                document.querySelectorAll('.action-btn-mobile').forEach(btn => {
+                    btn.addEventListener('touchstart', () => {
+                        if ('vibrate' in navigator) {
+                            navigator.vibrate(10); // Light haptic feedback
+                        }
+                    });
+                });
+            }
+
+            // Performance optimization: Lazy load representative photos
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            // In real implementation, load actual photo
+                            imageObserver.unobserve(img);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.rep-photo-mobile, .rep-photo-desktop').forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+
+            // Keyboard navigation for accessibility
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && comparisonMode) {
+                    toggleComparison();
+                }
+            });
+        });
+
+        // Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>

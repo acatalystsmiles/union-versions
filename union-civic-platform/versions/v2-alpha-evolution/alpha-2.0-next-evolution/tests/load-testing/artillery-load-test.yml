@@ -1,0 +1,282 @@
+config:
+  # Target server configuration
+  target: 'http://localhost:3001'
+  
+  # Load testing phases
+  phases:
+    # Warm-up phase
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm-up"
+    
+    # Gradual ramp-up
+    - duration: 180
+      arrivalRate: 10
+      rampTo: 25
+      name: "Ramp-up"
+    
+    # Sustained load
+    - duration: 300
+      arrivalRate: 25
+      name: "Sustained Load"
+    
+    # Peak traffic simulation
+    - duration: 120
+      arrivalRate: 50
+      name: "Peak Traffic"
+    
+    # Stress test
+    - duration: 180
+      arrivalRate: 75
+      name: "Stress Test"
+    
+    # Cool down
+    - duration: 60
+      arrivalRate: 10
+      name: "Cool Down"
+
+  # Global configuration
+  http:
+    timeout: 10000
+    pool: 50
+    maxSockets: 50
+
+  # Custom variables for realistic testing
+  variables:
+    searchTerms:
+      - "healthcare reform"
+      - "climate change"
+      - "education policy" 
+      - "economic development"
+      - "social justice"
+      - "infrastructure"
+      - "technology policy"
+      - "environmental protection"
+    
+    states:
+      - "CA"
+      - "NY"
+      - "TX"
+      - "FL"
+      - "IL"
+      - "PA"
+      - "OH"
+      - "GA"
+      - "NC"
+      - "MI"
+
+  # Performance requirements
+  ensure:
+    p95: 2000  # 95% of requests under 2 seconds
+    p99: 5000  # 99% of requests under 5 seconds
+    maxErrorRate: 5  # Error rate under 5%
+
+  # Metrics collection
+  plugins:
+    metrics-by-endpoint:
+      useOnlyRequestNames: true
+    
+scenarios:
+  # Health Check Load Test
+  - name: "Health Check Scenario"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/health"
+          name: "Health Check"
+          expect:
+            - statusCode: 200
+            - hasProperty: "body"
+          capture:
+            - json: "$.status"
+              as: "healthStatus"
+      
+      - think: 2
+
+  # Authentication Load Test  
+  - name: "Authentication Scenario"
+    weight: 25
+    flow:
+      # Test login with invalid credentials (realistic user behavior)
+      - post:
+          url: "/api/auth/login"
+          name: "Login Attempt"
+          json:
+            email: "loadtest{{ $randomInt(1, 1000) }}@example.com"
+            password: "InvalidPassword123"
+          headers:
+            Content-Type: "application/json"
+            User-Agent: "Artillery-Load-Test/1.0"
+          expect:
+            - statusCode: [400, 401]
+      
+      - think: 3
+      
+      # Test registration with random data
+      - post:
+          url: "/api/auth/register"
+          name: "Registration Attempt"
+          json:
+            email: "newuser{{ $randomInt(1, 10000) }}@example.com"
+            password: "ValidPassword123!"
+            firstName: "Load"
+            lastName: "Test{{ $randomInt(1, 1000) }}"
+          headers:
+            Content-Type: "application/json"
+            User-Agent: "Artillery-Load-Test/1.0"
+          expect:
+            - statusCode: [201, 400, 409]
+      
+      - think: 5
+
+  # Congress Data Load Test
+  - name: "Congress Data Scenario" 
+    weight: 20
+    flow:
+      - get:
+          url: "/api/congress?state={{ states.random() }}&limit=20"
+          name: "Congress Query"
+          expect:
+            - statusCode: [200, 404]
+          capture:
+            - json: "$.data"
+              as: "congressData"
+      
+      - think: 2
+      
+      # Follow up with detailed query
+      - get:
+          url: "/api/congress?state={{ states.random() }}&chamber=senate&limit=10"
+          name: "Senate Query"
+          expect:
+            - statusCode: [200, 404]
+      
+      - think: 4
+
+  # Search Load Test
+  - name: "Search Scenario"
+    weight: 15
+    flow:
+      - get:
+          url: "/api/search?q={{ searchTerms.random() }}&limit=15"
+          name: "Search Query"
+          expect:
+            - statusCode: [200, 404]
+          capture:
+            - json: "$.results"
+              as: "searchResults"
+      
+      - think: 2
+      
+      # Refine search with additional parameters
+      - get:
+          url: "/api/search?q={{ searchTerms.random() }}&type=legislation&limit=10"
+          name: "Refined Search"
+          expect:
+            - statusCode: [200, 404]
+      
+      - think: 3
+
+  # Organizations Load Test
+  - name: "Organizations Scenario"
+    weight: 10
+    flow:
+      - get:
+          url: "/api/organizations?limit=25"
+          name: "Organizations List"
+          expect:
+            - statusCode: [200, 404]
+          capture:
+            - json: "$.organizations"
+              as: "orgList"
+      
+      - think: 3
+      
+      # Filter organizations by type
+      - get:
+          url: "/api/organizations?type=advocacy&limit=15"
+          name: "Filtered Organizations"
+          expect:
+            - statusCode: [200, 404]
+      
+      - think: 2
+
+  # Rate Limiting Stress Test
+  - name: "Rate Limiting Test"
+    weight: 5
+    flow:
+      # Simulate user making rapid requests
+      - loop:
+          count: 8
+          over:
+            - post:
+                url: "/api/auth/login"
+                name: "Rapid Login Attempts"
+                json:
+                  email: "ratelimit@test.com"
+                  password: "test123"
+                headers:
+                  Content-Type: "application/json"
+                expect:
+                  - statusCode: [400, 401, 429]
+            
+            - think: 0.2  # Very short pause between requests
+      
+      - think: 10  # Wait before next round
+
+  # Mixed Realistic User Journey
+  - name: "Realistic User Journey"
+    weight: 20
+    flow:
+      # User starts with health check (app loading)
+      - get:
+          url: "/api/health"
+          name: "App Load Health Check"
+      
+      - think: 2
+      
+      # User searches for information
+      - get:
+          url: "/api/search?q={{ searchTerms.random() }}"
+          name: "User Search"
+          capture:
+            - json: "$.results[0].id"
+              as: "resultId"
+      
+      - think: 5
+      
+      # User explores congress data
+      - get:
+          url: "/api/congress?state={{ states.random() }}&limit=5"
+          name: "User Congress Browse"
+      
+      - think: 8
+      
+      # User might try to register
+      - post:
+          url: "/api/auth/register"
+          name: "User Registration"
+          json:
+            email: "realuser{{ $randomInt(1, 5000) }}@gmail.com"
+            password: "UserPassword123!"
+            firstName: "{{ $randomString(5) }}"
+            lastName: "{{ $randomString(7) }}"
+          ifTrue: "{{ $randomInt(1, 10) < 3 }}"  # 30% chance
+      
+      - think: 10
+      
+      # User explores organizations
+      - get:
+          url: "/api/organizations?limit=10"
+          name: "User Org Browse"
+      
+      - think: 15  # User reads content
+
+# Error handling and reporting
+before:
+  flow:
+    - log: "Starting Artillery load test for Union Civic Platform"
+
+after:
+  flow:
+    - log: "Artillery load test completed"

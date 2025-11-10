@@ -1,0 +1,631 @@
+/*!
+ * 🎨 Union Professional Design System
+ * CSS extracted from Playwright UI development tests
+ * Creates the professional, modern look seen in the screenshots
+ */
+
+/* === PROFESSIONAL FOUNDATION === */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 
+               'Oxygen', 'Ubuntu', 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.6;
+  color: #2c3e50;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* === PROFESSIONAL CONTAINER === */
+.assessment-container, 
+.main-content, 
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  padding: 40px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* === ENHANCED TYPOGRAPHY === */
+h1, 
+.assessment-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  letter-spacing: -0.025em;
+}
+
+h2,
+.step-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #34495e;
+  margin-bottom: 1rem;
+  text-align: center;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #4a5568;
+  margin-bottom: 1rem;
+}
+
+.assessment-subtitle {
+  font-size: 1.125rem;
+  color: #7f8c8d;
+  text-align: center;
+  margin-bottom: 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === PROFESSIONAL BUTTONS === */
+button, 
+.response-option,
+.btn {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  border: none;
+  border-radius: 12px;
+  padding: 16px 24px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+  margin: 8px;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover, 
+.response-option:hover,
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.4);
+  background: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+}
+
+button:active, 
+.response-option:active,
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+}
+
+button:focus, 
+.response-option:focus, 
+.btn:focus {
+  outline: 3px solid rgba(52, 152, 219, 0.5);
+  outline-offset: 2px;
+}
+
+.response-option.selected,
+.btn.selected {
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+/* Button Variants */
+.btn-primary {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+/* === PROFESSIONAL NAVIGATION === */
+nav, 
+.navigation,
+.nav-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nav-item {
+  padding: 12px 20px;
+  margin: 0 8px;
+  border-radius: 8px;
+  color: #2c3e50;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+.nav-item:focus {
+  outline: 3px solid #3498db;
+  outline-offset: 2px;
+}
+
+/* === PROFESSIONAL FORM ELEMENTS === */
+.step-container {
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  padding: 32px;
+  margin: 24px 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* === PROFESSIONAL LOADING STATES === */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease-out;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #ecf0f1;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* === PROFESSIONAL ANIMATIONS === */
+.fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slide-up {
+  animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+  from { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Page Entry Animation */
+body {
+  animation: pageEntry 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pageEntry {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === RESPONSIVE DESIGN === */
+@media (max-width: 1024px) {
+  .assessment-container,
+  .main-content,
+  main {
+    margin: 16px;
+    padding: 32px;
+  }
+  
+  body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 16px;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  .assessment-container, 
+  .main-content, 
+  main {
+    padding: 24px;
+    margin: 0;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  h1, 
+  .assessment-title {
+    font-size: 2rem;
+  }
+
+  h2,
+  .step-title {
+    font-size: 1.5rem;
+  }
+
+  /* Touch-Friendly Buttons */
+  button, 
+  .response-option,
+  .btn {
+    width: 100%;
+    margin: 8px 0;
+    min-height: 48px; /* WCAG touch target minimum */
+    padding: 16px;
+    font-size: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.25);
+  }
+
+  button:hover, 
+  .response-option:hover,
+  .btn:hover {
+    /* Reduce hover effects on touch devices */
+    transform: none;
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.25);
+  }
+
+  button:active, 
+  .response-option:active,
+  .btn:active {
+    transform: scale(0.98);
+    background: linear-gradient(135deg, #2980b9 0%, #1f5f8b 100%);
+  }
+
+  /* Mobile Navigation */
+  nav, 
+  .navigation,
+  .nav-container {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .nav-item {
+    width: 100%;
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    min-height: 48px;
+  }
+
+  /* Mobile Spacing */
+  .step-container {
+    padding: 24px;
+    margin: 16px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  h1, 
+  .assessment-title {
+    font-size: 1.75rem;
+  }
+  
+  .assessment-container,
+  .main-content,
+  main {
+    padding: 20px;
+  }
+  
+  button, 
+  .response-option,
+  .btn {
+    min-height: 48px; /* Touch target minimum */
+    font-size: 16px;
+  }
+}
+
+/* === DARK MODE SUPPORT === */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e8e8e8;
+  }
+
+  .assessment-container,
+  .main-content,
+  main {
+    background: rgba(26, 26, 46, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e8e8e8;
+  }
+
+  h1, 
+  .assessment-title, 
+  h2, 
+  .step-title,
+  h3 {
+    color: #ffffff;
+  }
+
+  .assessment-subtitle {
+    color: #b8bcc8;
+  }
+
+  /* Dark Mode Buttons */
+  button, 
+  .response-option,
+  .btn {
+    background: linear-gradient(135deg, #4a6cf7 0%, #3b5ae6 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(74, 108, 247, 0.3);
+  }
+
+  button:hover, 
+  .response-option:hover,
+  .btn:hover {
+    background: linear-gradient(135deg, #667eea 0%, #4a6cf7 100%);
+    box-shadow: 0 8px 24px rgba(74, 108, 247, 0.4);
+  }
+
+  .response-option.selected,
+  .btn.selected {
+    background: linear-gradient(135deg, #06d6a0 0%, #05c195 100%);
+    box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);
+  }
+
+  /* Dark Mode Navigation */
+  nav, 
+  .navigation,
+  .nav-container {
+    background: rgba(26, 26, 46, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-item {
+    background: rgba(255, 255, 255, 0.05);
+    color: #e8e8e8;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-item.active {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+  }
+
+  /* Dark Mode Form Elements */
+  .step-container {
+    background: rgba(26, 26, 46, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  input, 
+  select, 
+  textarea {
+    background: rgba(26, 26, 46, 0.8);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #e8e8e8;
+  }
+
+  /* Dark Mode Focus States */
+  button:focus, 
+  .response-option:focus, 
+  .nav-item:focus {
+    outline: 3px solid #4a6cf7;
+  }
+}
+
+/* === ACCESSIBILITY ENHANCEMENTS === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  body {
+    scroll-behavior: auto;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  button, 
+  .response-option, 
+  .btn {
+    border: 2px solid currentColor;
+  }
+  
+  .nav-item {
+    border: 2px solid currentColor;
+  }
+}
+
+/* === PRINT STYLES === */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+  
+  .assessment-container,
+  .main-content,
+  main {
+    box-shadow: none;
+    background: white;
+    border: 1px solid #ccc;
+  }
+  
+  button, 
+  .response-option, 
+  .btn {
+    background: white;
+    color: black;
+    border: 1px solid #ccc;
+  }
+  
+  .loading-overlay {
+    display: none;
+  }
+}
+
+/* === PROFESSIONAL MICRO-INTERACTIONS === */
+button:active, 
+.response-option:active,
+.btn:active {
+  animation: buttonPress 0.15s ease-out;
+}
+
+@keyframes buttonPress {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Professional glow effect on hover */
+button:hover::before, 
+.response-option:hover::before,
+.btn:hover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.2), 
+    transparent);
+  animation: glow 0.6s ease-out;
+}
+
+@keyframes glow {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* === SAFE AREA SUPPORT FOR iOS === */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* === PROFESSIONAL FOCUS MANAGEMENT === */
+.keyboard-navigation button:focus,
+.keyboard-navigation .nav-item:focus,
+.keyboard-navigation .response-option:focus {
+  outline: 3px solid #3498db;
+  outline-offset: 2px;
+}
+
+/* Hide outlines for mouse users */
+.mouse-navigation button:focus,
+.mouse-navigation .nav-item:focus,
+.mouse-navigation .response-option:focus {
+  outline: none;
+}

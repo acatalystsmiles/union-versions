@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Your Civic Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            overflow: hidden;
+            color: white;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(16px);
+            background: rgba(10, 10, 30, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Personal Dashboard Styles */
+        .personal-dashboard {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 24px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .dashboard-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), transparent);
+        }
+        
+        .user-position-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(139, 92, 246, 0.15);
+            border-radius: 16px;
+            margin: 16px 0;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .position-coords {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .dashboard-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .alignment-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .alignment-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .alignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .alignment-name {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .alignment-score {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .alignment-score.surprising {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .alignment-details {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+        
+        .bill-item {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .bill-item:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.08));
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .bill-title {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        
+        .bill-match {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        
+        .bill-description {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.3;
+        }
+        
+        .organization-item {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .organization-item:hover {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.08));
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .bridge-opportunity {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .bridge-opportunity:hover {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.08));
+            border-color: rgba(251, 191, 36, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .bridge-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .bridge-title {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        
+        .bridge-potential {
+            background: rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        
+        /* Weekly Updates Panel */
+        .weekly-updates {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .update-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            border-left: 4px solid var(--update-color, #8b5cf6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .update-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+        
+        .update-item.new {
+            animation: pulse-new 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-new {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .update-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .update-type {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .update-time {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .update-title {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        
+        .update-description {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+        
+        .update-action {
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            color: #a855f7;
+            font-size: 11px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .update-action:hover {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+        
+        /* Action Panel */
+        .action-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        
+        .action-button {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(59, 130, 246, 0.8));
+            border: 1px solid rgba(139, 92, 246, 0.6);
+            border-radius: 16px;
+            padding: 12px 24px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-button:hover {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 1), rgba(59, 130, 246, 1));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+        }
+        
+        /* Position Setup Modal */
+        .position-setup-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .position-setup-content {
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 24px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .values-questionnaire {
+            margin: 24px 0;
+        }
+        
+        .question-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .question-text {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .slider-container {
+            position: relative;
+            margin: 12px 0;
+        }
+        
+        .value-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+        
+        .value-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            cursor: pointer;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+        
+        .complete-setup-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 24px;
+        }
+        
+        .complete-setup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* Timeline Styles */
+        .democracy-timeline {
+            margin: 16px 0;
+            position: relative;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 24px;
+            margin: 12px 0;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--timeline-color, #8b5cf6);
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 16px;
+            width: 2px;
+            height: calc(100% + 4px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .personal-dashboard,
+            .weekly-updates {
+                width: 360px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .personal-dashboard {
+                width: calc(100vw - 40px);
+                left: 20px;
+                max-height: 60vh;
+            }
+            
+            .weekly-updates {
+                width: calc(100vw - 40px);
+                right: 20px;
+                top: auto;
+                bottom: 100px;
+                max-height: 30vh;
+            }
+            
+            .action-panel {
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+                flex-wrap: wrap;
+            }
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .dashboard-loading {
+            text-align: center;
+            color: white;
+        }
+        
+        .dashboard-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: dashboard-rotate 3s ease-in-out infinite;
+        }
+        
+        @keyframes dashboard-rotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .proximity-indicator {
+            font-size: 10px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: 8px;
+        }
+        
+        .value-strength {
+            display: flex;
+            gap: 2px;
+            margin-top: 4px;
+        }
+        
+        .strength-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .strength-dot.active {
+            background: #10b981;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="dashboard-loading">
+            <div class="dashboard-icon">📊</div>
+            <h2 class="text-3xl font-bold mb-4">Building Your Civic Dashboard</h2>
+            <p id="loadingText" class="text-lg mb-4">Mapping your position in democracy...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Personalizing your democratic landscape</p>
+        </div>
+    </div>
+
+    <!-- Position Setup Modal -->
+    <div id="positionSetupModal" class="position-setup-modal" style="display: none;">
+        <div class="position-setup-content">
+            <h3 class="text-2xl font-bold mb-4 text-center">🗳️ Discover Your Political Position</h3>
+            <p class="text-center text-gray-300 mb-6">Answer a few questions to find your place in the civic landscape</p>
+            
+            <div class="values-questionnaire">
+                <div class="question-item">
+                    <div class="question-text">How important is economic equality to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="economicJustice" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-text">How important is climate action to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="climateAction" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-text">How important is healthcare access to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="healthcareAccess" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-text">How important is individual liberty to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="individualLiberty" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-text">How important is fiscal responsibility to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="fiscalResponsibility" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-text">How important is social justice to you?</div>
+                    <div class="slider-container">
+                        <input type="range" class="value-slider" id="socialJustice" min="0" max="100" value="50">
+                        <div class="slider-labels">
+                            <span>Not Important</span>
+                            <span>Very Important</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="completeSetup" class="complete-setup-btn">
+                🎯 Find My Position in Democracy
+            </button>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Personal Dashboard -->
+        <div class="personal-dashboard ui-panel">
+            <div class="dashboard-header">
+                <div class="flex items-center mb-4">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="ml-3">
+                        <h3 class="text-white font-bold text-xl">Your Civic Dashboard</h3>
+                        <p class="text-gray-400 text-sm">Your position in democracy</p>
+                    </div>
+                </div>
+                
+                <div class="user-position-indicator">
+                    <div class="text-2xl">🎯</div>
+                    <div class="flex-1">
+                        <div class="text-white font-bold text-sm">Your Position</div>
+                        <div class="position-coords" id="userPosition">
+                            Loading position...
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-section">
+                <div class="section-title">
+                    🤝 Your Strongest Alignments
+                </div>
+                <div id="strongestAlignments">
+                    <!-- Alignments will be populated here -->
+                </div>
+            </div>
+            
+            <div class="dashboard-section">
+                <div class="section-title">
+                    ⚡ Surprising Connections
+                </div>
+                <div id="surprisingConnections">
+                    <!-- Surprising connections will be populated here -->
+                </div>
+            </div>
+            
+            <div class="dashboard-section">
+                <div class="section-title">
+                    📋 Bills Matching Your Values
+                    <div class="notification-badge" id="billsNotification">3</div>
+                </div>
+                <div id="matchingBills">
+                    <!-- Bills will be populated here -->
+                </div>
+            </div>
+            
+            <div class="dashboard-section">
+                <div class="section-title">
+                    🏛️ Aligned Organizations
+                </div>
+                <div id="alignedOrganizations">
+                    <!-- Organizations will be populated here -->
+                </div>
+            </div>
+            
+            <div class="dashboard-section">
+                <div class="section-title">
+                    🌉 Bridge Opportunities
+                </div>
+                <div id="bridgeOpportunities">
+                    <!-- Bridge opportunities will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Updates Panel -->
+        <div class="weekly-updates ui-panel">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div class="text-2xl mr-3">📰</div>
+                    <div>
+                        <h3 class="text-white font-bold text-xl">This Week in Your Democracy</h3>
+                        <p class="text-gray-400 text-sm">Live updates from your civic landscape</p>
+                    </div>
+                </div>
+                
+                <div class="democracy-timeline" id="weeklyTimeline">
+                    <!-- Timeline items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="action-panel">
+            <button id="updateValuesBtn" class="action-button">
+                ⚙️ Update Values
+            </button>
+            <button id="exploreMapBtn" class="action-button">
+                🗺️ Explore Map
+            </button>
+            <button id="takeActionBtn" class="action-button">
+                📢 Take Action
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // COMPREHENSIVE CIVIC DATA WITH USER INTEGRATION
+        const CIVIC_ENTITIES = {
+            representatives: [
+                {
+                    id: 'sen_warren_ma',
+                    name: 'Elizabeth Warren',
+                    title: 'U.S. Senator',
+                    state: 'Massachusetts',
+                    party: 'Democratic',
+                    position: { x: -0.72, y: 0.68, z: -0.45 },
+                    values: {
+                        economic_justice: 0.92,
+                        healthcare_access: 0.89,
+                        climate_action: 0.85,
+                        social_justice: 0.88,
+                        individual_liberty: 0.75,
+                        fiscal_responsibility: 0.45
+                    },
+                    recent_votes: [
+                        { bill: 'Climate Action Act', vote: 'YES', date: '2024-01-22' },
+                        { bill: 'Healthcare Reform', vote: 'YES', date: '2024-01-19' },
+                        { bill: 'Tax Reform', vote: 'YES', date: '2024-01-17' }
+                    ],
+                    committees: ['Banking', 'Health, Education, Labor and Pensions'],
+                    influence: 0.89
+                },
+                {
+                    id: 'sen_sanders_vt',
+                    name: 'Bernie Sanders',
+                    title: 'U.S. Senator',
+                    state: 'Vermont',
+                    party: 'Independent',
+                    position: { x: -0.89, y: 0.45, z: -0.67 },
+                    values: {
+                        economic_justice: 0.98,
+                        healthcare_access: 0.96,
+                        climate_action: 0.88,
+                        social_justice: 0.95,
+                        individual_liberty: 0.78,
+                        fiscal_responsibility: 0.35
+                    },
+                    recent_votes: [
+                        { bill: 'Medicare for All', vote: 'YES', date: '2024-01-21' },
+                        { bill: 'Climate Action Act', vote: 'YES', date: '2024-01-22' },
+                        { bill: 'Wealth Tax', vote: 'YES', date: '2024-01-18' }
+                    ],
+                    committees: ['Budget', 'Health, Education, Labor and Pensions'],
+                    influence: 0.92
+                },
+                {
+                    id: 'sen_collins_me',
+                    name: 'Susan Collins',
+                    title: 'U.S. Senator',
+                    state: 'Maine',
+                    party: 'Republican',
+                    position: { x: 0.25, y: 0.42, z: 0.18 },
+                    values: {
+                        economic_justice: 0.45,
+                        healthcare_access: 0.62,
+                        climate_action: 0.58,
+                        social_justice: 0.55,
+                        individual_liberty: 0.82,
+                        fiscal_responsibility: 0.79
+                    },
+                    recent_votes: [
+                        { bill: 'Infrastructure Act', vote: 'YES', date: '2024-01-20' },
+                        { bill: 'ACA Protection', vote: 'YES', date: '2024-01-18' },
+                        { bill: 'Climate Action Act', vote: 'YES', date: '2024-01-22' }
+                    ],
+                    committees: ['Appropriations', 'Intelligence'],
+                    influence: 0.76,
+                    bipartisan_record: 0.85
+                },
+                {
+                    id: 'rep_ocasio_cortez_ny',
+                    name: 'Alexandria Ocasio-Cortez',
+                    title: 'U.S. Representative',
+                    state: 'New York',
+                    district: '14th District',
+                    party: 'Democratic',
+                    position: { x: -0.85, y: 0.78, z: -0.52 },
+                    values: {
+                        economic_justice: 0.94,
+                        healthcare_access: 0.91,
+                        climate_action: 0.96,
+                        social_justice: 0.93,
+                        individual_liberty: 0.85,
+                        fiscal_responsibility: 0.25
+                    },
+                    recent_votes: [
+                        { bill: 'Green New Deal', vote: 'YES', date: '2024-01-23' },
+                        { bill: 'Medicare for All', vote: 'YES', date: '2024-01-21' },
+                        { bill: 'Wealth Tax', vote: 'YES', date: '2024-01-18' }
+                    ],
+                    committees: ['Financial Services', 'Oversight and Reform'],
+                    influence: 0.82,
+                    social_media_following: 13200000
+                },
+                {
+                    id: 'rep_cheney_wy',
+                    name: 'Liz Cheney',
+                    title: 'Former U.S. Representative',
+                    state: 'Wyoming',
+                    party: 'Republican',
+                    position: { x: 0.68, y: -0.22, z: 0.45 },
+                    values: {
+                        economic_justice: 0.25,
+                        healthcare_access: 0.35,
+                        climate_action: 0.30,
+                        social_justice: 0.40,
+                        individual_liberty: 0.89,
+                        fiscal_responsibility: 0.88
+                    },
+                    recent_votes: [
+                        { bill: 'Infrastructure Act', vote: 'YES', date: '2024-01-20' },
+                        { bill: 'Defense Authorization', vote: 'YES', date: '2024-01-19' }
+                    ],
+                    committees: ['Armed Services', 'Natural Resources'],
+                    influence: 0.74
+                }
+            ],
+            organizations: [
+                {
+                    id: 'org_sierra_club',
+                    name: 'Sierra Club',
+                    type: 'Environmental',
+                    membership: 3500000,
+                    position: { x: -0.78, y: 0.85, z: -0.62 },
+                    values: {
+                        climate_action: 0.98,
+                        economic_justice: 0.65,
+                        healthcare_access: 0.45,
+                        social_justice: 0.72,
+                        individual_liberty: 0.58,
+                        fiscal_responsibility: 0.40
+                    },
+                    focus_areas: ['Climate Change', 'Clean Energy', 'Conservation'],
+                    recent_campaigns: ['Beyond Coal', 'Ready for 100'],
+                    engagement_level: 0.89
+                },
+                {
+                    id: 'org_aclu',
+                    name: 'American Civil Liberties Union',
+                    type: 'Civil Rights',
+                    membership: 1750000,
+                    position: { x: -0.15, y: 0.85, z: -0.72 },
+                    values: {
+                        individual_liberty: 0.98,
+                        social_justice: 0.95,
+                        economic_justice: 0.55,
+                        healthcare_access: 0.48,
+                        climate_action: 0.35,
+                        fiscal_responsibility: 0.30
+                    },
+                    focus_areas: ['Civil Rights', 'Privacy Rights', 'Free Speech'],
+                    recent_campaigns: ['Stop Government Surveillance', 'Voting Rights'],
+                    engagement_level: 0.91
+                },
+                {
+                    id: 'org_heritage_foundation',
+                    name: 'Heritage Foundation',
+                    type: 'Conservative Think Tank',
+                    membership: 500000,
+                    position: { x: 0.85, y: -0.32, z: 0.58 },
+                    values: {
+                        fiscal_responsibility: 0.96,
+                        individual_liberty: 0.89,
+                        economic_justice: 0.15,
+                        healthcare_access: 0.25,
+                        climate_action: 0.20,
+                        social_justice: 0.25
+                    },
+                    focus_areas: ['Economic Policy', 'Limited Government', 'National Security'],
+                    recent_campaigns: ['Tax Reform', 'Deregulation'],
+                    engagement_level: 0.93
+                },
+                {
+                    id: 'org_planned_parenthood',
+                    name: 'Planned Parenthood',
+                    type: 'Healthcare Advocacy',
+                    membership: 2200000,
+                    position: { x: -0.45, y: 0.72, z: -0.38 },
+                    values: {
+                        healthcare_access: 0.98,
+                        social_justice: 0.92,
+                        individual_liberty: 0.88,
+                        economic_justice: 0.65,
+                        climate_action: 0.45,
+                        fiscal_responsibility: 0.35
+                    },
+                    focus_areas: ['Healthcare Access', 'Reproductive Rights', 'Education'],
+                    recent_campaigns: ['Healthcare for All', 'Reproductive Freedom'],
+                    engagement_level: 0.87
+                }
+            ],
+            communities: [
+                {
+                    id: 'comm_r_politics',
+                    name: 'r/politics',
+                    type: 'Political Discussion',
+                    platform: 'Reddit',
+                    subscribers: 8200000,
+                    position: { x: -0.25, y: 0.15, z: 0.10 },
+                    values: {
+                        social_justice: 0.75,
+                        economic_justice: 0.68,
+                        climate_action: 0.72,
+                        healthcare_access: 0.71,
+                        individual_liberty: 0.65,
+                        fiscal_responsibility: 0.35
+                    },
+                    activity_level: 0.93,
+                    discussion_topics: ['Elections', 'Policy Analysis', 'Breaking News'],
+                    recent_topics: ['Climate Action Act Discussion', 'Healthcare Reform Debate']
+                }
+            ],
+            active_bills: [
+                {
+                    id: 'bill_climate_action',
+                    title: 'Climate Action and Clean Energy Act',
+                    description: 'Comprehensive legislation to transition to renewable energy and reduce carbon emissions by 50% by 2030',
+                    status: 'In Committee',
+                    chamber: 'Senate',
+                    values_match: {
+                        climate_action: 0.95,
+                        economic_justice: 0.65,
+                        fiscal_responsibility: -0.30
+                    },
+                    sponsor: 'Sen. Warren',
+                    cosponsors: 23,
+                    projected_vote_date: '2024-02-15',
+                    match_score: 0.85
+                },
+                {
+                    id: 'bill_healthcare_reform',
+                    title: 'Universal Healthcare Access Act',
+                    description: 'Establishes a public healthcare option and expands Medicare eligibility to all Americans',
+                    status: 'Floor Vote Scheduled',
+                    chamber: 'House',
+                    values_match: {
+                        healthcare_access: 0.92,
+                        economic_justice: 0.78,
+                        fiscal_responsibility: -0.45
+                    },
+                    sponsor: 'Rep. Ocasio-Cortez',
+                    cosponsors: 87,
+                    projected_vote_date: '2024-02-08',
+                    match_score: 0.82
+                },
+                {
+                    id: 'bill_privacy_rights',
+                    title: 'Digital Privacy Protection Act',
+                    description: 'Strengthens online privacy rights and limits government surveillance capabilities',
+                    status: 'Markup',
+                    chamber: 'House',
+                    values_match: {
+                        individual_liberty: 0.88,
+                        social_justice: 0.72,
+                        fiscal_responsibility: 0.25
+                    },
+                    sponsor: 'Rep. Massie',
+                    cosponsors: 45,
+                    projected_vote_date: '2024-02-20',
+                    match_score: 0.75
+                }
+            ]
+        };
+
+        // WEEKLY UPDATES DATA
+        const WEEKLY_UPDATES = [
+            {
+                type: 'voting',
+                title: 'Your Senator voted on 3 bills this week',
+                description: 'Elizabeth Warren voted YES on Climate Action Act, Healthcare Reform, and Infrastructure Spending',
+                time: '2 hours ago',
+                color: '#3b82f6',
+                action: 'View Voting Record',
+                new: true
+            },
+            {
+                type: 'organization',
+                title: 'A new organization formed near your position',
+                description: 'Climate Justice Coalition launched with 95% alignment to your values on environmental issues',
+                time: '1 day ago',
+                color: '#10b981',
+                action: 'Explore Organization',
+                new: true
+            },
+            {
+                type: 'petition',
+                title: 'A petition in your area needs support',
+                description: 'Stop Pipeline Expansion has 47,892 signatures and needs 2,108 more to reach its goal',
+                time: '2 days ago',
+                color: '#f59e0b',
+                action: 'Sign Petition',
+                new: false
+            },
+            {
+                type: 'bill',
+                title: 'New bill matches your healthcare values',
+                description: 'Universal Healthcare Access Act was introduced with 87% match to your healthcare priorities',
+                time: '3 days ago',
+                color: '#8b5cf6',
+                action: 'Learn More',
+                new: false
+            },
+            {
+                type: 'bridge',
+                title: 'Surprising bipartisan support discovered',
+                description: 'Susan Collins and Elizabeth Warren found common ground on infrastructure spending',
+                time: '4 days ago',
+                color: '#fbbf24',
+                action: 'Explore Connection',
+                new: false
+            },
+            {
+                type: 'community',
+                title: 'New discussion in aligned community',
+                description: 'r/politics is discussing climate policy with 2,847 comments on topics matching your interests',
+                time: '5 days ago',
+                color: '#ef4444',
+                action: 'Join Discussion',
+                new: false
+            }
+        ];
+
+        // USER DATA CLASS
+        class UserProfile {
+            constructor() {
+                this.values = null;
+                this.position = null;
+                this.alignments = [];
+                this.surprisingConnections = [];
+                this.matchingBills = [];
+                this.alignedOrganizations = [];
+                this.bridgeOpportunities = [];
+                this.isSetup = false;
+            }
+            
+            setupFromQuestionnaire() {
+                const economicJustice = document.getElementById('economicJustice').value / 100;
+                const climateAction = document.getElementById('climateAction').value / 100;
+                const healthcareAccess = document.getElementById('healthcareAccess').value / 100;
+                const individualLiberty = document.getElementById('individualLiberty').value / 100;
+                const fiscalResponsibility = document.getElementById('fiscalResponsibility').value / 100;
+                const socialJustice = document.getElementById('socialJustice').value / 100;
+                
+                this.values = {
+                    economic_justice: economicJustice,
+                    climate_action: climateAction,
+                    healthcare_access: healthcareAccess,
+                    individual_liberty: individualLiberty,
+                    fiscal_responsibility: fiscalResponsibility,
+                    social_justice: socialJustice
+                };
+                
+                // Calculate 3D position based on values
+                this.position = this.calculatePosition();
+                this.isSetup = true;
+                
+                // Store in localStorage
+                localStorage.setItem('unionUserProfile', JSON.stringify({
+                    values: this.values,
+                    position: this.position,
+                    setupDate: new Date().toISOString()
+                }));
+            }
+            
+            loadFromStorage() {
+                const stored = localStorage.getItem('unionUserProfile');
+                if (stored) {
+                    const data = JSON.parse(stored);
+                    this.values = data.values;
+                    this.position = data.position;
+                    this.isSetup = true;
+                    return true;
+                }
+                return false;
+            }
+            
+            calculatePosition() {
+                if (!this.values) return { x: 0, y: 0, z: 0 };
+                
+                // X-axis: Economic (left = progressive economics, right = conservative economics)
+                const x = (this.values.fiscal_responsibility - this.values.economic_justice) * 0.8;
+                
+                // Y-axis: Social (up = progressive social, down = conservative social)  
+                const y = (this.values.social_justice + this.values.individual_liberty - 1) * 0.9;
+                
+                // Z-axis: Institutional (forward = reform, back = traditional)
+                const z = (this.values.climate_action + this.values.healthcare_access - 1) * 0.7;
+                
+                return {
+                    x: Math.max(-1, Math.min(1, x)),
+                    y: Math.max(-1, Math.min(1, y)),
+                    z: Math.max(-1, Math.min(1, z))
+                };
+            }
+            
+            calculateAlignments() {
+                if (!this.values) return;
+                
+                const allEntities = [
+                    ...CIVIC_ENTITIES.representatives,
+                    ...CIVIC_ENTITIES.organizations,
+                    ...CIVIC_ENTITIES.communities
+                ];
+                
+                this.alignments = allEntities.map(entity => {
+                    const alignment = this.calculateEntityAlignment(entity);
+                    return {
+                        entity: entity,
+                        alignment: alignment.strength,
+                        commonValues: alignment.commonValues,
+                        distance: this.calculateDistance(entity)
+                    };
+                }).filter(item => item.alignment > 0.3)
+                  .sort((a, b) => b.alignment - a.alignment);
+                
+                // Find surprising connections (high alignment despite distance)
+                this.surprisingConnections = this.alignments.filter(item => {
+                    return item.alignment > 0.6 && item.distance > 1.2;
+                }).slice(0, 3);
+                
+                // Find strongest alignments
+                this.alignments = this.alignments.slice(0, 5);
+            }
+            
+            calculateEntityAlignment(entity) {
+                const userValues = this.values;
+                const entityValues = entity.values || {};
+                
+                const commonKeys = Object.keys(userValues).filter(key => entityValues[key] !== undefined);
+                
+                if (commonKeys.length === 0) {
+                    return { strength: 0, commonValues: [] };
+                }
+                
+                let totalAlignment = 0;
+                const commonValues = [];
+                
+                commonKeys.forEach(key => {
+                    const diff = Math.abs(userValues[key] - entityValues[key]);
+                    const alignment = 1 - diff;
+                    totalAlignment += alignment;
+                    
+                    if (alignment > 0.7) {
+                        commonValues.push({
+                            key: key,
+                            alignment: alignment,
+                            userValue: userValues[key],
+                            entityValue: entityValues[key]
+                        });
+                    }
+                });
+                
+                const averageAlignment = totalAlignment / commonKeys.length;
+                
+                return {
+                    strength: averageAlignment,
+                    commonValues: commonValues
+                };
+            }
+            
+            calculateDistance(entity) {
+                if (!this.position || !entity.position) return 0;
+                
+                const dx = this.position.x - entity.position.x;
+                const dy = this.position.y - entity.position.y;
+                const dz = this.position.z - entity.position.z;
+                
+                return Math.sqrt(dx*dx + dy*dy + dz*dz);
+            }
+            
+            findMatchingBills() {
+                this.matchingBills = CIVIC_ENTITIES.active_bills.map(bill => {
+                    let matchScore = 0;
+                    let matchingValues = [];
+                    
+                    Object.keys(bill.values_match).forEach(valueKey => {
+                        if (this.values[valueKey] !== undefined) {
+                            const userValue = this.values[valueKey];
+                            const billImpact = bill.values_match[valueKey];
+                            
+                            // Positive correlation for values user cares about
+                            if (userValue > 0.5 && billImpact > 0) {
+                                matchScore += userValue * billImpact;
+                                matchingValues.push({
+                                    key: valueKey,
+                                    userValue: userValue,
+                                    billImpact: billImpact
+                                });
+                            }
+                        }
+                    });
+                    
+                    return {
+                        bill: bill,
+                        matchScore: matchScore,
+                        matchingValues: matchingValues
+                    };
+                }).filter(item => item.matchScore > 0.4)
+                  .sort((a, b) => b.matchScore - a.matchScore);
+            }
+            
+            findAlignedOrganizations() {
+                this.alignedOrganizations = CIVIC_ENTITIES.organizations.map(org => {
+                    const alignment = this.calculateEntityAlignment(org);
+                    return {
+                        organization: org,
+                        alignment: alignment.strength,
+                        commonValues: alignment.commonValues
+                    };
+                }).filter(item => item.alignment > 0.5)
+                  .sort((a, b) => b.alignment - a.alignment);
+            }
+            
+            findBridgeOpportunities() {
+                // Find entities with complementary values that could bridge divides
+                const representatives = CIVIC_ENTITIES.representatives;
+                const opportunities = [];
+                
+                representatives.forEach(rep => {
+                    const repAlignment = this.calculateEntityAlignment(rep);
+                    
+                    // Look for representatives with moderate alignment that could bridge to other groups
+                    if (repAlignment.strength > 0.4 && repAlignment.strength < 0.8) {
+                        // Find what values they could bridge
+                        const bridgeValues = Object.keys(rep.values).filter(key => {
+                            const userVal = this.values[key] || 0;
+                            const repVal = rep.values[key] || 0;
+                            const diff = Math.abs(userVal - repVal);
+                            return diff > 0.3 && diff < 0.6; // Moderate difference
+                        });
+                        
+                        if (bridgeValues.length > 0) {
+                            opportunities.push({
+                                representative: rep,
+                                bridgeValues: bridgeValues,
+                                bridgePotential: this.calculateBridgePotential(rep, bridgeValues),
+                                description: `Could help bridge ${bridgeValues[0].replace(/_/g, ' ')} perspectives`
+                            });
+                        }
+                    }
+                });
+                
+                this.bridgeOpportunities = opportunities
+                    .sort((a, b) => b.bridgePotential - a.bridgePotential)
+                    .slice(0, 3);
+            }
+            
+            calculateBridgePotential(representative, bridgeValues) {
+                let potential = 0;
+                
+                // Higher potential for bipartisan representatives
+                if (representative.bipartisan_record) {
+                    potential += representative.bipartisan_record * 0.4;
+                }
+                
+                // Higher potential for influential representatives
+                potential += (representative.influence || 0.5) * 0.3;
+                
+                // Higher potential for more bridge values
+                potential += bridgeValues.length * 0.1;
+                
+                return Math.min(potential, 1.0);
+            }
+        }
+
+        // MAIN PERSONAL DASHBOARD CLASS
+        class PersonalDashboard {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.userProfile = new UserProfile();
+                this.userNode = null;
+                this.connectionLines = [];
+                this.weeklyUpdates = WEEKLY_UPDATES;
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Personal Dashboard...');
+                
+                // Check if user has completed setup
+                if (!this.userProfile.loadFromStorage()) {
+                    this.showPositionSetupModal();
+                    return;
+                }
+                
+                this.showLoadingProgress(10, 'Loading your civic profile...');
+                await this.loadUserProfile();
+                
+                this.showLoadingProgress(30, 'Calculating your alignments...');
+                await this.calculateUserAlignments();
+                
+                this.showLoadingProgress(50, 'Finding matching bills and organizations...');
+                await this.findUserMatches();
+                
+                this.showLoadingProgress(70, 'Building your 3D civic landscape...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(90, 'Preparing weekly updates...');
+                await this.setupDashboard();
+                
+                this.showLoadingProgress(100, 'Your civic dashboard is ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                }, 800);
+            }
+            
+            showPositionSetupModal() {
+                document.getElementById('positionSetupModal').style.display = 'flex';
+                document.getElementById('completeSetup').addEventListener('click', () => {
+                    this.completeUserSetup();
+                });
+            }
+            
+            completeUserSetup() {
+                this.userProfile.setupFromQuestionnaire();
+                document.getElementById('positionSetupModal').style.display = 'none';
+                this.initializeSystem(); // Restart initialization with user data
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 300));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async loadUserProfile() {
+                console.log('Loading user profile and civic position...');
+                
+                // Update user avatar
+                const firstLetter = 'User'[0].toUpperCase();
+                document.getElementById('userAvatar').textContent = firstLetter;
+                
+                // Display user position
+                const positionStr = `X: ${this.userProfile.position.x.toFixed(3)}, Y: ${this.userProfile.position.y.toFixed(3)}, Z: ${this.userProfile.position.z.toFixed(3)}`;
+                document.getElementById('userPosition').textContent = positionStr;
+            }
+            
+            async calculateUserAlignments() {
+                console.log('Calculating alignments with representatives and organizations...');
+                
+                this.userProfile.calculateAlignments();
+            }
+            
+            async findUserMatches() {
+                console.log('Finding bills and organizations that match your values...');
+                
+                this.userProfile.findMatchingBills();
+                this.userProfile.findAlignedOrganizations();
+                this.userProfile.findBridgeOpportunities();
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0f0f23);
+                this.scene.fog = new THREE.Fog(0x0f0f23, 30, 100);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.03;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 8;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+                directionalLight.position.set(15, 15, 10);
+                this.scene.add(directionalLight);
+                
+                // Create starfield
+                this.createStarfield();
+                
+                // Create user node
+                this.createUserNode();
+                
+                // Create entity nodes and connections
+                this.createEntityNodes();
+                this.createAlignmentConnections();
+                
+                // Setup interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+            }
+            
+            createStarfield() {
+                const starsGeometry = new THREE.BufferGeometry();
+                const starsCount = 1500;
+                const positions = new Float32Array(starsCount * 3);
+                
+                for (let i = 0; i < starsCount * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * 150;
+                }
+                
+                starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                
+                const starsMaterial = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.1,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const stars = new THREE.Points(starsGeometry, starsMaterial);
+                this.scene.add(stars);
+            }
+            
+            createUserNode() {
+                if (!this.userProfile.position) return;
+                
+                // Create special user node
+                const geometry = new THREE.SphereGeometry(0.4, 20, 16);
+                const material = new THREE.MeshLambertMaterial({
+                    color: 0x8b5cf6,
+                    transparent: true,
+                    opacity: 0.9,
+                    emissive: 0x8b5cf6,
+                    emissiveIntensity: 0.3
+                });
+                
+                this.userNode = new THREE.Mesh(geometry, material);
+                
+                const worldPos = {
+                    x: this.userProfile.position.x * 12,
+                    y: this.userProfile.position.y * 12,
+                    z: this.userProfile.position.z * 12
+                };
+                
+                this.userNode.position.set(worldPos.x, worldPos.y, worldPos.z);
+                this.userNode.userData = {
+                    type: 'user',
+                    profile: this.userProfile
+                };
+                
+                this.scene.add(this.userNode);
+                
+                // Focus camera on user
+                this.controls.target.copy(this.userNode.position);
+                this.camera.position.copy(this.userNode.position).add(new THREE.Vector3(0, 0, 15));
+            }
+            
+            createEntityNodes() {
+                console.log('Creating civic entity nodes...');
+                
+                // Create representative nodes
+                CIVIC_ENTITIES.representatives.forEach(rep => {
+                    const node = this.createRepresentativeNode(rep);
+                    this.scene.add(node);
+                });
+                
+                // Create organization nodes  
+                CIVIC_ENTITIES.organizations.forEach(org => {
+                    const node = this.createOrganizationNode(org);
+                    this.scene.add(node);
+                });
+            }
+            
+            createRepresentativeNode(representative) {
+                const size = 0.25 + (representative.influence * 0.3);
+                const geometry = new THREE.SphereGeometry(size, 12, 8);
+                
+                const partyColors = {
+                    'Democratic': 0x3b82f6,
+                    'Republican': 0xef4444,
+                    'Independent': 0x8b5cf6
+                };
+                
+                const color = partyColors[representative.party] || 0x8b5cf6;
+                const material = new THREE.MeshLambertMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: 0.7,
+                    emissive: color,
+                    emissiveIntensity: 0.1
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                const worldPos = {
+                    x: representative.position.x * 12,
+                    y: representative.position.y * 12,
+                    z: representative.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = {
+                    type: 'representative',
+                    entity: representative
+                };
+                
+                return node;
+            }
+            
+            createOrganizationNode(organization) {
+                const size = 0.2 + (Math.log10(organization.membership) / 10);
+                const geometry = new THREE.OctahedronGeometry(size, 0);
+                
+                const material = new THREE.MeshLambertMaterial({
+                    color: 0x10b981,
+                    transparent: true,
+                    opacity: 0.8,
+                    emissive: 0x10b981,
+                    emissiveIntensity: 0.15
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                const worldPos = {
+                    x: organization.position.x * 12,
+                    y: organization.position.y * 12,
+                    z: organization.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = {
+                    type: 'organization',
+                    entity: organization
+                };
+                
+                return node;
+            }
+            
+            createAlignmentConnections() {
+                if (!this.userNode) return;
+                
+                // Create connections to strongly aligned entities
+                this.userProfile.alignments.slice(0, 3).forEach(alignment => {
+                    const entity = alignment.entity;
+                    const targetPos = new THREE.Vector3(
+                        entity.position.x * 12,
+                        entity.position.y * 12,
+                        entity.position.z * 12
+                    );
+                    
+                    const connection = this.createConnectionLine(
+                        this.userNode.position,
+                        targetPos,
+                        0x10b981,
+                        alignment.alignment * 0.8
+                    );
+                    
+                    connection.userData = {
+                        type: 'strong_alignment',
+                        alignment: alignment
+                    };
+                    
+                    this.scene.add(connection);
+                    this.connectionLines.push(connection);
+                });
+                
+                // Create connections to surprising connections
+                this.userProfile.surprisingConnections.forEach(connection => {
+                    const entity = connection.entity;
+                    const targetPos = new THREE.Vector3(
+                        entity.position.x * 12,
+                        entity.position.y * 12,
+                        entity.position.z * 12
+                    );
+                    
+                    const line = this.createConnectionLine(
+                        this.userNode.position,
+                        targetPos,
+                        0xfbbf24,
+                        connection.alignment * 0.6
+                    );
+                    
+                    line.userData = {
+                        type: 'surprising_connection',
+                        connection: connection
+                    };
+                    
+                    this.scene.add(line);
+                    this.connectionLines.push(line);
+                });
+            }
+            
+            createConnectionLine(startPos, endPos, color, opacity) {
+                const geometry = new THREE.BufferGeometry().setFromPoints([startPos, endPos]);
+                const material = new THREE.LineBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: opacity,
+                    linewidth: 2
+                });
+                
+                return new THREE.Line(geometry, material);
+            }
+            
+            async setupDashboard() {
+                console.log('Setting up dashboard components...');
+                
+                // Populate strongest alignments
+                this.populateStrongestAlignments();
+                
+                // Populate surprising connections
+                this.populateSurprisingConnections();
+                
+                // Populate matching bills
+                this.populateMatchingBills();
+                
+                // Populate aligned organizations
+                this.populateAlignedOrganizations();
+                
+                // Populate bridge opportunities
+                this.populateBridgeOpportunities();
+                
+                // Populate weekly timeline
+                this.populateWeeklyTimeline();
+                
+                // Setup event listeners
+                this.setupEventListeners();
+            }
+            
+            populateStrongestAlignments() {
+                const container = document.getElementById('strongestAlignments');
+                
+                container.innerHTML = this.userProfile.alignments.map(alignment => {
+                    const entity = alignment.entity;
+                    const alignmentPercent = Math.round(alignment.alignment * 100);
+                    const distance = alignment.distance.toFixed(2);
+                    
+                    return `
+                        <div class="alignment-item" data-entity-id="${entity.id}">
+                            <div class="alignment-header">
+                                <div class="alignment-name">${entity.name}</div>
+                                <div class="alignment-score">${alignmentPercent}%</div>
+                            </div>
+                            <div class="alignment-details">
+                                ${entity.title || entity.type} ${entity.state ? `• ${entity.state}` : ''}
+                                <div class="proximity-indicator">${distance} distance</div>
+                                <div class="value-strength">
+                                    ${this.createValueStrengthDisplay(alignment.commonValues)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            populateSurprisingConnections() {
+                const container = document.getElementById('surprisingConnections');
+                
+                if (this.userProfile.surprisingConnections.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No surprising connections found yet</div>';
+                    return;
+                }
+                
+                container.innerHTML = this.userProfile.surprisingConnections.map(connection => {
+                    const entity = connection.entity;
+                    const alignmentPercent = Math.round(connection.alignment * 100);
+                    const distance = connection.distance.toFixed(2);
+                    
+                    return `
+                        <div class="alignment-item" data-entity-id="${entity.id}">
+                            <div class="alignment-header">
+                                <div class="alignment-name">⚡ ${entity.name}</div>
+                                <div class="alignment-score surprising">${alignmentPercent}%</div>
+                            </div>
+                            <div class="alignment-details">
+                                Surprising ${distance} distance alignment despite different positions
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            populateMatchingBills() {
+                const container = document.getElementById('matchingBills');
+                
+                container.innerHTML = this.userProfile.matchingBills.map(match => {
+                    const bill = match.bill;
+                    const matchPercent = Math.round(match.matchScore * 100);
+                    
+                    return `
+                        <div class="bill-item" data-bill-id="${bill.id}">
+                            <div class="bill-title">${bill.title}</div>
+                            <div class="bill-match">${matchPercent}% match</div>
+                            <div class="bill-description">${bill.description}</div>
+                            <div class="text-xs text-gray-400 mt-2">
+                                ${bill.status} • ${bill.chamber} • Vote: ${bill.projected_vote_date}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            populateAlignedOrganizations() {
+                const container = document.getElementById('alignedOrganizations');
+                
+                container.innerHTML = this.userProfile.alignedOrganizations.map(match => {
+                    const org = match.organization;
+                    const alignmentPercent = Math.round(match.alignment * 100);
+                    
+                    return `
+                        <div class="organization-item" data-org-id="${org.id}">
+                            <div class="alignment-header">
+                                <div class="alignment-name">${org.name}</div>
+                                <div class="alignment-score">${alignmentPercent}%</div>
+                            </div>
+                            <div class="alignment-details">
+                                ${org.type} • ${this.formatNumber(org.membership)} members
+                                <div class="text-xs mt-1">${org.focus_areas.slice(0, 2).join(', ')}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            populateBridgeOpportunities() {
+                const container = document.getElementById('bridgeOpportunities');
+                
+                if (this.userProfile.bridgeOpportunities.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No bridge opportunities identified yet</div>';
+                    return;
+                }
+                
+                container.innerHTML = this.userProfile.bridgeOpportunities.map(opportunity => {
+                    const rep = opportunity.representative;
+                    const potentialPercent = Math.round(opportunity.bridgePotential * 100);
+                    
+                    return `
+                        <div class="bridge-opportunity" data-rep-id="${rep.id}">
+                            <div class="bridge-icon">🌉</div>
+                            <div class="bridge-title">${rep.name}</div>
+                            <div class="bridge-potential">${potentialPercent}% bridge potential</div>
+                            <div class="alignment-details">
+                                ${opportunity.description}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            populateWeeklyTimeline() {
+                const container = document.getElementById('weeklyTimeline');
+                
+                container.innerHTML = this.weeklyUpdates.map(update => {
+                    return `
+                        <div class="timeline-item ${update.new ? 'new' : ''}" style="--timeline-color: ${update.color}">
+                            <div class="timeline-content">
+                                <div class="timeline-date">${update.time}</div>
+                                <div class="update-type">${update.type}</div>
+                                <div class="update-title">${update.title}</div>
+                                <div class="update-description">${update.description}</div>
+                                <div class="update-action">${update.action}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            createValueStrengthDisplay(commonValues) {
+                if (!commonValues || commonValues.length === 0) return '';
+                
+                return commonValues.slice(0, 3).map(value => {
+                    const strength = Math.round(value.alignment * 5);
+                    const dots = Array(5).fill(0).map((_, i) => 
+                        `<div class="strength-dot ${i < strength ? 'active' : ''}"></div>`
+                    ).join('');
+                    
+                    return `<div class="text-xs">${value.key.replace(/_/g, ' ')}: ${dots}</div>`;
+                }).join('');
+            }
+            
+            setupEventListeners() {
+                // Update values button
+                document.getElementById('updateValuesBtn').addEventListener('click', () => {
+                    this.showPositionSetupModal();
+                });
+                
+                // Explore map button
+                document.getElementById('exploreMapBtn').addEventListener('click', () => {
+                    this.exploreFullMap();
+                });
+                
+                // Take action button
+                document.getElementById('takeActionBtn').addEventListener('click', () => {
+                    this.showActionOptions();
+                });
+                
+                // Entity click handlers
+                document.querySelectorAll('.alignment-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const entityId = e.currentTarget.dataset.entityId;
+                        this.focusOnEntity(entityId);
+                    });
+                });
+                
+                // Bill click handlers
+                document.querySelectorAll('.bill-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const billId = e.currentTarget.dataset.billId;
+                        this.showBillDetails(billId);
+                    });
+                });
+            }
+            
+            focusOnEntity(entityId) {
+                console.log('Focusing on entity:', entityId);
+                
+                // Find entity and focus camera
+                const allEntities = [
+                    ...CIVIC_ENTITIES.representatives,
+                    ...CIVIC_ENTITIES.organizations
+                ];
+                
+                const entity = allEntities.find(e => e.id === entityId);
+                if (entity) {
+                    const worldPos = new THREE.Vector3(
+                        entity.position.x * 12,
+                        entity.position.y * 12,
+                        entity.position.z * 12
+                    );
+                    
+                    this.controls.target.copy(worldPos);
+                    this.camera.position.copy(worldPos).add(new THREE.Vector3(0, 0, 10));
+                }
+            }
+            
+            showBillDetails(billId) {
+                const bill = CIVIC_ENTITIES.active_bills.find(b => b.id === billId);
+                if (bill) {
+                    console.log('Showing details for bill:', bill.title);
+                    // Could open a detailed modal or navigate to bill details
+                }
+            }
+            
+            exploreFullMap() {
+                console.log('Exploring full civic map...');
+                // Could transition to the full telescope view
+            }
+            
+            showActionOptions() {
+                console.log('Showing action options...');
+                // Could show contact representatives, join organizations, etc.
+            }
+            
+            formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num?.toString() || '0';
+            }
+            
+            onMouseMove(event) {
+                // Handle mouse interaction with 3D scene
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            }
+            
+            onMouseClick(event) {
+                // Handle click interaction with 3D scene
+                console.log('3D scene clicked');
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate user node pulsing
+                    const time = Date.now() * 0.001;
+                    if (this.userNode) {
+                        const pulse = Math.sin(time * 1.5) * 0.1 + 1;
+                        this.userNode.scale.setScalar(pulse);
+                        this.userNode.material.emissiveIntensity = 0.3 + (pulse - 1) * 0.2;
+                    }
+                    
+                    // Animate connection lines
+                    this.connectionLines.forEach((line, index) => {
+                        if (line.userData.type === 'surprising_connection') {
+                            const wave = Math.sin(time * 2 + index * 0.3) * 0.3 + 0.6;
+                            line.material.opacity = wave;
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the Personal Dashboard
+        window.addEventListener('DOMContentLoaded', () => {
+            const dashboard = new PersonalDashboard();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => dashboard.onWindowResize());
+        });
+    </script>
+</body>
+</html>

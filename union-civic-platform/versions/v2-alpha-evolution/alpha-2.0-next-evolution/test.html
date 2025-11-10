@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Test Version</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Discover your place in the civic landscape</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Values Assessment</h2>
+                <p>Select values that matter to you most. Watch how your choices connect you with others in your community.</p>
+                <button class="start-btn" id="startAssessment">Begin Assessment</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">agree with your values</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>Continue to Results</button>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Position</h2>
+                <div class="position-visualization" id="positionViz">
+                    <p>Map visualization will appear here</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        console.log('Test script loading...');
+
+        // Simple test functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, setting up test...');
+            
+            const startBtn = document.getElementById('startAssessment');
+            const continueBtn = document.getElementById('continueBtn');
+            
+            console.log('Start button:', startBtn);
+            console.log('Continue button:', continueBtn);
+            
+            if (startBtn) {
+                startBtn.addEventListener('click', function() {
+                    console.log('Start button clicked!');
+                    
+                    // Hide welcome screen
+                    document.getElementById('welcomeScreen').classList.remove('active');
+                    // Show values screen
+                    document.getElementById('valuesScreen').classList.add('active');
+                    
+                    // Load basic values
+                    loadBasicValues();
+                });
+            } else {
+                console.error('Start button not found!');
+            }
+            
+            if (continueBtn) {
+                continueBtn.addEventListener('click', function() {
+                    console.log('Continue button clicked!');
+                    
+                    // Hide values screen
+                    document.getElementById('valuesScreen').classList.remove('active');
+                    // Show results screen  
+                    document.getElementById('resultsScreen').classList.add('active');
+                });
+            }
+        });
+
+        function loadBasicValues() {
+            console.log('Loading basic values...');
+            
+            const values = [
+                { id: 'justice', label: 'Justice', icon: '⚖️', description: 'Fair treatment for all', agreement: 72 },
+                { id: 'sustainability', label: 'Sustainability', icon: '🌱', description: 'Environmental responsibility', agreement: 68 },
+                { id: 'security', label: 'Security', icon: '🛡️', description: 'Safety and protection', agreement: 75 },
+                { id: 'freedom', label: 'Freedom', icon: '🗽', description: 'Individual liberty', agreement: 73 },
+                { id: 'equality', label: 'Equality', icon: '🤝', description: 'Equal opportunities', agreement: 70 },
+                { id: 'community', label: 'Community', icon: '👥', description: 'Social connection', agreement: 66 }
+            ];
+            
+            const container = document.getElementById('valuesContainer');
+            let selectedCount = 0;
+            
+            values.forEach(value => {
+                const card = document.createElement('div');
+                card.className = 'value-card';
+                card.innerHTML = `
+                    <div class="value-agreement">${value.agreement}%</div>
+                    <span class="value-icon">${value.icon}</span>
+                    <h3 class="value-title">${value.label}</h3>
+                    <p class="value-description">${value.description}</p>
+                `;
+                
+                card.addEventListener('click', function() {
+                    if (card.classList.contains('selected')) {
+                        card.classList.remove('selected');
+                        selectedCount--;
+                    } else {
+                        card.classList.add('selected');
+                        selectedCount++;
+                    }
+                    
+                    document.getElementById('selectionCount').textContent = selectedCount;
+                    document.getElementById('continueBtn').disabled = selectedCount < 3;
+                    
+                    // Update agreement percentage (simplified)
+                    if (selectedCount > 0) {
+                        const avgAgreement = Math.floor(60 - (selectedCount * 5));
+                        document.getElementById('agreementPercentage').textContent = `${avgAgreement}%`;
+                    } else {
+                        document.getElementById('agreementPercentage').textContent = '--';
+                    }
+                });
+                
+                container.appendChild(card);
+            });
+            
+            console.log('Values loaded successfully');
+        }
+    </script>
+</body>
+</html>

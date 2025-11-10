@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Community Interior</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .community-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .community-header {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .community-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .community-type {
+            color: #96CEB4;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .access-indicator {
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .access-voting {
+            background: rgba(46, 213, 115, 0.2);
+            border: 2px solid rgba(46, 213, 115, 0.5);
+            color: #2ED573;
+        }
+
+        .access-participating {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            color: #FFC107;
+        }
+
+        .access-observing {
+            background: rgba(108, 117, 125, 0.2);
+            border: 2px solid rgba(108, 117, 125, 0.5);
+            color: #6C757D;
+        }
+
+        .community-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4ECDC4;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* Main Content Layout */
+        .community-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        .card-action {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .card-action:hover {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: rgba(78, 205, 196, 0.6);
+        }
+
+        .card-action:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Discussion Thread */
+        .discussion-item {
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid transparent;
+        }
+
+        .discussion-item.pinned {
+            border-left-color: #FFD700;
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        .discussion-item.active {
+            border-left-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .discussion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .discussion-title {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .discussion-meta {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .discussion-stats {
+            text-align: right;
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .discussion-preview {
+            line-height: 1.5;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .discussion-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Poll System */
+        .poll-option {
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poll-option:hover {
+            border-color: rgba(78, 205, 196, 0.4);
+        }
+
+        .poll-option.selected {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .poll-option.voted {
+            cursor: default;
+        }
+
+        .poll-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4ECDC4, #45B7D1);
+            transition: width 0.5s ease;
+        }
+
+        .poll-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .poll-results {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Event System */
+        .event-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #FFD700;
+        }
+
+        .event-date {
+            color: #FFD700;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .event-description {
+            opacity: 0.8;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .event-btn {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .event-btn.attending {
+            background: rgba(46, 213, 115, 0.2);
+            border-color: rgba(46, 213, 115, 0.4);
+            color: #2ED573;
+        }
+
+        .event-btn.maybe {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: rgba(255, 193, 7, 0.4);
+            color: #FFC107;
+        }
+
+        /* Member List */
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .member-role {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .compatibility-badge {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4ECDC4;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #4ECDC4;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .community-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .community-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Modal System */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-backdrop.visible {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: rgba(0,0,0,0.95);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .close-btn:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="community-container">
+        <!-- Community Header -->
+        <div class="community-header">
+            <div class="header-top">
+                <div>
+                    <h1 class="community-title" id="community-title">Emergency Response Network</h1>
+                    <div class="community-type" id="community-type">Security & Survival Community</div>
+                </div>
+                <div class="access-indicator" id="access-indicator">
+                    <div>🗳️ Voting Member</div>
+                    <div style="font-size: 0.8rem; margin-top: 4px;">87% Agreement</div>
+                </div>
+            </div>
+            
+            <div class="community-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="member-count">247</span>
+                    <div class="stat-label">Active Members</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="discussion-count">18</span>
+                    <div class="stat-label">Active Discussions</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="event-count">3</span>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="bridge-connections">12</span>
+                    <div class="stat-label">Bridge Connections</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="community-content">
+            <div class="main-content">
+                <!-- Active Discussions -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Active Discussions</h2>
+                        <button class="card-action" onclick="openNewDiscussionModal()">Start Discussion</button>
+                    </div>
+                    
+                    <div id="discussions-list">
+                        <div class="discussion-item pinned">
+                            <div class="discussion-header">
+                                <div>
+                                    <div class="discussion-title">📌 Community Guidelines & Emergency Protocols</div>
+                                    <div class="discussion-meta">Posted by Sarah Chen • Pinned • 2 weeks ago</div>
+                                </div>
+                                <div class="discussion-stats">
+                                    <div>45 replies</div>
+                                    <div>Last activity: 2h ago</div>
+                                </div>
+                            </div>
+                            <div class="discussion-preview">
+                                Updated guidelines for coordinating emergency response efforts and community safety protocols...
+                            </div>
+                            <div class="discussion-tags">
+                                <span class="tag">guidelines</span>
+                                <span class="tag">emergency</span>
+                                <span class="tag">safety</span>
+                            </div>
+                        </div>
+
+                        <div class="discussion-item active">
+                            <div class="discussion-header">
+                                <div>
+                                    <div class="discussion-title">Winter Storm Preparation - Resource Sharing</div>
+                                    <div class="discussion-meta">Posted by Mike Rodriguez • 6 hours ago</div>
+                                </div>
+                                <div class="discussion-stats">
+                                    <div>23 replies</div>
+                                    <div>Last activity: 15min ago</div>
+                                </div>
+                            </div>
+                            <div class="discussion-preview">
+                                Major winter storm predicted for next week. Let's coordinate resource sharing - who has generators, who needs shelter space, supply distribution points...
+                            </div>
+                            <div class="discussion-tags">
+                                <span class="tag">winter-prep</span>
+                                <span class="tag">resources</span>
+                                <span class="tag">coordination</span>
+                            </div>
+                        </div>
+
+                        <div class="discussion-item">
+                            <div class="discussion-header">
+                                <div>
+                                    <div class="discussion-title">Proposal: Neighborhood Communication Network</div>
+                                    <div class="discussion-meta">Posted by Jennifer Kim • 1 day ago</div>
+                                </div>
+                                <div class="discussion-stats">
+                                    <div>31 replies</div>
+                                    <div>Last activity: 1h ago</div>
+                                </div>
+                            </div>
+                            <div class="discussion-preview">
+                                Proposing a mesh network communication system for emergency situations when cell towers go down. Looking for technical volunteers and funding ideas...
+                            </div>
+                            <div class="discussion-tags">
+                                <span class="tag">technology</span>
+                                <span class="tag">proposal</span>
+                                <span class="tag">communication</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Poll -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Active Community Poll</h2>
+                        <div style="font-size: 0.85rem; opacity: 0.7;">Ends in 3 days</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>Priority for next community investment?</strong>
+                        <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 5px;">
+                            Your vote weight: 1.2x (Bridge Builder bonus)
+                        </div>
+                    </div>
+
+                    <div id="poll-options">
+                        <div class="poll-option" onclick="selectPollOption(this, 1)" data-votes="45">
+                            <div class="poll-text">Emergency supply depot with community access</div>
+                            <div class="poll-results">
+                                <span>45 votes (38%)</span>
+                                <span>Leading option</span>
+                            </div>
+                            <div class="poll-progress" style="width: 38%;"></div>
+                        </div>
+
+                        <div class="poll-option" onclick="selectPollOption(this, 2)" data-votes="32">
+                            <div class="poll-text">Training program for emergency response skills</div>
+                            <div class="poll-results">
+                                <span>32 votes (27%)</span>
+                                <span>Strong support</span>
+                            </div>
+                            <div class="poll-progress" style="width: 27%;"></div>
+                        </div>
+
+                        <div class="poll-option" onclick="selectPollOption(this, 3)" data-votes="28">
+                            <div class="poll-text">Communication infrastructure upgrades</div>
+                            <div class="poll-results">
+                                <span>28 votes (24%)</span>
+                                <span>Growing support</span>
+                            </div>
+                            <div class="poll-progress" style="width: 24%;"></div>
+                        </div>
+
+                        <div class="poll-option" onclick="selectPollOption(this, 4)" data-votes="13">
+                            <div class="poll-text">Community resilience workshops</div>
+                            <div class="poll-results">
+                                <span>13 votes (11%)</span>
+                                <span>Minority option</span>
+                            </div>
+                            <div class="poll-progress" style="width: 11%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Upcoming Events</h2>
+                        <button class="card-action" onclick="openNewEventModal()">Create Event</button>
+                    </div>
+                    
+                    <div id="events-list">
+                        <div class="event-item">
+                            <div class="event-date">This Saturday, 2:00 PM</div>
+                            <div class="event-title">Community Emergency Drill</div>
+                            <div class="event-description">
+                                Practice our neighborhood emergency response procedures. Bring the whole family - we'll have activities for kids too.
+                            </div>
+                            <div class="event-actions">
+                                <button class="event-btn attending" onclick="toggleEventResponse(this, 'attending')">
+                                    ✓ Attending (23)
+                                </button>
+                                <button class="event-btn maybe" onclick="toggleEventResponse(this, 'maybe')">
+                                    ? Maybe (8)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">Next Tuesday, 7:00 PM</div>
+                            <div class="event-title">First Aid Training Workshop</div>
+                            <div class="event-description">
+                                Certified instructor will teach basic first aid and CPR. Limited to 20 participants. Materials provided.
+                            </div>
+                            <div class="event-actions">
+                                <button class="event-btn" onclick="toggleEventResponse(this, 'attending')">
+                                    Attend (12/20)
+                                </button>
+                                <button class="event-btn maybe" onclick="toggleEventResponse(this, 'maybe')">
+                                    ? Maybe (5)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">Next Friday, 6:30 PM</div>
+                            <div class="event-title">Monthly Planning Meeting</div>
+                            <div class="event-description">
+                                Review community priorities, discuss winter preparedness, and plan upcoming initiatives. Virtual option available.
+                            </div>
+                            <div class="event-actions">
+                                <button class="event-btn" onclick="toggleEventResponse(this, 'attending')">
+                                    Attend (31)
+                                </button>
+                                <button class="event-btn maybe" onclick="toggleEventResponse(this, 'maybe')">
+                                    ? Maybe (12)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Member Spotlight -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Active Members</h3>
+                        <div style="font-size: 0.8rem; opacity: 0.7;">High Compatibility</div>
+                    </div>
+                    
+                    <div id="members-list">
+                        <div class="member-item">
+                            <div class="member-avatar">SC</div>
+                            <div class="member-info">
+                                <div class="member-name">Sarah Chen</div>
+                                <div class="member-role">Community Coordinator</div>
+                            </div>
+                            <div class="compatibility-badge">94%</div>
+                        </div>
+
+                        <div class="member-item">
+                            <div class="member-avatar">MR</div>
+                            <div class="member-info">
+                                <div class="member-name">Mike Rodriguez</div>
+                                <div class="member-role">Emergency Response Lead</div>
+                            </div>
+                            <div class="compatibility-badge">89%</div>
+                        </div>
+
+                        <div class="member-item">
+                            <div class="member-avatar">JK</div>
+                            <div class="member-info">
+                                <div class="member-name">Jennifer Kim</div>
+                                <div class="member-role">Tech Systems Volunteer</div>
+                            </div>
+                            <div class="compatibility-badge">86%</div>
+                        </div>
+
+                        <div class="member-item">
+                            <div class="member-avatar">AL</div>
+                            <div class="member-info">
+                                <div class="member-name">Alex Liu</div>
+                                <div class="member-role">Medical Response Team</div>
+                            </div>
+                            <div class="compatibility-badge">82%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bridge Connections -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Bridge Connections</h3>
+                        <div style="font-size: 0.8rem; opacity: 0.7;">Related Communities</div>
+                    </div>
+                    
+                    <div style="font-size: 0.9rem; line-height: 1.6;">
+                        <div style="margin-bottom: 12px;">
+                            <strong style="color: #FFD700;">🌉 Community Health Alliance</strong><br>
+                            <span style="opacity: 0.8;">68% agreement • Medical response coordination</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <strong style="color: #FFD700;">🌉 Neighborhood Watch Network</strong><br>
+                            <span style="opacity: 0.8;">71% agreement • Safety and prevention focus</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <strong style="color: #FFD700;">🌉 Local Resource Sharing</strong><br>
+                            <span style="opacity: 0.8;">64% agreement • Mutual aid and supplies</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="card-action" onclick="openNewDiscussionModal()">
+                            💬 Start Discussion
+                        </button>
+                        <button class="card-action" onclick="openNewEventModal()">
+                            📅 Create Event
+                        </button>
+                        <button class="card-action" onclick="openResourceShareModal()">
+                            🤝 Share Resource
+                        </button>
+                        <button class="card-action" onclick="openBridgeConnectionModal()">
+                            🌉 Suggest Bridge
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- New Discussion Modal -->
+    <div class="modal-backdrop" id="discussion-modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Start New Discussion</h2>
+                <button class="close-btn" onclick="closeModal('discussion-modal-backdrop')">&times;</button>
+            </div>
+            
+            <form id="new-discussion-form">
+                <div class="form-group">
+                    <label class="form-label">Discussion Title</label>
+                    <input type="text" class="form-input" placeholder="What would you like to discuss?" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" placeholder="Provide context and details for your discussion..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tags (comma separated)</label>
+                    <input type="text" class="form-input" placeholder="emergency, planning, resources">
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="card-action" onclick="closeModal('discussion-modal-backdrop')">Cancel</button>
+                    <button type="submit" class="submit-btn">Start Discussion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Event Modal -->
+    <div class="modal-backdrop" id="event-modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Create New Event</h2>
+                <button class="close-btn" onclick="closeModal('event-modal-backdrop')">&times;</button>
+            </div>
+            
+            <form id="new-event-form">
+                <div class="form-group">
+                    <label class="form-label">Event Title</label>
+                    <input type="text" class="form-input" placeholder="What's the event?" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Date & Time</label>
+                    <input type="datetime-local" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" placeholder="Where will this take place?">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" placeholder="Event details, what to bring, etc..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Maximum Participants (optional)</label>
+                    <input type="number" class="form-input" placeholder="Leave blank for unlimited">
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="card-action" onclick="closeModal('event-modal-backdrop')">Cancel</button>
+                    <button type="submit" class="submit-btn">Create Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resource Share Modal -->
+    <div class="modal-backdrop" id="resource-modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Share Resource</h2>
+                <button class="close-btn" onclick="closeModal('resource-modal-backdrop')">&times;</button>
+            </div>
+            
+            <form id="resource-form">
+                <div class="form-group">
+                    <label class="form-label">Resource Type</label>
+                    <select class="form-input" required>
+                        <option value="">Select resource type...</option>
+                        <option value="equipment">Equipment/Tools</option>
+                        <option value="supplies">Emergency Supplies</option>
+                        <option value="space">Space/Shelter</option>
+                        <option value="skills">Skills/Expertise</option>
+                        <option value="transportation">Transportation</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">What are you offering?</label>
+                    <input type="text" class="form-input" placeholder="Generator, first aid supplies, shelter space..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Availability</label>
+                    <textarea class="form-textarea" placeholder="When is this available? Any conditions or requirements?" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Contact Method</label>
+                    <input type="text" class="form-input" placeholder="How should people reach you?" required>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="card-action" onclick="closeModal('resource-modal-backdrop')">Cancel</button>
+                    <button type="submit" class="submit-btn">Share Resource</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bridge Connection Modal -->
+    <div class="modal-backdrop" id="bridge-modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Suggest Bridge Connection</h2>
+                <button class="close-btn" onclick="closeModal('bridge-modal-backdrop')">&times;</button>
+            </div>
+            
+            <form id="bridge-form">
+                <div class="form-group">
+                    <label class="form-label">Target Community</label>
+                    <select class="form-input" required>
+                        <option value="">Select community to bridge with...</option>
+                        <option value="health-alliance">Community Health Alliance</option>
+                        <option value="neighborhood-watch">Neighborhood Watch Network</option>
+                        <option value="resource-sharing">Local Resource Sharing</option>
+                        <option value="climate-action">Climate Action Network</option>
+                        <option value="mutual-aid">Mutual Aid Coordinators</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Connection Opportunity</label>
+                    <input type="text" class="form-input" placeholder="What collaboration do you see?" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Why this connection makes sense</label>
+                    <textarea class="form-textarea" placeholder="Explain the potential benefits and synergies..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Proposed first step</label>
+                    <input type="text" class="form-input" placeholder="Joint meeting, shared project, resource exchange..." required>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="card-action" onclick="closeModal('bridge-modal-backdrop')">Cancel</button>
+                    <button type="submit" class="submit-btn">Suggest Connection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Community Interior System JavaScript
+        class CommunityInterior {
+            constructor() {
+                this.userAccess = {
+                    level: 'voting', // observing, participating, voting, creating, moderating
+                    agreementScore: 87,
+                    bridgePoints: 23,
+                    canPost: true,
+                    canVote: true,
+                    canCreateEvents: true,
+                    canModerate: false
+                };
+
+                this.communityData = {
+                    id: 'emergency-response-network',
+                    name: 'Emergency Response Network',
+                    type: 'Security & Survival Community',
+                    memberCount: 247,
+                    activeDiscussions: 18,
+                    upcomingEvents: 3,
+                    bridgeConnections: 12,
+                    agreementThresholds: {
+                        observe: 0,
+                        participate: 60,
+                        vote: 75,
+                        create: 80,
+                        moderate: 90
+                    }
+                };
+
+                this.initializeEventListeners();
+                this.updateAccessIndicator();
+            }
+
+            initializeEventListeners() {
+                // Form submissions
+                document.getElementById('new-discussion-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleNewDiscussion(e);
+                });
+
+                document.getElementById('new-event-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleNewEvent(e);
+                });
+
+                document.getElementById('resource-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleResourceShare(e);
+                });
+
+                document.getElementById('bridge-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleBridgeConnection(e);
+                });
+            }
+
+            updateAccessIndicator() {
+                const indicator = document.getElementById('access-indicator');
+                const { level, agreementScore } = this.userAccess;
+
+                let icon, text, className;
+                
+                switch(level) {
+                    case 'voting':
+                        icon = '🗳️';
+                        text = 'Voting Member';
+                        className = 'access-voting';
+                        break;
+                    case 'participating':
+                        icon = '💬';
+                        text = 'Participating';
+                        className = 'access-participating';
+                        break;
+                    case 'observing':
+                        icon = '👀';
+                        text = 'Observing';
+                        className = 'access-observing';
+                        break;
+                    case 'creating':
+                        icon = '⭐';
+                        text = 'Creator';
+                        className = 'access-voting';
+                        break;
+                    case 'moderating':
+                        icon = '🛡️';
+                        text = 'Moderator';
+                        className = 'access-voting';
+                        break;
+                }
+
+                indicator.className = `access-indicator ${className}`;
+                indicator.innerHTML = `
+                    <div>${icon} ${text}</div>
+                    <div style="font-size: 0.8rem; margin-top: 4px;">${agreementScore}% Agreement</div>
+                `;
+
+                // Update action button states
+                this.updateActionButtons();
+            }
+
+            updateActionButtons() {
+                const { canPost, canVote, canCreateEvents } = this.userAccess;
+                
+                // Enable/disable buttons based on access level
+                const postButtons = document.querySelectorAll('[onclick*="Discussion"], [onclick*="Event"]');
+                postButtons.forEach(btn => {
+                    if (btn.textContent.includes('Discussion')) {
+                        btn.disabled = !canPost;
+                    } else if (btn.textContent.includes('Event')) {
+                        btn.disabled = !canCreateEvents;
+                    }
+                });
+
+                // Update poll voting
+                const pollOptions = document.querySelectorAll('.poll-option');
+                if (!canVote) {
+                    pollOptions.forEach(option => {
+                        option.style.pointerEvents = 'none';
+                        option.style.opacity = '0.6';
+                    });
+                }
+            }
+
+            handleNewDiscussion(event) {
+                const formData = new FormData(event.target);
+                const title = formData.get('title') || event.target.querySelector('input[type="text"]').value;
+                const description = formData.get('description') || event.target.querySelector('textarea').value;
+                const tags = formData.get('tags') || event.target.querySelectorAll('input')[1].value;
+
+                // Simulate creating discussion
+                this.addNewDiscussion({
+                    title: title,
+                    description: description,
+                    tags: tags.split(',').map(tag => tag.trim()).filter(tag => tag),
+                    author: 'You',
+                    timestamp: 'Just now'
+                });
+
+                closeModal('discussion-modal-backdrop');
+                event.target.reset();
+            }
+
+            addNewDiscussion(discussionData) {
+                const discussionsList = document.getElementById('discussions-list');
+                
+                const newDiscussion = document.createElement('div');
+                newDiscussion.className = 'discussion-item active';
+                newDiscussion.innerHTML = `
+                    <div class="discussion-header">
+                        <div>
+                            <div class="discussion-title">${discussionData.title}</div>
+                            <div class="discussion-meta">Posted by ${discussionData.author} • ${discussionData.timestamp}</div>
+                        </div>
+                        <div class="discussion-stats">
+                            <div>0 replies</div>
+                            <div>Just created</div>
+                        </div>
+                    </div>
+                    <div class="discussion-preview">
+                        ${discussionData.description.substring(0, 120)}${discussionData.description.length > 120 ? '...' : ''}
+                    </div>
+                    <div class="discussion-tags">
+                        ${discussionData.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                `;
+
+                // Insert at the top (after pinned items)
+                const pinnedItems = discussionsList.querySelectorAll('.discussion-item.pinned');
+                if (pinnedItems.length > 0) {
+                    pinnedItems[pinnedItems.length - 1].insertAdjacentElement('afterend', newDiscussion);
+                } else {
+                    discussionsList.insertBefore(newDiscussion, discussionsList.firstChild);
+                }
+
+                // Update discussion count
+                const discussionCount = document.getElementById('discussion-count');
+                discussionCount.textContent = parseInt(discussionCount.textContent) + 1;
+
+                // Show success message
+                this.showNotification('Discussion created successfully!', 'success');
+            }
+
+            handleNewEvent(event) {
+                const formElements = event.target.elements;
+                const title = formElements[0].value;
+                const datetime = formElements[1].value;
+                const location = formElements[2].value;
+                const description = formElements[3].value;
+                const maxParticipants = formElements[4].value;
+
+                // Format date
+                const eventDate = new Date(datetime);
+                const formattedDate = eventDate.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+
+                this.addNewEvent({
+                    title: title,
+                    date: formattedDate,
+                    location: location,
+                    description: description,
+                    maxParticipants: maxParticipants
+                });
+
+                closeModal('event-modal-backdrop');
+                event.target.reset();
+            }
+
+            addNewEvent(eventData) {
+                const eventsList = document.getElementById('events-list');
+                
+                const newEvent = document.createElement('div');
+                newEvent.className = 'event-item';
+                newEvent.style.borderLeftColor = '#4ECDC4'; // Highlight new events
+                newEvent.innerHTML = `
+                    <div class="event-date">${eventData.date}</div>
+                    <div class="event-title">${eventData.title}</div>
+                    <div class="event-description">
+                        ${eventData.description}
+                        ${eventData.location ? `<br><strong>Location:</strong> ${eventData.location}` : ''}
+                        ${eventData.maxParticipants ? `<br><strong>Max participants:</strong> ${eventData.maxParticipants}` : ''}
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn" onclick="toggleEventResponse(this, 'attending')">
+                            Attend (0${eventData.maxParticipants ? `/${eventData.maxParticipants}` : ''})
+                        </button>
+                        <button class="event-btn maybe" onclick="toggleEventResponse(this, 'maybe')">
+                            ? Maybe (0)
+                        </button>
+                    </div>
+                `;
+
+                eventsList.insertBefore(newEvent, eventsList.firstChild);
+
+                // Update event count
+                const eventCount = document.getElementById('event-count');
+                eventCount.textContent = parseInt(eventCount.textContent) + 1;
+
+                this.showNotification('Event created successfully!', 'success');
+            }
+
+            handleResourceShare(event) {
+                const formElements = event.target.elements;
+                const resourceType = formElements[0].value;
+                const description = formElements[1].value;
+                const availability = formElements[2].value;
+                const contact = formElements[3].value;
+
+                // In a real system, this would post to a resources board
+                // For now, just show success notification
+                this.showNotification('Resource shared successfully! It will appear in the community resources board.', 'success');
+
+                closeModal('resource-modal-backdrop');
+                event.target.reset();
+            }
+
+            handleBridgeConnection(event) {
+                const formElements = event.target.elements;
+                const targetCommunity = formElements[0].value;
+                const opportunity = formElements[1].value;
+                const reasoning = formElements[2].value;
+                const firstStep = formElements[3].value;
+
+                // In a real system, this would notify both communities
+                this.showNotification('Bridge connection suggested! Both communities will be notified to consider this collaboration.', 'success');
+
+                closeModal('bridge-modal-backdrop');
+                event.target.reset();
+            }
+
+            showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? 'rgba(46, 213, 115, 0.9)' : 'rgba(78, 205, 196, 0.9)'};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    font-weight: 500;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease-out;
+                    max-width: 300px;
+                `;
+
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                // Add slide-in animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+
+                // Remove after 4 seconds
+                setTimeout(() => {
+                    notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                        document.head.removeChild(style);
+                    }, 300);
+                }, 4000);
+            }
+        }
+
+        // Global functions for UI interactions
+        function openNewDiscussionModal() {
+            document.getElementById('discussion-modal-backdrop').classList.add('visible');
+        }
+
+        function openNewEventModal() {
+            document.getElementById('event-modal-backdrop').classList.add('visible');
+        }
+
+        function openResourceShareModal() {
+            document.getElementById('resource-modal-backdrop').classList.add('visible');
+        }
+
+        function openBridgeConnectionModal() {
+            document.getElementById('bridge-modal-backdrop').classList.add('visible');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('visible');
+        }
+
+        function selectPollOption(element, optionId) {
+            // Check if user has voting rights
+            if (!communityInterior.userAccess.canVote) {
+                communityInterior.showNotification('You need 75% agreement to vote in polls', 'warning');
+                return;
+            }
+
+            // Remove previous selections
+            document.querySelectorAll('.poll-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+
+            // Select this option
+            element.classList.add('selected');
+            
+            // In a real system, this would submit the vote
+            communityInterior.showNotification('Vote recorded! (Bridge Builder 1.2x weight applied)', 'success');
+        }
+
+        function toggleEventResponse(button, responseType) {
+            const currentText = button.textContent.trim();
+            const isCurrentlySelected = button.classList.contains(responseType);
+
+            if (isCurrentlySelected) {
+                // Remove response
+                button.classList.remove(responseType);
+                if (responseType === 'attending') {
+                    button.classList.remove('attending');
+                    // Extract and decrement number
+                    const match = currentText.match(/(\d+)/);
+                    if (match) {
+                        const newCount = Math.max(0, parseInt(match[1]) - 1);
+                        button.textContent = currentText.replace(/\d+/, newCount);
+                    }
+                }
+            } else {
+                // Add response
+                button.classList.add(responseType);
+                if (responseType === 'attending') {
+                    button.classList.add('attending');
+                    // Extract and increment number
+                    const match = currentText.match(/(\d+)/);
+                    if (match) {
+                        const newCount = parseInt(match[1]) + 1;
+                        button.textContent = currentText.replace(/\d+/, newCount);
+                    }
+                }
+            }
+
+            const actionText = isCurrentlySelected ? 'removed' : 'recorded';
+            communityInterior.showNotification(`Event response ${actionText}!`, 'success');
+        }
+
+        // Initialize community interior system
+        let communityInterior;
+        document.addEventListener('DOMContentLoaded', function() {
+            communityInterior = new CommunityInterior();
+        });
+
+        // Close modals when clicking backdrop
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-backdrop')) {
+                event.target.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>

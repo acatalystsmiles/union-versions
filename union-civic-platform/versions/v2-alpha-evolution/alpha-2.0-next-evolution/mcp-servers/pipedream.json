@@ -1,0 +1,25 @@
+{
+  "name": "pipedream",
+  "command": "npx",
+  "args": [
+    "@pipedream/mcp"
+  ],
+  "env": {},
+  "description": "Access to 2,800+ APIs with 10,000+ tools for workflow automation",
+  "capabilities": [
+    "API integrations",
+    "Workflow automation",
+    "Real-time notifications",
+    "Data synchronization"
+  ],
+  "examples": {
+    "civicNotification": {
+      "description": "Send civic notifications to citizens",
+      "code": "\n// Trigger Pipedream workflow for civic notifications\nawait pipedream.trigger('civic-notification', {\n    type: 'city-council-meeting',\n    date: '2024-09-25',\n    agenda: 'Budget review and zoning changes',\n    affected_citizens: ['district_1', 'district_2']\n});"
+    },
+    "socialMediaPost": {
+      "description": "Auto-post civic updates to social media",
+      "code": "\n// Post civic update to multiple social platforms\nawait pipedream.trigger('social-media-post', {\n    message: 'City Council approved $2.5M public works budget',\n    platforms: ['twitter', 'facebook', 'nextdoor'],\n    hashtags: ['CityCouncil', 'PublicWorks', 'Budget2024']\n});"
+    }
+  }
+}

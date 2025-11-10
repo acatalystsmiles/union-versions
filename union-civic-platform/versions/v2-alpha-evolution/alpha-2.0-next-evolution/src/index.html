@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Union Democratic Platform Alpha 2.0 - Next Evolution of Democratic Participation">
+  <meta name="theme-color" content="#667eea">
+  
+  <!-- Progressive Web App -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  
+  <title>Union Democratic Platform - Alpha 2.0</title>
+  
+  <!-- Preload critical resources -->
+  <link rel="preload" href="/src/main.js" as="script" type="module">
+  <link rel="preload" href="/src/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <div id="app">
+    <!-- Loading screen for Alpha 2.0 -->
+    <div class="alpha-loading" id="alpha-loading">
+      <div class="loading-container">
+        <div class="union-logo">
+          <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="45" stroke="url(#gradient)" stroke-width="3" fill="none"/>
+            <circle cx="50" cy="50" r="30" stroke="url(#gradient)" stroke-width="2" fill="none" opacity="0.6"/>
+            <circle cx="50" cy="50" r="15" stroke="url(#gradient)" stroke-width="1" fill="none" opacity="0.3"/>
+            <defs>
+              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#667eea"/>
+                <stop offset="100%" style="stop-color:#764ba2"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1>Union Democratic Platform</h1>
+        <p>Alpha 2.0 - Next Evolution</p>
+        <div class="loading-progress">
+          <div class="progress-bar"></div>
+        </div>
+        <p class="loading-text">Initializing democratic participation tools...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core application script -->
+  <script type="module" src="/src/main.js"></script>
+  
+  <!-- Service Worker for PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('SW registered: ', registration);
+          })
+          .catch((registrationError) => {
+            console.log('SW registration failed: ', registrationError);
+          });
+      });
+    }
+  </script>
+
+  <style>
+    /* Critical CSS for loading screen */
+    .alpha-loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    }
+    
+    .loading-container {
+      text-align: center;
+      max-width: 400px;
+      padding: 2rem;
+    }
+    
+    .union-logo {
+      margin-bottom: 2rem;
+      animation: spin 3s linear infinite;
+    }
+    
+    .union-logo svg {
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-container h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .loading-container p {
+      font-size: 1.125rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+    
+    .loading-progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 2px;
+      animation: progress 2s ease-in-out infinite;
+    }
+    
+    @keyframes progress {
+      0% { width: 0%; transform: translateX(-100%); }
+      50% { width: 100%; transform: translateX(0%); }
+      100% { width: 100%; transform: translateX(100%); }
+    }
+    
+    .loading-text {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      margin-bottom: 0;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 0.4; }
+    }
+    
+    /* Hide loading when app loads */
+    .alpha-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    /* Responsive loading screen */
+    @media (max-width: 640px) {
+      .loading-container h1 {
+        font-size: 1.75rem;
+      }
+      
+      .loading-container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</body>
+</html>

@@ -1,0 +1,87 @@
+.layer-navigation {
+  position: fixed;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(74, 158, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 200px;
+  z-index: 100;
+  transition: all 0.3s ease;
+}
+
+.layer-title {
+  color: #4a9eff;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.layer-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.layer-button {
+  background: transparent;
+  border: 2px solid;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.layer-button:hover {
+  transform: translateX(5px);
+  box-shadow: 0 0 20px rgba(74, 158, 255, 0.3);
+}
+
+.layer-button.active {
+  box-shadow: 0 0 30px rgba(74, 158, 255, 0.5);
+}
+
+.layer-name {
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.layer-description {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.layer-controls {
+  border-top: 1px solid rgba(74, 158, 255, 0.2);
+  padding-top: 15px;
+}
+
+.filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #aaa;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.filter-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #4a9eff;
+}
+
+.filter-toggle:hover {
+  color: #fff;
+}

@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Living Democratic Network</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .union-system {
+            display: grid;
+            grid-template-rows: 70px 1fr 90px;
+            height: 100vh;
+        }
+
+        /* Header */
+        .system-header {
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+            backdrop-filter: blur(15px);
+        }
+
+        .union-brand {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .union-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ECDC4;
+            text-shadow: 0 0 15px rgba(78, 205, 196, 0.6);
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(46, 204, 113, 0.2);
+            border-radius: 25px;
+            border: 1px solid rgba(46, 204, 113, 0.4);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2ECC71;
+            animation: pulse-live 2s infinite;
+        }
+
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .system-modes {
+            display: flex;
+            gap: 15px;
+        }
+
+        .mode-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .mode-button.active {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: rgba(78, 205, 196, 0.6);
+            color: #4ECDC4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .mode-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Main Dashboard */
+        .main-dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr 350px;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Left Panel */
+        .system-controls {
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 1px solid rgba(78, 205, 196, 0.3);
+            padding: 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .control-section h3 {
+            color: #4ECDC4;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .system-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .system-metric:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            color: #4ECDC4;
+            font-size: 1rem;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Center - Galaxy View */
+        .galaxy-view {
+            position: relative;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .galaxy-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #4ECDC4;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .community-node {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 1s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+        }
+
+        .community-node.healthy {
+            box-shadow: 0 0 25px rgba(46, 204, 113, 0.7);
+            animation: pulse-healthy 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-healthy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .user-dot {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        .bridge-builder-dot {
+            background: #F39C12;
+            width: 5px;
+            height: 5px;
+            box-shadow: 0 0 8px rgba(243, 156, 18, 0.8);
+        }
+
+        /* Right Panel */
+        .analytics-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 1px solid rgba(78, 205, 196, 0.3);
+            padding: 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .analytics-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .analytics-section h3 {
+            color: #4ECDC4;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .community-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .community-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #4ECDC4;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .community-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .community-name {
+            font-weight: bold;
+            color: #4ECDC4;
+            margin-bottom: 5px;
+        }
+
+        .community-stats {
+            font-size: 0.8rem;
+            color: #B8B8B8;
+            line-height: 1.4;
+        }
+
+        /* Bottom Time Controls */
+        .time-controls {
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            padding: 0 20px;
+            backdrop-filter: blur(15px);
+        }
+
+        .time-control-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(78, 205, 196, 0.2);
+            border: 2px solid rgba(78, 205, 196, 0.4);
+            color: #4ECDC4;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+
+        .time-control-btn:hover {
+            background: rgba(78, 205, 196, 0.4);
+            transform: scale(1.1);
+        }
+
+        .time-display {
+            text-align: center;
+        }
+
+        .time-current {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ECDC4;
+            text-shadow: 0 0 15px rgba(78, 205, 196, 0.6);
+        }
+
+        .time-speed {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+        }
+
+        .system-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(78, 205, 196, 0.5);
+            border-radius: 10px;
+            padding: 15px 20px;
+            max-width: 300px;
+            z-index: 1000;
+            transform: translateX(350px);
+            transition: transform 0.3s ease;
+        }
+
+        .system-alert.visible {
+            transform: translateX(0);
+        }
+
+        .alert-header {
+            color: #4ECDC4;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .alert-message {
+            color: #B8B8B8;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="union-system">
+        <!-- System Header -->
+        <div class="system-header">
+            <div class="union-brand">
+                <div class="union-logo">⊕ UNION</div>
+                <div class="system-status">
+                    <div class="status-dot"></div>
+                    <span>Living Democratic Network</span>
+                </div>
+            </div>
+            
+            <div class="system-modes">
+                <div class="mode-button active" onclick="setMode('overview')">Network Overview</div>
+                <div class="mode-button" onclick="setMode('health')">Health Monitor</div>
+                <div class="mode-button" onclick="setMode('evolution')">Evolution Engine</div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="main-dashboard">
+            <!-- Left Panel - System Controls -->
+            <div class="system-controls">
+                <div class="control-section">
+                    <h3>🌐 Network Health</h3>
+                    <div class="system-metric">
+                        <span class="metric-label">Active Communities</span>
+                        <span class="metric-value" id="active-communities">0</span>
+                    </div>
+                    <div class="system-metric">
+                        <span class="metric-label">Total Users</span>
+                        <span class="metric-value" id="total-users">0</span>
+                    </div>
+                    <div class="system-metric">
+                        <span class="metric-label">Bridge Builders</span>
+                        <span class="metric-value" id="bridge-builders">0</span>
+                    </div>
+                    <div class="system-metric">
+                        <span class="metric-label">Network Health</span>
+                        <span class="metric-value" id="network-health">0%</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎛️ Network Actions</h3>
+                    <button class="action-button" onclick="generatePopulation()">👥 Generate Population</button>
+                    <button class="action-button" onclick="createCommunities()">🏛️ Form Communities</button>
+                    <button class="action-button" onclick="startEvolution()">🧬 Start Evolution</button>
+                    <button class="action-button" onclick="resetSystem()">🔄 Reset System</button>
+                </div>
+            </div>
+
+            <!-- Center - Galaxy View -->
+            <div class="galaxy-view">
+                <div class="galaxy-canvas" id="galaxy-canvas">
+                    <div class="status-message" id="status-message">
+                        🌌 Click "Generate Population" to begin
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Analytics -->
+            <div class="analytics-panel">
+                <div class="analytics-section">
+                    <h3>🏛️ Active Communities</h3>
+                    <div class="community-list" id="community-list">
+                        <div style="color: #B8B8B8; text-align: center; padding: 20px;">
+                            No communities yet
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-section">
+                    <h3>📊 System Status</h3>
+                    <div id="system-log">
+                        <div style="color: #B8B8B8; font-size: 0.9rem;">
+                            System ready for initialization
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Time Controls -->
+        <div class="time-controls">
+            <div class="time-control-btn" onclick="togglePlay()" title="Play/Pause">▶️</div>
+            <div class="time-display">
+                <div class="time-current" id="current-time">Day 0</div>
+                <div class="time-speed" id="time-speed">1x Speed</div>
+            </div>
+            <div class="time-control-btn" onclick="resetTime()" title="Reset">🔄</div>
+        </div>
+
+        <!-- System Alert -->
+        <div class="system-alert" id="system-alert">
+            <div class="alert-header" id="alert-header">System Notification</div>
+            <div class="alert-message" id="alert-message">Alert message content</div>
+        </div>
+    </div>
+
+    <script>
+        // Simple, clean Union system
+        class UnionSystem {
+            constructor() {
+                this.users = [];
+                this.communities = [];
+                this.currentTime = 0;
+                this.isPlaying = false;
+                this.currentMode = 'overview';
+                
+                console.log('Union System initialized');
+                this.log('System initialized successfully');
+            }
+
+            log(message) {
+                console.log(message);
+                const logEl = document.getElementById('system-log');
+                if (logEl) {
+                    const time = new Date().toLocaleTimeString();
+                    logEl.innerHTML = `<div style="color: #4ECDC4; font-size: 0.9rem;">[${time}] ${message}</div>` + logEl.innerHTML;
+                }
+            }
+
+            showAlert(header, message) {
+                const alert = document.getElementById('system-alert');
+                const headerEl = document.getElementById('alert-header');
+                const messageEl = document.getElementById('alert-message');
+                
+                if (headerEl) headerEl.textContent = header;
+                if (messageEl) messageEl.textContent = message;
+                
+                if (alert) {
+                    alert.classList.add('visible');
+                    setTimeout(() => alert.classList.remove('visible'), 4000);
+                }
+            }
+
+            generatePopulation() {
+                this.log('Generating user population...');
+                this.users = [];
+                
+                // Generate 100 users for testing
+                for (let i = 0; i < 100; i++) {
+                    const user = {
+                        id: `user_${i + 1}`,
+                        name: this.generateName(),
+                        coordinates: {
+                            x: (Math.random() - 0.5) * 200,
+                            y: (Math.random() - 0.5) * 200
+                        },
+                        isBridgeBuilder: Math.random() < 0.15,
+                        communityId: null
+                    };
+                    this.users.push(user);
+                }
+                
+                this.log(`Generated ${this.users.length} users`);
+                this.updateMetrics();
+                this.renderUsers();
+                this.showAlert('Population Generated', `${this.users.length} users created successfully`);
+            }
+
+            generateName() {
+                const firstNames = ['Alex', 'Jordan', 'Taylor', 'Casey', 'Riley', 'Morgan', 'Avery', 'Quinn'];
+                const lastNames = ['Chen', 'Rodriguez', 'Johnson', 'Patel', 'Kim', 'Anderson', 'Garcia', 'Singh'];
+                return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+            }
+
+            createCommunities() {
+                if (this.users.length === 0) {
+                    this.showAlert('Error', 'Generate population first');
+                    return;
+                }
+
+                this.log('Forming communities...');
+                this.communities = [];
+
+                const communityTemplates = [
+                    { name: 'Security Network', color: '#E74C3C', targetSize: 25 },
+                    { name: 'Connection Hub', color: '#2ECC71', targetSize: 30 },
+                    { name: 'Innovation Lab', color: '#F39C12', targetSize: 20 },
+                    { name: 'Wisdom Council', color: '#9B59B6', targetSize: 25 }
+                ];
+
+                let userIndex = 0;
+                communityTemplates.forEach((template, index) => {
+                    const members = this.users.slice(userIndex, userIndex + template.targetSize);
+                    userIndex += template.targetSize;
+
+                    // Assign users to community
+                    members.forEach(user => {
+                        user.communityId = `community_${index + 1}`;
+                    });
+
+                    const community = {
+                        id: `community_${index + 1}`,
+                        name: template.name,
+                        color: template.color,
+                        members: members,
+                        size: members.length,
+                        health: 60 + Math.floor(Math.random() * 40),
+                        position: {
+                            x: (Math.random() - 0.5) * 150,
+                            y: (Math.random() - 0.5) * 150
+                        }
+                    };
+
+                    this.communities.push(community);
+                });
+
+                this.log(`Formed ${this.communities.length} communities`);
+                this.updateMetrics();
+                this.renderCommunities();
+                this.updateCommunityList();
+                this.showAlert('Communities Formed', `${this.communities.length} communities created`);
+            }
+
+            startEvolution() {
+                if (this.communities.length === 0) {
+                    this.showAlert('Error', 'Create communities first');
+                    return;
+                }
+
+                this.isPlaying = true;
+                this.log('Evolution engine started');
+                this.showAlert('Evolution Started', 'Communities will now evolve over time');
+                
+                // Simple evolution loop
+                setInterval(() => {
+                    if (this.isPlaying) {
+                        this.currentTime += 1;
+                        this.updateTimeDisplay();
+                        
+                        // Simple community health fluctuation
+                        this.communities.forEach(community => {
+                            community.health += (Math.random() - 0.5) * 2;
+                            community.health = Math.max(30, Math.min(100, community.health));
+                        });
+                        
+                        this.updateMetrics();
+                        this.renderCommunities();
+                    }
+                }, 1000);
+            }
+
+            renderUsers() {
+                const canvas = document.getElementById('galaxy-canvas');
+                if (!canvas) return;
+
+                // Clear existing users
+                const existingDots = canvas.querySelectorAll('.user-dot');
+                existingDots.forEach(dot => dot.remove());
+
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) statusMessage.style.display = 'none';
+
+                const rect = canvas.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                // Render subset of users
+                this.users.slice(0, 50).forEach(user => {
+                    const dot = document.createElement('div');
+                    dot.className = user.isBridgeBuilder ? 'user-dot bridge-builder-dot' : 'user-dot';
+                    
+                    const x = centerX + user.coordinates.x;
+                    const y = centerY + user.coordinates.y;
+                    dot.style.left = `${x}px`;
+                    dot.style.top = `${y}px`;
+                    
+                    canvas.appendChild(dot);
+                });
+            }
+
+            renderCommunities() {
+                const canvas = document.getElementById('galaxy-canvas');
+                if (!canvas) return;
+
+                // Clear existing communities
+                const existingNodes = canvas.querySelectorAll('.community-node');
+                existingNodes.forEach(node => node.remove());
+
+                const rect = canvas.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                this.communities.forEach(community => {
+                    const node = document.createElement('div');
+                    node.className = 'community-node';
+                    
+                    if (community.health > 80) {
+                        node.classList.add('healthy');
+                    }
+
+                    const size = Math.max(30, Math.min(80, community.size * 2));
+                    node.style.width = `${size}px`;
+                    node.style.height = `${size}px`;
+                    
+                    const x = centerX + community.position.x;
+                    const y = centerY + community.position.y;
+                    node.style.left = `${x - size/2}px`;
+                    node.style.top = `${y - size/2}px`;
+                    
+                    node.style.background = `linear-gradient(135deg, ${community.color}, ${this.lightenColor(community.color, 20)})`;
+                    node.style.border = `2px solid ${community.color}`;
+                    
+                    node.innerHTML = `
+                        <div style="font-size: ${Math.max(8, size/8)}px; line-height: 1.1;">
+                            ${community.name.split(' ')[0]}<br>
+                            <span style="font-size: ${Math.max(6, size/10)}px; opacity: 0.9;">${community.size}</span>
+                        </div>
+                    `;
+                    
+                    node.onclick = () => this.selectCommunity(community);
+                    canvas.appendChild(node);
+                });
+            }
+
+            updateCommunityList() {
+                const container = document.getElementById('community-list');
+                if (!container) return;
+                
+                container.innerHTML = '';
+
+                if (this.communities.length === 0) {
+                    container.innerHTML = '<div style="color: #B8B8B8; text-align: center; padding: 20px;">No communities yet</div>';
+                    return;
+                }
+
+                this.communities.forEach(community => {
+                    const item = document.createElement('div');
+                    item.className = 'community-item';
+                    
+                    item.innerHTML = `
+                        <div class="community-name">${community.name}</div>
+                        <div class="community-stats">
+                            Health: ${Math.round(community.health)}% • Members: ${community.size}
+                        </div>
+                    `;
+                    
+                    item.onclick = () => this.selectCommunity(community);
+                    container.appendChild(item);
+                });
+            }
+
+            selectCommunity(community) {
+                this.showAlert(
+                    community.name,
+                    `Health: ${Math.round(community.health)}% • Members: ${community.size}`
+                );
+            }
+
+            updateMetrics() {
+                const elements = {
+                    'active-communities': this.communities.length,
+                    'total-users': this.users.length,
+                    'bridge-builders': this.users.filter(u => u.isBridgeBuilder).length,
+                    'network-health': this.communities.length > 0 ? 
+                        Math.round(this.communities.reduce((sum, c) => sum + c.health, 0) / this.communities.length) + '%' : '0%'
+                };
+
+                Object.entries(elements).forEach(([id, value]) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                });
+            }
+
+            updateTimeDisplay() {
+                const currentTimeEl = document.getElementById('current-time');
+                if (currentTimeEl) currentTimeEl.textContent = `Day ${this.currentTime}`;
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace("#", ""), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+            }
+
+            resetSystem() {
+                this.users = [];
+                this.communities = [];
+                this.currentTime = 0;
+                this.isPlaying = false;
+                
+                const canvas = document.getElementById('galaxy-canvas');
+                if (canvas) {
+                    const dots = canvas.querySelectorAll('.user-dot, .community-node');
+                    dots.forEach(dot => dot.remove());
+                }
+                
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) statusMessage.style.display = 'block';
+                
+                this.updateMetrics();
+                this.updateCommunityList();
+                this.updateTimeDisplay();
+                this.log('System reset');
+                this.showAlert('System Reset', 'All data cleared');
+            }
+        }
+
+        // Global functions
+        let unionSystem;
+
+        function setMode(mode) {
+            console.log('Setting mode:', mode);
+            if (unionSystem) {
+                unionSystem.currentMode = mode;
+                const buttons = document.querySelectorAll('.mode-button');
+                buttons.forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+        }
+
+        function generatePopulation() {
+            if (unionSystem) unionSystem.generatePopulation();
+        }
+
+        function createCommunities() {
+            if (unionSystem) unionSystem.createCommunities();
+        }
+
+        function startEvolution() {
+            if (unionSystem) unionSystem.startEvolution();
+        }
+
+        function resetSystem() {
+            if (unionSystem) unionSystem.resetSystem();
+        }
+
+        function togglePlay() {
+            if (unionSystem) {
+                unionSystem.isPlaying = !unionSystem.isPlaying;
+                console.log('Playing:', unionSystem.isPlaying);
+            }
+        }
+
+        function resetTime() {
+            if (unionSystem) {
+                unionSystem.currentTime = 0;
+                unionSystem.updateTimeDisplay();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            unionSystem = new UnionSystem();
+        });
+    </script>
+</body>
+</html>

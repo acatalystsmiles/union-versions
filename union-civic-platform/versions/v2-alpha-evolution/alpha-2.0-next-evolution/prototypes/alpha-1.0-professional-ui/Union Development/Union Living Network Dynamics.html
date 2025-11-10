@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Living Network Dynamics</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --network-color: #00bcd4;
+            --flow-color: #8bc34a;
+            --pulse-color: #ff5722;
+            --connection-color: #9c27b0;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --influence-color: #ffc107;
+            --coalition-color: #e91e63;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .network-dynamics {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 400px;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .dynamics-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--network-color), var(--flow-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .network-stats {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--network-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .network-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .network-canvas {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(0, 188, 212, 0.1) 0%, transparent 70%);
+            border-radius: 15px;
+        }
+
+        .community-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            user-select: none;
+        }
+
+        .community-node:hover {
+            transform: scale(1.2);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+
+        .community-node.pulsing {
+            animation: networkPulse 2s infinite;
+        }
+
+        .network-connection {
+            position: absolute;
+            height: 3px;
+            background: linear-gradient(90deg, var(--connection-color), transparent, var(--connection-color));
+            transform-origin: left center;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .network-connection.active {
+            height: 5px;
+            opacity: 1;
+            animation: dataFlow 3s infinite;
+        }
+
+        .network-connection.bridge {
+            background: linear-gradient(90deg, var(--accent-color), transparent, var(--accent-color));
+        }
+
+        .network-connection.influence {
+            background: linear-gradient(90deg, var(--influence-color), transparent, var(--influence-color));
+        }
+
+        .network-connection.coalition {
+            background: linear-gradient(90deg, var(--coalition-color), transparent, var(--coalition-color));
+            height: 6px;
+        }
+
+        .flow-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--flow-color);
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .network-legend {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-line.connection { background: var(--connection-color); }
+        .legend-line.bridge { background: var(--accent-color); }
+        .legend-line.influence { background: var(--influence-color); }
+        .legend-line.coalition { background: var(--coalition-color); height: 4px; }
+
+        .network-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .control-button {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-button:hover, .control-button.active {
+            background: var(--network-color);
+            color: white;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .network-insight {
+            background: rgba(0, 188, 212, 0.1);
+            border: 2px solid var(--network-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .insight-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--network-color);
+            margin-bottom: 10px;
+        }
+
+        .insight-content {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .active-flows {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .flow-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--flow-color);
+        }
+
+        .flow-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .flow-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .flow-strength {
+            font-size: 0.8rem;
+            color: var(--flow-color);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .coalition-map {
+            display: grid;
+            gap: 10px;
+        }
+
+        .coalition-item {
+            background: rgba(233, 30, 99, 0.1);
+            border: 1px solid var(--coalition-color);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .coalition-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--coalition-color);
+            margin-bottom: 6px;
+        }
+
+        .coalition-members {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .coalition-strength {
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .influence-meter {
+            margin-bottom: 15px;
+        }
+
+        .influence-community {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .influence-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .influence-bar {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .influence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--influence-color), var(--coalition-color));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .influence-score {
+            font-size: 0.8rem;
+            color: var(--influence-color);
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* Animations */
+        @keyframes networkPulse {
+            0% { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+            50% { box-shadow: 0 4px 25px var(--network-color), 0 0 15px var(--network-color); }
+            100% { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+        }
+
+        @keyframes dataFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        @keyframes particleFlow {
+            0% { 
+                opacity: 0;
+                transform: translateX(0) scale(0.5);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% { 
+                opacity: 0;
+                transform: translateX(200px) scale(0.5);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .network-dynamics {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .network-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .network-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .network-controls {
+                flex-direction: column;
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+            }
+
+            .network-legend {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="network-dynamics">
+        <!-- Main Network Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="dynamics-header">
+                <h1 class="header-title">🌐 Living Network Dynamics</h1>
+                <p class="header-subtitle">Real-time democratic network flows, influences, and emergent coalitions</p>
+                
+                <div class="network-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-connections">47</span>
+                        <span class="stat-label">Active Connections</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="bridge-flows">23</span>
+                        <span class="stat-label">Bridge Flows</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="influence-streams">12</span>
+                        <span class="stat-label">Influence Streams</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-coalitions">5</span>
+                        <span class="stat-label">Active Coalitions</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="network-density">73</span>
+                        <span class="stat-label">Network Density</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="flow-velocity">89</span>
+                        <span class="stat-label">Flow Velocity</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Visualization -->
+            <div class="network-container">
+                <div class="network-canvas" id="network-canvas">
+                    <!-- Network connections and nodes will be generated by JavaScript -->
+                </div>
+
+                <!-- Network Legend -->
+                <div class="network-legend">
+                    <div class="legend-item">
+                        <div class="legend-line connection"></div>
+                        <span>Community Connections</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line bridge"></div>
+                        <span>Bridge Projects</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line influence"></div>
+                        <span>Influence Flows</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line coalition"></div>
+                        <span>Coalition Bonds</span>
+                    </div>
+                </div>
+
+                <!-- Network Controls -->
+                <div class="network-controls">
+                    <button class="control-button active" data-view="all">All Flows</button>
+                    <button class="control-button" data-view="bridges">Bridges Only</button>
+                    <button class="control-button" data-view="coalitions">Coalitions</button>
+                    <button class="control-button" data-view="influence">Influence</button>
+                    <button class="control-button" onclick="NetworkDynamics.pauseAnimation()">⏸️ Pause</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Network Insight -->
+            <div class="sidebar-section">
+                <div class="network-insight">
+                    <div class="insight-title">🔮 Dynamic Insight</div>
+                    <div class="insight-content" id="dynamic-insight">
+                        Housing Justice Coalition is emerging as a powerful tri-community alliance. Action Alliance's organizing strength + Security Network's safety expertise + Purpose Coalition's service framework = 78% stronger advocacy than individual efforts.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Network Flows -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Active Network Flows</h3>
+                
+                <ul class="active-flows" id="active-flows">
+                    <!-- Flow items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Coalition Map -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Emergent Coalitions</h3>
+                
+                <div class="coalition-map" id="coalition-map">
+                    <!-- Coalition items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Influence Network -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Community Influence</h3>
+                
+                <div class="influence-meter" id="influence-meter">
+                    <!-- Influence measurements will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Living Network Dynamics - Real-time Democratic Network Flows
+        const NetworkDynamics = {
+            // Network state and data
+            networkData: {
+                communities: [
+                    { id: 'creative', name: 'Creative Collective', emoji: '🎨', color: '#ff8800', x: 15, y: 25, size: 60, influence: 82 },
+                    { id: 'security', name: 'Security Network', emoji: '🛡️', color: '#ff4444', x: 80, y: 15, size: 70, influence: 75 },
+                    { id: 'action', name: 'Action Alliance', emoji: '⚡', color: '#ffff00', x: 75, y: 70, size: 65, influence: 91 },
+                    { id: 'connection', name: 'Connection Circle', emoji: '🤝', color: '#44ff44', x: 40, y: 50, size: 75, influence: 88 },
+                    { id: 'truth', name: 'Truth Seekers', emoji: '🔍', color: '#4488ff', x: 20, y: 80, size: 55, influence: 68 },
+                    { id: 'wisdom', name: 'Wisdom Council', emoji: '📚', color: '#8844ff', x: 65, y: 35, size: 50, influence: 94 },
+                    { id: 'purpose', name: 'Purpose Coalition', emoji: '🎯', color: '#ff44ff', x: 45, y: 15, size: 55, influence: 79 }
+                ],
+
+                connections: [
+                    { from: 'creative', to: 'security', type: 'bridge', strength: 89, flow: 'Art as Safety Infrastructure' },
+                    { from: 'wisdom', to: 'connection', type: 'bridge', strength: 92, flow: 'Healing Circle Training' },
+                    { from: 'action', to: 'security', type: 'coalition', strength: 85, flow: 'Housing Justice Coalition' },
+                    { from: 'action', to: 'purpose', type: 'coalition', strength: 83, flow: 'Housing Justice Coalition' },
+                    { from: 'truth', to: 'wisdom', type: 'bridge', strength: 87, flow: 'Knowledge Alliance Exploration' },
+                    { from: 'connection', to: 'creative', type: 'influence', strength: 76, flow: 'Community Art Healing' },
+                    { from: 'wisdom', to: 'purpose', type: 'connection', strength: 91, flow: 'Spiritual Guidance' },
+                    { from: 'security', to: 'purpose', type: 'coalition', strength: 78, flow: 'Housing Justice Coalition' },
+                    { from: 'creative', to: 'connection', type: 'connection', strength: 74, flow: 'Creative Expression Therapy' },
+                    { from: 'truth', to: 'action', type: 'bridge', strength: 76, flow: 'Transparency Initiative' },
+                    { from: 'connection', to: 'purpose', type: 'influence', strength: 82, flow: 'Service Learning Projects' },
+                    { from: 'wisdom', to: 'truth', type: 'connection', strength: 89, flow: 'Wisdom Seeking Dialogue' }
+                ],
+
+                flows: [
+                    {
+                        title: 'Art as Safety Infrastructure Project',
+                        description: 'Creative murals and installations creating natural community gathering spaces',
+                        communities: 'Creative Collective → Security Network',
+                        strength: '89% synergy',
+                        type: 'bridge'
+                    },
+                    {
+                        title: 'Housing Justice Coalition Formation',
+                        description: 'Tri-community alliance combining organizing, safety, and service delivery',
+                        communities: 'Action Alliance ↔ Security Network ↔ Purpose Coalition',
+                        strength: '82% coalition strength',
+                        type: 'coalition'
+                    },
+                    {
+                        title: 'Intergenerational Healing Facilitation',
+                        description: 'Elder wisdom guiding community healing circle leadership training',
+                        communities: 'Wisdom Council → Connection Circle',
+                        strength: '92% knowledge transfer',
+                        type: 'bridge'
+                    },
+                    {
+                        title: 'Community Transparency Initiative',
+                        description: 'Truth-seeking methods applied to action planning and accountability',
+                        communities: 'Truth Seekers → Action Alliance',
+                        strength: '76% integration',
+                        type: 'bridge'
+                    },
+                    {
+                        title: 'Wisdom-Purpose Spiritual Alliance',
+                        description: 'Deep philosophical alignment on meaning-making and service',
+                        communities: 'Wisdom Council ↔ Purpose Coalition',
+                        strength: '91% spiritual resonance',
+                        type: 'influence'
+                    }
+                ],
+
+                coalitions: [
+                    {
+                        name: 'Housing Justice Coalition',
+                        communities: 'Action Alliance + Security Network + Purpose Coalition',
+                        strength: '78% coordination effectiveness',
+                        focus: 'Community-led housing advocacy and safety infrastructure'
+                    },
+                    {
+                        name: 'Creative Healing Network',
+                        communities: 'Creative Collective + Connection Circle',
+                        strength: '74% artistic synergy', 
+                        focus: 'Art therapy and community emotional wellness'
+                    },
+                    {
+                        name: 'Knowledge Wisdom Alliance',
+                        communities: 'Truth Seekers + Wisdom Council',
+                        strength: '87% epistemological alignment',
+                        focus: 'Community knowledge preservation and truth-seeking'
+                    },
+                    {
+                        name: 'Spiritual Service Network',
+                        communities: 'Wisdom Council + Purpose Coalition + Connection Circle',
+                        strength: '85% purpose alignment',
+                        focus: 'Meaning-making through community service and healing'
+                    },
+                    {
+                        name: 'Innovation Safety Collective',
+                        communities: 'Creative Collective + Security Network',
+                        strength: '89% creative security solutions',
+                        focus: 'Artistic approaches to community safety and resilience'
+                    }
+                ]
+            },
+
+            animationState: {
+                isPlaying: true,
+                particles: [],
+                lastUpdate: 0
+            },
+
+            currentView: 'all',
+
+            // Initialize the living network system
+            init: function() {
+                console.log('🌐 Living Network Dynamics Initializing...');
+                
+                this.setupNetworkCanvas();
+                this.loadSidebarContent();
+                this.setupEventListeners();
+                this.startNetworkAnimation();
+                
+                console.log('✅ Living Network Dynamics loaded successfully');
+            },
+
+            // Setup network canvas and visualization
+            setupNetworkCanvas: function() {
+                const canvas = document.getElementById('network-canvas');
+                
+                // Create community nodes
+                this.networkData.communities.forEach(community => {
+                    const node = this.createCommunityNode(community);
+                    canvas.appendChild(node);
+                });
+
+                // Create connections
+                this.networkData.connections.forEach(connection => {
+                    const connectionEl = this.createConnection(connection);
+                    canvas.appendChild(connectionEl);
+                });
+
+                console.log('✅ Network canvas initialized with', this.networkData.communities.length, 'communities');
+            },
+
+            // Create community node element
+            createCommunityNode: function(community) {
+                const node = document.createElement('div');
+                node.className = 'community-node pulsing';
+                node.id = `node-${community.id}`;
+                node.style.cssText = `
+                    left: ${community.x}%;
+                    top: ${community.y}%;
+                    background: ${community.color};
+                    width: ${community.size}px;
+                    height: ${community.size}px;
+                    z-index: 10;
+                `;
+                node.innerHTML = community.emoji;
+                node.title = `${community.name} - Influence: ${community.influence}%`;
+                
+                // Add click interaction
+                node.addEventListener('click', () => {
+                    this.highlightCommunityConnections(community.id);
+                });
+
+                return node;
+            },
+
+            // Create connection element
+            createConnection: function(connection) {
+                const fromNode = this.networkData.communities.find(c => c.id === connection.from);
+                const toNode = this.networkData.communities.find(c => c.id === connection.to);
+                
+                if (!fromNode || !toNode) return document.createElement('div');
+
+                const canvas = document.getElementById('network-canvas');
+                const canvasRect = canvas.getBoundingClientRect();
+                
+                // Calculate positions (accounting for node centers)
+                const fromX = (fromNode.x / 100) * canvas.offsetWidth + (fromNode.size / 2);
+                const fromY = (fromNode.y / 100) * canvas.offsetHeight + (fromNode.size / 2);
+                const toX = (toNode.x / 100) * canvas.offsetWidth + (toNode.size / 2);
+                const toY = (toNode.y / 100) * canvas.offsetHeight + (toNode.size / 2);
+                
+                const distance = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+                const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+                const connectionEl = document.createElement('div');
+                connectionEl.className = `network-connection ${connection.type} active`;
+                connectionEl.style.cssText = `
+                    left: ${fromX}px;
+                    top: ${fromY}px;
+                    width: ${distance}px;
+                    transform: rotate(${angle}deg);
+                    z-index: ${connection.type === 'coalition' ? 5 : 2};
+                `;
+                connectionEl.title = `${connection.flow} (${connection.strength}% strength)`;
+                
+                return connectionEl;
+            },
+
+            // Highlight connections for a specific community
+            highlightCommunityConnections: function(communityId) {
+                // Reset all connections
+                document.querySelectorAll('.network-connection').forEach(conn => {
+                    conn.style.opacity = '0.3';
+                });
+
+                // Reset all nodes
+                document.querySelectorAll('.community-node').forEach(node => {
+                    node.style.transform = 'scale(1)';
+                    node.style.opacity = '0.7';
+                });
+
+                // Highlight selected community
+                const selectedNode = document.getElementById(`node-${communityId}`);
+                if (selectedNode) {
+                    selectedNode.style.transform = 'scale(1.3)';
+                    selectedNode.style.opacity = '1';
+                }
+
+                // Highlight related connections and communities
+                this.networkData.connections
+                    .filter(conn => conn.from === communityId || conn.to === communityId)
+                    .forEach(conn => {
+                        // Find and highlight connection (simplified approach)
+                        const connections = document.querySelectorAll('.network-connection');
+                        connections.forEach(connEl => {
+                            if (connEl.title.includes(conn.flow)) {
+                                connEl.style.opacity = '1';
+                            }
+                        });
+
+                        // Highlight connected community
+                        const connectedId = conn.from === communityId ? conn.to : conn.from;
+                        const connectedNode = document.getElementById(`node-${connectedId}`);
+                        if (connectedNode) {
+                            connectedNode.style.opacity = '1';
+                            connectedNode.style.transform = 'scale(1.1)';
+                        }
+                    });
+
+                // Auto-reset after 5 seconds
+                setTimeout(() => {
+                    this.resetNetworkView();
+                }, 5000);
+            },
+
+            // Reset network view to normal
+            resetNetworkView: function() {
+                document.querySelectorAll('.network-connection').forEach(conn => {
+                    conn.style.opacity = '';
+                });
+
+                document.querySelectorAll('.community-node').forEach(node => {
+                    node.style.transform = 'scale(1)';
+                    node.style.opacity = '1';
+                });
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                this.loadActiveFlows();
+                this.loadCoalitionMap();
+                this.loadInfluenceMeter();
+                this.updateDynamicInsight();
+            },
+
+            // Load active flows
+            loadActiveFlows: function() {
+                const container = document.getElementById('active-flows');
+                container.innerHTML = '';
+
+                this.networkData.flows.forEach(flow => {
+                    const li = document.createElement('li');
+                    li.className = 'flow-item';
+                    li.innerHTML = `
+                        <div class="flow-title">${flow.title}</div>
+                        <div class="flow-description">${flow.description}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <div style="font-size: 0.7rem; color: var(--text-secondary);">${flow.communities}</div>
+                            <div class="flow-strength">${flow.strength}</div>
+                        </div>
+                    `;
+                    container.appendChild(li);
+                });
+            },
+
+            // Load coalition map
+            loadCoalitionMap: function() {
+                const container = document.getElementById('coalition-map');
+                container.innerHTML = '';
+
+                this.networkData.coalitions.forEach(coalition => {
+                    const div = document.createElement('div');
+                    div.className = 'coalition-item';
+                    div.innerHTML = `
+                        <div class="coalition-name">${coalition.name}</div>
+                        <div class="coalition-members">${coalition.communities}</div>
+                        <div class="coalition-strength">${coalition.strength}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; font-style: italic;">
+                            ${coalition.focus}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            // Load influence meter
+            loadInfluenceMeter: function() {
+                const container = document.getElementById('influence-meter');
+                container.innerHTML = '';
+
+                // Sort communities by influence
+                const sortedCommunities = [...this.networkData.communities].sort((a, b) => b.influence - a.influence);
+
+                sortedCommunities.forEach(community => {
+                    const div = document.createElement('div');
+                    div.className = 'influence-community';
+                    div.innerHTML = `
+                        <div class="influence-name">${community.emoji} ${community.name.split(' ')[0]}</div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="influence-bar">
+                                <div class="influence-fill" style="width: ${community.influence}%"></div>
+                            </div>
+                            <div class="influence-score">${community.influence}</div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            // Update dynamic insight
+            updateDynamicInsight: function() {
+                const insights = [
+                    "Housing Justice Coalition is emerging as a powerful tri-community alliance. Action Alliance's organizing strength + Security Network's safety expertise + Purpose Coalition's service framework = 78% stronger advocacy than individual efforts.",
+                    "Creative Collective's art-as-safety approach is revolutionizing Security Network's methods. Traditional security models are evolving toward beauty-based community protection with 89% resident approval.",
+                    "Wisdom Council's elder guidance is catalyzing unprecedented healing capacity in Connection Circle. Intergenerational knowledge transfer showing 92% effectiveness in conflict resolution training.",
+                    "Truth Seekers' investigative methods are strengthening Action Alliance's transparency initiatives. Evidence-based organizing is increasing campaign effectiveness by 76% compared to previous approaches.",
+                    "Purpose Coalition's service framework is creating spiritual resonance across communities. Meaning-making through action is showing 91% alignment with Wisdom Council's philosophical guidance."
+                ];
+
+                const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+                document.getElementById('dynamic-insight').textContent = randomInsight;
+            },
+
+            // Setup event listeners
+            setupEventListeners: function() {
+                // View control buttons
+                document.querySelectorAll('.control-button[data-view]').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        document.querySelectorAll('.control-button[data-view]').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        const view = e.target.getAttribute('data-view');
+                        this.setNetworkView(view);
+                    });
+                });
+            },
+
+            // Set network view filter
+            setNetworkView: function(view) {
+                this.currentView = view;
+                
+                const connections = document.querySelectorAll('.network-connection');
+                
+                connections.forEach(conn => {
+                    switch (view) {
+                        case 'all':
+                            conn.style.display = 'block';
+                            break;
+                        case 'bridges':
+                            conn.style.display = conn.classList.contains('bridge') ? 'block' : 'none';
+                            break;
+                        case 'coalitions':
+                            conn.style.display = conn.classList.contains('coalition') ? 'block' : 'none';
+                            break;
+                        case 'influence':
+                            conn.style.display = conn.classList.contains('influence') ? 'block' : 'none';
+                            break;
+                    }
+                });
+
+                console.log('🔄 Network view set to:', view);
+            },
+
+            // Start network animation
+            startNetworkAnimation: function() {
+                this.animateFlowParticles();
+                this.startInsightRotation();
+                this.startNetworkPulse();
+            },
+
+            // Animate flow particles along connections
+            animateFlowParticles: function() {
+                if (!this.animationState.isPlaying) return;
+
+                // Create random flow particles
+                if (Math.random() < 0.3) {
+                    this.createFlowParticle();
+                }
+
+                // Update existing particles
+                this.animationState.particles = this.animationState.particles.filter(particle => {
+                    particle.life -= 1;
+                    if (particle.life <= 0) {
+                        particle.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+
+                // Continue animation
+                requestAnimationFrame(() => this.animateFlowParticles());
+            },
+
+            // Create flow particle
+            createFlowParticle: function() {
+                const connections = document.querySelectorAll('.network-connection:not([style*="display: none"])');
+                if (connections.length === 0) return;
+
+                const randomConnection = connections[Math.floor(Math.random() * connections.length)];
+                const rect = randomConnection.getBoundingClientRect();
+                const canvasRect = document.getElementById('network-canvas').getBoundingClientRect();
+
+                const particle = document.createElement('div');
+                particle.className = 'flow-particle';
+                particle.style.cssText = `
+                    left: ${rect.left - canvasRect.left}px;
+                    top: ${rect.top - canvasRect.top + rect.height/2}px;
+                    animation: particleFlow 3s linear forwards;
+                `;
+
+                document.getElementById('network-canvas').appendChild(particle);
+
+                // Track particle for cleanup
+                this.animationState.particles.push({
+                    element: particle,
+                    life: 90 // ~3 seconds at 30fps
+                });
+
+                // Remove after animation
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 3000);
+            },
+
+            // Start insight rotation
+            startInsightRotation: function() {
+                setInterval(() => {
+                    this.updateDynamicInsight();
+                }, 15000); // Every 15 seconds
+            },
+
+            // Start network pulse animation
+            startNetworkPulse: function() {
+                setInterval(() => {
+                    // Random community pulse
+                    const communities = document.querySelectorAll('.community-node');
+                    const randomCommunity = communities[Math.floor(Math.random() * communities.length)];
+                    
+                    randomCommunity.classList.remove('pulsing');
+                    setTimeout(() => {
+                        randomCommunity.classList.add('pulsing');
+                    }, 100);
+                }, 5000); // Every 5 seconds
+            },
+
+            // Pause/resume animation
+            pauseAnimation: function() {
+                this.animationState.isPlaying = !this.animationState.isPlaying;
+                const button = document.querySelector('.control-button:last-child');
+                button.textContent = this.animationState.isPlaying ? '⏸️ Pause' : '▶️ Play';
+                
+                if (this.animationState.isPlaying) {
+                    this.animateFlowParticles();
+                }
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Living Network Dynamics');
+            NetworkDynamics.init();
+        });
+
+        // Make NetworkDynamics globally available
+        window.NetworkDynamics = NetworkDynamics;
+    </script>
+</body>
+</html>

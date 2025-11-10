@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Union reveals your federal representatives and how they vote, so you can meaningfully participate in civic life.">
+    <meta name="theme-color" content="#2B4C7E">
+
+    <title>Union - Federal Representatives</title>
+
+    <!-- Performance Optimizations -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+
+    <!-- Resource Hints for Performance -->
+    <meta name="robots" content="index, follow">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Progressive Web App Manifest -->
+    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Union Federal Representatives&quot;,&quot;short_name&quot;:&quot;Union&quot;,&quot;description&quot;:&quot;Find your federal representatives and participate in civic life&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;theme_color&quot;:&quot;#2B4C7E&quot;,&quot;background_color&quot;:&quot;#FEFEFE&quot;}">
+
+    <!-- Critical CSS Inline for Performance -->
+    <style>
+        /* Critical above-the-fold CSS */
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fefefe;
+            color: #1f2937;
+        }
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+        .union-logo {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 400;
+            color: #2b4c7e;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        .error-state {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: #dc2626;
+        }
+    </style>
+
+    <!-- Optimized font loading for performance -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===================================================================
+           UNION V2.8 - FEDERAL REPRESENTATIVES INTEGRATION
+           Building on v2.7 Scandinavian Clean aesthetic with congressional data
+           =================================================================== */
+
+        /* CSS Variables for consistent design system */
+        :root {
+            /* Typography */
+            --font-serif: 'Lora', Georgia, serif;
+            --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --font-mono: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
+
+            /* Colors */
+            --color-civic-blue: #2b4c7e;
+            --color-text-primary: #111827;
+            --color-text-secondary: #374151;
+            --color-text-tertiary: #6b7280;
+            --color-text-muted: #9ca3af;
+            --color-background: #fefefe;
+            --color-success: #10b981;
+            --color-error: #dc2626;
+            --color-warning: #f59e0b;
+
+            /* Federal-specific colors */
+            --color-senate: #1e40af;
+            --color-house: #0f766e;
+            --color-democrat: #3b82f6;
+            --color-republican: #dc2626;
+            --color-independent: #6b7280;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-base: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --space-4xl: 6rem;
+
+            /* Typography Scale */
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 1.875rem;
+            --text-4xl: 2.25rem;
+
+            /* Font Weights */
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+
+            /* Line Heights */
+            --leading-tight: 1.25;
+            --leading-snug: 1.375;
+            --leading-normal: 1.5;
+            --leading-relaxed: 1.625;
+            --leading-loose: 1.75;
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-2xl: 24px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Reset and base styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background: var(--color-background);
+            color: var(--color-text-primary);
+            line-height: var(--leading-loose);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* Main Container */
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-2xl);
+            max-width: 42rem;
+            margin: 0 auto;
+            padding-top: max(var(--space-4xl), 10vh);
+            padding-bottom: max(var(--space-4xl), 10vh);
+        }
+
+        /* Union Logo */
+        .union-logo {
+            font-family: var(--font-serif);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            text-align: center;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--space-lg);
+            opacity: 0;
+            transform: translateY(10px);
+            animation: gentleEntrance 1.2s ease-out 0.3s forwards;
+        }
+
+        .union-logo .accent {
+            color: var(--color-civic-blue);
+        }
+
+        /* Welcome Description */
+        .welcome-description {
+            text-align: center;
+            margin-bottom: var(--space-4xl);
+            max-width: 38rem;
+        }
+
+        .description-primary {
+            font-family: var(--font-serif);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-normal);
+            line-height: var(--leading-relaxed);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-xl);
+            opacity: 0;
+            transform: translateY(15px);
+            animation: gentleEntrance 1.2s ease-out 0.6s forwards;
+        }
+
+        .description-secondary {
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-normal);
+            line-height: var(--leading-relaxed);
+            color: var(--color-text-tertiary);
+            opacity: 0;
+            transform: translateY(15px);
+            animation: gentleEntrance 1.2s ease-out 0.9s forwards;
+        }
+
+        /* Zipcode Entry */
+        .zipcode-section {
+            width: 100%;
+            max-width: 28rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: gentleEntrance 1.2s ease-out 1.2s forwards;
+        }
+
+        .zipcode-label {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-medium);
+            color: var(--color-text-primary);
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            letter-spacing: 0.01em;
+        }
+
+        .zipcode-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+            align-items: center;
+        }
+
+        .zipcode-input {
+            width: 100%;
+            max-width: 22rem;
+            padding: var(--space-xl) var(--space-2xl);
+            font-family: var(--font-mono);
+            font-size: clamp(1.125rem, 3vw, 1.375rem);
+            font-weight: var(--weight-normal);
+            text-align: center;
+            letter-spacing: 0.15em;
+            background: #ffffff;
+            border: 3px solid #e8eaed;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            color: var(--color-text-primary);
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 64px;
+        }
+
+        .zipcode-input::placeholder {
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+            font-weight: var(--weight-normal);
+            letter-spacing: 0.1em;
+            font-size: 0.9em;
+        }
+
+        .zipcode-input:hover:not(:focus) {
+            border-color: #d1d5db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            background: #fefefe;
+        }
+
+        .zipcode-input:focus {
+            border-color: var(--color-civic-blue);
+            box-shadow: 0 0 0 4px rgba(43, 76, 126, 0.12), 0 4px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            background: #ffffff;
+        }
+
+        .zipcode-submit {
+            padding: var(--space-xl) var(--space-4xl);
+            font-family: var(--font-sans);
+            font-size: clamp(1rem, 2.5vw, 1.125rem);
+            font-weight: var(--weight-medium);
+            letter-spacing: 0.025em;
+            background: var(--color-civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 64px;
+            min-width: 200px;
+        }
+
+        .zipcode-submit:hover {
+            background: #1e3a5f;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(43, 76, 126, 0.25);
+        }
+
+        .zipcode-submit:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(43, 76, 126, 0.2);
+        }
+
+        /* Federal Representatives Container */
+        .federal-representatives {
+            display: none;
+            width: 100%;
+            max-width: 64rem;
+            margin: 0 auto;
+            padding: var(--space-4xl) var(--space-xl);
+        }
+
+        .federal-representatives.show {
+            display: block;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-2xl);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .section-subtitle {
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            color: var(--color-text-secondary);
+            text-align: center;
+            margin-bottom: var(--space-4xl);
+        }
+
+        /* 3-Card Navigation System */
+        .representatives-container {
+            position: relative;
+            height: 500px;
+            perspective: 1000px;
+        }
+
+        .representatives-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .representative-card {
+            position: absolute;
+            width: 100%;
+            max-width: 400px;
+            height: 450px;
+            background: white;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-2xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .representative-card.active {
+            z-index: 3;
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+
+        .representative-card.prev {
+            z-index: 2;
+            transform: translateX(-70px) scale(0.9);
+            opacity: 0.7;
+        }
+
+        .representative-card.next {
+            z-index: 2;
+            transform: translateX(70px) scale(0.9);
+            opacity: 0.7;
+        }
+
+        .representative-card.hidden {
+            z-index: 1;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        /* Representative Card Content */
+        .rep-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            margin-bottom: var(--space-lg);
+            object-fit: cover;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 60px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .rep-photo.senate {
+            border-color: var(--color-senate);
+        }
+
+        .rep-photo.house {
+            border-color: var(--color-house);
+        }
+
+        .rep-name {
+            font-family: var(--font-serif);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .rep-role {
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-medium);
+            margin-bottom: var(--space-sm);
+        }
+
+        .rep-role.senate {
+            color: var(--color-senate);
+        }
+
+        .rep-role.house {
+            color: var(--color-house);
+        }
+
+        .rep-party {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            padding: var(--space-xs) var(--space-base);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-lg);
+            font-weight: var(--weight-medium);
+        }
+
+        .rep-party.democrat {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--color-democrat);
+        }
+
+        .rep-party.republican {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--color-republican);
+        }
+
+        .rep-party.independent {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--color-independent);
+        }
+
+        .rep-contact {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .contact-item {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-base);
+            background: #f9fafb;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .contact-item:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        /* Progressive Disclosure Educational Elements */
+        .rep-education {
+            margin-top: var(--space-lg);
+            padding-top: var(--space-lg);
+            border-top: 1px solid #e5e7eb;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .representative-card:hover .rep-education,
+        .representative-card.active .rep-education {
+            opacity: 1;
+            max-height: 200px;
+        }
+
+        .education-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+            font-family: var(--font-sans);
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+            line-height: var(--leading-relaxed);
+        }
+
+        .education-icon {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-civic-blue);
+            color: white;
+            border-radius: 50%;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        /* Tooltip System */
+        .tooltip-trigger {
+            position: relative;
+            cursor: help;
+            border-bottom: 1px dotted var(--color-text-tertiary);
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-text-primary);
+            color: white;
+            padding: var(--space-sm) var(--space-base);
+            border-radius: var(--radius-base);
+            font-size: var(--text-xs);
+            white-space: nowrap;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: var(--color-text-primary);
+        }
+
+        .tooltip-trigger:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Learn More Button */
+        .learn-more-btn {
+            width: 100%;
+            padding: var(--space-sm) var(--space-base);
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-civic-blue);
+            background: rgba(43, 76, 126, 0.05);
+            border: 1px solid rgba(43, 76, 126, 0.2);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: var(--space-base);
+        }
+
+        .learn-more-btn:hover {
+            background: rgba(43, 76, 126, 0.1);
+            border-color: rgba(43, 76, 126, 0.3);
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-lg);
+            margin-top: var(--space-2xl);
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--color-civic-blue);
+            background: white;
+            color: var(--color-civic-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: var(--text-lg);
+        }
+
+        .nav-btn:hover {
+            background: var(--color-civic-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-btn:disabled:hover {
+            background: white;
+            color: var(--color-civic-blue);
+        }
+
+        /* Position Indicators */
+        .position-indicators {
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+            margin-top: var(--space-xl);
+        }
+
+        .position-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .position-dot.active {
+            background: var(--color-civic-blue);
+            transform: scale(1.2);
+        }
+
+        /* Loading and Error States */
+        .loading-state,
+        .error-state {
+            text-align: center;
+            padding: var(--space-4xl);
+            font-family: var(--font-sans);
+        }
+
+        .loading-state.show,
+        .error-state.show {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid var(--color-civic-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--space-lg);
+        }
+
+        /* Animations */
+        @keyframes gentleEntrance {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .representatives-container {
+                height: 400px;
+            }
+
+            .representative-card {
+                max-width: 320px;
+                height: 380px;
+                padding: var(--space-lg);
+            }
+
+            .representative-card.prev,
+            .representative-card.next {
+                transform: translateX(-40px) scale(0.85);
+            }
+
+            .representative-card.next {
+                transform: translateX(40px) scale(0.85);
+            }
+
+            .rep-photo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .nav-controls {
+                margin-top: var(--space-xl);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .representative-card.prev,
+            .representative-card.next {
+                display: none;
+            }
+
+            .representatives-container {
+                height: 350px;
+            }
+
+            .representative-card {
+                max-width: 280px;
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Section -->
+    <div class="welcome-container" id="welcome-section">
+        <h1 class="union-logo">
+            <span class="accent">U</span>nion
+        </h1>
+
+        <div class="welcome-description">
+            <p class="description-primary">
+                Discover your federal representatives and how they vote on the issues that matter to you.
+            </p>
+            <p class="description-secondary">
+                Enter your ZIP code to find your 2 Senators and 1 House Representative with current contact information and voting records.
+            </p>
+        </div>
+
+        <div class="zipcode-section">
+            <label class="zipcode-label" for="zipcode">Enter your ZIP code</label>
+            <form class="zipcode-form" id="zipcode-form">
+                <input
+                    type="text"
+                    id="zipcode"
+                    class="zipcode-input"
+                    placeholder="12345"
+                    pattern="[0-9]{5}"
+                    maxlength="5"
+                    required
+                    autocomplete="postal-code"
+                    aria-describedby="zipcode-help"
+                >
+                <button type="submit" class="zipcode-submit">
+                    Find My Representatives
+                </button>
+                <div id="zipcode-help" class="sr-only">
+                    Enter your 5-digit ZIP code to find your federal representatives
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" id="loading-state">
+        <div class="loading-spinner"></div>
+        <h2>Finding your representatives...</h2>
+        <p>Connecting to congressional database</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="error-state">
+        <h2>Unable to find representatives</h2>
+        <p>Please check your ZIP code and try again</p>
+        <button onclick="resetToWelcome()" class="zipcode-submit" style="margin-top: var(--space-lg);">
+            Try Again
+        </button>
+    </div>
+
+    <!-- Federal Representatives Section -->
+    <div class="federal-representatives" id="representatives-section">
+        <h2 class="section-title">Your Federal Representatives</h2>
+        <p class="section-subtitle">
+            Your 2 Senators represent your entire state, while your House Representative represents your specific district.
+        </p>
+
+        <div class="representatives-container">
+            <div class="representatives-stack" id="representatives-stack">
+                <!-- Representative cards will be inserted here -->
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="nav-btn" id="prev-btn" onclick="navigateCards(-1)" aria-label="Previous representative">
+                ‹
+            </button>
+            <button class="nav-btn" id="next-btn" onclick="navigateCards(1)" aria-label="Next representative">
+                ›
+            </button>
+        </div>
+
+        <div class="position-indicators" id="position-indicators">
+            <!-- Dots will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Include the data integration layer -->
+    <script src="2024-09-24_data-integration-layer.js"></script>
+    <!-- Include the mobile card navigation -->
+    <script src="2024-09-24_mobile-card-navigation.js"></script>
+
+    <script>
+        // Main application logic
+        let currentRepresentatives = [];
+        let currentIndex = 0;
+
+        // Form submission handler
+        document.getElementById('zipcode-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const zipcode = document.getElementById('zipcode').value.trim();
+
+            if (!/^\d{5}$/.test(zipcode)) {
+                showError('Please enter a valid 5-digit ZIP code');
+                return;
+            }
+
+            await findRepresentatives(zipcode);
+        });
+
+        // Find representatives function
+        async function findRepresentatives(zipcode) {
+            showLoading();
+
+            try {
+                // Use the data integration layer to fetch representatives
+                const representatives = await window.CongressionalDataAPI.getRepresentativesByZip(zipcode);
+
+                if (representatives && representatives.length > 0) {
+                    currentRepresentatives = representatives;
+                    showRepresentatives();
+                } else {
+                    showError('No representatives found for this ZIP code');
+                }
+            } catch (error) {
+                console.error('Error fetching representatives:', error);
+                showError('Unable to connect to congressional database');
+            }
+        }
+
+        // Show different states
+        function showWelcome() {
+            document.getElementById('welcome-section').style.display = 'flex';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.remove('show');
+        }
+
+        function showLoading() {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.add('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.remove('show');
+        }
+
+        function showError(message) {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.add('show');
+            document.getElementById('representatives-section').classList.remove('show');
+
+            if (message) {
+                document.querySelector('#error-state p').textContent = message;
+            }
+        }
+
+        function showRepresentatives() {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.add('show');
+
+            renderRepresentatives();
+        }
+
+        // Reset to welcome screen
+        function resetToWelcome() {
+            showWelcome();
+            document.getElementById('zipcode').value = '';
+            currentRepresentatives = [];
+            currentIndex = 0;
+        }
+
+        // Render representatives in the card stack
+        function renderRepresentatives() {
+            const stack = document.getElementById('representatives-stack');
+            const indicators = document.getElementById('position-indicators');
+
+            // Clear existing content
+            stack.innerHTML = '';
+            indicators.innerHTML = '';
+
+            // Create cards for each representative
+            currentRepresentatives.forEach((rep, index) => {
+                // Create card
+                const card = createRepresentativeCard(rep, index);
+                stack.appendChild(card);
+
+                // Create position indicator
+                const dot = document.createElement('div');
+                dot.className = `position-dot ${index === currentIndex ? 'active' : ''}`;
+                dot.onclick = () => navigateToCard(index);
+                indicators.appendChild(dot);
+            });
+
+            updateCardPositions();
+        }
+
+        // Create individual representative card
+        function createRepresentativeCard(rep, index) {
+            const card = document.createElement('div');
+            card.className = 'representative-card';
+            card.setAttribute('data-index', index);
+
+            const roleClass = rep.role === 'Senator' ? 'senate' : 'house';
+            const partyClass = rep.party.toLowerCase();
+
+            // Generate educational content based on role
+            const roleEducation = rep.role === 'Senator' ? {
+                representation: 'Represents entire state',
+                termLength: '6-year terms allow for longer-term policy focus',
+                powers: 'Confirms presidential appointments and ratifies treaties',
+                elections: 'Elections are staggered so only 1/3 run every 2 years'
+            } : {
+                representation: `Represents District ${rep.district} residents`,
+                termLength: '2-year terms ensure frequent accountability to voters',
+                powers: 'All revenue bills must originate in the House',
+                elections: 'All House members are up for election every 2 years'
+            };
+
+            card.innerHTML = `
+                <img
+                    src="${rep.photo_url || 'https://via.placeholder.com/120x120?text=' + rep.name.split(' ').map(n => n[0]).join('')}"
+                    alt="${rep.name}"
+                    class="rep-photo ${roleClass}"
+                    loading="lazy"
+                    onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7bf7b1c?w=120&h=120&fit=crop&crop=face&auto=format&q=80';"
+                >
+                <h3 class="rep-name">${rep.name}</h3>
+                <p class="rep-role ${roleClass}">
+                    <span class="tooltip-trigger">
+                        ${rep.role}${rep.district ? ` - District ${rep.district}` : ` - ${rep.state}`}
+                        <span class="tooltip">
+                            ${roleEducation.representation}
+                        </span>
+                    </span>
+                </p>
+                <span class="rep-party ${partyClass}">
+                    <span class="tooltip-trigger">
+                        ${rep.party}${rep.role === 'Senator' ? ' • 6-year term' : ' • 2-year term'}
+                        <span class="tooltip">
+                            ${roleEducation.termLength}
+                        </span>
+                    </span>
+                </span>
+
+                <div class="rep-contact">
+                    ${rep.contact.phone ? `
+                        <div class="contact-item" onclick="handleContactAction('phone', '${rep.contact.phone}', '${rep.name}')">
+                            <span>📞</span>
+                            <span>${rep.contact.phone}</span>
+                        </div>
+                    ` : ''}
+                    ${rep.contact.email ? `
+                        <div class="contact-item" onclick="handleContactAction('email', '${rep.contact.email}', '${rep.name}')">
+                            <span>✉️</span>
+                            <span>${rep.contact.email}</span>
+                        </div>
+                    ` : ''}
+                    ${rep.contact.office ? `
+                        <div class="contact-item" onclick="handleContactAction('office', '${rep.contact.office}', '${rep.name}')">
+                            <span>🏛️</span>
+                            <span>${rep.contact.office}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="rep-education">
+                    <div class="education-item">
+                        <span class="education-icon">?</span>
+                        <span><strong>Role:</strong> ${roleEducation.powers}</span>
+                    </div>
+                    <div class="education-item">
+                        <span class="education-icon">⚖️</span>
+                        <span><strong>Elections:</strong> ${roleEducation.elections}</span>
+                    </div>
+                    ${rep.committees && rep.committees.length > 0 ? `
+                        <div class="education-item">
+                            <span class="education-icon">📋</span>
+                            <span><strong>Committees:</strong> ${rep.committees.slice(0, 2).map(c => c.name).join(', ')}</span>
+                        </div>
+                    ` : ''}
+                    <button class="learn-more-btn" onclick="handleLearnMore('${rep.role}', '${rep.name}')">
+                        Learn more about ${rep.role === 'Senator' ? 'the Senate' : 'the House'}
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Handle contact actions
+        function handleContactAction(type, value, repName) {
+            switch (type) {
+                case 'phone':
+                    if (confirm(`Call ${repName} at ${value}?`)) {
+                        window.open(`tel:${value}`);
+                    }
+                    break;
+                case 'email':
+                    if (confirm(`Email ${repName} at ${value}?`)) {
+                        window.open(`mailto:${value}`);
+                    }
+                    break;
+                case 'office':
+                    alert(`${repName}'s office is located at: ${value}`);
+                    break;
+            }
+        }
+
+        // Handle learn more actions
+        function handleLearnMore(role, repName) {
+            const senateInfo = `
+The U.S. Senate is the upper chamber of Congress. Key facts:
+
+• 100 Senators total (2 from each state)
+• 6-year terms with staggered elections
+• Confirms presidential appointments
+• Tries impeachment cases
+• Equal representation for all states
+• Ratifies treaties
+
+Senators like ${repName} represent your entire state's interests in federal policy.
+            `;
+
+            const houseInfo = `
+The U.S. House of Representatives is the lower chamber of Congress. Key facts:
+
+• 435 Representatives total (based on state population)
+• 2-year terms with all seats up every election
+• Originates all revenue (tax) bills
+• Has the power to impeach federal officials
+• Representation based on population
+• More responsive to local concerns
+
+Representatives like ${repName} focus on your specific district's needs.
+            `;
+
+            alert(role === 'Senator' ? senateInfo : houseInfo);
+        }
+
+        // Navigation functions (will be enhanced by mobile-card-navigation.js)
+        function navigateCards(direction) {
+            const newIndex = currentIndex + direction;
+
+            if (newIndex >= 0 && newIndex < currentRepresentatives.length) {
+                navigateToCard(newIndex);
+            }
+        }
+
+        function navigateToCard(index) {
+            currentIndex = index;
+            updateCardPositions();
+            updatePositionIndicators();
+        }
+
+        function updateCardPositions() {
+            const cards = document.querySelectorAll('.representative-card');
+
+            cards.forEach((card, index) => {
+                const cardIndex = parseInt(card.getAttribute('data-index'));
+
+                if (cardIndex === currentIndex) {
+                    card.className = 'representative-card active';
+                } else if (cardIndex === currentIndex - 1) {
+                    card.className = 'representative-card prev';
+                } else if (cardIndex === currentIndex + 1) {
+                    card.className = 'representative-card next';
+                } else {
+                    card.className = 'representative-card hidden';
+                }
+            });
+
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === currentRepresentatives.length - 1;
+        }
+
+        function updatePositionIndicators() {
+            const dots = document.querySelectorAll('.position-dot');
+            dots.forEach((dot, index) => {
+                dot.className = `position-dot ${index === currentIndex ? 'active' : ''}`;
+            });
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', () => {
+            showWelcome();
+
+            // Add keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('representatives-section').classList.contains('show')) {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        navigateCards(-1);
+                    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        navigateCards(1);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Dialogue System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* Dialogue System Specific Styles */
+        .dialogue-hub {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .dialogue-hub.active {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .dialogue-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .dialogue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e6ed;
+        }
+
+        .dialogue-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .close-dialogue {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .dialogue-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .dialogue-tab {
+            background: none;
+            border: none;
+            padding: 12px 24px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .dialogue-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .dialogue-tab:hover:not(.active) {
+            color: #2c3e50;
+            background: rgba(102, 126, 234, 0.02);
+        }
+
+        .dialogue-content {
+            min-height: 400px;
+        }
+
+        .dialogue-section {
+            display: none;
+        }
+
+        .dialogue-section.active {
+            display: block;
+        }
+
+        /* Community Discovery Section */
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .community-card-detailed {
+            background: #f8f9fa;
+            border: 2px solid #e0e6ed;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .community-card-detailed:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+        }
+
+        .community-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .community-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .community-info h3 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+        }
+
+        .community-meta {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .alignment-score {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .shared-values {
+            margin: 10px 0;
+        }
+
+        .shared-values-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .shared-value {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .different-values {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+        }
+
+        .dialogue-status {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .status-open-to-dialogue {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .status-courting {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-in-dialogue {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .status-not-interested {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 1px solid rgba(108, 117, 125, 0.3);
+        }
+
+        .dialogue-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn-small {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-court {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-court:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-respond {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-respond:hover {
+            background: #229a54;
+            transform: translateY(-1px);
+        }
+
+        .btn-decline {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-decline:hover {
+            background: #dc3545;
+            transform: translateY(-1px);
+        }
+
+        .btn-enter-dialogue {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-enter-dialogue:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        /* Courting Proposals Section */
+        .proposals-container {
+            display: grid;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .proposal-card {
+            background: white;
+            border: 2px solid #e0e6ed;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .proposal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .proposal-from {
+            display: flex;
+            align-items: center;
+        }
+
+        .proposal-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 12px;
+        }
+
+        .proposal-timestamp {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .proposal-message {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .proposal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Active Dialogues Section */
+        .dialogue-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .dialogue-card {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+        }
+
+        .dialogue-participants {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .participant-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .vs-indicator {
+            font-size: 1.5rem;
+            color: #667eea;
+            font-weight: bold;
+            margin: 0 20px;
+        }
+
+        .dialogue-topic {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .dialogue-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .progress-stage {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .dialogue-outcomes {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .outcome-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e6ed;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .outcome-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .outcome-btn.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Dialogue Interface */
+        .dialogue-interface {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1001;
+        }
+
+        .dialogue-interface.active {
+            display: flex;
+        }
+
+        .dialogue-window {
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dialogue-window-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialogue-topic-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .close-dialogue-window {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .dialogue-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.own {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 15px;
+            font-size: 0.8rem;
+        }
+
+        .message-content {
+            max-width: 60%;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.own .message-content {
+            background: #667eea;
+            color: white;
+        }
+
+        .message-meta {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .message.own .message-meta {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .dialogue-input {
+            background: white;
+            border-top: 1px solid #e0e6ed;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            border: 2px solid #e0e6ed;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-message {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-message:hover {
+            background: #5a6fd8;
+            transform: scale(1.05);
+        }
+
+        .dialogue-facilitator {
+            background: rgba(102, 126, 234, 0.05);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px;
+            text-align: center;
+        }
+
+        .facilitator-suggestion {
+            font-style: italic;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .facilitator-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .facilitator-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .facilitator-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dialogue-container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .community-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dialogue-participants {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .vs-indicator {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+
+            .message-content {
+                max-width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Bridge differences through structured dialogue</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Democratic Dialogue</h2>
+                <p>Discover communities with different perspectives and engage in structured dialogue to find common ground, understand differences, or create new collaborations.</p>
+                <button class="start-btn" id="startAssessment">Begin Assessment</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">baseline agreement</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="refinements-container" id="refinementsContainer">
+                    <!-- Refinement options appear here -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>Explore Dialogue Opportunities</button>
+                </div>
+            </section>
+
+            <!-- Results Screen with Dialogue Hub -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Community Position</h2>
+                
+                <div class="nearby-communities" id="nearbyCommunities">
+                    <h3>Communities Available for Dialogue</h3>
+                    <!-- Community cards will be populated -->
+                </div>
+
+                <div class="action-options" id="actionOptions">
+                    <button class="action-btn primary" id="openDialogueHub">🗣️ Open Dialogue Hub</button>
+                    <button class="action-btn" id="createCommunity">🏛️ Form Own Community</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Dialogue Hub -->
+        <div class="dialogue-hub" id="dialogueHub">
+            <div class="dialogue-container">
+                <div class="dialogue-header">
+                    <h2 class="dialogue-title">Dialogue Hub</h2>
+                    <button class="close-dialogue" id="closeDialogueHub">&times;</button>
+                </div>
+
+                <div class="dialogue-tabs">
+                    <button class="dialogue-tab active" data-tab="discover">🔍 Discover Communities</button>
+                    <button class="dialogue-tab" data-tab="proposals">💌 Courting Proposals</button>
+                    <button class="dialogue-tab" data-tab="active">🗣️ Active Dialogues</button>
+                    <button class="dialogue-tab" data-tab="history">📚 Dialogue History</button>
+                </div>
+
+                <div class="dialogue-content">
+                    <!-- Discover Communities Tab -->
+                    <div class="dialogue-section active" data-tab="discover">
+                        <h3>Communities Open to Dialogue</h3>
+                        <p>Explore communities with different perspectives that are open to structured conversation.</p>
+                        
+                        <div class="community-grid" id="discoveryCommunities">
+                            <!-- Communities will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Courting Proposals Tab -->
+                    <div class="dialogue-section" data-tab="proposals">
+                        <h3>Dialogue Proposals</h3>
+                        <p>Manage incoming and outgoing courting proposals for dialogue sessions.</p>
+
+                        <div class="proposals-container" id="courtingProposals">
+                            <!-- Proposals will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Active Dialogues Tab -->
+                    <div class="dialogue-section" data-tab="active">
+                        <h3>Active Dialogue Sessions</h3>
+                        <p>Participate in ongoing structured conversations with other communities.</p>
+
+                        <div class="dialogue-list" id="activeDialogues">
+                            <!-- Active dialogues will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Dialogue History Tab -->
+                    <div class="dialogue-section" data-tab="history">
+                        <h3>Dialogue History</h3>
+                        <p>Review past dialogue outcomes and their impact on community relationships.</p>
+
+                        <div class="dialogue-list" id="dialogueHistory">
+                            <!-- History will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dialogue Interface -->
+        <div class="dialogue-interface" id="dialogueInterface">
+            <div class="dialogue-window">
+                <div class="dialogue-window-header">
+                    <div class="dialogue-topic-display" id="dialogueTopicDisplay">
+                        Topic: Finding Common Ground on Environmental Justice
+                    </div>
+                    <button class="close-dialogue-window" id="closeDialogueWindow">&times;</button>
+                </div>
+
+                <div class="dialogue-messages" id="dialogueMessages">
+                    <!-- Messages will be populated here -->
+                </div>
+
+                <div class="dialogue-facilitator" id="dialogueFacilitator" style="display: none;">
+                    <div class="facilitator-suggestion" id="facilitatorSuggestion">
+                        Consider exploring the shared value of community well-being
+                    </div>
+                    <div class="facilitator-actions">
+                        <button class="facilitator-btn">💡 Suggest Common Ground</button>
+                        <button class="facilitator-btn">🎯 Focus Discussion</button>
+                        <button class="facilitator-btn">🔄 Reframe Perspective</button>
+                    </div>
+                </div>
+
+                <div class="dialogue-input">
+                    <input type="text" class="message-input" id="messageInput" placeholder="Share your perspective respectfully...">
+                    <button class="send-message" id="sendMessage">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agreement Radius Visualization -->
+        <div class="agreement-radius" id="agreementRadius">
+            <div class="radius-circle" id="radiusCircle"></div>
+            <div class="radius-label">Dialogue Reach</div>
+        </div>
+    </div>
+
+    <script>
+        // Union Platform - Dialogue System Implementation
+        console.log('Union Dialogue System Loading...');
+
+        // Enhanced Values Data
+        const UNION_DATA = {
+            baseValues: [
+                {
+                    id: 'justice',
+                    label: 'Justice',
+                    icon: '⚖️',
+                    description: 'Fair treatment and accountability for all',
+                    baseAgreement: 0.72,
+                    color: '#E74C3C'
+                },
+                {
+                    id: 'sustainability', 
+                    label: 'Sustainability',
+                    icon: '🌱',
+                    description: 'Long-term environmental and economic health',
+                    baseAgreement: 0.68,
+                    color: '#27AE60'
+                },
+                {
+                    id: 'security',
+                    label: 'Security', 
+                    icon: '🛡️',
+                    description: 'Safety and protection for individuals and communities',
+                    baseAgreement: 0.75,
+                    color: '#3498DB'
+                },
+                {
+                    id: 'innovation',
+                    label: 'Innovation',
+                    icon: '🚀',
+                    description: 'Progress through creativity and technological advancement', 
+                    baseAgreement: 0.65,
+                    color: '#9B59B6'
+                },
+                {
+                    id: 'tradition',
+                    label: 'Tradition',
+                    icon: '🏛️', 
+                    description: 'Preserving cultural heritage and established institutions',
+                    baseAgreement: 0.58,
+                    color: '#795548'
+                },
+                {
+                    id: 'equality',
+                    label: 'Equality',
+                    icon: '🤝',
+                    description: 'Equal opportunities and treatment for everyone',
+                    baseAgreement: 0.70,
+                    color: '#FF9800'
+                },
+                {
+                    id: 'freedom',
+                    label: 'Freedom', 
+                    icon: '🗽',
+                    description: 'Individual liberty and personal autonomy',
+                    baseAgreement: 0.73,
+                    color: '#607D8B'
+                },
+                {
+                    id: 'community',
+                    label: 'Community',
+                    icon: '👥',
+                    description: 'Strong social bonds and collective support',
+                    baseAgreement: 0.66,
+                    color: '#E91E63'
+                }
+            ],
+            refinements: [
+                {
+                    id: 'restorative',
+                    appliesTo: ['justice'],
+                    label: 'Restorative',
+                    description: 'Focus on healing and rehabilitation over punishment',
+                    impact: -0.25
+                },
+                {
+                    id: 'punitive', 
+                    appliesTo: ['justice'],
+                    label: 'Punitive',
+                    description: 'Strong consequences and deterrence for wrongdoing',
+                    impact: -0.30
+                },
+                {
+                    id: 'local',
+                    appliesTo: ['sustainability', 'community'],
+                    label: 'Local Focus',
+                    description: 'Prioritize local solutions and community control',
+                    impact: -0.15
+                },
+                {
+                    id: 'global',
+                    appliesTo: ['sustainability', 'innovation'],
+                    label: 'Global Scale', 
+                    description: 'Address challenges through international cooperation',
+                    impact: -0.20
+                }
+            ]
+        };
+
+        // Mock communities with dialogue preferences
+        const COMMUNITIES_WITH_DIALOGUE = [
+            {
+                id: 'community_0',
+                name: 'Environmental Justice Coalition',
+                values: ['sustainability', 'justice', 'community'],
+                refinements: { justice: 'restorative', sustainability: 'local' },
+                members: 45,
+                status: 'active',
+                dialogueStatus: 'open-to-dialogue',
+                avatar: '🌱',
+                description: 'Working for environmental protection and social equity.',
+                dialogueTopics: ['Environmental policy', 'Community health', 'Economic justice'],
+                lastActive: '2 hours ago'
+            },
+            {
+                id: 'community_1',
+                name: 'Innovation & Progress Alliance',
+                values: ['innovation', 'freedom', 'equality'],
+                refinements: { innovation: 'global' },
+                members: 32,
+                status: 'active',
+                dialogueStatus: 'selective',
+                avatar: '🚀',
+                description: 'Promoting technological advancement and economic growth.',
+                dialogueTopics: ['Technology policy', 'Economic freedom', 'Innovation regulation'],
+                lastActive: '1 day ago'
+            },
+            {
+                id: 'community_2',
+                name: 'Traditional Values Society',
+                values: ['tradition', 'security', 'community'],
+                refinements: {},
+                members: 28,
+                status: 'active',
+                dialogueStatus: 'courting',
+                avatar: '🏛️',
+                description: 'Preserving cultural heritage and community bonds.',
+                dialogueTopics: ['Cultural preservation', 'Community values', 'Social stability'],
+                lastActive: '6 hours ago'
+            },
+            {
+                id: 'community_3',
+                name: 'Economic Freedom Coalition',
+                values: ['freedom', 'innovation', 'security'],
+                refinements: {},
+                members: 38,
+                status: 'active',
+                dialogueStatus: 'in-dialogue',
+                avatar: '💼',
+                description: 'Advocating for free markets and individual choice.',
+                dialogueTopics: ['Market regulation', 'Individual rights', 'Economic policy'],
+                lastActive: '3 hours ago'
+            }
+        ];
+
+        // Dialogue System Class
+        class DialogueSystem {
+            constructor() {
+                this.currentTab = 'discover';
+                this.courtingProposals = [];
+                this.activeDialogues = [];
+                this.dialogueHistory = [];
+                this.currentDialogue = null;
+                
+                this.initializeSystem();
+                this.bindEvents();
+                this.generateMockData();
+            }
+
+            initializeSystem() {
+                console.log('Initializing Dialogue System...');
+            }
+
+            bindEvents() {
+                // Tab switching
+                document.querySelectorAll('.dialogue-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Close dialogue hub
+                document.getElementById('closeDialogueHub').addEventListener('click', () => {
+                    this.closeDialogueHub();
+                });
+
+                // Close dialogue window
+                document.getElementById('closeDialogueWindow').addEventListener('click', () => {
+                    this.closeDialogueWindow();
+                });
+
+                // Message sending
+                document.getElementById('sendMessage').addEventListener('click', () => {
+                    this.sendMessage();
+                });
+
+                document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+            }
+
+            generateMockData() {
+                // Generate mock courting proposals
+                this.courtingProposals = [
+                    {
+                        id: 'proposal_1',
+                        from: COMMUNITIES_WITH_DIALOGUE[1],
+                        to: 'user_community',
+                        message: 'We\'d like to explore dialogue around sustainable innovation. Your focus on environmental justice could provide valuable perspective on how technology can serve community needs.',
+                        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+                        status: 'pending'
+                    },
+                    {
+                        id: 'proposal_2',
+                        from: COMMUNITIES_WITH_DIALOGUE[2],
+                        to: 'user_community',
+                        message: 'Despite our different approaches, we share concern for community well-being. Could we find common ground between tradition and progressive change?',
+                        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+                        status: 'pending'
+                    }
+                ];
+
+                // Generate mock active dialogue
+                this.activeDialogues = [
+                    {
+                        id: 'dialogue_1',
+                        participants: [
+                            { name: 'Your Community', avatar: '🌱', values: Array.from(appState.selectedValues) },
+                            COMMUNITIES_WITH_DIALOGUE[0]
+                        ],
+                        topic: 'Finding Common Ground on Environmental Justice',
+                        status: 'active',
+                        stage: 'exploration',
+                        messages: [
+                            {
+                                id: 'msg_1',
+                                sender: COMMUNITIES_WITH_DIALOGUE[0].name,
+                                content: 'Thank you for accepting our dialogue invitation. We\'re interested in exploring how environmental policies can better serve marginalized communities.',
+                                timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000),
+                                senderType: 'other'
+                            },
+                            {
+                                id: 'msg_2',
+                                sender: 'Your Community',
+                                content: 'We appreciate the opportunity for this conversation. Our perspective emphasizes that environmental justice must center community voices in decision-making processes.',
+                                timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+                                senderType: 'self'
+                            }
+                        ],
+                        startedAt: new Date(Date.now() - 4 * 60 * 60 * 1000)
+                    }
+                ];
+
+                // Generate dialogue history
+                this.dialogueHistory = [
+                    {
+                        id: 'history_1',
+                        participants: [
+                            { name: 'Your Community', avatar: '🌱' },
+                            { name: 'Tech Innovation Hub', avatar: '💻' }
+                        ],
+                        topic: 'Green Technology Implementation',
+                        outcome: 'federation',
+                        summary: 'Established temporary alliance for sustainable tech project',
+                        completedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+                        duration: '3 days'
+                    }
+                ];
+            }
+
+            openDialogueHub() {
+                document.getElementById('dialogueHub').classList.add('active');
+                this.refreshAllTabs();
+            }
+
+            closeDialogueHub() {
+                document.getElementById('dialogueHub').classList.remove('active');
+            }
+
+            switchTab(tabName) {
+                // Update tab buttons
+                document.querySelectorAll('.dialogue-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+                // Update content sections
+                document.querySelectorAll('.dialogue-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.querySelector(`.dialogue-section[data-tab="${tabName}"]`).classList.add('active');
+
+                this.currentTab = tabName;
+                this.refreshCurrentTab();
+            }
+
+            refreshAllTabs() {
+                this.populateDiscovery();
+                this.populateProposals();
+                this.populateActiveDialogues();
+                this.populateHistory();
+            }
+
+            refreshCurrentTab() {
+                switch (this.currentTab) {
+                    case 'discover':
+                        this.populateDiscovery();
+                        break;
+                    case 'proposals':
+                        this.populateProposals();
+                        break;
+                    case 'active':
+                        this.populateActiveDialogues();
+                        break;
+                    case 'history':
+                        this.populateHistory();
+                        break;
+                }
+            }
+
+            populateDiscovery() {
+                const container = document.getElementById('discoveryCommunities');
+                container.innerHTML = '';
+
+                COMMUNITIES_WITH_DIALOGUE.forEach(community => {
+                    const alignment = this.calculateAlignment(community);
+                    const card = this.createCommunityDiscoveryCard(community, alignment);
+                    container.appendChild(card);
+                });
+            }
+
+            calculateAlignment(community) {
+                const userValues = Array.from(appState.selectedValues);
+                const communityValues = community.values;
+                
+                if (userValues.length === 0 || communityValues.length === 0) return 0;
+                
+                const sharedValues = userValues.filter(v => communityValues.includes(v));
+                const totalValues = new Set([...userValues, ...communityValues]).size;
+                
+                return sharedValues.length / totalValues;
+            }
+
+            createCommunityDiscoveryCard(community, alignment) {
+                const card = document.createElement('div');
+                card.className = 'community-card-detailed';
+
+                const userValues = Array.from(appState.selectedValues);
+                const sharedValues = community.values.filter(v => userValues.includes(v));
+                const differentValues = community.values.filter(v => !userValues.includes(v));
+
+                const alignmentPercent = Math.round(alignment * 100);
+
+                card.innerHTML = `
+                    <div class="alignment-score">${alignmentPercent}% aligned</div>
+                    <div class="community-header">
+                        <div class="community-avatar">${community.avatar}</div>
+                        <div class="community-info">
+                            <h3>${community.name}</h3>
+                            <div class="community-meta">${community.members} members • Active ${community.lastActive}</div>
+                        </div>
+                    </div>
+                    
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">${community.description}</p>
+                    
+                    <div class="shared-values">
+                        <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">
+                            🤝 Shared Values (${sharedValues.length})
+                        </div>
+                        <div class="shared-values-list">
+                            ${sharedValues.map(valueId => {
+                                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                                return `<span class="shared-value">${value?.icon} ${value?.label}</span>`;
+                            }).join('')}
+                            ${sharedValues.length === 0 ? '<span style="color: #666; font-style: italic;">No shared values</span>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="shared-values">
+                        <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">
+                            🔄 Different Values (${differentValues.length})
+                        </div>
+                        <div class="shared-values-list">
+                            ${differentValues.map(valueId => {
+                                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                                return `<span class="shared-value different-values">${value?.icon} ${value?.label}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="dialogue-status status-${community.dialogueStatus}">
+                        ${this.getDialogueStatusText(community.dialogueStatus)}
+                    </div>
+                    
+                    <div class="dialogue-actions">
+                        ${this.getDialogueActionButtons(community)}
+                    </div>
+                `;
+
+                return card;
+            }
+
+            getDialogueStatusText(status) {
+                const statusTexts = {
+                    'open-to-dialogue': '🟢 Open to new dialogue proposals',
+                    'selective': '🟡 Selective about dialogue partners',
+                    'courting': '💌 Currently courting for dialogue',
+                    'in-dialogue': '🗣️ Engaged in active dialogue',
+                    'not-interested': '⭕ Not currently seeking dialogue'
+                };
+                return statusTexts[status] || status;
+            }
+
+            getDialogueActionButtons(community) {
+                switch (community.dialogueStatus) {
+                    case 'open-to-dialogue':
+                        return `<button class="action-btn-small btn-court" onclick="dialogueSystem.sendCourtingProposal('${community.id}')">💌 Propose Dialogue</button>`;
+                    case 'selective':
+                        return `<button class="action-btn-small btn-court" onclick="dialogueSystem.sendCourtingProposal('${community.id}')">💌 Send Proposal</button>`;
+                    case 'courting':
+                        return `<button class="action-btn-small btn-respond" onclick="dialogueSystem.respondToCourtingProposal('${community.id}')">💬 Respond to Courting</button>`;
+                    case 'in-dialogue':
+                        return `<button class="action-btn-small btn-enter-dialogue" onclick="dialogueSystem.enterDialogue('${community.id}')">🗣️ Join Dialogue</button>`;
+                    default:
+                        return '<span style="color: #666; font-style: italic;">Not available for dialogue</span>';
+                }
+            }
+
+            populateProposals() {
+                const container = document.getElementById('courtingProposals');
+                container.innerHTML = '';
+
+                if (this.courtingProposals.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No courting proposals at this time.</p>';
+                    return;
+                }
+
+                this.courtingProposals.forEach(proposal => {
+                    const card = this.createProposalCard(proposal);
+                    container.appendChild(card);
+                });
+            }
+
+            createProposalCard(proposal) {
+                const card = document.createElement('div');
+                card.className = 'proposal-card';
+
+                const timeAgo = this.formatTimeAgo(proposal.timestamp);
+
+                card.innerHTML = `
+                    <div class="proposal-header">
+                        <div class="proposal-from">
+                            <div class="proposal-avatar">${proposal.from.avatar}</div>
+                            <div>
+                                <strong>${proposal.from.name}</strong><br>
+                                <small>${proposal.from.members} members</small>
+                            </div>
+                        </div>
+                        <div class="proposal-timestamp">${timeAgo}</div>
+                    </div>
+                    
+                    <div class="proposal-message">
+                        ${proposal.message}
+                    </div>
+                    
+                    <div class="proposal-actions">
+                        <button class="action-btn-small btn-decline" onclick="dialogueSystem.declineProposal('${proposal.id}')">❌ Decline</button>
+                        <button class="action-btn-small btn-respond" onclick="dialogueSystem.acceptProposal('${proposal.id}')">✅ Accept Dialogue</button>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            populateActiveDialogues() {
+                const container = document.getElementById('activeDialogues');
+                container.innerHTML = '';
+
+                if (this.activeDialogues.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No active dialogues. Start courting communities to begin conversations.</p>';
+                    return;
+                }
+
+                this.activeDialogues.forEach(dialogue => {
+                    const card = this.createDialogueCard(dialogue);
+                    container.appendChild(card);
+                });
+            }
+
+            createDialogueCard(dialogue) {
+                const card = document.createElement('div');
+                card.className = 'dialogue-card';
+
+                const duration = this.formatDialogueDuration(dialogue.startedAt);
+
+                card.innerHTML = `
+                    <div class="dialogue-participants">
+                        <div class="participant">
+                            <div class="participant-avatar">${dialogue.participants[0].avatar}</div>
+                            <div>
+                                <strong>${dialogue.participants[0].name}</strong><br>
+                                <small>Your community</small>
+                            </div>
+                        </div>
+                        <div class="vs-indicator">⚡</div>
+                        <div class="participant">
+                            <div class="participant-avatar">${dialogue.participants[1].avatar}</div>
+                            <div>
+                                <strong>${dialogue.participants[1].name}</strong><br>
+                                <small>${dialogue.participants[1].members} members</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dialogue-topic">
+                        <strong>Topic:</strong> ${dialogue.topic}
+                    </div>
+                    
+                    <div class="dialogue-progress">
+                        <span class="progress-stage">Stage: ${this.formatDialogueStage(dialogue.stage)}</span>
+                        <span>Duration: ${duration}</span>
+                    </div>
+                    
+                    <div class="dialogue-actions">
+                        <button class="action-btn-small btn-enter-dialogue" onclick="dialogueSystem.enterDialogueWindow('${dialogue.id}')">🗣️ Continue Dialogue</button>
+                    </div>
+                    
+                    <div class="dialogue-outcomes">
+                        <div class="outcome-btn" onclick="dialogueSystem.proposeOutcome('${dialogue.id}', 'insoluble')">
+                            <div style="margin-bottom: 5px;">🤝</div>
+                            <div>Agree to<br>Disagree</div>
+                        </div>
+                        <div class="outcome-btn" onclick="dialogueSystem.proposeOutcome('${dialogue.id}', 'federation')">
+                            <div style="margin-bottom: 5px;">🌉</div>
+                            <div>Form<br>Federation</div>
+                        </div>
+                        <div class="outcome-btn" onclick="dialogueSystem.proposeOutcome('${dialogue.id}', 'union')">
+                            <div style="margin-bottom: 5px;">⭐</div>
+                            <div>Merge<br>Communities</div>
+                        </div>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            populateHistory() {
+                const container = document.getElementById('dialogueHistory');
+                container.innerHTML = '';
+
+                if (this.dialogueHistory.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No completed dialogues yet. Your dialogue history will appear here.</p>';
+                    return;
+                }
+
+                this.dialogueHistory.forEach(dialogue => {
+                    const card = this.createHistoryCard(dialogue);
+                    container.appendChild(card);
+                });
+            }
+
+            createHistoryCard(dialogue) {
+                const card = document.createElement('div');
+                card.className = 'dialogue-card';
+                card.style.opacity = '0.8';
+
+                const outcomeIcon = this.getOutcomeIcon(dialogue.outcome);
+                const outcomeName = this.getOutcomeName(dialogue.outcome);
+
+                card.innerHTML = `
+                    <div class="dialogue-participants">
+                        <div class="participant">
+                            <div class="participant-avatar">${dialogue.participants[0].avatar}</div>
+                            <div>
+                                <strong>${dialogue.participants[0].name}</strong>
+                            </div>
+                        </div>
+                        <div class="vs-indicator">${outcomeIcon}</div>
+                        <div class="participant">
+                            <div class="participant-avatar">${dialogue.participants[1].avatar}</div>
+                            <div>
+                                <strong>${dialogue.participants[1].name}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dialogue-topic">
+                        <strong>Topic:</strong> ${dialogue.topic}
+                    </div>
+                    
+                    <div style="background: rgba(102, 126, 234, 0.1); padding: 10px; border-radius: 8px; margin: 10px 0;">
+                        <strong>Outcome:</strong> ${outcomeName}<br>
+                        <small>${dialogue.summary}</small>
+                    </div>
+                    
+                    <div class="dialogue-progress">
+                        <span>Completed: ${this.formatTimeAgo(dialogue.completedAt)}</span>
+                        <span>Duration: ${dialogue.duration}</span>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            // Dialogue Actions
+            sendCourtingProposal(communityId) {
+                const community = COMMUNITIES_WITH_DIALOGUE.find(c => c.id === communityId);
+                if (!community) return;
+
+                const message = prompt(`Send a courting message to ${community.name}:`, 
+                    `We'd like to explore dialogue with your community. Despite our different approaches, we believe there's value in understanding each other's perspectives.`);
+                
+                if (message && message.trim()) {
+                    // Add to sent proposals (simulate)
+                    this.showNotification(`💌 Courting proposal sent to ${community.name}`);
+                    
+                    // Simulate response after delay
+                    setTimeout(() => {
+                        if (Math.random() > 0.3) { // 70% chance of acceptance
+                            this.simulateProposalAcceptance(community, message);
+                        } else {
+                            this.showNotification(`📬 ${community.name} is considering your proposal`);
+                        }
+                    }, 3000);
+                }
+            }
+
+            acceptProposal(proposalId) {
+                const proposal = this.courtingProposals.find(p => p.id === proposalId);
+                if (!proposal) return;
+
+                // Create new active dialogue
+                const newDialogue = {
+                    id: `dialogue_${Date.now()}`,
+                    participants: [
+                        { name: 'Your Community', avatar: '🌱', values: Array.from(appState.selectedValues) },
+                        proposal.from
+                    ],
+                    topic: `Dialogue between Your Community and ${proposal.from.name}`,
+                    status: 'active',
+                    stage: 'opening',
+                    messages: [
+                        {
+                            id: `msg_${Date.now()}`,
+                            sender: proposal.from.name,
+                            content: proposal.message,
+                            timestamp: proposal.timestamp,
+                            senderType: 'other'
+                        }
+                    ],
+                    startedAt: new Date()
+                };
+
+                this.activeDialogues.push(newDialogue);
+                
+                // Remove from proposals
+                this.courtingProposals = this.courtingProposals.filter(p => p.id !== proposalId);
+                
+                this.showNotification(`✅ Dialogue started with ${proposal.from.name}!`);
+                this.refreshAllTabs();
+            }
+
+            declineProposal(proposalId) {
+                const proposal = this.courtingProposals.find(p => p.id === proposalId);
+                if (!proposal) return;
+
+                this.courtingProposals = this.courtingProposals.filter(p => p.id !== proposalId);
+                this.showNotification(`❌ Declined dialogue proposal from ${proposal.from.name}`);
+                this.refreshCurrentTab();
+            }
+
+            enterDialogueWindow(dialogueId) {
+                const dialogue = this.activeDialogues.find(d => d.id === dialogueId);
+                if (!dialogue) return;
+
+                this.currentDialogue = dialogue;
+                this.openDialogueWindow();
+                this.populateDialogueMessages();
+            }
+
+            openDialogueWindow() {
+                document.getElementById('dialogueInterface').classList.add('active');
+                if (this.currentDialogue) {
+                    document.getElementById('dialogueTopicDisplay').textContent = `Topic: ${this.currentDialogue.topic}`;
+                }
+            }
+
+            closeDialogueWindow() {
+                document.getElementById('dialogueInterface').classList.remove('active');
+                this.currentDialogue = null;
+            }
+
+            populateDialogueMessages() {
+                const container = document.getElementById('dialogueMessages');
+                container.innerHTML = '';
+
+                if (!this.currentDialogue) return;
+
+                this.currentDialogue.messages.forEach(message => {
+                    const messageEl = this.createMessageElement(message);
+                    container.appendChild(messageEl);
+                });
+
+                // Scroll to bottom
+                container.scrollTop = container.scrollHeight;
+
+                // Show facilitator occasionally
+                if (Math.random() > 0.7) {
+                    this.showFacilitator();
+                }
+            }
+
+            createMessageElement(message) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${message.senderType === 'self' ? 'own' : ''}`;
+
+                const avatar = message.senderType === 'self' ? '🌱' : 
+                    this.currentDialogue.participants.find(p => p.name === message.sender)?.avatar || '👤';
+
+                messageEl.innerHTML = `
+                    <div class="message-avatar">${avatar}</div>
+                    <div class="message-content">
+                        <div>${message.content}</div>
+                        <div class="message-meta">
+                            ${message.sender} • ${this.formatTimeAgo(message.timestamp)}
+                        </div>
+                    </div>
+                `;
+
+                return messageEl;
+            }
+
+            sendMessage() {
+                const input = document.getElementById('messageInput');
+                const content = input.value.trim();
+
+                if (!content || !this.currentDialogue) return;
+
+                const newMessage = {
+                    id: `msg_${Date.now()}`,
+                    sender: 'Your Community',
+                    content: content,
+                    timestamp: new Date(),
+                    senderType: 'self'
+                };
+
+                this.currentDialogue.messages.push(newMessage);
+                input.value = '';
+
+                this.populateDialogueMessages();
+
+                // Simulate response
+                setTimeout(() => {
+                    this.simulateResponse();
+                }, 2000 + Math.random() * 3000);
+            }
+
+            simulateResponse() {
+                if (!this.currentDialogue) return;
+
+                const responses = [
+                    "That's an interesting perspective. Could you elaborate on how that would work in practice?",
+                    "I can see the merit in that approach, though we might have concerns about implementation.",
+                    "Our community has had different experiences with similar initiatives. What has your experience been?",
+                    "That raises important questions about how we balance individual rights with collective needs.",
+                    "We appreciate you sharing that viewpoint. It helps us understand your community's priorities better."
+                ];
+
+                const otherParticipant = this.currentDialogue.participants.find(p => p.name !== 'Your Community');
+                
+                const responseMessage = {
+                    id: `msg_${Date.now()}`,
+                    sender: otherParticipant.name,
+                    content: responses[Math.floor(Math.random() * responses.length)],
+                    timestamp: new Date(),
+                    senderType: 'other'
+                };
+
+                this.currentDialogue.messages.push(responseMessage);
+                this.populateDialogueMessages();
+            }
+
+            showFacilitator() {
+                const facilitator = document.getElementById('dialogueFacilitator');
+                const suggestions = [
+                    "Consider exploring the shared value of community well-being",
+                    "Both communities seem to value fairness - explore different definitions",
+                    "Look for common ground in your shared concerns about future generations",
+                    "Try reframing the discussion around shared goals rather than methods"
+                ];
+
+                document.getElementById('facilitatorSuggestion').textContent = 
+                    suggestions[Math.floor(Math.random() * suggestions.length)];
+                
+                facilitator.style.display = 'block';
+
+                // Hide after 10 seconds
+                setTimeout(() => {
+                    facilitator.style.display = 'none';
+                }, 10000);
+            }
+
+            proposeOutcome(dialogueId, outcome) {
+                const dialogue = this.activeDialogues.find(d => d.id === dialogueId);
+                if (!dialogue) return;
+
+                const outcomeName = this.getOutcomeName(outcome);
+                
+                if (confirm(`Propose ${outcomeName} as the dialogue outcome?`)) {
+                    this.showNotification(`🎯 ${outcomeName} proposed for dialogue with ${dialogue.participants[1].name}`);
+                    
+                    // Simulate outcome acceptance
+                    setTimeout(() => {
+                        this.completeDialogue(dialogueId, outcome);
+                    }, 5000);
+                }
+            }
+
+            completeDialogue(dialogueId, outcome) {
+                const dialogue = this.activeDialogues.find(d => d.id === dialogueId);
+                if (!dialogue) return;
+
+                // Move to history
+                const historyEntry = {
+                    id: `history_${Date.now()}`,
+                    participants: dialogue.participants,
+                    topic: dialogue.topic,
+                    outcome: outcome,
+                    summary: this.generateOutcomeSummary(outcome),
+                    completedAt: new Date(),
+                    duration: this.formatDialogueDuration(dialogue.startedAt)
+                };
+
+                this.dialogueHistory.unshift(historyEntry);
+                
+                // Remove from active
+                this.activeDialogues = this.activeDialogues.filter(d => d.id !== dialogueId);
+
+                const outcomeName = this.getOutcomeName(outcome);
+                this.showNotification(`🎉 Dialogue completed with outcome: ${outcomeName}`);
+                
+                this.refreshAllTabs();
+            }
+
+            // Utility Methods
+            simulateProposalAcceptance(community, message) {
+                // Create new active dialogue
+                const newDialogue = {
+                    id: `dialogue_${Date.now()}`,
+                    participants: [
+                        { name: 'Your Community', avatar: '🌱', values: Array.from(appState.selectedValues) },
+                        community
+                    ],
+                    topic: `Finding Common Ground: Your Community & ${community.name}`,
+                    status: 'active',
+                    stage: 'opening',
+                    messages: [
+                        {
+                            id: `msg_${Date.now()}`,
+                            sender: community.name,
+                            content: `Thank you for reaching out. We're interested in exploring dialogue with your community.`,
+                            timestamp: new Date(),
+                            senderType: 'other'
+                        }
+                    ],
+                    startedAt: new Date()
+                };
+
+                this.activeDialogues.push(newDialogue);
+                this.showNotification(`✅ ${community.name} accepted your dialogue proposal!`);
+                this.refreshAllTabs();
+            }
+
+            formatTimeAgo(timestamp) {
+                const now = new Date();
+                const diff = now - timestamp;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (days > 0) return `${days}d ago`;
+                if (hours > 0) return `${hours}h ago`;
+                if (minutes > 0) return `${minutes}m ago`;
+                return 'just now';
+            }
+
+            formatDialogueDuration(startTime) {
+                const now = new Date();
+                const diff = now - startTime;
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (days > 0) return `${days}d ${hours % 24}h`;
+                return `${hours}h`;
+            }
+
+            formatDialogueStage(stage) {
+                const stages = {
+                    'opening': 'Opening Statements',
+                    'exploration': 'Exploring Differences',
+                    'synthesis': 'Finding Common Ground',
+                    'resolution': 'Seeking Resolution'
+                };
+                return stages[stage] || stage;
+            }
+
+            getOutcomeIcon(outcome) {
+                const icons = {
+                    'insoluble': '🤝',
+                    'federation': '🌉', 
+                    'union': '⭐'
+                };
+                return icons[outcome] || '🤷';
+            }
+
+            getOutcomeName(outcome) {
+                const names = {
+                    'insoluble': 'Insoluble Differences',
+                    'federation': 'Temporary Federation',
+                    'union': 'Community Merger'
+                };
+                return names[outcome] || outcome;
+            }
+
+            generateOutcomeSummary(outcome) {
+                const summaries = {
+                    'insoluble': 'Differences explored and acknowledged. Communities maintain distinct perspectives while respecting each other\'s positions.',
+                    'federation': 'Temporary alliance formed around shared objectives while maintaining distinct community identities.',
+                    'union': 'Communities agreed to merge based on discovered alignment of core values and objectives.'
+                };
+                return summaries[outcome] || 'Dialogue completed successfully.';
+            }
+
+            showNotification(message) {
+                // Simple notification system
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: rgba(102, 126, 234, 0.9);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    z-index: 10000;
+                    animation: slideInRight 0.3s ease-out;
+                `;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 4000);
+            }
+        }
+
+        // Global app state
+        let appState = {
+            currentScreen: 'welcome',
+            selectedValues: new Set(),
+            selectedRefinements: new Map(),
+            agreement: 0,
+            dialogueSystem: null
+        };
+
+        // Initialize app when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing Dialogue System...');
+            initializeApp();
+        });
+
+        function initializeApp() {
+            appState.dialogueSystem = new DialogueSystem();
+            bindEvents();
+            console.log('Dialogue System initialized successfully!');
+        }
+
+        function bindEvents() {
+            // Start assessment
+            document.getElementById('startAssessment').addEventListener('click', () => {
+                showScreen('values');
+                loadValues();
+            });
+
+            // Continue to results
+            document.getElementById('continueBtn').addEventListener('click', () => {
+                showScreen('results');
+                showResults();
+            });
+
+            // Open dialogue hub
+            document.getElementById('openDialogueHub').addEventListener('click', () => {
+                appState.dialogueSystem.openDialogueHub();
+            });
+        }
+
+        function showScreen(screenName) {
+            const screens = document.querySelectorAll('.assessment-container section');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            const targetScreen = document.getElementById(`${screenName}Screen`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                appState.currentScreen = screenName;
+            }
+        }
+
+        function loadValues() {
+            const container = document.getElementById('valuesContainer');
+            container.innerHTML = '';
+
+            UNION_DATA.baseValues.forEach(value => {
+                const card = createValueCard(value);
+                container.appendChild(card);
+            });
+        }
+
+        function createValueCard(value) {
+            const card = document.createElement('div');
+            card.className = 'value-card';
+            card.dataset.valueId = value.id;
+            
+            const agreementPercent = Math.round(value.baseAgreement * 100);
+            
+            card.innerHTML = `
+                <div class="value-agreement">${agreementPercent}%</div>
+                <span class="value-icon">${value.icon}</span>
+                <h3 class="value-title">${value.label}</h3>
+                <p class="value-description">${value.description}</p>
+            `;
+
+            card.addEventListener('click', () => toggleValue(value.id, card));
+            
+            return card;
+        }
+
+        function toggleValue(valueId, cardElement) {
+            if (appState.selectedValues.has(valueId)) {
+                appState.selectedValues.delete(valueId);
+                appState.selectedRefinements.delete(valueId);
+                cardElement.classList.remove('selected');
+            } else {
+                appState.selectedValues.add(valueId);
+                cardElement.classList.add('selected');
+            }
+
+            updateUI();
+            showRefinements();
+        }
+
+        function showRefinements() {
+            const container = document.getElementById('refinementsContainer');
+            
+            if (appState.selectedValues.size === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            const availableRefinements = UNION_DATA.refinements.filter(refinement =>
+                refinement.appliesTo.some(valueId => appState.selectedValues.has(valueId))
+            );
+
+            if (availableRefinements.length === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            container.innerHTML = `
+                <h3 class="refinements-title">Refine your position:</h3>
+                <div class="refinements-grid" id="refinementsGrid"></div>
+            `;
+
+            const grid = document.getElementById('refinementsGrid');
+            availableRefinements.forEach(refinement => {
+                const option = createRefinementOption(refinement);
+                grid.appendChild(option);
+            });
+
+            container.classList.add('active');
+        }
+
+        function createRefinementOption(refinement) {
+            const option = document.createElement('div');
+            option.className = 'refinement-option';
+            option.dataset.refinementId = refinement.id;
+
+            const impactPercent = Math.abs(Math.round(refinement.impact * 100));
+            const isSelected = Array.from(appState.selectedRefinements.values()).includes(refinement.id);
+            
+            if (isSelected) {
+                option.classList.add('selected');
+            }
+
+            option.innerHTML = `
+                <div class="refinement-title">${refinement.label}</div>
+                <div class="refinement-description">${refinement.description}</div>
+                <div class="refinement-impact">-${impactPercent}% alignment</div>
+            `;
+
+            option.addEventListener('click', () => toggleRefinement(refinement, option));
+            return option;
+        }
+
+        function toggleRefinement(refinement, optionElement) {
+            const applicableValue = refinement.appliesTo.find(valueId => 
+                appState.selectedValues.has(valueId)
+            );
+
+            if (!applicableValue) return;
+
+            if (optionElement.classList.contains('selected')) {
+                appState.selectedRefinements.delete(applicableValue);
+                optionElement.classList.remove('selected');
+            } else {
+                appState.selectedRefinements.set(applicableValue, refinement.id);
+                
+                const allOptions = document.querySelectorAll('.refinement-option');
+                allOptions.forEach(opt => {
+                    const refId = opt.dataset.refinementId;
+                    const ref = UNION_DATA.refinements.find(r => r.id === refId);
+                    if (ref && ref.appliesTo.includes(applicableValue)) {
+                        opt.classList.remove('selected');
+                    }
+                });
+                optionElement.classList.add('selected');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('selectionCount').textContent = appState.selectedValues.size;
+            document.getElementById('continueBtn').disabled = appState.selectedValues.size < 3;
+
+            const agreement = calculateCurrentAgreement();
+            appState.agreement = agreement;
+            
+            const percentage = Math.round(agreement * 100);
+            document.getElementById('agreementPercentage').textContent = `${percentage}%`;
+
+            updateAgreementRadius(agreement);
+        }
+
+        function calculateCurrentAgreement() {
+            if (appState.selectedValues.size === 0) return 0;
+
+            let totalAgreement = 0;
+
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value) {
+                    totalAgreement += value.baseAgreement;
+                }
+            });
+
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement) {
+                    totalAgreement += refinement.impact;
+                }
+            });
+
+            const avgAgreement = totalAgreement / appState.selectedValues.size;
+            return Math.max(0, Math.min(1, avgAgreement));
+        }
+
+        function updateAgreementRadius(agreement) {
+            const radiusEl = document.getElementById('agreementRadius');
+            
+            radiusEl.classList.remove('high', 'medium', 'low');
+            
+            if (agreement > 0.7) {
+                radiusEl.classList.add('high');
+            } else if (agreement > 0.3) {
+                radiusEl.classList.add('medium');
+            } else {
+                radiusEl.classList.add('low');
+            }
+        }
+
+        function showResults() {
+            displayCommunitiesForDialogue();
+            displayActionOptions();
+        }
+
+        function displayCommunitiesForDialogue() {
+            const container = document.getElementById('nearbyCommunities');
+            
+            const title = container.querySelector('h3');
+            container.innerHTML = '';
+            if (title) container.appendChild(title);
+
+            // Show communities with different dialogue readiness
+            COMMUNITIES_WITH_DIALOGUE.slice(0, 3).forEach(community => {
+                const alignment = appState.dialogueSystem.calculateAlignment(community);
+                const card = document.createElement('div');
+                card.className = 'community-card';
+                
+                const alignmentPercent = Math.round(alignment * 100);
+                const userValues = Array.from(appState.selectedValues);
+                const sharedValues = community.values.filter(v => userValues.includes(v));
+                
+                card.innerHTML = `
+                    <div class="community-name">${community.avatar} ${community.name}</div>
+                    <div class="community-agreement">${alignmentPercent}% value alignment</div>
+                    <div class="community-values">Shared: ${sharedValues.join(', ') || 'None'}</div>
+                    <div class="community-members">
+                        ${community.members} members • ${appState.dialogueSystem.getDialogueStatusText(community.dialogueStatus)}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function displayActionOptions() {
+            const container = document.getElementById('actionOptions');
+            // Action options are already defined in HTML
+        }
+
+        // Make dialogueSystem globally accessible for onclick handlers
+        window.dialogueSystem = null;
+        
+        // Set up global reference after initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                window.dialogueSystem = appState.dialogueSystem;
+            }, 100);
+        });
+
+        console.log('Union Dialogue System script loaded successfully!');
+    </script>
+</body>
+</html>

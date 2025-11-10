@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Enhanced Civic Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --union-navy: #1a365d;
+            --union-blue: #2d3748;
+            --union-light-blue: #4a5568;
+            --union-gray: #718096;
+            --union-light-gray: #e2e8f0;
+            --union-white: #ffffff;
+            --union-red: #e53e3e;
+            --union-green: #38a169;
+            --union-yellow: #d69e2e;
+            --union-orange: #dd6b20;
+            --union-purple: #805ad5;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+            --weight-bold: 700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--union-navy) 0%, var(--union-blue) 100%);
+            color: var(--union-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .union-logo {
+            font-size: 2.5rem;
+            font-weight: var(--weight-semibold);
+            color: var(--union-white);
+            text-decoration: none;
+            background: linear-gradient(45deg, var(--union-white), var(--union-light-gray));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--union-white);
+            font-size: 1rem;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--union-light-gray);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--union-white);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--union-light-gray);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .filter-select option {
+            background: var(--union-blue);
+            color: var(--union-white);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: var(--weight-bold);
+            color: var(--union-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .representatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .rep-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rep-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .rep-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--union-green), var(--union-blue), var(--union-purple));
+        }
+
+        .rep-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .rep-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .rep-card:hover .rep-photo {
+            border-color: var(--union-light-gray);
+            transform: scale(1.05);
+        }
+
+        .rep-info {
+            flex: 1;
+        }
+
+        .rep-name {
+            font-size: 1.25rem;
+            font-weight: var(--weight-semibold);
+            color: var(--union-white);
+            margin-bottom: 0.25rem;
+        }
+
+        .rep-details {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .party-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: var(--weight-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .party-democrat {
+            background: var(--union-blue);
+            color: var(--union-white);
+        }
+
+        .party-republican {
+            background: var(--union-red);
+            color: var(--union-white);
+        }
+
+        .party-independent {
+            background: var(--union-gray);
+            color: var(--union-white);
+        }
+
+        .rep-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .rep-stat {
+            text-align: center;
+        }
+
+        .rep-stat-value {
+            font-size: 1.1rem;
+            font-weight: var(--weight-bold);
+            color: var(--union-white);
+        }
+
+        .rep-stat-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.25rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: linear-gradient(135deg, var(--union-navy) 0%, var(--union-blue) 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-xl);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--union-white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-rep-header {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .modal-rep-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-rep-info h2 {
+            font-size: 1.75rem;
+            font-weight: var(--weight-bold);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-content {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: var(--weight-semibold);
+            margin-bottom: 1rem;
+            color: var(--union-white);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-icon {
+            font-size: 1.1rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            color: var(--union-white);
+            font-weight: var(--weight-medium);
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .committee-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .committee-tag {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--union-white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .committee-tag:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .contact-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: var(--weight-medium);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--union-green);
+            color: var(--union-white);
+        }
+
+        .btn-primary:hover {
+            background: #2f855a;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--union-white);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--union-white);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .search-controls {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .search-input {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .representatives-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .modal {
+                margin: 1rem;
+                max-width: calc(100vw - 2rem);
+                padding: 1.5rem;
+            }
+
+            .modal-rep-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="union-logo">UNION</a>
+            <div class="search-controls">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search representatives by name, state, or party...">
+                <select class="filter-select" id="partyFilter">
+                    <option value="">All Parties</option>
+                    <option value="Democrat">Democrat</option>
+                    <option value="Republican">Republican</option>
+                    <option value="Independent">Independent</option>
+                </select>
+                <select class="filter-select" id="chamberFilter">
+                    <option value="">Both Chambers</option>
+                    <option value="house">House</option>
+                    <option value="senate">Senate</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalReps">435</div>
+                <div class="stat-label">House Members</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalSenators">100</div>
+                <div class="stat-label">Senators</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalStates">50</div>
+                <div class="stat-label">States</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgFunding">$1.2M</div>
+                <div class="stat-label">Avg Funding</div>
+            </div>
+        </div>
+
+        <div class="representatives-grid" id="representativesGrid">
+            <!-- Representatives will be loaded here -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <h3>No representatives found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    </main>
+
+    <!-- Representative Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="repModal">
+            <div class="modal-header">
+                <div class="modal-rep-header">
+                    <img src="" alt="" class="modal-rep-photo" id="modalPhoto">
+                    <div class="modal-rep-info">
+                        <h2 id="modalName"></h2>
+                        <div class="rep-details" id="modalDetails"></div>
+                    </div>
+                </div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+
+            <div class="modal-content">
+                <!-- Contact Information -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">📞</span>
+                        Contact Information
+                    </h3>
+                    <div class="info-grid" id="contactInfo">
+                        <!-- Contact details will be loaded here -->
+                    </div>
+                    <div class="contact-buttons">
+                        <a href="#" class="contact-btn btn-primary" id="phoneBtn">
+                            📞 Call Office
+                        </a>
+                        <a href="#" class="contact-btn btn-secondary" id="emailBtn">
+                            ✉️ Send Email
+                        </a>
+                        <a href="#" class="contact-btn btn-secondary" id="websiteBtn" target="_blank">
+                            🌐 Visit Website
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Committee Memberships -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">🏛️</span>
+                        Committee Memberships
+                    </h3>
+                    <div class="committee-list" id="committeeList">
+                        <!-- Committees will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Campaign Finance -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">💰</span>
+                        Campaign Finance
+                    </h3>
+                    <div class="info-grid" id="financeInfo">
+                        <!-- Finance details will be loaded here -->
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Voting Record -->
+                <div class="info-section">
+                    <h3 class="section-title">
+                        <span class="section-icon">🗳️</span>
+                        Recent Activity
+                    </h3>
+                    <div class="info-grid" id="votingRecord">
+                        <!-- Voting record will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class UnionEnhancedExperience {
+            constructor() {
+                this.representatives = [];
+                this.filteredRepresentatives = [];
+                this.financeChart = null;
+                this.currentRep = null;
+
+                this.initializeElements();
+                this.bindEvents();
+                this.loadRepresentatives();
+            }
+
+            initializeElements() {
+                this.elements = {
+                    searchInput: document.getElementById('searchInput'),
+                    partyFilter: document.getElementById('partyFilter'),
+                    chamberFilter: document.getElementById('chamberFilter'),
+                    repsGrid: document.getElementById('representativesGrid'),
+                    noResults: document.getElementById('noResults'),
+                    modalOverlay: document.getElementById('modalOverlay'),
+                    modal: document.getElementById('repModal'),
+                    modalClose: document.getElementById('modalClose'),
+                    modalPhoto: document.getElementById('modalPhoto'),
+                    modalName: document.getElementById('modalName'),
+                    modalDetails: document.getElementById('modalDetails'),
+                    contactInfo: document.getElementById('contactInfo'),
+                    committeeList: document.getElementById('committeeList'),
+                    financeInfo: document.getElementById('financeInfo'),
+                    votingRecord: document.getElementById('votingRecord'),
+                    phoneBtn: document.getElementById('phoneBtn'),
+                    emailBtn: document.getElementById('emailBtn'),
+                    websiteBtn: document.getElementById('websiteBtn')
+                };
+            }
+
+            bindEvents() {
+                this.elements.searchInput.addEventListener('input', () => this.filterRepresentatives());
+                this.elements.partyFilter.addEventListener('change', () => this.filterRepresentatives());
+                this.elements.chamberFilter.addEventListener('change', () => this.filterRepresentatives());
+                this.elements.modalClose.addEventListener('click', () => this.closeModal());
+                this.elements.modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === this.elements.modalOverlay) this.closeModal();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeModal();
+                });
+            }
+
+            async loadRepresentatives() {
+                // Show loading state
+                this.elements.repsGrid.innerHTML = '<div class="loading-spinner"></div>';
+
+                try {
+                    // In a real app, this would fetch from the API
+                    // For demo, we'll use mock data
+                    this.representatives = this.generateMockData();
+                    this.filteredRepresentatives = [...this.representatives];
+                    this.renderRepresentatives();
+                } catch (error) {
+                    console.error('Error loading representatives:', error);
+                    this.elements.repsGrid.innerHTML = '<p>Error loading representatives</p>';
+                }
+            }
+
+            generateMockData() {
+                const parties = ['Democrat', 'Republican', 'Independent'];
+                const chambers = ['house', 'senate'];
+                const states = ['CA', 'TX', 'FL', 'NY', 'PA', 'IL', 'OH', 'GA', 'NC', 'MI', 'NJ', 'VA', 'WA', 'AZ', 'MA', 'TN', 'IN', 'MO', 'MD', 'WI'];
+                const committees = [
+                    'Appropriations', 'Armed Services', 'Budget', 'Education and Labor',
+                    'Energy and Commerce', 'Financial Services', 'Foreign Affairs',
+                    'Homeland Security', 'Judiciary', 'Natural Resources', 'Transportation'
+                ];
+
+                const representatives = [];
+                const names = [
+                    { first: 'Alexandria', last: 'Ocasio-Cortez' },
+                    { first: 'Nancy', last: 'Pelosi' },
+                    { first: 'Chuck', last: 'Schumer' },
+                    { first: 'Mitch', last: 'McConnell' },
+                    { first: 'Bernie', last: 'Sanders' },
+                    { first: 'Elizabeth', last: 'Warren' },
+                    { first: 'Ted', last: 'Cruz' },
+                    { first: 'Marco', last: 'Rubio' },
+                    { first: 'Kamala', last: 'Harris' },
+                    { first: 'Amy', last: 'Klobuchar' },
+                    { first: 'Cory', last: 'Booker' },
+                    { first: 'Josh', last: 'Hawley' },
+                    { first: 'Katie', last: 'Porter' },
+                    { first: 'Ilhan', last: 'Omar' },
+                    { first: 'Dan', last: 'Crenshaw' }
+                ];
+
+                for (let i = 0; i < names.length; i++) {
+                    const name = names[i];
+                    const party = parties[Math.floor(Math.random() * parties.length)];
+                    const chamber = chambers[Math.floor(Math.random() * chambers.length)];
+                    const state = states[Math.floor(Math.random() * states.length)];
+
+                    representatives.push({
+                        id: `rep_${i + 1}`,
+                        bioguideId: `${name.last.substr(0, 1)}${String(Math.floor(Math.random() * 999999)).padStart(6, '0')}`,
+                        firstName: name.first,
+                        lastName: name.last,
+                        fullName: `${name.first} ${name.last}`,
+                        title: chamber === 'senate' ? 'Senator' : 'Representative',
+                        party: party,
+                        state: state,
+                        district: chamber === 'house' ? Math.floor(Math.random() * 20) + 1 : null,
+                        chamber: chamber,
+                        phone: `(202) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
+                        email: `${name.first.toLowerCase()}.${name.last.toLowerCase()}@${chamber === 'senate' ? 'senate' : 'house'}.gov`,
+                        website: `https://${name.last.toLowerCase()}.${chamber === 'senate' ? 'senate' : 'house'}.gov`,
+                        office: `${Math.floor(Math.random() * 9999) + 1000} ${chamber === 'senate' ? 'Hart Senate Office Building' : 'Rayburn House Office Building'}`,
+                        imageUrl: `https://images.unsplash.com/photo-${1500000000 + Math.floor(Math.random() * 200000000)}?w=300&h=300&fit=crop&crop=face&auto=format`,
+                        committees: this.shuffleArray(committees).slice(0, Math.floor(Math.random() * 4) + 2),
+                        campaignFinance: {
+                            totalReceipts: Math.floor(Math.random() * 5000000) + 500000,
+                            totalDisbursements: Math.floor(Math.random() * 4000000) + 400000,
+                            cashOnHand: Math.floor(Math.random() * 2000000) + 100000,
+                            individualContributions: Math.floor(Math.random() * 2000000) + 200000,
+                            pacContributions: Math.floor(Math.random() * 1000000) + 100000,
+                            partyContributions: Math.floor(Math.random() * 500000) + 50000,
+                            cycle: '2024'
+                        },
+                        votingRecord: {
+                            totalVotes: Math.floor(Math.random() * 500) + 200,
+                            votesWithParty: Math.floor(Math.random() * 80) + 65,
+                            missedVotes: Math.floor(Math.random() * 20) + 2,
+                            sponsoredBills: Math.floor(Math.random() * 50) + 10
+                        },
+                        socialMedia: {
+                            twitter: `@${name.last.toLowerCase()}${name.first.substr(0, 1).toLowerCase()}`,
+                            facebook: `${name.first}${name.last}Official`,
+                            instagram: `${name.first.toLowerCase()}${name.last.toLowerCase()}`
+                        }
+                    });
+                }
+
+                return representatives;
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            filterRepresentatives() {
+                const searchTerm = this.elements.searchInput.value.toLowerCase();
+                const partyFilter = this.elements.partyFilter.value;
+                const chamberFilter = this.elements.chamberFilter.value;
+
+                this.filteredRepresentatives = this.representatives.filter(rep => {
+                    const matchesSearch = !searchTerm ||
+                        rep.fullName.toLowerCase().includes(searchTerm) ||
+                        rep.state.toLowerCase().includes(searchTerm) ||
+                        rep.party.toLowerCase().includes(searchTerm);
+
+                    const matchesParty = !partyFilter || rep.party === partyFilter;
+                    const matchesChamber = !chamberFilter || rep.chamber === chamberFilter;
+
+                    return matchesSearch && matchesParty && matchesChamber;
+                });
+
+                this.renderRepresentatives();
+            }
+
+            renderRepresentatives() {
+                if (this.filteredRepresentatives.length === 0) {
+                    this.elements.repsGrid.style.display = 'none';
+                    this.elements.noResults.style.display = 'block';
+                    return;
+                }
+
+                this.elements.repsGrid.style.display = 'grid';
+                this.elements.noResults.style.display = 'none';
+
+                this.elements.repsGrid.innerHTML = this.filteredRepresentatives.map((rep, index) => `
+                    <div class="rep-card fade-in" data-rep-id="${rep.id}" style="animation-delay: ${index * 0.1}s">
+                        <img src="${rep.imageUrl}" alt="${rep.fullName}" class="rep-photo">
+                        <div class="rep-header">
+                            <div class="rep-info">
+                                <h3 class="rep-name">${rep.fullName}</h3>
+                                <div class="rep-details">
+                                    <span class="party-badge party-${rep.party.toLowerCase()}">${rep.party}</span>
+                                    <span>${rep.title} • ${rep.state}${rep.district ? `-${rep.district}` : ''}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rep-stats">
+                            <div class="rep-stat">
+                                <div class="rep-stat-value">$${this.formatCurrency(rep.campaignFinance.totalReceipts)}</div>
+                                <div class="rep-stat-label">Total Raised</div>
+                            </div>
+                            <div class="rep-stat">
+                                <div class="rep-stat-value">${rep.committees.length}</div>
+                                <div class="rep-stat-label">Committees</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Bind click events to rep cards
+                document.querySelectorAll('.rep-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const repId = card.dataset.repId;
+                        const rep = this.representatives.find(r => r.id === repId);
+                        this.showRepresentativeDetails(rep);
+                    });
+                });
+            }
+
+            showRepresentativeDetails(rep) {
+                this.currentRep = rep;
+
+                // Set basic info
+                this.elements.modalPhoto.src = rep.imageUrl;
+                this.elements.modalPhoto.alt = rep.fullName;
+                this.elements.modalName.textContent = rep.fullName;
+                this.elements.modalDetails.innerHTML = `
+                    <span class="party-badge party-${rep.party.toLowerCase()}">${rep.party}</span>
+                    <span>${rep.title} • ${rep.state}${rep.district ? `-${rep.district}` : ''}</span>
+                `;
+
+                // Contact information
+                this.elements.contactInfo.innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Office Phone</div>
+                        <div class="info-value">${rep.phone}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">${rep.email}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Office Address</div>
+                        <div class="info-value">${rep.office}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Twitter</div>
+                        <div class="info-value">${rep.socialMedia.twitter}</div>
+                    </div>
+                `;
+
+                // Contact buttons
+                this.elements.phoneBtn.href = `tel:${rep.phone}`;
+                this.elements.emailBtn.href = `mailto:${rep.email}`;
+                this.elements.websiteBtn.href = rep.website;
+
+                // Committees
+                this.elements.committeeList.innerHTML = rep.committees.map(committee =>
+                    `<span class="committee-tag">${committee}</span>`
+                ).join('');
+
+                // Finance information
+                const finance = rep.campaignFinance;
+                this.elements.financeInfo.innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Total Receipts</div>
+                        <div class="info-value">$${this.formatCurrency(finance.totalReceipts)}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Total Spent</div>
+                        <div class="info-value">$${this.formatCurrency(finance.totalDisbursements)}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Cash on Hand</div>
+                        <div class="info-value">$${this.formatCurrency(finance.cashOnHand)}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Election Cycle</div>
+                        <div class="info-value">${finance.cycle}</div>
+                    </div>
+                `;
+
+                // Voting record
+                const voting = rep.votingRecord;
+                this.elements.votingRecord.innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Total Votes</div>
+                        <div class="info-value">${voting.totalVotes}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Votes with Party</div>
+                        <div class="info-value">${voting.votesWithParty}%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Missed Votes</div>
+                        <div class="info-value">${voting.missedVotes}%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Bills Sponsored</div>
+                        <div class="info-value">${voting.sponsoredBills}</div>
+                    </div>
+                `;
+
+                // Create finance chart
+                this.createFinanceChart(finance);
+
+                // Show modal
+                this.elements.modalOverlay.classList.add('active');
+            }
+
+            createFinanceChart(finance) {
+                const ctx = document.getElementById('financeChart').getContext('2d');
+
+                if (this.financeChart) {
+                    this.financeChart.destroy();
+                }
+
+                this.financeChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Individual Contributions', 'PAC Contributions', 'Party Contributions'],
+                        datasets: [{
+                            data: [
+                                finance.individualContributions,
+                                finance.pacContributions,
+                                finance.partyContributions
+                            ],
+                            backgroundColor: [
+                                '#38a169',
+                                '#d69e2e',
+                                '#805ad5'
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#ffffff',
+                                    padding: 20,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const value = context.parsed;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return `${context.label}: $${this.formatCurrency(value)} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            closeModal() {
+                this.elements.modalOverlay.classList.remove('active');
+                if (this.financeChart) {
+                    this.financeChart.destroy();
+                    this.financeChart = null;
+                }
+            }
+
+            formatCurrency(amount) {
+                if (amount >= 1000000) {
+                    return (amount / 1000000).toFixed(1) + 'M';
+                } else if (amount >= 1000) {
+                    return (amount / 1000).toFixed(0) + 'K';
+                }
+                return amount.toLocaleString();
+            }
+        }
+
+        // Initialize the enhanced experience
+        document.addEventListener('DOMContentLoaded', () => {
+            new UnionEnhancedExperience();
+        });
+    </script>
+</body>
+</html>

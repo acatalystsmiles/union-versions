@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Community Formation</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* Community Formation Specific Styles */
+        .formation-wizard {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .formation-wizard.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .wizard-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .wizard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .wizard-header h2 {
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .wizard-progress {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e6ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-step.completed {
+            background: #27ae60;
+            color: white;
+        }
+
+        .progress-line {
+            height: 2px;
+            width: 60px;
+            background: #e0e6ed;
+            margin-top: 19px;
+        }
+
+        .progress-line.completed {
+            background: #27ae60;
+        }
+
+        .wizard-step {
+            display: none;
+        }
+
+        .wizard-step.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .community-preview {
+            background: #f8f9fa;
+            border: 2px solid #e0e6ed;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .preview-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .preview-info h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .preview-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .values-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .value-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .governance-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .governance-card {
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .governance-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .governance-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .governance-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .governance-description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .founder-section {
+            margin: 20px 0;
+        }
+
+        .founder-requirements {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .founder-requirements h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .founder-requirements ul {
+            color: #856404;
+            margin-left: 20px;
+        }
+
+        .founder-invitation {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .founder-slots {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .founder-slot {
+            width: 80px;
+            height: 80px;
+            border: 3px dashed #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .founder-slot.filled {
+            border-color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border-style: solid;
+        }
+
+        .founder-slot.self {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-style: solid;
+        }
+
+        .invitation-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .invite-method {
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .invite-method:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .invite-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .wizard-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e6ed;
+        }
+
+        .wizard-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .wizard-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .wizard-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .wizard-btn.secondary {
+            background: #6c757d;
+        }
+
+        .wizard-btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .close-wizard {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .formation-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 1001;
+            display: none;
+        }
+
+        .formation-status.show {
+            display: block;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .community-states {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .state-card {
+            background: white;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .state-card.current {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .state-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .state-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .state-description {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .wizard-container {
+                margin: 10px;
+                padding: 25px;
+            }
+
+            .governance-options {
+                grid-template-columns: 1fr;
+            }
+
+            .invitation-methods {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <h1>Union</h1>
+            <p class="tagline">Build communities around shared values</p>
+        </header>
+
+        <!-- Assessment Interface -->
+        <main class="assessment-container" id="assessmentContainer">
+            <!-- Welcome Screen -->
+            <section class="welcome-screen active" id="welcomeScreen">
+                <h2>Community Formation</h2>
+                <p>Create lasting communities around your unique combination of values. When your perspective is rare, you can gather like-minded founders to build something new.</p>
+                <button class="start-btn" id="startAssessment">Begin Assessment</button>
+            </section>
+
+            <!-- Values Selection Screen -->
+            <section class="values-screen" id="valuesScreen">
+                <div class="progress-info">
+                    <div class="agreement-display">
+                        <span class="agreement-percentage" id="agreementPercentage">--</span>
+                        <span class="agreement-label">alignment with existing communities</span>
+                    </div>
+                    <div class="selection-count">
+                        <span id="selectionCount">0</span> values selected
+                    </div>
+                </div>
+
+                <div class="values-container" id="valuesContainer">
+                    <!-- Value cards will be populated by JavaScript -->
+                </div>
+
+                <div class="refinements-container" id="refinementsContainer">
+                    <!-- Refinement options appear here -->
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="continueBtn" disabled>Explore Communities</button>
+                </div>
+            </section>
+
+            <!-- Results Screen with Community Options -->
+            <section class="results-screen" id="resultsScreen">
+                <h2>Your Community Options</h2>
+                
+                <div class="community-states" id="communityStates">
+                    <!-- Community state cards will be populated -->
+                </div>
+                
+                <div class="nearby-communities" id="nearbyCommunities">
+                    <h3>Existing Communities</h3>
+                    <!-- Community cards will be populated -->
+                </div>
+
+                <div class="action-options" id="actionOptions">
+                    <!-- Join/Create options will appear here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Community Formation Wizard -->
+        <div class="formation-wizard" id="formationWizard">
+            <div class="wizard-container">
+                <button class="close-wizard" id="closeWizard">&times;</button>
+                
+                <div class="wizard-header">
+                    <h2 id="wizardTitle">Form New Community</h2>
+                    <p id="wizardSubtitle">Create a community around your unique values combination</p>
+                </div>
+
+                <!-- Progress Indicator -->
+                <div class="wizard-progress" id="wizardProgress">
+                    <div class="progress-step active" data-step="1">1</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="2">2</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="3">3</div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="4">4</div>
+                </div>
+
+                <!-- Step 1: Community Details -->
+                <div class="wizard-step active" data-step="1">
+                    <h3>Step 1: Community Identity</h3>
+                    <p>Define your new community's core identity and mission.</p>
+
+                    <div class="form-group">
+                        <label for="communityName">Community Name</label>
+                        <input type="text" id="communityName" class="form-control" placeholder="e.g., Restorative Justice Advocates">
+                        <small>Choose a name that reflects your unique value combination</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="communityDescription">Mission Statement</label>
+                        <textarea id="communityDescription" class="form-control" rows="3" placeholder="Describe what your community aims to accomplish..."></textarea>
+                    </div>
+
+                    <div class="community-preview" id="communityPreview">
+                        <div class="preview-header">
+                            <div class="preview-icon">🏛️</div>
+                            <div class="preview-info">
+                                <h3 id="previewName">Your Community Name</h3>
+                                <p id="previewDescription">Your mission statement will appear here</p>
+                            </div>
+                        </div>
+                        <div class="values-display" id="previewValues">
+                            <!-- Value tags will be populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Governance Structure -->
+                <div class="wizard-step" data-step="2">
+                    <h3>Step 2: Governance Model</h3>
+                    <p>Choose how your community will make decisions and resolve conflicts.</p>
+
+                    <div class="governance-options" id="governanceOptions">
+                        <div class="governance-card" data-governance="consensus">
+                            <div class="governance-title">Consensus</div>
+                            <div class="governance-description">All major decisions require full agreement from active members</div>
+                        </div>
+
+                        <div class="governance-card" data-governance="majority">
+                            <div class="governance-title">Majority Vote</div>
+                            <div class="governance-description">Decisions made by simple majority with open discussion</div>
+                        </div>
+
+                        <div class="governance-card" data-governance="delegate">
+                            <div class="governance-title">Elected Delegates</div>
+                            <div class="governance-description">Elected representatives make decisions on behalf of members</div>
+                        </div>
+
+                        <div class="governance-card" data-governance="circles">
+                            <div class="governance-title">Working Circles</div>
+                            <div class="governance-description">Autonomous working groups with specialized decision-making</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="agreementThreshold">Agreement Threshold for New Members</label>
+                        <select id="agreementThreshold" class="form-control">
+                            <option value="0.6">60% - Inclusive (diverse perspectives welcome)</option>
+                            <option value="0.7" selected>70% - Balanced (good alignment required)</option>
+                            <option value="0.8">80% - Selective (high alignment required)</option>
+                            <option value="0.9">90% - Exclusive (near-perfect alignment)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 3: Founder Recruitment -->
+                <div class="wizard-step" data-step="3">
+                    <h3>Step 3: Recruit Co-Founders</h3>
+                    <p>Communities need at least 3 founding members to become active.</p>
+
+                    <div class="founder-requirements">
+                        <h4>🎯 Founder Requirements:</h4>
+                        <ul>
+                            <li>Minimum 3 founding members (including you)</li>
+                            <li>Each founder must have 60%+ value alignment</li>
+                            <li>All founders commit to governance participation</li>
+                            <li>Community launches when requirements are met</li>
+                        </ul>
+                    </div>
+
+                    <div class="founder-slots" id="founderSlots">
+                        <div class="founder-slot self">
+                            <div>You<br><small>Founder</small></div>
+                        </div>
+                        <div class="founder-slot" data-slot="1">
+                            <div>Founder<br><small>Needed</small></div>
+                        </div>
+                        <div class="founder-slot" data-slot="2">
+                            <div>Founder<br><small>Needed</small></div>
+                        </div>
+                    </div>
+
+                    <div class="invitation-methods">
+                        <div class="invite-method" id="inviteByLink">
+                            <div class="invite-icon">🔗</div>
+                            <h4>Share Invitation Link</h4>
+                            <p>Generate a link to share with potential co-founders</p>
+                        </div>
+
+                        <div class="invite-method" id="inviteFromPlatform">
+                            <div class="invite-icon">👥</div>
+                            <h4>Invite from Platform</h4>
+                            <p>Search for aligned users already on Union</p>
+                        </div>
+                    </div>
+
+                    <div class="founder-invitation" id="founderInvitation" style="display: none;">
+                        <h4>📨 Invitation Generated</h4>
+                        <p>Share this link with potential co-founders:</p>
+                        <input type="text" class="form-control" id="invitationLink" readonly>
+                        <button class="wizard-btn" id="copyLink" style="margin-top: 10px;">Copy Link</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Launch Community -->
+                <div class="wizard-step" data-step="4">
+                    <h3>Step 4: Launch Your Community</h3>
+                    <div id="launchContent">
+                        <div id="waitingForFounders">
+                            <p>⏳ <strong>Waiting for Co-Founders</strong></p>
+                            <p>Your community is in <em>embryonic</em> state. Share your invitation link to recruit the remaining founders needed to launch.</p>
+                            
+                            <div class="founder-progress">
+                                <div>Progress: <span id="founderProgress">1/3</span> founders</div>
+                                <div class="progress-bar" style="width: 100%; height: 10px; background: #e0e6ed; border-radius: 5px; margin: 10px 0;">
+                                    <div class="progress-fill" id="progressFill" style="width: 33%; height: 100%; background: #667eea; border-radius: 5px; transition: width 0.3s ease;"></div>
+                                </div>
+                            </div>
+
+                            <button class="wizard-btn" id="shareAgain">Share Invitation Again</button>
+                        </div>
+
+                        <div id="readyToLaunch" style="display: none;">
+                            <p>🎉 <strong>Ready to Launch!</strong></p>
+                            <p>All founder requirements have been met. Your community can now become active!</p>
+                            
+                            <div class="community-preview">
+                                <div class="preview-header">
+                                    <div class="preview-icon">🏛️</div>
+                                    <div class="preview-info">
+                                        <h3 id="finalCommunityName">Community Name</h3>
+                                        <p id="finalCommunityDescription">Mission statement</p>
+                                    </div>
+                                </div>
+                                <div class="values-display" id="finalValues"></div>
+                                <div style="margin-top: 15px;">
+                                    <strong>Governance:</strong> <span id="finalGovernance">Selected model</span><br>
+                                    <strong>Agreement Threshold:</strong> <span id="finalThreshold">70%</span><br>
+                                    <strong>Founders:</strong> <span id="finalFounders">3 members</span>
+                                </div>
+                            </div>
+
+                            <button class="wizard-btn" id="launchCommunity" style="background: #27ae60;">🚀 Launch Community</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wizard Actions -->
+                <div class="wizard-actions">
+                    <button class="wizard-btn secondary" id="prevStep">← Previous</button>
+                    <button class="wizard-btn" id="nextStep">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formation Status Notifications -->
+        <div class="formation-status" id="formationStatus">
+            <div id="statusMessage"></div>
+        </div>
+
+        <!-- Agreement Radius Visualization -->
+        <div class="agreement-radius" id="agreementRadius">
+            <div class="radius-circle" id="radiusCircle"></div>
+            <div class="radius-label">Community Reach</div>
+        </div>
+    </div>
+
+    <script>
+        // Union Platform - Community Formation Implementation
+        console.log('Union Community Formation Platform Loading...');
+
+        // Enhanced Values Data
+        const UNION_DATA = {
+            baseValues: [
+                {
+                    id: 'justice',
+                    label: 'Justice',
+                    icon: '⚖️',
+                    description: 'Fair treatment and accountability for all',
+                    baseAgreement: 0.72,
+                    color: '#E74C3C'
+                },
+                {
+                    id: 'sustainability', 
+                    label: 'Sustainability',
+                    icon: '🌱',
+                    description: 'Long-term environmental and economic health',
+                    baseAgreement: 0.68,
+                    color: '#27AE60'
+                },
+                {
+                    id: 'security',
+                    label: 'Security', 
+                    icon: '🛡️',
+                    description: 'Safety and protection for individuals and communities',
+                    baseAgreement: 0.75,
+                    color: '#3498DB'
+                },
+                {
+                    id: 'innovation',
+                    label: 'Innovation',
+                    icon: '🚀',
+                    description: 'Progress through creativity and technological advancement', 
+                    baseAgreement: 0.65,
+                    color: '#9B59B6'
+                },
+                {
+                    id: 'tradition',
+                    label: 'Tradition',
+                    icon: '🏛️', 
+                    description: 'Preserving cultural heritage and established institutions',
+                    baseAgreement: 0.58,
+                    color: '#795548'
+                },
+                {
+                    id: 'equality',
+                    label: 'Equality',
+                    icon: '🤝',
+                    description: 'Equal opportunities and treatment for everyone',
+                    baseAgreement: 0.70,
+                    color: '#FF9800'
+                },
+                {
+                    id: 'freedom',
+                    label: 'Freedom', 
+                    icon: '🗽',
+                    description: 'Individual liberty and personal autonomy',
+                    baseAgreement: 0.73,
+                    color: '#607D8B'
+                },
+                {
+                    id: 'community',
+                    label: 'Community',
+                    icon: '👥',
+                    description: 'Strong social bonds and collective support',
+                    baseAgreement: 0.66,
+                    color: '#E91E63'
+                }
+            ],
+            refinements: [
+                {
+                    id: 'restorative',
+                    appliesTo: ['justice'],
+                    label: 'Restorative',
+                    description: 'Focus on healing and rehabilitation over punishment',
+                    impact: -0.25
+                },
+                {
+                    id: 'punitive', 
+                    appliesTo: ['justice'],
+                    label: 'Punitive',
+                    description: 'Strong consequences and deterrence for wrongdoing',
+                    impact: -0.30
+                },
+                {
+                    id: 'local',
+                    appliesTo: ['sustainability', 'community'],
+                    label: 'Local Focus',
+                    description: 'Prioritize local solutions and community control',
+                    impact: -0.15
+                },
+                {
+                    id: 'global',
+                    appliesTo: ['sustainability', 'innovation'],
+                    label: 'Global Scale', 
+                    description: 'Address challenges through international cooperation',
+                    impact: -0.20
+                }
+            ]
+        };
+
+        // Mock existing communities
+        const EXISTING_COMMUNITIES = [
+            {
+                id: 'community_0',
+                name: 'Environmental Justice Coalition',
+                values: ['sustainability', 'justice', 'community'],
+                refinements: { justice: 'restorative', sustainability: 'local' },
+                members: 45,
+                status: 'active',
+                governance: 'consensus',
+                threshold: 0.7,
+                description: 'Working for environmental protection and social equity.',
+                founded: '2024-01-15'
+            },
+            {
+                id: 'community_1',
+                name: 'Innovation & Progress Alliance',
+                values: ['innovation', 'freedom', 'equality'],
+                refinements: { innovation: 'global' },
+                members: 32,
+                status: 'active',
+                governance: 'majority',
+                threshold: 0.6,
+                description: 'Promoting technological advancement and economic growth.',
+                founded: '2024-02-20'
+            },
+            {
+                id: 'community_2',
+                name: 'Traditional Values Society',
+                values: ['tradition', 'security', 'community'],
+                refinements: {},
+                members: 28,
+                status: 'active',
+                governance: 'delegate',
+                threshold: 0.8,
+                description: 'Preserving cultural heritage and community bonds.',
+                founded: '2024-01-30'
+            }
+        ];
+
+        // Community Formation System
+        class CommunityFormation {
+            constructor() {
+                this.currentStep = 1;
+                this.maxStep = 4;
+                this.formData = {
+                    name: '',
+                    description: '',
+                    governance: '',
+                    threshold: 0.7,
+                    founders: ['user_self'], // Always includes current user
+                    status: 'embryonic'
+                };
+                
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                // Wizard navigation
+                document.getElementById('nextStep').addEventListener('click', () => this.nextStep());
+                document.getElementById('prevStep').addEventListener('click', () => this.prevStep());
+                document.getElementById('closeWizard').addEventListener('click', () => this.closeWizard());
+
+                // Form inputs
+                document.getElementById('communityName').addEventListener('input', (e) => {
+                    this.formData.name = e.target.value;
+                    this.updatePreview();
+                });
+
+                document.getElementById('communityDescription').addEventListener('input', (e) => {
+                    this.formData.description = e.target.value;
+                    this.updatePreview();
+                });
+
+                // Governance selection
+                document.querySelectorAll('.governance-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        document.querySelectorAll('.governance-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        this.formData.governance = card.dataset.governance;
+                    });
+                });
+
+                // Agreement threshold
+                document.getElementById('agreementThreshold').addEventListener('change', (e) => {
+                    this.formData.threshold = parseFloat(e.target.value);
+                });
+
+                // Invitation methods
+                document.getElementById('inviteByLink').addEventListener('click', () => this.generateInvitationLink());
+                document.getElementById('inviteFromPlatform').addEventListener('click', () => this.showPlatformInvite());
+
+                // Copy invitation link
+                document.getElementById('copyLink').addEventListener('click', () => this.copyInvitationLink());
+
+                // Launch community
+                document.getElementById('launchCommunity').addEventListener('click', () => this.launchCommunity());
+                document.getElementById('shareAgain').addEventListener('click', () => this.generateInvitationLink());
+            }
+
+            openWizard() {
+                document.getElementById('formationWizard').classList.add('active');
+                this.currentStep = 1;
+                this.updateWizardUI();
+                this.updatePreview();
+            }
+
+            closeWizard() {
+                document.getElementById('formationWizard').classList.remove('active');
+                this.resetForm();
+            }
+
+            nextStep() {
+                if (this.validateCurrentStep() && this.currentStep < this.maxStep) {
+                    this.currentStep++;
+                    this.updateWizardUI();
+                }
+            }
+
+            prevStep() {
+                if (this.currentStep > 1) {
+                    this.currentStep--;
+                    this.updateWizardUI();
+                }
+            }
+
+            validateCurrentStep() {
+                switch (this.currentStep) {
+                    case 1:
+                        return this.formData.name.length >= 3 && this.formData.description.length >= 10;
+                    case 2:
+                        return this.formData.governance !== '';
+                    case 3:
+                        return true; // Can proceed to view launch status
+                    default:
+                        return true;
+                }
+            }
+
+            updateWizardUI() {
+                // Update progress indicators
+                document.querySelectorAll('.progress-step').forEach((step, index) => {
+                    step.classList.remove('active', 'completed');
+                    if (index + 1 === this.currentStep) {
+                        step.classList.add('active');
+                    } else if (index + 1 < this.currentStep) {
+                        step.classList.add('completed');
+                    }
+                });
+
+                document.querySelectorAll('.progress-line').forEach((line, index) => {
+                    line.classList.remove('completed');
+                    if (index + 1 < this.currentStep) {
+                        line.classList.add('completed');
+                    }
+                });
+
+                // Show current step
+                document.querySelectorAll('.wizard-step').forEach((step, index) => {
+                    step.classList.remove('active');
+                    if (index + 1 === this.currentStep) {
+                        step.classList.add('active');
+                    }
+                });
+
+                // Update navigation buttons
+                document.getElementById('prevStep').disabled = this.currentStep === 1;
+                document.getElementById('nextStep').disabled = !this.validateCurrentStep();
+
+                if (this.currentStep === this.maxStep) {
+                    document.getElementById('nextStep').style.display = 'none';
+                } else {
+                    document.getElementById('nextStep').style.display = 'inline-block';
+                }
+
+                // Update step 4 content based on founder status
+                if (this.currentStep === 4) {
+                    this.updateLaunchContent();
+                }
+            }
+
+            updatePreview() {
+                document.getElementById('previewName').textContent = this.formData.name || 'Your Community Name';
+                document.getElementById('previewDescription').textContent = this.formData.description || 'Your mission statement will appear here';
+                
+                const valuesContainer = document.getElementById('previewValues');
+                valuesContainer.innerHTML = '';
+                
+                Array.from(appState.selectedValues).forEach(valueId => {
+                    const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                    if (value) {
+                        const tag = document.createElement('div');
+                        tag.className = 'value-tag';
+                        tag.textContent = `${value.icon} ${value.label}`;
+                        valuesContainer.appendChild(tag);
+                    }
+                });
+            }
+
+            generateInvitationLink() {
+                const inviteId = 'invite_' + Math.random().toString(36).substr(2, 9);
+                const link = `${window.location.origin}${window.location.pathname}?invite=${inviteId}&community=${encodeURIComponent(this.formData.name)}`;
+                
+                document.getElementById('invitationLink').value = link;
+                document.getElementById('founderInvitation').style.display = 'block';
+                
+                this.showStatus('📨 Invitation link generated! Share with potential co-founders.');
+                
+                // Simulate founder responses after a delay
+                setTimeout(() => {
+                    this.simulateFounderResponse();
+                }, 3000);
+            }
+
+            copyInvitationLink() {
+                const linkInput = document.getElementById('invitationLink');
+                linkInput.select();
+                document.execCommand('copy');
+                this.showStatus('📋 Link copied to clipboard!');
+            }
+
+            simulateFounderResponse() {
+                // Simulate getting a co-founder
+                if (this.formData.founders.length < 3) {
+                    this.formData.founders.push(`founder_${Date.now()}`);
+                    this.updateFounderSlots();
+                    this.showStatus(`🎉 New co-founder joined! Progress: ${this.formData.founders.length}/3 founders`);
+                    
+                    // Simulate another founder after delay
+                    if (this.formData.founders.length < 3) {
+                        setTimeout(() => {
+                            if (this.formData.founders.length < 3) {
+                                this.formData.founders.push(`founder_${Date.now()}`);
+                                this.updateFounderSlots();
+                                this.showStatus(`🚀 Community ready! All ${this.formData.founders.length} founders confirmed.`);
+                                this.updateLaunchContent();
+                            }
+                        }, 4000);
+                    }
+                }
+            }
+
+            updateFounderSlots() {
+                const slots = document.querySelectorAll('.founder-slot:not(.self)');
+                slots.forEach((slot, index) => {
+                    if (index < this.formData.founders.length - 1) { // -1 because self is not in regular slots
+                        slot.classList.add('filled');
+                        slot.innerHTML = `<div>Founder ${index + 2}<br><small>Confirmed</small></div>`;
+                    }
+                });
+
+                // Update progress
+                const progress = (this.formData.founders.length / 3) * 100;
+                document.getElementById('founderProgress').textContent = `${this.formData.founders.length}/3`;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+            }
+
+            updateLaunchContent() {
+                const hasEnoughFounders = this.formData.founders.length >= 3;
+                
+                document.getElementById('waitingForFounders').style.display = hasEnoughFounders ? 'none' : 'block';
+                document.getElementById('readyToLaunch').style.display = hasEnoughFounders ? 'block' : 'none';
+                
+                if (hasEnoughFounders) {
+                    // Update final preview
+                    document.getElementById('finalCommunityName').textContent = this.formData.name;
+                    document.getElementById('finalCommunityDescription').textContent = this.formData.description;
+                    document.getElementById('finalGovernance').textContent = this.getGovernanceName(this.formData.governance);
+                    document.getElementById('finalThreshold').textContent = `${Math.round(this.formData.threshold * 100)}%`;
+                    document.getElementById('finalFounders').textContent = `${this.formData.founders.length} members`;
+                    
+                    // Update values display
+                    const valuesContainer = document.getElementById('finalValues');
+                    valuesContainer.innerHTML = '';
+                    Array.from(appState.selectedValues).forEach(valueId => {
+                        const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                        if (value) {
+                            const tag = document.createElement('div');
+                            tag.className = 'value-tag';
+                            tag.textContent = `${value.icon} ${value.label}`;
+                            valuesContainer.appendChild(tag);
+                        }
+                    });
+                }
+            }
+
+            getGovernanceName(governance) {
+                const names = {
+                    'consensus': 'Consensus Decision-Making',
+                    'majority': 'Majority Vote',
+                    'delegate': 'Elected Delegates',
+                    'circles': 'Working Circles'
+                };
+                return names[governance] || governance;
+            }
+
+            launchCommunity() {
+                this.formData.status = 'active';
+                
+                // Create the community
+                const newCommunity = {
+                    id: `community_new_${Date.now()}`,
+                    name: this.formData.name,
+                    description: this.formData.description,
+                    values: Array.from(appState.selectedValues),
+                    refinements: Object.fromEntries(appState.selectedRefinements),
+                    members: this.formData.founders.length,
+                    status: 'active',
+                    governance: this.formData.governance,
+                    threshold: this.formData.threshold,
+                    founded: new Date().toISOString().split('T')[0],
+                    founders: this.formData.founders
+                };
+                
+                // Add to existing communities
+                EXISTING_COMMUNITIES.unshift(newCommunity);
+                
+                // Show success and close wizard
+                this.showStatus(`🎉 "${newCommunity.name}" successfully launched! You are now part of an active community.`);
+                
+                setTimeout(() => {
+                    this.closeWizard();
+                    // Refresh the results screen to show new community
+                    showResults();
+                }, 2000);
+            }
+
+            showStatus(message) {
+                const statusEl = document.getElementById('formationStatus');
+                document.getElementById('statusMessage').textContent = message;
+                statusEl.classList.add('show');
+                
+                setTimeout(() => {
+                    statusEl.classList.remove('show');
+                }, 4000);
+            }
+
+            resetForm() {
+                this.formData = {
+                    name: '',
+                    description: '',
+                    governance: '',
+                    threshold: 0.7,
+                    founders: ['user_self'],
+                    status: 'embryonic'
+                };
+                this.currentStep = 1;
+                
+                // Reset form elements
+                document.getElementById('communityName').value = '';
+                document.getElementById('communityDescription').value = '';
+                document.getElementById('agreementThreshold').value = '0.7';
+                document.querySelectorAll('.governance-card').forEach(c => c.classList.remove('selected'));
+                document.getElementById('founderInvitation').style.display = 'none';
+                
+                // Reset founder slots
+                document.querySelectorAll('.founder-slot:not(.self)').forEach((slot, index) => {
+                    slot.classList.remove('filled');
+                    slot.innerHTML = `<div>Founder<br><small>Needed</small></div>`;
+                });
+            }
+
+            showPlatformInvite() {
+                this.showStatus('🔍 Platform search feature coming soon! Use the link method for now.');
+            }
+        }
+
+        // Global app state
+        let appState = {
+            currentScreen: 'welcome',
+            selectedValues: new Set(),
+            selectedRefinements: new Map(),
+            agreement: 0,
+            communityFormation: null
+        };
+
+        // Initialize app when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing Community Formation Platform...');
+            initializeApp();
+        });
+
+        function initializeApp() {
+            appState.communityFormation = new CommunityFormation();
+            bindEvents();
+            
+            // Check for invitation link in URL
+            checkForInvitation();
+            
+            console.log('Community Formation Platform initialized successfully!');
+        }
+
+        function bindEvents() {
+            // Start assessment
+            const startBtn = document.getElementById('startAssessment');
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    showScreen('values');
+                    loadValues();
+                });
+            }
+
+            // Continue to results
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.addEventListener('click', () => {
+                    showScreen('results');
+                    showResults();
+                });
+            }
+        }
+
+        function checkForInvitation() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const inviteId = urlParams.get('invite');
+            const communityName = urlParams.get('community');
+            
+            if (inviteId && communityName) {
+                alert(`📨 You've been invited to co-found "${decodeURIComponent(communityName)}"!\n\nComplete the assessment to see if you're aligned with this community's values.`);
+            }
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.assessment-container section');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            // Show target screen
+            const targetScreen = document.getElementById(`${screenName}Screen`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                appState.currentScreen = screenName;
+            }
+        }
+
+        function loadValues() {
+            const container = document.getElementById('valuesContainer');
+            container.innerHTML = '';
+
+            UNION_DATA.baseValues.forEach(value => {
+                const card = createValueCard(value);
+                container.appendChild(card);
+            });
+        }
+
+        function createValueCard(value) {
+            const card = document.createElement('div');
+            card.className = 'value-card';
+            card.dataset.valueId = value.id;
+            
+            const agreementPercent = Math.round(value.baseAgreement * 100);
+            
+            card.innerHTML = `
+                <div class="value-agreement">${agreementPercent}%</div>
+                <span class="value-icon">${value.icon}</span>
+                <h3 class="value-title">${value.label}</h3>
+                <p class="value-description">${value.description}</p>
+            `;
+
+            card.addEventListener('click', () => toggleValue(value.id, card));
+            
+            return card;
+        }
+
+        function toggleValue(valueId, cardElement) {
+            if (appState.selectedValues.has(valueId)) {
+                appState.selectedValues.delete(valueId);
+                appState.selectedRefinements.delete(valueId);
+                cardElement.classList.remove('selected');
+            } else {
+                appState.selectedValues.add(valueId);
+                cardElement.classList.add('selected');
+            }
+
+            updateUI();
+            showRefinements();
+        }
+
+        function showRefinements() {
+            const container = document.getElementById('refinementsContainer');
+            
+            if (appState.selectedValues.size === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            const availableRefinements = UNION_DATA.refinements.filter(refinement =>
+                refinement.appliesTo.some(valueId => appState.selectedValues.has(valueId))
+            );
+
+            if (availableRefinements.length === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            container.innerHTML = `
+                <h3 class="refinements-title">Refine your position:</h3>
+                <div class="refinements-grid" id="refinementsGrid"></div>
+            `;
+
+            const grid = document.getElementById('refinementsGrid');
+            availableRefinements.forEach(refinement => {
+                const option = createRefinementOption(refinement);
+                grid.appendChild(option);
+            });
+
+            container.classList.add('active');
+        }
+
+        function createRefinementOption(refinement) {
+            const option = document.createElement('div');
+            option.className = 'refinement-option';
+            option.dataset.refinementId = refinement.id;
+
+            const impactPercent = Math.abs(Math.round(refinement.impact * 100));
+            const isSelected = Array.from(appState.selectedRefinements.values()).includes(refinement.id);
+            
+            if (isSelected) {
+                option.classList.add('selected');
+            }
+
+            option.innerHTML = `
+                <div class="refinement-title">${refinement.label}</div>
+                <div class="refinement-description">${refinement.description}</div>
+                <div class="refinement-impact">-${impactPercent}% alignment</div>
+            `;
+
+            option.addEventListener('click', () => toggleRefinement(refinement, option));
+            return option;
+        }
+
+        function toggleRefinement(refinement, optionElement) {
+            const applicableValue = refinement.appliesTo.find(valueId => 
+                appState.selectedValues.has(valueId)
+            );
+
+            if (!applicableValue) return;
+
+            if (optionElement.classList.contains('selected')) {
+                appState.selectedRefinements.delete(applicableValue);
+                optionElement.classList.remove('selected');
+            } else {
+                appState.selectedRefinements.set(applicableValue, refinement.id);
+                
+                const allOptions = document.querySelectorAll('.refinement-option');
+                allOptions.forEach(opt => {
+                    const refId = opt.dataset.refinementId;
+                    const ref = UNION_DATA.refinements.find(r => r.id === refId);
+                    if (ref && ref.appliesTo.includes(applicableValue)) {
+                        opt.classList.remove('selected');
+                    }
+                });
+                optionElement.classList.add('selected');
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('selectionCount').textContent = appState.selectedValues.size;
+            document.getElementById('continueBtn').disabled = appState.selectedValues.size < 3;
+
+            const agreement = calculateCurrentAgreement();
+            appState.agreement = agreement;
+            
+            const percentage = Math.round(agreement * 100);
+            document.getElementById('agreementPercentage').textContent = `${percentage}%`;
+
+            updateAgreementRadius(agreement);
+        }
+
+        function calculateCurrentAgreement() {
+            if (appState.selectedValues.size === 0) return 0;
+
+            let totalAgreement = 0;
+
+            appState.selectedValues.forEach(valueId => {
+                const value = UNION_DATA.baseValues.find(v => v.id === valueId);
+                if (value) {
+                    totalAgreement += value.baseAgreement;
+                }
+            });
+
+            appState.selectedRefinements.forEach((refinementId, valueId) => {
+                const refinement = UNION_DATA.refinements.find(r => r.id === refinementId);
+                if (refinement) {
+                    totalAgreement += refinement.impact;
+                }
+            });
+
+            const avgAgreement = totalAgreement / appState.selectedValues.size;
+            return Math.max(0, Math.min(1, avgAgreement));
+        }
+
+        function updateAgreementRadius(agreement) {
+            const radiusEl = document.getElementById('agreementRadius');
+            
+            radiusEl.classList.remove('high', 'medium', 'low');
+            
+            if (agreement > 0.7) {
+                radiusEl.classList.add('high');
+            } else if (agreement > 0.3) {
+                radiusEl.classList.add('medium');
+            } else {
+                radiusEl.classList.add('low');
+            }
+        }
+
+        function showResults() {
+            displayCommunityStates();
+            displayExistingCommunities();
+            displayActionOptions();
+        }
+
+        function displayCommunityStates() {
+            const container = document.getElementById('communityStates');
+            
+            const states = [
+                {
+                    name: 'Embryonic',
+                    icon: '🥚',
+                    description: 'Seeking 2+ co-founders',
+                    current: appState.agreement < 0.3
+                },
+                {
+                    name: 'Active', 
+                    icon: '🏛️',
+                    description: '3+ members, full governance',
+                    current: appState.agreement >= 0.7
+                },
+                {
+                    name: 'Federated',
+                    icon: '🤝',
+                    description: 'Temporary alliance with others',
+                    current: appState.agreement >= 0.4 && appState.agreement < 0.7
+                },
+                {
+                    name: 'Merged',
+                    icon: '🌟',
+                    description: 'Unified with similar community',
+                    current: false
+                }
+            ];
+
+            container.innerHTML = '';
+            states.forEach(state => {
+                const card = document.createElement('div');
+                card.className = `state-card ${state.current ? 'current' : ''}`;
+                card.innerHTML = `
+                    <div class="state-icon">${state.icon}</div>
+                    <div class="state-title">${state.name}</div>
+                    <div class="state-description">${state.description}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function displayExistingCommunities() {
+            const container = document.getElementById('nearbyCommunities');
+            
+            const title = container.querySelector('h3');
+            container.innerHTML = '';
+            if (title) container.appendChild(title);
+
+            // Calculate alignment with existing communities
+            const alignedCommunities = EXISTING_COMMUNITIES.map(community => {
+                const sharedValues = community.values.filter(v => appState.selectedValues.has(v));
+                const alignment = sharedValues.length / Math.max(community.values.length, appState.selectedValues.size);
+                
+                return { ...community, alignment, sharedValues };
+            }).sort((a, b) => b.alignment - a.alignment).slice(0, 3);
+
+            alignedCommunities.forEach(community => {
+                const card = document.createElement('div');
+                card.className = 'community-card';
+                
+                const alignmentPercent = Math.round(community.alignment * 100);
+                
+                card.innerHTML = `
+                    <div class="community-name">${community.name}</div>
+                    <div class="community-agreement">${alignmentPercent}% value alignment</div>
+                    <div class="community-values">Shared: ${community.sharedValues.join(', ') || 'None'}</div>
+                    <div class="community-members">${community.members} members • ${community.governance} governance</div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function displayActionOptions() {
+            const container = document.getElementById('actionOptions');
+            container.innerHTML = '';
+
+            if (appState.agreement > 0.7) {
+                // High alignment - can join existing community
+                const joinBtn = document.createElement('button');
+                joinBtn.className = 'action-btn primary';
+                joinBtn.textContent = '🤝 Join Aligned Community';
+                joinBtn.onclick = () => {
+                    alert('🎉 Welcome! You\'ve joined a highly aligned community where your values are shared by most members.');
+                };
+                container.appendChild(joinBtn);
+                
+            } else if (appState.agreement < 0.3) {
+                // Low alignment - unique combination, can create new
+                const createBtn = document.createElement('button');
+                createBtn.className = 'action-btn primary';
+                createBtn.textContent = '🚀 Form New Community';
+                createBtn.onclick = () => {
+                    appState.communityFormation.openWizard();
+                };
+                container.appendChild(createBtn);
+                
+                const explainBtn = document.createElement('button');
+                explainBtn.className = 'action-btn';
+                explainBtn.textContent = '❓ Why Form New?';
+                explainBtn.onclick = () => {
+                    alert(`🌟 Your unique combination of values (${Math.round(appState.agreement * 100)}% alignment) suggests there's room for a new community!\n\nFinding 2 co-founders with similar values can create a vibrant new space for democratic participation.`);
+                };
+                container.appendChild(explainBtn);
+                
+            } else {
+                // Medium alignment - can bridge communities
+                const bridgeBtn = document.createElement('button');
+                bridgeBtn.className = 'action-btn primary';
+                bridgeBtn.textContent = '🌉 Bridge Communities';
+                bridgeBtn.onclick = () => {
+                    alert('🌉 Bridge role activated! You can help different communities find common ground and collaborate on shared values.');
+                };
+                container.appendChild(bridgeBtn);
+                
+                const federateBtn = document.createElement('button');
+                federateBtn.className = 'action-btn';
+                federateBtn.textContent = '🤝 Create Federation';
+                federateBtn.onclick = () => {
+                    alert('🤝 Federation proposal sent! Multiple communities can temporarily align on shared objectives while maintaining distinct identities.');
+                };
+                container.appendChild(federateBtn);
+            }
+        }
+
+        console.log('Union Community Formation script loaded successfully!');
+    </script>
+</body>
+</html>

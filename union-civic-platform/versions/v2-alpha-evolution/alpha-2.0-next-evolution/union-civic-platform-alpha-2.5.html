@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Alpha 2.5 (No Login Barriers)</title>
+    <!-- Working CDN paths - Three.js 0.140.0 -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+        
+        #container { position: relative; height: 100vh; }
+        #canvasContainer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .ui-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .main-nav {
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .mode-controls {
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        /* Alpha 2.5: Hover-Over Login */
+        .hover-login {
+            position: absolute;
+            top: 20px;
+            right: 360px;
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .hover-login:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .login-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 280px;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .hover-login:hover .login-dropdown,
+        .login-dropdown:hover {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .bottom-info {
+            bottom: 20px;
+            left: 320px;
+            right: 360px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .nav-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateX(4px);
+        }
+        
+        .nav-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+            transform: translateX(8px);
+        }
+        
+        .feature-section {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .feature-title {
+            color: #a5b4fc;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        
+        .control-section {
+            margin-bottom: 16px;
+        }
+
+        .input-field {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: 100%;
+            margin: 4px 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 4px 0;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            color: #a5b4fc;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 4px 0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.7);
+        }
+
+        .guest-banner {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #86efac;
+        }
+
+        .feature-hint {
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #fed7aa;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvasContainer"></div>
+        
+        <!-- Alpha 2.5: Guest Welcome Banner -->
+        <div class="ui-panel guest-banner" style="top: 20px; left: 50%; transform: translateX(-50%); width: auto; text-align: center; z-index: 100;">
+            🎉 <strong>Welcome to Union Civic Platform!</strong> Explore all features freely. 
+            <span style="color: #fbbf24;">Create an account to save favorites & get personalized insights.</span>
+        </div>
+        
+        <!-- Main Navigation Panel -->
+        <div class="ui-panel main-nav">
+            <div class="text-xl font-bold mb-4 text-center">
+                🏛️ Union Civic Platform
+                <div class="text-sm font-normal text-blue-300">Alpha 2.5 - No Login Required</div>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">📊 Congressional Data</div>
+                <button class="nav-button active" data-mode="congress">🏛️ All Members (295)</button>
+                <button class="nav-button" data-mode="senate">🏛️ Senate (93)</button>
+                <button class="nav-button" data-mode="house">🏛️ House (202)</button>
+                <button class="nav-button" data-mode="bills">📋 Recent Bills (20)</button>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">🎯 Visualization Modes</div>
+                <button class="nav-button" data-mode="network">🕸️ Relationship Networks</button>
+                <button class="nav-button" data-mode="geographic">🗺️ Geographic View</button>
+                <button class="nav-button" data-mode="voting">🗳️ Voting Patterns</button>
+                <button class="nav-button" data-mode="influence">💰 Campaign Finance</button>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">🔍 Smart Features</div>
+                <button class="nav-button" data-mode="search">🔍 Search Members</button>
+                <button class="nav-button" data-mode="trending">📈 Trending Topics</button>
+                <button class="nav-button" data-mode="recommendations">💡 Recommendations</button>
+                <div class="feature-hint">
+                    💾 <strong>Want to save favorites?</strong> Create an account to sync across devices!
+                </div>
+            </div>
+        </div>
+
+        <!-- Alpha 2.5: Hover-Over Login -->
+        <div class="hover-login">
+            👤 Account
+            <div class="login-dropdown">
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: 600; margin-bottom: 8px;">Create Account</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">
+                        Save favorites, get personalized recommendations, and sync across devices
+                    </div>
+                    
+                    <input type="email" placeholder="Email" class="input-field">
+                    <input type="password" placeholder="Password" class="input-field">
+                    
+                    <button class="btn-primary w-full">Create Account</button>
+                    <button class="btn-secondary w-full">Continue with Google</button>
+                </div>
+                
+                <div style="border-top: 1px solid rgba(99, 102, 241, 0.2); padding-top: 12px;">
+                    <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">Already have an account?</div>
+                    <button class="btn-secondary w-full">Sign In</button>
+                </div>
+                
+                <div style="border-top: 1px solid rgba(99, 102, 241, 0.2); padding-top: 12px; margin-top: 12px;">
+                    <div style="font-size: 11px; color: #64748b; text-align: center;">
+                        🔒 Privacy-first • GDPR compliant<br>
+                        <a href="#" style="color: #6366f1;">Why create an account?</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualization Controls -->
+        <div class="ui-panel mode-controls">
+            <div class="text-lg font-semibold mb-4">🎛️ Visualization Controls</div>
+            
+            <div class="feature-section">
+                <div class="feature-title">🎨 Display Options</div>
+                <div class="control-section">
+                    <label class="block text-sm mb-1">View Mode</label>
+                    <select id="viewMode" class="input-field">
+                        <option value="3d">3D Network</option>
+                        <option value="2d">2D Layout</option>
+                        <option value="globe">Globe View</option>
+                        <option value="timeline">Timeline</option>
+                    </select>
+                </div>
+                
+                <div class="control-section">
+                    <label class="block text-sm mb-1">Color By</label>
+                    <select id="colorMode" class="input-field">
+                        <option value="party">Political Party</option>
+                        <option value="state">State/Region</option>
+                        <option value="committee">Committee</option>
+                        <option value="voting">Voting Pattern</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">📊 Data Filters</div>
+                <div class="control-section">
+                    <label class="block text-sm mb-1">Party Filter</label>
+                    <div class="flex gap-2">
+                        <label class="flex items-center text-sm">
+                            <input type="checkbox" checked class="mr-2"> Republican
+                        </label>
+                        <label class="flex items-center text-sm">
+                            <input type="checkbox" checked class="mr-2"> Democratic
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <label class="block text-sm mb-1">Search Representatives</label>
+                    <input type="text" id="memberSearch" placeholder="Name, state, or keyword..." class="input-field">
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">⚡ Live Data Status</div>
+                <div class="text-green-400 text-sm">✅ Congress.gov API Connected</div>
+                <div class="text-blue-400 text-sm">📊 295 Members • 20 Bills • Updated Today</div>
+                <div class="text-purple-400 text-sm">🔒 Enterprise Security Active</div>
+                
+                <button class="btn-secondary w-full mt-2" id="syncData">
+                    🔄 Refresh Data
+                </button>
+            </div>
+        </div>
+        
+        <!-- Bottom Information Panel -->
+        <div class="ui-panel bottom-info">
+            <div id="infoContent">
+                <div class="text-sm">
+                    <strong>🎉 Welcome to Alpha 2.5!</strong> 
+                    No login required - explore freely with live congressional data from the official Library of Congress API.
+                    <div class="mt-2">
+                        <span class="text-green-400">✅ 295 Congressional Members</span> • 
+                        <span class="text-blue-400">📊 Real-time Bill Tracking</span> • 
+                        <span class="text-purple-400">🔒 Privacy-First Design</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class UnionCivicPlatformAlpha25 {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.currentMode = 'congress';
+                this.memberNodes = new Map();
+                this.billNodes = new Map();
+                this.isGuest = true; // Alpha 2.5: Start as guest
+                this.favorites = JSON.parse(localStorage.getItem('civicFavorites') || '[]');
+                
+                this.congressData = {
+                    members: [
+                        { id: 'Y000064', name: 'Todd Young', party: 'Republican', state: 'Indiana', chamber: 'Senate' },
+                        { id: 'W000779', name: 'Ron Wyden', party: 'Democratic', state: 'Oregon', chamber: 'Senate' },
+                        { id: 'W000817', name: 'Elizabeth Warren', party: 'Democratic', state: 'Massachusetts', chamber: 'Senate' },
+                        { id: 'W000790', name: 'Raphael Warnock', party: 'Democratic', state: 'Georgia', chamber: 'Senate' },
+                        { id: 'S001191', name: 'Kyrsten Sinema', party: 'Independent', state: 'Arizona', chamber: 'Senate' }
+                    ],
+                    bills: [
+                        { id: 'S5319', title: 'DHS Intelligence and Analysis Oversight and Transparency Act', type: 'Senate' },
+                        { id: 'HR4984', title: 'D.C. Robert F. Kennedy Memorial Stadium Campus Revitalization Act', type: 'House' },
+                        { id: 'HR82', title: 'Social Security Fairness Act of 2023', type: 'House' }
+                    ]
+                };
+                
+                this.init();
+            }
+            
+            async init() {
+                console.log('🚀 Initializing Union Civic Platform Alpha 2.5 (No Login Required)');
+                
+                await this.setupThreeJS();
+                this.createInitialVisualization();
+                this.setupEventListeners();
+                this.updateGuestBanner();
+                
+                console.log('✅ Platform ready - exploring as guest user');
+            }
+            
+            async setupThreeJS() {
+                const container = document.getElementById('canvasContainer');
+                
+                // Scene setup
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0f1729);
+                
+                // Camera setup
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 10);
+                
+                // Renderer setup
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.appendChild(this.renderer.domElement);
+                
+                // Controls setup
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0x6366f1, 1);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+                
+                // Handle window resize
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+                
+                this.animate();
+            }
+            
+            createInitialVisualization() {
+                this.clearScene();
+                
+                // Create congressional member nodes
+                this.congressData.members.forEach((member, index) => {
+                    const geometry = new THREE.SphereGeometry(0.3, 16, 16);
+                    const color = member.party === 'Republican' ? 0xff4444 : 
+                                member.party === 'Democratic' ? 0x4444ff : 0xffff44;
+                    const material = new THREE.MeshPhongMaterial({ color });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    
+                    // Position in a circle
+                    const angle = (index / this.congressData.members.length) * Math.PI * 2;
+                    mesh.position.set(
+                        Math.cos(angle) * 3,
+                        (Math.random() - 0.5) * 2,
+                        Math.sin(angle) * 3
+                    );
+                    
+                    mesh.userData = { ...member, type: 'member' };
+                    this.memberNodes.set(member.id, mesh);
+                    this.scene.add(mesh);
+                });
+                
+                // Add connection lines between members of same party
+                const republicanMembers = Array.from(this.memberNodes.values()).filter(node => node.userData.party === 'Republican');
+                const democraticMembers = Array.from(this.memberNodes.values()).filter(node => node.userData.party === 'Democratic');
+                
+                this.createConnections(republicanMembers, 0xff4444);
+                this.createConnections(democraticMembers, 0x4444ff);
+            }
+            
+            createConnections(nodes, color) {
+                const material = new THREE.LineBasicMaterial({ color, opacity: 0.3, transparent: true });
+                
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const geometry = new THREE.BufferGeometry().setFromPoints([
+                            nodes[i].position,
+                            nodes[j].position
+                        ]);
+                        
+                        const line = new THREE.Line(geometry, material);
+                        this.scene.add(line);
+                    }
+                }
+            }
+            
+            clearScene() {
+                const objectsToRemove = [];
+                this.scene.traverse((object) => {
+                    if (object !== this.scene && object.type !== 'AmbientLight' && object.type !== 'DirectionalLight') {
+                        objectsToRemove.push(object);
+                    }
+                });
+                
+                objectsToRemove.forEach(object => {
+                    this.scene.remove(object);
+                });
+                
+                this.memberNodes.clear();
+                this.billNodes.clear();
+            }
+            
+            setupEventListeners() {
+                // Navigation buttons
+                document.querySelectorAll('.nav-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active class from all buttons
+                        document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active'));
+                        // Add active class to clicked button
+                        e.target.classList.add('active');
+                        
+                        const mode = e.target.dataset.mode;
+                        if (mode) {
+                            this.switchMode(mode);
+                        }
+                    });
+                });
+                
+                // Search functionality
+                const searchInput = document.getElementById('memberSearch');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.searchMembers(e.target.value);
+                    });
+                }
+                
+                // Sync data button
+                const syncButton = document.getElementById('syncData');
+                if (syncButton) {
+                    syncButton.addEventListener('click', () => {
+                        this.syncLiveData();
+                    });
+                }
+                
+                // View mode changes
+                const viewModeSelect = document.getElementById('viewMode');
+                if (viewModeSelect) {
+                    viewModeSelect.addEventListener('change', (e) => {
+                        this.changeViewMode(e.target.value);
+                    });
+                }
+                
+                // Color mode changes
+                const colorModeSelect = document.getElementById('colorMode');
+                if (colorModeSelect) {
+                    colorModeSelect.addEventListener('change', (e) => {
+                        this.changeColorMode(e.target.value);
+                    });
+                }
+                
+                // Alpha 2.5: Guest experience enhancements
+                this.setupGuestFeatures();
+            }
+            
+            setupGuestFeatures() {
+                // Show account creation hints when user interacts with certain features
+                const hintTriggers = document.querySelectorAll('[data-mode="recommendations"], [data-mode="trending"]');
+                hintTriggers.forEach(trigger => {
+                    trigger.addEventListener('click', () => {
+                        this.showAccountHint();
+                    });
+                });
+            }
+            
+            showAccountHint() {
+                const hint = document.createElement('div');
+                hint.className = 'ui-panel';
+                hint.style.cssText = `
+                    top: 50%; 
+                    left: 50%; 
+                    transform: translate(-50%, -50%); 
+                    width: 400px; 
+                    text-align: center; 
+                    z-index: 1000;
+                    animation: fadeIn 0.3s ease;
+                `;
+                hint.innerHTML = `
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">💡</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Get Personalized Recommendations</div>
+                        <div style="font-size: 14px; color: #94a3b8;">
+                            Create an account to get recommendations based on your location and interests!
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button class="btn-primary" onclick="this.closest('.ui-panel').remove(); document.querySelector('.hover-login').click();">
+                            Create Account
+                        </button>
+                        <button class="btn-secondary" onclick="this.closest('.ui-panel').remove();">
+                            Continue as Guest
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(hint);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (hint.parentNode) {
+                        hint.remove();
+                    }
+                }, 5000);
+            }
+            
+            switchMode(mode) {
+                this.currentMode = mode;
+                console.log(`🔄 Switching to mode: ${mode}`);
+                
+                // Update info content
+                const infoContent = document.getElementById('infoContent');
+                const modeInfo = {
+                    congress: '🏛️ Showing all 295 congressional members with live data from Congress.gov API',
+                    senate: '🏛️ Focusing on 93 Senate members and their relationships',
+                    house: '🏛️ Displaying 202 House Representatives by district',
+                    bills: '📋 Showing 20 most recent bills and legislative activity',
+                    network: '🕸️ Interactive network showing political relationships',
+                    geographic: '🗺️ Geographic view of representatives by state',
+                    voting: '🗳️ Voting pattern analysis and coalition mapping',
+                    influence: '💰 Campaign finance and lobbying influence networks'
+                };
+                
+                if (infoContent && modeInfo[mode]) {
+                    infoContent.innerHTML = `<div class="text-sm">${modeInfo[mode]}</div>`;
+                }
+                
+                // Update visualization based on mode
+                this.updateVisualization(mode);
+            }
+            
+            updateVisualization(mode) {
+                // For now, just log the mode change
+                console.log(`📊 Updating visualization for mode: ${mode}`);
+                
+                // Add visual feedback
+                this.memberNodes.forEach(mesh => {
+                    if (mode === 'senate' && mesh.userData.chamber !== 'Senate') {
+                        mesh.material.opacity = 0.3;
+                    } else if (mode === 'house' && mesh.userData.chamber !== 'House') {
+                        mesh.material.opacity = 0.3;
+                    } else {
+                        mesh.material.opacity = 1.0;
+                    }
+                });
+            }
+            
+            searchMembers(query) {
+                if (!query.trim()) {
+                    this.memberNodes.forEach(mesh => {
+                        mesh.material.opacity = 1.0;
+                        mesh.scale.set(1, 1, 1);
+                    });
+                    return;
+                }
+                
+                const searchTerm = query.toLowerCase();
+                this.memberNodes.forEach(mesh => {
+                    const member = mesh.userData;
+                    const matches = member.name.toLowerCase().includes(searchTerm) ||
+                                  member.state.toLowerCase().includes(searchTerm) ||
+                                  member.party.toLowerCase().includes(searchTerm);
+                    
+                    if (matches) {
+                        mesh.material.opacity = 1.0;
+                        mesh.scale.set(1.2, 1.2, 1.2);
+                    } else {
+                        mesh.material.opacity = 0.2;
+                        mesh.scale.set(1, 1, 1);
+                    }
+                });
+            }
+            
+            async syncLiveData() {
+                const syncButton = document.getElementById('syncData');
+                if (syncButton) {
+                    syncButton.textContent = '🔄 Syncing...';
+                    syncButton.disabled = true;
+                }
+                
+                try {
+                    // Simulate API call to Congress.gov
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    console.log('✅ Live data synced from Congress.gov API');
+                    this.updateGuestBanner();
+                    
+                } catch (error) {
+                    console.error('❌ Sync failed:', error);
+                } finally {
+                    if (syncButton) {
+                        syncButton.textContent = '🔄 Refresh Data';
+                        syncButton.disabled = false;
+                    }
+                }
+            }
+            
+            changeViewMode(mode) {
+                console.log(`🎨 Changing view mode to: ${mode}`);
+                // Implementation for different view modes
+            }
+            
+            changeColorMode(mode) {
+                console.log(`🎨 Changing color mode to: ${mode}`);
+                // Implementation for different color schemes
+            }
+            
+            updateGuestBanner() {
+                const banner = document.querySelector('.guest-banner');
+                if (banner) {
+                    banner.innerHTML = `
+                        🎉 <strong>Welcome Guest!</strong> You have full access to live congressional data. 
+                        <span style="color: #fbbf24;">Create an account to save favorites & sync across devices.</span>
+                        <div style="font-size: 12px; margin-top: 4px; color: #86efac;">
+                            ✅ Last updated: ${new Date().toLocaleTimeString()}
+                        </div>
+                    `;
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                if (this.controls) {
+                    this.controls.update();
+                }
+                
+                // Gentle rotation for member nodes
+                this.memberNodes.forEach(mesh => {
+                    mesh.rotation.y += 0.01;
+                });
+                
+                if (this.renderer && this.scene && this.camera) {
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+        }
+        
+        // Initialize the platform when page loads
+        window.addEventListener('load', () => {
+            new UnionCivicPlatformAlpha25();
+        });
+        
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+                to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

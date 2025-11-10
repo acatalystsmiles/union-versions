@@ -1,0 +1,56 @@
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    if (this.controls) this.controls.update();
+                    
+                    // Animate entities
+                    const time = Date.now() * 0.001;
+                    this.entities.forEach(mesh => {
+                        if (mesh.userData.animationOffset !== undefined) {
+                            mesh.position.y = mesh.userData.originalPosition.y + 
+                                Math.sin(time + mesh.userData.animationOffset) * 1.5;
+                        }
+                    });
+                    
+                    if (this.renderer && this.scene && this.camera) {
+                        this.renderer.render(this.scene, this.camera);
+                    }
+                };
+                
+                animate();
+                console.log('✅ Render loop started');
+            }
+            
+            showError(error) {
+                const modeControls = document.getElementById('modeControls');
+                if (modeControls) {
+                    modeControls.innerHTML = `
+                        <div class="text-center p-4">
+                            <div class="text-red-400 text-lg font-semibold mb-2">Error</div>
+                            <div class="text-sm text-slate-300">${error.message}</div>
+                            <button onclick="location.reload()" class="control-button mt-4">
+                                Reload
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // Initialize platform
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM ready, initializing platform...');
+            
+            // Small delay to ensure everything is loaded
+            setTimeout(() => {
+                try {
+                    platform = new UnionPlatformFinal();
+                } catch (error) {
+                    console.error('Failed to create platform:', error);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

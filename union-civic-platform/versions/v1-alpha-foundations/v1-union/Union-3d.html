@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - 3D Democratic Galaxy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #000;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .galaxy-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #galaxy-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Welcome Flow - Same as before */
+        .welcome-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            background: rgba(10, 15, 28, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-content {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4, #FFEAA7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .discovery-tagline {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+            font-style: italic;
+            color: #4ECDC4;
+        }
+
+        .start-discovery-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.3);
+        }
+
+        .start-discovery-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Assessment Modal - Same structure */
+        .assessment-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.2);
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            z-index: 5500;
+            display: none;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+        }
+
+        .assessment-modal.visible {
+            display: block;
+            animation: modalSlideIn 0.5s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .assessment-step {
+            display: none;
+            text-align: center;
+            animation: stepFadeIn 0.4s ease-out;
+        }
+
+        .assessment-step.active {
+            display: block;
+        }
+
+        @keyframes stepFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4ECDC4;
+        }
+
+        .step-question {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+
+        .response-input {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            min-height: 120px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .response-input:focus {
+            outline: none;
+            border-color: #4ECDC4;
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.2);
+        }
+
+        .response-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .response-option {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .response-option:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+            border-color: rgba(78, 205, 196, 0.5);
+        }
+
+        .response-option.selected {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.2);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .option-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4ECDC4;
+        }
+
+        .continue-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 15px 35px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .continue-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 3D Galaxy UI Overlays */
+        .galaxy-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .constellation-panel {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(0,0,0,0.85);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            max-width: 350px;
+            pointer-events: auto;
+        }
+
+        .dna-panel {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.85);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            max-width: 300px;
+            pointer-events: auto;
+        }
+
+        .galaxy-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 20px 30px;
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            pointer-events: auto;
+            text-align: center;
+        }
+
+        .revelation-counter {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(78, 205, 196, 0.2);
+            border: 2px solid rgba(78, 205, 196, 0.4);
+            padding: 15px 20px;
+            border-radius: 15px;
+            pointer-events: auto;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(78, 205, 196, 0.3);
+            border-top: 3px solid #4ECDC4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 5000;
+            display: none;
+        }
+
+        .modal-backdrop.visible {
+            display: block;
+        }
+
+        .node-tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.95);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(78, 205, 196, 0.5);
+            pointer-events: none;
+            z-index: 2000;
+            max-width: 350px;
+            display: none;
+            backdrop-filter: blur(15px);
+        }
+
+        .tooltip-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4ECDC4;
+            font-size: 1.1rem;
+        }
+
+        .tooltip-connection {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #4ECDC4;
+        }
+
+        .connection-strength {
+            font-weight: bold;
+            color: #96CEB4;
+        }
+    </style>
+</head>
+<body>
+    <div class="galaxy-container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-content">
+                <h1 class="welcome-title">Union</h1>
+                <p class="welcome-subtitle">
+                    Navigate your personal galaxy of democratic connections
+                </p>
+                <p class="discovery-tagline">
+                    "Like astrology, but for democracy"
+                </p>
+                <button class="start-discovery-btn" id="start-discovery-btn">
+                    Enter Your Galaxy
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div class="loading-screen" id="loading-screen" style="display: none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <h3 style="color: #4ECDC4; margin-bottom: 10px;">Generating Your Galaxy</h3>
+                <p style="opacity: 0.8;">Mapping your constellation of democratic connections...</p>
+            </div>
+        </div>
+
+        <!-- Assessment Modal -->
+        <div class="modal-backdrop" id="assessment-backdrop"></div>
+        <div class="assessment-modal" id="assessment-modal">
+            <!-- Step 1: Core Drive -->
+            <div class="assessment-step active" id="step-1">
+                <h2 class="step-title">What moves you?</h2>
+                <p class="step-question">
+                    What feels most alive and urgent in your life right now? What calls to your deepest attention?
+                </p>
+                <textarea 
+                    class="response-input" 
+                    id="core-drive-input"
+                    placeholder="Share what captures your energy and focus - there's no wrong answer..."
+                ></textarea>
+                <button class="continue-btn" id="step1-continue">
+                    Reveal My Pattern
+                </button>
+            </div>
+
+            <!-- Step 2: Approach Style -->
+            <div class="assessment-step" id="step-2">
+                <h2 class="step-title">How do you create change?</h2>
+                <p class="step-question">
+                    When you care deeply about something, how do you naturally approach making it happen?
+                </p>
+                <div class="response-options" id="approach-options">
+                    <div class="response-option" data-value="builder">
+                        <div class="option-title">Builder & Creator</div>
+                        <div>I create solutions, build systems, and make things that work better</div>
+                    </div>
+                    <div class="response-option" data-value="connector">
+                        <div class="option-title">Connector & Bridge</div>
+                        <div>I bring people together, facilitate understanding, and weave relationships</div>
+                    </div>
+                    <div class="response-option" data-value="catalyst">
+                        <div class="option-title">Catalyst & Challenger</div>
+                        <div>I spark new thinking, question assumptions, and push for breakthrough</div>
+                    </div>
+                    <div class="response-option" data-value="nurturer">
+                        <div class="option-title">Nurturer & Healer</div>
+                        <div>I care for what exists, heal what's broken, and help things flourish</div>
+                    </div>
+                </div>
+                <button class="continue-btn" id="step2-continue" disabled>
+                    Continue Discovery
+                </button>
+            </div>
+
+            <!-- Step 3: Values Priority -->
+            <div class="assessment-step" id="step-3">
+                <h2 class="step-title">What's your north star?</h2>
+                <p class="step-question">
+                    If you could only focus on one thing to make the world better, what would it be?
+                </p>
+                <div class="response-options" id="values-options">
+                    <div class="response-option" data-value="security">
+                        <div class="option-title">Safety & Security</div>
+                        <div>Everyone has what they need to survive and thrive</div>
+                    </div>
+                    <div class="response-option" data-value="creativity">
+                        <div class="option-title">Expression & Creativity</div>
+                        <div>People can be authentic and create meaningful lives</div>
+                    </div>
+                    <div class="response-option" data-value="power">
+                        <div class="option-title">Agency & Empowerment</div>
+                        <div>Everyone has a voice and the power to shape their world</div>
+                    </div>
+                    <div class="response-option" data-value="connection">
+                        <div class="option-title">Love & Connection</div>
+                        <div>We care for each other and build genuine community</div>
+                    </div>
+                    <div class="response-option" data-value="truth">
+                        <div class="option-title">Truth & Communication</div>
+                        <div>We can speak honestly and understand each other</div>
+                    </div>
+                    <div class="response-option" data-value="wisdom">
+                        <div class="option-title">Wisdom & Understanding</div>
+                        <div>We make decisions based on deep insight and long-term thinking</div>
+                    </div>
+                    <div class="response-option" data-value="purpose">
+                        <div class="option-title">Meaning & Purpose</div>
+                        <div>Life has deeper significance and we serve something greater</div>
+                    </div>
+                </div>
+                <button class="continue-btn" id="step3-continue" disabled>
+                    Enter My Galaxy
+                </button>
+            </div>
+        </div>
+
+        <!-- 3D Galaxy Canvas -->
+        <canvas id="galaxy-canvas"></canvas>
+
+        <!-- Galaxy UI Overlays -->
+        <div class="galaxy-ui" id="galaxy-ui" style="display: none;">
+            <div class="constellation-panel">
+                <h3 style="margin-bottom: 15px; color: #4ECDC4;">Your Democratic Galaxy</h3>
+                <p style="font-size: 0.9rem; line-height: 1.4; margin-bottom: 15px; opacity: 0.9;">
+                    Navigate through space to explore connections. Closer nodes have higher resonance with your pattern.
+                </p>
+                <div style="font-size: 0.85rem; opacity: 0.8;">
+                    <div>Visible Connections: <span id="visible-connections" style="color: #4ECDC4;">0</span></div>
+                    <div>High Resonance: <span id="high-resonance-count" style="color: #96CEB4;">0</span></div>
+                    <div>Camera Position: <span id="camera-info" style="color: #FFEAA7;">Exploring...</span></div>
+                </div>
+            </div>
+
+            <div class="dna-panel">
+                <h4 style="color: #4ECDC4; margin-bottom: 15px;">Your Democratic DNA</h4>
+                <div style="background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 15px;">
+                    <div style="font-weight: bold; color: #4ECDC4; margin-bottom: 8px;" id="signature-type">Cosmic Navigator</div>
+                    <div style="font-size: 0.9rem; opacity: 0.9; line-height: 1.4;" id="signature-description">Exploring the galaxy of democratic possibility...</div>
+                </div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">
+                    <div><strong>Primary Energy:</strong> <span id="primary-focus">—</span></div>
+                    <div><strong>Approach:</strong> <span id="approach-style">—</span></div>
+                    <div><strong>Gifts:</strong> <span id="unique-gifts">—</span></div>
+                </div>
+            </div>
+
+            <div class="galaxy-controls">
+                <div style="font-size: 0.9rem; margin-bottom: 10px;">
+                    <strong>Navigation:</strong> Mouse to orbit • Scroll to zoom • Click nodes to focus
+                </div>
+                <div id="current-insight" style="font-size: 1rem; font-weight: 500; color: #4ECDC4;">
+                    Float through your galaxy to discover democratic connections...
+                </div>
+            </div>
+
+            <div class="revelation-counter">
+                <div style="font-weight: bold; margin-bottom: 5px;">🌟 Discoveries</div>
+                <div style="font-size: 1.5rem; color: #4ECDC4;" id="revelation-count">0</div>
+            </div>
+        </div>
+
+        <!-- Tooltip -->
+        <div class="node-tooltip" id="node-tooltip">
+            <div class="tooltip-name" id="tooltip-name">Connection</div>
+            <div class="tooltip-connection" id="tooltip-connection">
+                <div class="connection-strength" id="connection-strength">92% Resonance</div>
+                <div id="connection-insight">You both approach community building through creative expression</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js from local file for offline support -->
+    <script src="./three.min.js"></script>
+
+    <script>
+        // Discovery state
+        let userProfile = {
+            coreDrive: '',
+            approach: '',
+            values: '',
+            constellation: null,
+            responses: {}
+        };
+
+        let discoveryState = {
+            currentStep: 1,
+            revelations: 0,
+            connections: []
+        };
+
+        // Three.js 3D Galaxy variables
+        let scene, camera, renderer, controls;
+        let galaxyNodes = [];
+        let galaxyConnections = [];
+        let userNode = null;
+        let raycaster, mouse;
+        let animationFrame;
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            setupThreeJS();
+        });
+
+        function initializeEventListeners() {
+            // Start discovery button
+            document.getElementById('start-discovery-btn').addEventListener('click', startDiscovery);
+            
+            // Step continue buttons
+            document.getElementById('step1-continue').addEventListener('click', () => nextStep(1));
+            document.getElementById('step2-continue').addEventListener('click', () => nextStep(2));
+            document.getElementById('step3-continue').addEventListener('click', generateGalaxy);
+            
+            // Response option selection
+            document.querySelectorAll('.response-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    selectOption(this);
+                });
+            });
+        }
+
+        function setupThreeJS() {
+            // Basic Three.js setup
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('galaxy-canvas'),
+                alpha: true,
+                antialias: true
+            });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 1);
+            
+            // Create starfield background
+            createStarfield();
+            
+            // Setup mouse interaction
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            
+            // Add event listeners for 3D interaction
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('click', onMouseClick);
+            document.addEventListener('wheel', onMouseWheel);
+            window.addEventListener('resize', onWindowResize);
+            
+            // Position camera
+            camera.position.set(0, 0, 100);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function createStarfield() {
+            const starGeometry = new THREE.BufferGeometry();
+            const starCount = 2000;
+            const starPositions = new Float32Array(starCount * 3);
+            
+            for (let i = 0; i < starCount * 3; i += 3) {
+                starPositions[i] = (Math.random() - 0.5) * 2000;     // x
+                starPositions[i + 1] = (Math.random() - 0.5) * 2000; // y
+                starPositions[i + 2] = (Math.random() - 0.5) * 2000; // z
+            }
+            
+            starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            
+            const starMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 1,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+        }
+
+        function startDiscovery() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('assessment-backdrop').classList.add('visible');
+            document.getElementById('assessment-modal').classList.add('visible');
+        }
+
+        function selectOption(element) {
+            const step = element.closest('.assessment-step').id;
+            const value = element.dataset.value;
+            
+            // Clear other selections in this step
+            const options = element.parentNode.querySelectorAll('.response-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Select this option
+            element.classList.add('selected');
+            userProfile.responses[step] = value;
+            
+            // Enable continue button for this step
+            const stepNumber = step.split('-')[1];
+            document.getElementById(`step${stepNumber}-continue`).disabled = false;
+        }
+
+        function nextStep(currentStep) {
+            if (currentStep === 1) {
+                userProfile.coreDrive = document.getElementById('core-drive-input').value;
+                if (!userProfile.coreDrive.trim()) {
+                    alert('Please share what moves you first!');
+                    return;
+                }
+            }
+
+            // Hide current step
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            
+            // Show next step
+            const nextStepNum = currentStep + 1;
+            document.getElementById(`step-${nextStepNum}`).classList.add('active');
+            discoveryState.currentStep = nextStepNum;
+        }
+
+        function generateGalaxy() {
+            // Analyze responses to create unique constellation
+            const driveAnalysis = analyzeCoreDriver(userProfile.coreDrive);
+            const approach = userProfile.responses['step-2'];
+            const values = userProfile.responses['step-3'];
+
+            // Create unique constellation signature
+            userProfile.constellation = {
+                primaryEnergy: values,
+                secondaryEnergy: driveAnalysis.secondaryFocus,
+                approach: approach,
+                driveType: driveAnalysis.type,
+                uniquePattern: `${values}-${approach}-${driveAnalysis.type}`
+            };
+
+            // Show loading screen
+            closeAssessment();
+            showLoadingScreen();
+            
+            // Generate 3D galaxy after short delay for effect
+            setTimeout(() => {
+                create3DGalaxy();
+                hideLoadingScreen();
+                show3DInterface();
+                startGalaxyAnimation();
+            }, 2000);
+        }
+
+        function analyzeCoreDriver(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Simple keyword analysis
+            let scores = {
+                security: 0, creativity: 0, power: 0, connection: 0,
+                truth: 0, wisdom: 0, purpose: 0
+            };
+
+            // Security keywords
+            if (lowerText.match(/\b(safe|secure|protect|need|basic|survival|health|economic|food|housing)\b/g)) {
+                scores.security += 2;
+            }
+            
+            // Creativity keywords
+            if (lowerText.match(/\b(creat|art|express|family|beauty|culture|innovat|design)\b/g)) {
+                scores.creativity += 2;
+            }
+            
+            // Power keywords
+            if (lowerText.match(/\b(power|lead|control|change|work|career|agency|achieve|build)\b/g)) {
+                scores.power += 2;
+            }
+            
+            // Connection keywords
+            if (lowerText.match(/\b(love|connect|community|together|care|help|relationship|heal)\b/g)) {
+                scores.connection += 2;
+            }
+            
+            // Truth keywords
+            if (lowerText.match(/\b(truth|honest|communicate|speak|voice|transparen|media|inform)\b/g)) {
+                scores.truth += 2;
+            }
+            
+            // Wisdom keywords
+            if (lowerText.match(/\b(understand|wisdom|learn|research|think|plan|future|strategy)\b/g)) {
+                scores.wisdom += 2;
+            }
+            
+            // Purpose keywords
+            if (lowerText.match(/\b(meaning|purpose|spiritual|serve|sacred|divine|higher|transcend)\b/g)) {
+                scores.purpose += 2;
+            }
+
+            const primaryFocus = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const secondaryFocus = sortedScores[1][0];
+
+            // Determine drive type
+            let driveType = 'explorer';
+            if (lowerText.match(/\b(build|create|make|develop)\b/g)) driveType = 'builder';
+            else if (lowerText.match(/\b(help|heal|care|support)\b/g)) driveType = 'nurturer';
+            else if (lowerText.match(/\b(change|fight|challenge|transform)\b/g)) driveType = 'catalyst';
+            else if (lowerText.match(/\b(connect|bridge|bring|unite)\b/g)) driveType = 'connector';
+
+            return { type: driveType, primaryFocus, secondaryFocus };
+        }
+
+        function closeAssessment() {
+            document.getElementById('assessment-backdrop').classList.remove('visible');
+            document.getElementById('assessment-modal').classList.remove('visible');
+        }
+
+        function showLoadingScreen() {
+            document.getElementById('loading-screen').style.display = 'flex';
+        }
+
+        function hideLoadingScreen() {
+            document.getElementById('loading-screen').style.display = 'none';
+        }
+
+        function show3DInterface() {
+            document.getElementById('galaxy-ui').style.display = 'block';
+            updateConstellationDisplay();
+        }
+
+        function create3DGalaxy() {
+            const constellation = userProfile.constellation;
+            
+            // Clear existing nodes
+            galaxyNodes.forEach(node => {
+                if (node.mesh) scene.remove(node.mesh);
+                if (node.glow) scene.remove(node.glow);
+            });
+            galaxyNodes = [];
+            galaxyConnections = [];
+
+            // Create your central node (pulsing star)
+            createUserNode(constellation);
+            
+            // Generate network of other nodes positioned by resonance
+            createGalaxyNetwork(constellation);
+            
+            // Create connections between nodes
+            createGalaxyConnections();
+            
+            updateGalaxyStats();
+        }
+
+        function createUserNode(constellation) {
+            // Create glowing central star for user
+            const userGeometry = new THREE.SphereGeometry(3, 16, 16);
+            const userMaterial = new THREE.MeshBasicMaterial({
+                color: 0x4ECDC4,
+                transparent: true,
+                opacity: 0.9
+            });
+            
+            const userMesh = new THREE.Mesh(userGeometry, userMaterial);
+            userMesh.position.set(0, 0, 0);
+            scene.add(userMesh);
+            
+            // Add pulsing glow effect
+            const glowGeometry = new THREE.SphereGeometry(6, 16, 16);
+            const glowMaterial = new THREE.MeshBasicMaterial({
+                color: 0x4ECDC4,
+                transparent: true,
+                opacity: 0.3
+            });
+            
+            const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+            glowMesh.position.set(0, 0, 0);
+            scene.add(glowMesh);
+            
+            userNode = {
+                id: 'you',
+                name: 'You',
+                type: 'user',
+                mesh: userMesh,
+                glow: glowMesh,
+                position: new THREE.Vector3(0, 0, 0),
+                resonance: 100,
+                constellation: constellation,
+                isUser: true
+            };
+            
+            galaxyNodes.push(userNode);
+        }
+
+        function createGalaxyNetwork(userConstellation) {
+            const nodeTemplates = [
+                { type: 'security', color: 0xFF6B6B, names: ['Rural Healthcare Organizer', 'Food Justice Advocate', 'Community Safety Leader', 'Economic Resilience Builder', 'Housing Security Initiative', 'Emergency Preparedness Network'] },
+                { type: 'creativity', color: 0xFFD93D, names: ['Community Artist', 'Cultural Bridge Builder', 'Creative Therapist', 'Neighborhood Storyteller', 'Makers Collective', 'Creative Healing Circle'] },
+                { type: 'power', color: 0x6BCF7F, names: ['Worker Rights Organizer', 'Social Enterprise Leader', 'Community Facilitator', 'Policy Innovation Hub', 'Leadership Development', 'Economic Empowerment'] },
+                { type: 'connection', color: 0x4D96FF, names: ['Mutual Aid Coordinator', 'Healing Circle Leader', 'Community Weaver', 'Empathy Trainer', 'Conflict Resolution', 'Unity Building Alliance'] },
+                { type: 'truth', color: 0x9B59B6, names: ['Independent Journalist', 'Transparency Advocate', 'Community Mediator', 'Truth & Reconciliation', 'Digital Literacy', 'Free Speech Alliance'] },
+                { type: 'wisdom', color: 0xE17055, names: ['Systems Thinker', 'Future Planning Circle', 'Indigenous Knowledge Keeper', 'Research Collaborative', 'Strategic Vision Hub', 'Innovation Lab'] },
+                { type: 'purpose', color: 0xA29BFE, names: ['Service Learning Group', 'Spiritual Activist', 'Purpose Discovery Guide', 'Sacred Activism Network', 'Meaning Making Circle', 'Consciousness Study'] }
+            ];
+
+            let nodeId = 1;
+            
+            nodeTemplates.forEach(template => {
+                template.names.forEach((name, index) => {
+                    // Calculate resonance with user
+                    const resonance = calculateResonance(template.type, userConstellation);
+                    
+                    // Position based on resonance - closer = higher resonance
+                    const resonanceDistance = 30 + (100 - resonance) * 1.5; // 30-180 units from center
+                    
+                    // Random spherical distribution around center
+                    const theta = Math.random() * Math.PI * 2; // azimuth
+                    const phi = Math.acos(2 * Math.random() - 1); // inclination for uniform sphere distribution
+                    
+                    const x = resonanceDistance * Math.sin(phi) * Math.cos(theta);
+                    const y = resonanceDistance * Math.sin(phi) * Math.sin(theta);
+                    const z = resonanceDistance * Math.cos(phi);
+                    
+                    // Create node geometry - size based on resonance
+                    const nodeSize = 1 + (resonance / 100) * 2; // 1-3 units
+                    const nodeGeometry = new THREE.SphereGeometry(nodeSize, 12, 12);
+                    const nodeMaterial = new THREE.MeshBasicMaterial({
+                        color: template.color,
+                        transparent: true,
+                        opacity: 0.8
+                    });
+                    
+                    const nodeMesh = new THREE.Mesh(nodeGeometry, nodeMaterial);
+                    nodeMesh.position.set(x, y, z);
+                    scene.add(nodeMesh);
+                    
+                    // Add glow for high resonance nodes
+                    let glowMesh = null;
+                    if (resonance > 75) {
+                        const glowGeometry = new THREE.SphereGeometry(nodeSize * 2, 12, 12);
+                        const glowMaterial = new THREE.MeshBasicMaterial({
+                            color: template.color,
+                            transparent: true,
+                            opacity: 0.2
+                        });
+                        glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                        glowMesh.position.set(x, y, z);
+                        scene.add(glowMesh);
+                    }
+                    
+                    const node = {
+                        id: nodeId++,
+                        name: name,
+                        type: template.type,
+                        mesh: nodeMesh,
+                        glow: glowMesh,
+                        position: new THREE.Vector3(x, y, z),
+                        resonance: resonance,
+                        color: template.color,
+                        approach: ['builder', 'connector', 'catalyst', 'nurturer'][Math.floor(Math.random() * 4)],
+                        specialty: generateSpecialty(template.type)
+                    };
+                    
+                    galaxyNodes.push(node);
+                });
+            });
+        }
+
+        function calculateResonance(nodeType, userConstellation) {
+            let baseResonance = 30 + Math.random() * 40; // 30-70% base
+            
+            // High resonance with primary energy match
+            if (nodeType === userConstellation.primaryEnergy) {
+                baseResonance += 25;
+            }
+            
+            // Medium resonance with secondary energy match
+            if (nodeType === userConstellation.secondaryEnergy) {
+                baseResonance += 15;
+            }
+            
+            // Approach compatibility
+            const approaches = ['builder', 'connector', 'catalyst', 'nurturer'];
+            const nodeApproach = approaches[Math.floor(Math.random() * approaches.length)];
+            if (nodeApproach === userConstellation.approach) {
+                baseResonance += 10;
+            }
+            
+            return Math.min(95, Math.floor(baseResonance));
+        }
+
+        function generateSpecialty(type) {
+            const specialties = {
+                security: ['emergency response', 'healthcare access', 'food systems', 'economic justice'],
+                creativity: ['community art', 'storytelling', 'cultural healing', 'creative problem-solving'],
+                power: ['organizing', 'policy advocacy', 'leadership development', 'economic empowerment'],
+                connection: ['conflict resolution', 'community building', 'healing circles', 'mutual aid'],
+                truth: ['investigative reporting', 'transparency advocacy', 'dialogue facilitation', 'media literacy'],
+                wisdom: ['systems analysis', 'future planning', 'research', 'traditional knowledge'],
+                purpose: ['spiritual activism', 'meaning-making', 'service learning', 'conscious leadership']
+            };
+            
+            const options = specialties[type] || ['community organizing'];
+            return options[Math.floor(Math.random() * options.length)];
+        }
+
+        function createGalaxyConnections() {
+            // Create visible connections between high-resonance nodes
+            galaxyNodes.forEach((nodeA, i) => {
+                galaxyNodes.forEach((nodeB, j) => {
+                    if (i >= j) return; // Avoid duplicates
+                    
+                    let shouldConnect = false;
+                    let connectionStrength = 0;
+                    
+                    if (nodeA.isUser || nodeB.isUser) {
+                        // Connections to user based on high resonance
+                        const otherNode = nodeA.isUser ? nodeB : nodeA;
+                        if (otherNode.resonance > 70) {
+                            shouldConnect = true;
+                            connectionStrength = otherNode.resonance / 100;
+                        }
+                    } else {
+                        // Inter-node connections for very high resonance pairs
+                        const avgResonance = (nodeA.resonance + nodeB.resonance) / 2;
+                        if (avgResonance > 80 && Math.random() > 0.7) {
+                            shouldConnect = true;
+                            connectionStrength = avgResonance / 100;
+                        }
+                    }
+                    
+                    if (shouldConnect) {
+                        createConnectionLine(nodeA, nodeB, connectionStrength);
+                        galaxyConnections.push({
+                            source: i,
+                            target: j,
+                            strength: connectionStrength,
+                            resonance: Math.floor((nodeA.resonance + nodeB.resonance) / 2)
+                        });
+                    }
+                });
+            });
+        }
+
+        function createConnectionLine(nodeA, nodeB, strength) {
+            const points = [nodeA.position, nodeB.position];
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            
+            // Color and opacity based on strength and whether user is involved
+            let color = 0x4ECDC4; // Teal for user connections
+            let opacity = strength * 0.6;
+            
+            if (!nodeA.isUser && !nodeB.isUser) {
+                color = 0x96CEB4; // Lighter teal for inter-node
+                opacity = strength * 0.4;
+            }
+            
+            const material = new THREE.LineBasicMaterial({
+                color: color,
+                transparent: true,
+                opacity: opacity
+            });
+            
+            const line = new THREE.Line(geometry, material);
+            scene.add(line);
+        }
+
+        function updateConstellationDisplay() {
+            const constellation = userProfile.constellation;
+            
+            // Update DNA signature display
+            const signatureTypes = {
+                'security-builder': 'Security Architect',
+                'security-connector': 'Community Safety Weaver',
+                'security-catalyst': 'Resilience Revolutionary', 
+                'security-nurturer': 'Safety & Care Guardian',
+                'creativity-builder': 'Innovation Creator',
+                'creativity-connector': 'Cultural Bridge Builder',
+                'creativity-catalyst': 'Creative Disruptor',
+                'creativity-nurturer': 'Artistic Healer',
+                'power-builder': 'Systems Change Maker',
+                'power-connector': 'Empowerment Facilitator',
+                'power-catalyst': 'Justice Warrior',
+                'power-nurturer': 'Leadership Cultivator',
+                'connection-builder': 'Community Architect',
+                'connection-connector': 'Relationship Weaver',
+                'connection-catalyst': 'Love Revolutionary',
+                'connection-nurturer': 'Healing Circle Keeper',
+                'truth-builder': 'Information Systems Creator',
+                'truth-connector': 'Dialogue Bridge Builder',
+                'truth-catalyst': 'Truth Disruptor',
+                'truth-nurturer': 'Communication Healer',
+                'wisdom-builder': 'Knowledge Systems Architect',
+                'wisdom-connector': 'Wisdom Bridge',
+                'wisdom-catalyst': 'Paradigm Shifter',
+                'wisdom-nurturer': 'Ancient Wisdom Keeper',
+                'purpose-builder': 'Meaning Architect',
+                'purpose-connector': 'Sacred Bridge Builder',
+                'purpose-catalyst': 'Spiritual Revolutionary',
+                'purpose-nurturer': 'Soul Healer'
+            };
+            
+            const signatureKey = `${constellation.primaryEnergy}-${constellation.approach}`;
+            const signatureType = signatureTypes[signatureKey] || 'Unique Democratic Navigator';
+            
+            document.getElementById('signature-type').textContent = signatureType;
+            document.getElementById('signature-description').textContent = 
+                `You navigate democracy through ${constellation.approach} energy, with ${constellation.primaryEnergy} as your guiding star`;
+            
+            document.getElementById('primary-focus').textContent = constellation.primaryEnergy;
+            document.getElementById('approach-style').textContent = constellation.approach;
+            document.getElementById('unique-gifts').textContent = `${constellation.driveType} with ${constellation.primaryEnergy} wisdom`;
+        }
+
+        function updateGalaxyStats() {
+            const userConnections = galaxyConnections.filter(conn => 
+                galaxyNodes[conn.source].isUser || galaxyNodes[conn.target].isUser
+            );
+            
+            const highResonanceNodes = galaxyNodes.filter(node => !node.isUser && node.resonance > 75);
+            
+            document.getElementById('visible-connections').textContent = userConnections.length;
+            document.getElementById('high-resonance-count').textContent = highResonanceNodes.length;
+        }
+
+        function startGalaxyAnimation() {
+            function animate() {
+                // Animate user node pulsing
+                if (userNode && userNode.glow) {
+                    const time = Date.now() * 0.002;
+                    userNode.glow.scale.setScalar(1 + Math.sin(time) * 0.2);
+                    userNode.glow.material.opacity = 0.2 + Math.sin(time) * 0.1;
+                }
+                
+                // Update camera info
+                const cameraDistance = camera.position.distanceTo(new THREE.Vector3(0, 0, 0));
+                document.getElementById('camera-info').textContent = `Distance: ${Math.floor(cameraDistance)}`;
+                
+                renderer.render(scene, camera);
+                animationFrame = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function onMouseMove(event) {
+            // Calculate mouse position in normalized device coordinates
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            
+            // Check for node intersection
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(
+                galaxyNodes.filter(n => !n.isUser).map(n => n.mesh)
+            );
+            
+            if (intersects.length > 0) {
+                const intersectedMesh = intersects[0].object;
+                const hoveredNode = galaxyNodes.find(n => n.mesh === intersectedMesh);
+                
+                if (hoveredNode) {
+                    showTooltip(hoveredNode, event.clientX, event.clientY);
+                    updateInsight(hoveredNode);
+                    
+                    // Increment revelations on first hover of high resonance nodes
+                    if (hoveredNode.resonance > 75 && !hoveredNode.revealed) {
+                        hoveredNode.revealed = true;
+                        discoveryState.revelations++;
+                        document.getElementById('revelation-count').textContent = discoveryState.revelations;
+                    }
+                }
+            } else {
+                hideTooltip();
+                resetInsight();
+            }
+        }
+
+        function onMouseClick(event) {
+            // Check for node click to focus camera
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(
+                galaxyNodes.filter(n => !n.isUser).map(n => n.mesh)
+            );
+            
+            if (intersects.length > 0) {
+                const intersectedMesh = intersects[0].object;
+                const clickedNode = galaxyNodes.find(n => n.mesh === intersectedMesh);
+                
+                if (clickedNode) {
+                    // Smooth camera animation to node
+                    animateCameraToNode(clickedNode);
+                }
+            }
+        }
+
+        function animateCameraToNode(node) {
+            const targetPosition = node.position.clone();
+            targetPosition.z += 20; // Move camera closer but not too close
+            
+            // Simple animation - could be enhanced with a proper tweening library
+            const startPosition = camera.position.clone();
+            let progress = 0;
+            
+            function animateCamera() {
+                progress += 0.05;
+                if (progress >= 1) {
+                    camera.position.copy(targetPosition);
+                    camera.lookAt(node.position);
+                    return;
+                }
+                
+                camera.position.lerpVectors(startPosition, targetPosition, progress);
+                camera.lookAt(node.position);
+                requestAnimationFrame(animateCamera);
+            }
+            
+            animateCamera();
+        }
+
+        function onMouseWheel(event) {
+            // Zoom in/out
+            const direction = event.deltaY > 0 ? 1 : -1;
+            const zoomSpeed = 5;
+            
+            camera.position.multiplyScalar(1 + direction * zoomSpeed * 0.01);
+            
+            // Clamp zoom distance
+            const distance = camera.position.length();
+            if (distance < 20) {
+                camera.position.normalize().multiplyScalar(20);
+            } else if (distance > 300) {
+                camera.position.normalize().multiplyScalar(300);
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function showTooltip(node, x, y) {
+            document.getElementById('tooltip-name').textContent = node.name;
+            document.getElementById('connection-strength').textContent = `${node.resonance}% Resonance`;
+            document.getElementById('connection-insight').textContent = generateConnectionInsight(node);
+            
+            const tooltip = document.getElementById('node-tooltip');
+            tooltip.style.left = Math.min(x + 15, window.innerWidth - 350) + 'px';
+            tooltip.style.top = Math.max(y - 15, 10) + 'px';
+            tooltip.style.display = 'block';
+        }
+
+        function hideTooltip() {
+            document.getElementById('node-tooltip').style.display = 'none';
+        }
+
+        function updateInsight(node) {
+            const constellation = userProfile.constellation;
+            const insights = [
+                `You both channel ${constellation.primaryEnergy} energy through ${node.specialty}`,
+                `Your ${constellation.approach} approach complements their ${node.specialty} work`,
+                `You share a ${node.resonance}% alignment in democratic values and vision`,
+                `Together you could bridge ${constellation.primaryEnergy} and ${node.type} communities`,
+                `Your unique combination could strengthen their ${node.specialty} initiatives`
+            ];
+            
+            document.getElementById('current-insight').textContent = insights[Math.floor(Math.random() * insights.length)];
+        }
+
+        function resetInsight() {
+            document.getElementById('current-insight').textContent = 
+                'Float through your galaxy to discover democratic connections...';
+        }
+
+        function generateConnectionInsight(node) {
+            const constellation = userProfile.constellation;
+            
+            if (node.resonance > 85) {
+                return `You're practically democratic twins! Both focused on ${node.specialty} with similar ${constellation.approach} energy.`;
+            } else if (node.resonance > 70) {
+                return `Strong resonance through shared values, though you approach ${node.specialty} differently.`;
+            } else if (node.resonance > 55) {
+                return `Interesting potential - your ${constellation.primaryEnergy} focus could enhance their ${node.specialty} work.`;
+            } else {
+                return `Different approaches but potential for learning from each other's perspectives.`;
+            }
+        }
+
+        // Add basic mouse controls for camera movement
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        document.addEventListener('mousedown', (event) => {
+            isDragging = true;
+            previousMousePosition = { x: event.clientX, y: event.clientY };
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        document.addEventListener('mousemove', (event) => {
+            if (!isDragging) return;
+            
+            const deltaMove = {
+                x: event.clientX - previousMousePosition.x,
+                y: event.clientY - previousMousePosition.y
+            };
+            
+            // Rotate camera around origin
+            const spherical = new THREE.Spherical();
+            spherical.setFromVector3(camera.position);
+            
+            spherical.theta -= deltaMove.x * 0.01;
+            spherical.phi += deltaMove.y * 0.01;
+            
+            // Clamp phi to prevent flipping
+            spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+            
+            camera.position.setFromSpherical(spherical);
+            camera.lookAt(0, 0, 0);
+            
+            previousMousePosition = { x: event.clientX, y: event.clientY };
+        });
+    </script>
+</body>
+</html>

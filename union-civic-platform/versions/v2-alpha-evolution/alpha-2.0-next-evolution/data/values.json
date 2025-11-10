@@ -1,0 +1,206 @@
+{
+  "baseValues": [
+    {
+      "id": "justice",
+      "label": "Justice",
+      "icon": "⚖️",
+      "description": "Fair treatment and accountability for all",
+      "baseAgreement": 0.72,
+      "color": "#E74C3C",
+      "position": { "x": -0.2, "y": 0.3 }
+    },
+    {
+      "id": "sustainability", 
+      "label": "Sustainability",
+      "icon": "🌱",
+      "description": "Long-term environmental and economic health",
+      "baseAgreement": 0.68,
+      "color": "#27AE60",
+      "position": { "x": -0.1, "y": -0.4 }
+    },
+    {
+      "id": "security",
+      "label": "Security", 
+      "icon": "🛡️",
+      "description": "Safety and protection for individuals and communities",
+      "baseAgreement": 0.75,
+      "color": "#3498DB",
+      "position": { "x": 0.3, "y": 0.2 }
+    },
+    {
+      "id": "innovation",
+      "label": "Innovation",
+      "icon": "🚀",
+      "description": "Progress through creativity and technological advancement", 
+      "baseAgreement": 0.65,
+      "color": "#9B59B6",
+      "position": { "x": 0.4, "y": -0.3 }
+    },
+    {
+      "id": "tradition",
+      "label": "Tradition",
+      "icon": "🏛️", 
+      "description": "Preserving cultural heritage and established institutions",
+      "baseAgreement": 0.58,
+      "color": "#795548",
+      "position": { "x": 0.2, "y": 0.4 }
+    },
+    {
+      "id": "equality",
+      "label": "Equality",
+      "icon": "🤝",
+      "description": "Equal opportunities and treatment for everyone",
+      "baseAgreement": 0.70,
+      "color": "#FF9800",
+      "position": { "x": -0.4, "y": 0.1 }
+    },
+    {
+      "id": "freedom",
+      "label": "Freedom", 
+      "icon": "🗽",
+      "description": "Individual liberty and personal autonomy",
+      "baseAgreement": 0.73,
+      "color": "#607D8B",
+      "position": { "x": 0.3, "y": -0.2 }
+    },
+    {
+      "id": "community",
+      "label": "Community",
+      "icon": "👥",
+      "description": "Strong social bonds and collective support",
+      "baseAgreement": 0.66,
+      "color": "#E91E63",
+      "position": { "x": -0.3, "y": -0.1 }
+    }
+  ],
+  "refinements": [
+    {
+      "id": "restorative",
+      "appliesTo": ["justice"],
+      "label": "Restorative",
+      "description": "Focus on healing and rehabilitation over punishment",
+      "impact": -0.25,
+      "positionShift": { "x": -0.2, "y": -0.1 }
+    },
+    {
+      "id": "punitive", 
+      "appliesTo": ["justice"],
+      "label": "Punitive",
+      "description": "Strong consequences and deterrence for wrongdoing",
+      "impact": -0.30,
+      "positionShift": { "x": 0.2, "y": 0.1 }
+    },
+    {
+      "id": "local",
+      "appliesTo": ["sustainability", "community"],
+      "label": "Local Focus",
+      "description": "Prioritize local solutions and community control",
+      "impact": -0.15,
+      "positionShift": { "x": -0.1, "y": 0.0 }
+    },
+    {
+      "id": "global",
+      "appliesTo": ["sustainability", "innovation"],
+      "label": "Global Scale", 
+      "description": "Address challenges through international cooperation",
+      "impact": -0.20,
+      "positionShift": { "x": 0.1, "y": -0.1 }
+    },
+    {
+      "id": "preventive",
+      "appliesTo": ["security"],
+      "label": "Preventive",
+      "description": "Address root causes before problems emerge",
+      "impact": -0.18,
+      "positionShift": { "x": -0.1, "y": -0.2 }
+    },
+    {
+      "id": "responsive",
+      "appliesTo": ["security"],
+      "label": "Responsive", 
+      "description": "Strong reaction and enforcement when threats arise",
+      "impact": -0.22,
+      "positionShift": { "x": 0.2, "y": 0.1 }
+    },
+    {
+      "id": "disruptive",
+      "appliesTo": ["innovation"],
+      "label": "Disruptive",
+      "description": "Challenge existing systems for breakthrough progress",
+      "impact": -0.28,
+      "positionShift": { "x": 0.2, "y": -0.2 }
+    },
+    {
+      "id": "incremental",
+      "appliesTo": ["innovation", "tradition"],
+      "label": "Incremental",
+      "description": "Gradual improvement while preserving stability", 
+      "impact": -0.12,
+      "positionShift": { "x": 0.0, "y": 0.2 }
+    },
+    {
+      "id": "cultural",
+      "appliesTo": ["tradition"],
+      "label": "Cultural",
+      "description": "Preserve traditional practices and social customs",
+      "impact": -0.20,
+      "positionShift": { "x": 0.1, "y": 0.3 }
+    },
+    {
+      "id": "institutional",
+      "appliesTo": ["tradition", "security"],
+      "label": "Institutional", 
+      "description": "Maintain established governance and legal structures",
+      "impact": -0.15,
+      "positionShift": { "x": 0.2, "y": 0.2 }
+    },
+    {
+      "id": "outcome",
+      "appliesTo": ["equality"],
+      "label": "Equal Outcomes",
+      "description": "Ensure everyone achieves similar results",
+      "impact": -0.32,
+      "positionShift": { "x": -0.3, "y": 0.0 }
+    },
+    {
+      "id": "opportunity",
+      "appliesTo": ["equality"],
+      "label": "Equal Opportunity",
+      "description": "Provide everyone the same chances to succeed",
+      "impact": -0.18,
+      "positionShift": { "x": 0.1, "y": -0.1 }
+    },
+    {
+      "id": "economic",
+      "appliesTo": ["freedom"],
+      "label": "Economic Freedom",
+      "description": "Minimal regulation of markets and business",
+      "impact": -0.25,
+      "positionShift": { "x": 0.3, "y": 0.0 }
+    },
+    {
+      "id": "personal", 
+      "appliesTo": ["freedom"],
+      "label": "Personal Freedom",
+      "description": "Individual choice in lifestyle and beliefs",
+      "impact": -0.20,
+      "positionShift": { "x": 0.1, "y": -0.3 }
+    },
+    {
+      "id": "mutual",
+      "appliesTo": ["community"],
+      "label": "Mutual Aid",
+      "description": "Direct support between community members",
+      "impact": -0.22,
+      "positionShift": { "x": -0.2, "y": -0.2 }
+    },
+    {
+      "id": "civic",
+      "appliesTo": ["community"],
+      "label": "Civic Engagement",
+      "description": "Active participation in democratic institutions",
+      "impact": -0.16,
+      "positionShift": { "x": -0.1, "y": 0.1 }
+    }
+  ]
+}

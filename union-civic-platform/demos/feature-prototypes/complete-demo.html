@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Complete Progressive Disclosure & Educational UX Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --civic-blue: #2B4C7E;
+            --civic-blue-light: #4A6FA5;
+            --civic-blue-dark: #1E3A5F;
+            --earth-warm: #8B7355;
+            --earth-cool: #6B7C7C;
+            --neutral-warm: #F5F4F0;
+            --neutral-cool: #F8F9FA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --accent: #E67E22;
+            --border-light: #E8ECEF;
+            --shadow-subtle: 0 2px 8px rgba(43, 76, 126, 0.08);
+            --shadow-medium: 0 4px 16px rgba(43, 76, 126, 0.12);
+            --shadow-strong: 0 8px 32px rgba(43, 76, 126, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--neutral-cool);
+        }
+
+        /* Skip link for accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--civic-blue);
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 4px;
+            z-index: 1000;
+            font-weight: 600;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
+        /* Header with Union branding */
+        .header {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Lora', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .version-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 1rem;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue-dark);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Demo Navigation */
+        .demo-nav {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .demo-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .demo-button {
+            background: linear-gradient(135deg, var(--neutral-warm) 0%, white 100%);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .demo-button:hover {
+            border-color: var(--civic-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .demo-button.active {
+            border-color: var(--civic-blue);
+            background: linear-gradient(135deg, var(--civic-blue) 0%, rgba(43, 76, 126, 0.1) 100%);
+        }
+
+        .demo-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .demo-title {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .demo-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Main demo area */
+        .demo-area {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            margin: 2rem 0;
+            overflow: hidden;
+            min-height: 600px;
+        }
+
+        .demo-header {
+            background: var(--civic-blue);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .demo-content {
+            padding: 2rem;
+        }
+
+        /* Representative Profile Demo */
+        .rep-profile-demo {
+            display: none;
+        }
+
+        .rep-profile-demo.active {
+            display: block;
+        }
+
+        .profile-header {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: 2rem;
+            align-items: center;
+            background: var(--neutral-warm);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .rep-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--civic-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .rep-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .rep-details {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .action-button {
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .action-button:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .action-button.secondary {
+            background: var(--earth-warm);
+        }
+
+        .action-button.secondary:hover {
+            background: var(--earth-cool);
+        }
+
+        /* Disclosure layers */
+        .disclosure-layers {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .disclosure-layer {
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .disclosure-layer.expanded {
+            border-color: var(--civic-blue);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .layer-header {
+            background: var(--neutral-warm);
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .layer-header:hover {
+            background: rgba(43, 76, 126, 0.1);
+        }
+
+        .disclosure-layer.expanded .layer-header {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        .layer-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .layer-badge {
+            background: var(--civic-blue);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .disclosure-layer.expanded .layer-badge {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .layer-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+
+        .layer-content.expanded {
+            max-height: 1000px;
+            padding: 2rem;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .disclosure-layer.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Educational elements */
+        .tooltip-trigger {
+            color: var(--civic-blue);
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--civic-blue-dark);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            max-width: 300px;
+            white-space: normal;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow-strong);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--civic-blue-dark);
+        }
+
+        .tooltip-trigger:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 8px);
+        }
+
+        .why-matters {
+            background: linear-gradient(135deg, var(--neutral-warm) 0%, white 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .why-matters::before {
+            content: '💡';
+            position: absolute;
+            top: -12px;
+            left: 1.5rem;
+            background: white;
+            padding: 0 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .why-matters-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Campaign finance visualization */
+        .finance-chart {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .chart-bars {
+            display: grid;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bar-label {
+            font-weight: 500;
+            min-width: 100px;
+            font-size: 0.9rem;
+        }
+
+        .bar-visual {
+            flex: 1;
+            height: 24px;
+            background: var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            border-radius: 12px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Voting record timeline */
+        .voting-timeline {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-light);
+        }
+
+        .vote-item {
+            position: relative;
+            margin: 1.5rem 0;
+            padding-left: 80px;
+        }
+
+        .vote-dot {
+            position: absolute;
+            left: 21px;
+            top: 1rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .vote-dot.yes {
+            background: var(--success);
+        }
+
+        .vote-dot.no {
+            background: var(--warning);
+        }
+
+        .vote-dot.abstain {
+            background: var(--text-secondary);
+        }
+
+        .vote-content {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .vote-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .vote-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .vote-impact {
+            background: var(--neutral-warm);
+            border-radius: 6px;
+            padding: 1rem;
+            border-left: 3px solid var(--civic-blue);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .header-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .profile-header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .rep-photo {
+                margin: 0 auto;
+            }
+
+            .quick-actions {
+                flex-direction: row;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .demo-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .bar-label {
+                min-width: auto;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Loading states */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-light);
+            border-top: 4px solid var(--civic-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip to content link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <div class="logo">Union</div>
+                <div class="version-badge">v2.8</div>
+            </div>
+            <nav class="header-nav">
+                <a href="#representatives" class="nav-link">Representatives</a>
+                <a href="#voting-records" class="nav-link">Voting Records</a>
+                <a href="#campaign-finance" class="nav-link">Campaign Finance</a>
+                <a href="#civic-education" class="nav-link">Learn</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <main id="main-content">
+            <h1>Progressive Disclosure & Educational UX System</h1>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+                Comprehensive demonstration of Union v2.8's intelligent information architecture and educational design
+            </p>
+
+            <!-- Demo Navigation -->
+            <section class="demo-nav">
+                <h2>Interactive Demonstrations</h2>
+                <p>Explore each component of our progressive disclosure and educational UX system:</p>
+
+                <div class="demo-buttons">
+                    <button class="demo-button active" onclick="showDemo('representative')" id="rep-demo-btn">
+                        <span class="demo-icon">👤</span>
+                        <div class="demo-title">Representative Profile</div>
+                        <div class="demo-description">Three-tier progressive disclosure with educational overlays and contextual help</div>
+                    </button>
+
+                    <button class="demo-button" onclick="showDemo('simplification')" id="simp-demo-btn">
+                        <span class="demo-icon">📊</span>
+                        <div class="demo-title">Information Simplification</div>
+                        <div class="demo-description">Adaptive complexity levels and multiple data visualization approaches</div>
+                    </button>
+
+                    <button class="demo-button" onclick="showDemo('learning')" id="learn-demo-btn">
+                        <span class="demo-icon">🎓</span>
+                        <div class="demo-title">Learning Pathways</div>
+                        <div class="demo-description">Personalized civic education and skill development tracking</div>
+                    </button>
+
+                    <button class="demo-button" onclick="showDemo('accessibility')" id="access-demo-btn">
+                        <span class="demo-icon">♿</span>
+                        <div class="demo-title">Accessibility Features</div>
+                        <div class="demo-description">Universal design and inclusive technology for all citizens</div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Main Demo Area -->
+            <section class="demo-area">
+                <div class="demo-header">
+                    <h2 id="demo-title">Representative Profile Analysis</h2>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="action-button secondary" onclick="resetDemo()">Reset Demo</button>
+                        <button class="action-button" onclick="nextSection()">Next Section</button>
+                    </div>
+                </div>
+
+                <div class="demo-content">
+                    <!-- Representative Profile Demo -->
+                    <div class="rep-profile-demo active" id="representative-demo">
+                        <div class="profile-header">
+                            <div class="rep-photo">SJ</div>
+                            <div class="rep-info">
+                                <h3>Representative Sarah Johnson</h3>
+                                <div class="rep-details">
+                                    Democrat • California's 12th District • Serving since 2019<br>
+                                    <strong>Next Vote:</strong> Climate Action Bill - Expected Thursday, Sept 28
+                                </div>
+                                <div style="color: var(--civic-blue); font-weight: 600;">
+                                    Progressive Score: 87% • Attendance: 94% • Bills Sponsored: 23
+                                </div>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="action-button">📞 Contact Office</button>
+                                <button class="action-button secondary">📧 Send Message</button>
+                                <button class="action-button secondary">🗺️ Find District</button>
+                            </div>
+                        </div>
+
+                        <div class="disclosure-layers">
+                            <!-- Layer 1: Essential Information -->
+                            <div class="disclosure-layer expanded" id="layer-1">
+                                <div class="layer-header" onclick="toggleLayer('layer-1')">
+                                    <div class="layer-title">
+                                        <span class="layer-badge">Layer 1</span>
+                                        <span>Essential Information</span>
+                                    </div>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="layer-content expanded">
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                                        <div>
+                                            <h4>Contact Information</h4>
+                                            <p><strong>Washington Office:</strong> (202) 225-3531</p>
+                                            <p><strong>Email:</strong> sarah.johnson@mail.house.gov</p>
+                                            <p><strong>District Office:</strong> 1247 Mission St, San Francisco, CA</p>
+                                        </div>
+                                        <div>
+                                            <h4>Key Positions</h4>
+                                            <p>✅ Supports renewable energy transition</p>
+                                            <p>✅ Advocates for affordable healthcare</p>
+                                            <p>⚠️ Mixed record on tech regulation</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="why-matters">
+                                        <div class="why-matters-title">Why This Matters</div>
+                                        <p>This essential information helps you quickly understand who represents you and how to contact them. The key positions give you a snapshot of their policy priorities.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Layer 2: Detailed Analysis -->
+                            <div class="disclosure-layer" id="layer-2">
+                                <div class="layer-header" onclick="toggleLayer('layer-2')">
+                                    <div class="layer-title">
+                                        <span class="layer-badge">Layer 2</span>
+                                        <span>Detailed Analysis</span>
+                                    </div>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="layer-content">
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                                        <div>
+                                            <h4>Campaign Finance Overview</h4>
+                                            <div class="finance-chart">
+                                                <div class="chart-bars">
+                                                    <div class="chart-bar">
+                                                        <div class="bar-label">Tech Industry</div>
+                                                        <div class="bar-visual">
+                                                            <div class="bar-fill" style="width: 34%;">34%</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="chart-bar">
+                                                        <div class="bar-label">Labor Unions</div>
+                                                        <div class="bar-visual">
+                                                            <div class="bar-fill" style="width: 28%;">28%</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="chart-bar">
+                                                        <div class="bar-label">Healthcare</div>
+                                                        <div class="bar-visual">
+                                                            <div class="bar-fill" style="width: 18%;">18%</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4>Recent Voting Record</h4>
+                                            <div class="voting-timeline">
+                                                <div class="timeline-line"></div>
+                                                <div class="vote-item">
+                                                    <div class="vote-dot yes"></div>
+                                                    <div class="vote-content">
+                                                        <div class="vote-title">Infrastructure Investment Act - YES</div>
+                                                        <div class="vote-description">$1.2 trillion for roads, bridges, and broadband</div>
+                                                    </div>
+                                                </div>
+                                                <div class="vote-item">
+                                                    <div class="vote-dot abstain"></div>
+                                                    <div class="vote-content">
+                                                        <div class="vote-title">Tech Regulation Amendment - ABSTAIN</div>
+                                                        <div class="vote-description">Privacy protections for social media users</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="why-matters">
+                                        <div class="why-matters-title">Understanding the Context</div>
+                                        <p>Campaign contributions show potential influences, while voting records reveal actual decisions. Notice how Rep. Johnson abstained on tech regulation despite receiving significant tech industry funding - this suggests careful consideration of potential conflicts.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Layer 3: Expert Analysis -->
+                            <div class="disclosure-layer" id="layer-3">
+                                <div class="layer-header" onclick="toggleLayer('layer-3')">
+                                    <div class="layer-title">
+                                        <span class="layer-badge">Layer 3</span>
+                                        <span>Expert Analysis</span>
+                                    </div>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="layer-content">
+                                    <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                                        <h4>AI Prediction Analysis</h4>
+                                        <div style="font-family: 'Courier New', monospace; background: var(--civic-blue-dark); color: #00ff00; padding: 1rem; border-radius: 6px; margin: 1rem 0; font-size: 0.9rem;">
+Climate Action Bill Vote Prediction: 73% likely YES
+Confidence Level: HIGH (0.89)
+
+Analysis Factors:
+• Environmental voting history: 89% pro-environment
+• Labor union support: Strong influence toward YES
+• District demographics: 67% support climate action
+• Recent statements: "Climate is our top priority"
+
+Risk Factors:
+• Tech industry funding may influence specific amendments
+• Economic impact concerns in manufacturing areas</div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                                        <div>
+                                            <h4>Peer Comparison Analysis</h4>
+                                            <p><strong>Most Similar Representatives:</strong></p>
+                                            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                                                <li>Rep. Lisa Chen (D-WA-7) - 89% similarity</li>
+                                                <li>Rep. Maria Rodriguez (D-AZ-3) - 76% similarity</li>
+                                                <li>Rep. David Park (D-NV-4) - 71% similarity</li>
+                                            </ul>
+                                            <p style="margin-top: 1rem;"><strong>Key Differences:</strong> Higher tech industry funding than peers (+$34K average)</p>
+                                        </div>
+                                        <div>
+                                            <h4>Influence Network Analysis</h4>
+                                            <p><strong>Shared Donors:</strong></p>
+                                            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                                                <li>23 overlaps with tech-friendly Democrats</li>
+                                                <li>41 overlaps with labor-backed representatives</li>
+                                                <li>15 overlaps with environmental advocates</li>
+                                            </ul>
+                                            <p style="margin-top: 1rem;"><strong>Network Strength:</strong> 7.2/10 (well-connected within progressive coalition)</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="why-matters">
+                                        <div class="why-matters-title">Expert Insight</div>
+                                        <p>The AI analysis combines multiple data sources to predict voting behavior. The 73% confidence on the Climate Action Bill reflects Rep. Johnson's strong environmental record balanced against potential tech industry concerns about specific provisions. This transparency helps you understand both the prediction and its limitations.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other demo content (simplified for brevity) -->
+                    <div class="rep-profile-demo" id="simplification-demo">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>
+                                <h3>Information Simplification Demo</h3>
+                                <p>This would demonstrate adaptive complexity levels, multiple learning styles, and progressive data visualization. Content would show the same political information presented at beginner, intermediate, and expert levels.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rep-profile-demo" id="learning-demo">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>
+                                <h3>Learning Pathways Demo</h3>
+                                <p>This would showcase personalized civic education pathways, skill development tracking, confidence building exercises, and community connection features for sustained engagement.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rep-profile-demo" id="accessibility-demo">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>
+                                <h3>Accessibility Features Demo</h3>
+                                <p>This would demonstrate high contrast modes, text sizing options, screen reader optimization, multiple language support, cognitive load management, and universal design principles.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Summary Section -->
+            <section style="background: white; border-radius: 12px; box-shadow: var(--shadow-medium); padding: 2rem; margin: 2rem 0;">
+                <h2>System Overview</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0;">
+                    <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                        <h3 style="color: var(--civic-blue); margin-bottom: 1rem;">🏗️ Progressive Disclosure</h3>
+                        <ul style="line-height: 1.8; margin-left: 1.5rem;">
+                            <li>Three-tier information architecture</li>
+                            <li>Context-aware educational overlays</li>
+                            <li>Intelligent complexity management</li>
+                            <li>User-controlled exploration depth</li>
+                        </ul>
+                    </div>
+                    <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                        <h3 style="color: var(--civic-blue); margin-bottom: 1rem;">📚 Educational Components</h3>
+                        <ul style="line-height: 1.8; margin-left: 1.5rem;">
+                            <li>Interactive glossary system</li>
+                            <li>Contextual help and tooltips</li>
+                            <li>Multiple learning style support</li>
+                            <li>Progressive onboarding flows</li>
+                        </ul>
+                    </div>
+                    <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                        <h3 style="color: var(--civic-blue); margin-bottom: 1rem;">🎯 User Empowerment</h3>
+                        <ul style="line-height: 1.8; margin-left: 1.5rem;">
+                            <li>Personalized learning pathways</li>
+                            <li>Skill development tracking</li>
+                            <li>Confidence building exercises</li>
+                            <li>Community connection features</li>
+                        </ul>
+                    </div>
+                    <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                        <h3 style="color: var(--civic-blue); margin-bottom: 1rem;">♿ Universal Access</h3>
+                        <ul style="line-height: 1.8; margin-left: 1.5rem;">
+                            <li>WCAG 2.1 AA compliance</li>
+                            <li>Multiple language support</li>
+                            <li>Cognitive load management</li>
+                            <li>Assistive technology optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Demo Management
+        let currentSection = 1;
+        const maxSections = 3;
+
+        function showDemo(demoType) {
+            // Update button states
+            document.querySelectorAll('.demo-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Update demo content
+            document.querySelectorAll('.rep-profile-demo').forEach(demo => {
+                demo.classList.remove('active');
+            });
+
+            // Show selected demo
+            const selectedButton = document.getElementById(`${demoType === 'representative' ? 'rep' : demoType === 'simplification' ? 'simp' : demoType === 'learning' ? 'learn' : 'access'}-demo-btn`);
+            selectedButton.classList.add('active');
+
+            document.getElementById(`${demoType}-demo`).classList.add('active');
+
+            // Update demo title
+            const titles = {
+                'representative': 'Representative Profile Analysis',
+                'simplification': 'Information Simplification',
+                'learning': 'Learning Pathways',
+                'accessibility': 'Accessibility Features'
+            };
+
+            document.getElementById('demo-title').textContent = titles[demoType];
+
+            // Reset section tracking
+            currentSection = 1;
+        }
+
+        function toggleLayer(layerId) {
+            const layer = document.getElementById(layerId);
+            const content = layer.querySelector('.layer-content');
+            const icon = layer.querySelector('.toggle-icon');
+
+            const isExpanded = layer.classList.contains('expanded');
+
+            if (isExpanded) {
+                layer.classList.remove('expanded');
+                content.classList.remove('expanded');
+                icon.textContent = '▼';
+            } else {
+                layer.classList.add('expanded');
+                content.classList.add('expanded');
+                icon.textContent = '▲';
+                content.classList.add('fade-in');
+            }
+        }
+
+        function nextSection() {
+            if (currentSection < maxSections) {
+                currentSection++;
+                const nextLayer = document.getElementById(`layer-${currentSection}`);
+                if (nextLayer && !nextLayer.classList.contains('expanded')) {
+                    toggleLayer(`layer-${currentSection}`);
+                }
+            }
+        }
+
+        function resetDemo() {
+            // Collapse all layers except first
+            for (let i = 2; i <= maxSections; i++) {
+                const layer = document.getElementById(`layer-${i}`);
+                if (layer && layer.classList.contains('expanded')) {
+                    toggleLayer(`layer-${i}`);
+                }
+            }
+
+            // Ensure first layer is expanded
+            const firstLayer = document.getElementById('layer-1');
+            if (firstLayer && !firstLayer.classList.contains('expanded')) {
+                toggleLayer('layer-1');
+            }
+
+            currentSection = 1;
+        }
+
+        // Initialize tooltips
+        document.querySelectorAll('.tooltip-trigger').forEach(trigger => {
+            trigger.addEventListener('mouseenter', function() {
+                const tooltip = this.querySelector('.tooltip');
+                if (tooltip) {
+                    tooltip.style.opacity = '1';
+                    tooltip.style.visibility = 'visible';
+                }
+            });
+
+            trigger.addEventListener('mouseleave', function() {
+                const tooltip = this.querySelector('.tooltip');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                    tooltip.style.visibility = 'hidden';
+                }
+            });
+        });
+
+        // Accessibility features
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (e.target.classList.contains('layer-header') || e.target.closest('.layer-header')) {
+                    e.preventDefault();
+                    const header = e.target.closest('.layer-header') || e.target;
+                    header.click();
+                }
+            }
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate chart bars after a delay
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill').forEach((bar, index) => {
+                    setTimeout(() => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    }, index * 300);
+                });
+            }, 1000);
+
+            // Add ARIA labels to interactive elements
+            document.querySelectorAll('.layer-header').forEach(header => {
+                header.setAttribute('role', 'button');
+                header.setAttribute('tabindex', '0');
+                header.setAttribute('aria-expanded', 'false');
+            });
+
+            // Update expanded state
+            document.querySelector('#layer-1 .layer-header').setAttribute('aria-expanded', 'true');
+        });
+    </script>
+</body>
+</html>

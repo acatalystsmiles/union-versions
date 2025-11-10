@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Union Civic Platform - Science Museum Interactive Experience">
+    <meta name="theme-color" content="#2B4C7E">
+
+    <title>Union - Science Museum Civic Demo</title>
+
+    <!-- Museum Kiosk Optimizations -->
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Critical CSS for Museum Tablet Experience -->
+    <style>
+        /* ==========================================
+           MUSEUM TABLET OPTIMIZATION STYLES
+           ========================================== */
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: rgba(43, 76, 126, 0.2);
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Allow text selection for educational content */
+        .selectable-text, p, .description {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #fefefe 0%, #f8fafc 100%);
+            color: #1a1a1a;
+            font-size: 18px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Museum Progress Indicator */
+        .museum-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2b4c7e 0%, #4f80b8 100%);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Museum Header */
+        .museum-header {
+            padding: 2rem 2.5rem 1rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .museum-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: #2b4c7e;
+            border-radius: 2px;
+        }
+
+        .museum-logo {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 400;
+            color: #2b4c7e;
+            margin: 0 0 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .museum-tagline {
+            font-size: 1.25rem;
+            color: #4a5568;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        /* Main Content Container */
+        .museum-container {
+            max-width: none;
+            padding: 2rem 2.5rem;
+            min-height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .welcome-screen.hidden {
+            opacity: 0;
+            transform: translateY(-30px);
+            pointer-events: none;
+        }
+
+        .welcome-title {
+            font-size: 2.25rem;
+            color: #2d3748;
+            margin: 0 0 1.5rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .welcome-description {
+            font-size: 1.375rem;
+            color: #4a5568;
+            margin: 0 0 3rem;
+            line-height: 1.5;
+        }
+
+        /* Museum Input Design */
+        .museum-input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            margin: 2rem 0;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .museum-input-section:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+            border-color: rgba(43, 76, 126, 0.1);
+        }
+
+        .input-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 1rem;
+            text-align: center;
+        }
+
+        .museum-zipcode-input {
+            width: 100%;
+            height: 80px;
+            font-size: 2rem;
+            text-align: center;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            background: #f7fafc;
+            color: #2d3748;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            outline: none;
+        }
+
+        .museum-zipcode-input:focus {
+            border-color: #2b4c7e;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(43, 76, 126, 0.1);
+        }
+
+        .museum-zipcode-input:valid {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .museum-submit-btn {
+            width: 100%;
+            height: 80px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #2b4c7e 0%, #4f80b8 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(43, 76, 126, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .museum-submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(43, 76, 126, 0.35);
+        }
+
+        .museum-submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .museum-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results Screen */
+        .results-screen {
+            opacity: 0;
+            transform: translateY(40px);
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .results-screen.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            color: #2d3748;
+            margin: 0 0 1rem;
+            font-weight: 600;
+        }
+
+        .results-subtitle {
+            font-size: 1.25rem;
+            color: #4a5568;
+            margin: 0;
+        }
+
+        /* Representative Cards for Museum */
+        .representatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .rep-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .rep-card.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .rep-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: rgba(43, 76, 126, 0.2);
+        }
+
+        .rep-level {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .rep-level.federal {
+            background: rgba(43, 76, 126, 0.1);
+            color: #2b4c7e;
+        }
+
+        .rep-level.state {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .rep-level.local {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+        }
+
+        .rep-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 0.5rem;
+        }
+
+        .rep-title {
+            font-size: 1.125rem;
+            color: #4a5568;
+            margin: 0 0 1rem;
+        }
+
+        .rep-details {
+            font-size: 1rem;
+            color: #6b7280;
+            margin: 1rem 0;
+        }
+
+        /* Museum Completion Screen */
+        .completion-screen {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, rgba(43, 76, 126, 0.05) 0%, rgba(79, 128, 184, 0.05) 100%);
+            border-radius: 24px;
+            margin: 2rem 0;
+            border: 2px solid rgba(43, 76, 126, 0.1);
+        }
+
+        .completion-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: celebration 0.6s ease-out;
+        }
+
+        @keyframes celebration {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .completion-title {
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 1rem;
+        }
+
+        .completion-message {
+            font-size: 1.375rem;
+            color: #4a5568;
+            margin: 0 0 2rem;
+            line-height: 1.5;
+        }
+
+        .key-insight {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-left: 4px solid #2b4c7e;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .insight-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2b4c7e;
+            margin: 0 0 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .insight-text {
+            font-size: 1.25rem;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        /* Museum Feedback Section */
+        .feedback-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            margin: 2rem 0;
+        }
+
+        .feedback-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 1.5rem;
+            text-align: center;
+        }
+
+        .emoji-feedback {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .emoji-btn {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #e2e8f0;
+            border-radius: 50%;
+            background: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-btn:hover {
+            border-color: #2b4c7e;
+            transform: scale(1.1);
+        }
+
+        .emoji-btn.selected {
+            border-color: #2b4c7e;
+            background: rgba(43, 76, 126, 0.1);
+            transform: scale(1.15);
+        }
+
+        .restart-btn {
+            width: 100%;
+            height: 70px;
+            font-size: 1.375rem;
+            font-weight: 600;
+            background: transparent;
+            color: #2b4c7e;
+            border: 3px solid #2b4c7e;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .restart-btn:hover {
+            background: #2b4c7e;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(43, 76, 126, 0.25);
+        }
+
+        /* Museum Footer */
+        .museum-footer {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+            font-size: 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Session Timer Display */
+        .session-timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            color: #4a5568;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+        }
+
+        /* Accessibility Enhancements for Museum */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Touch Feedback */
+        .touch-feedback {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .touch-feedback::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .touch-feedback.active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Responsive adjustments for different tablet sizes */
+        @media (max-width: 768px) {
+            .museum-container {
+                padding: 1.5rem;
+            }
+
+            .museum-header {
+                padding: 1.5rem;
+            }
+
+            .representatives-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .representatives-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .museum-container {
+                padding: 3rem;
+            }
+        }
+
+        /* Animation delays for staggered entrance */
+        .rep-card:nth-child(1) { transition-delay: 0.1s; }
+        .rep-card:nth-child(2) { transition-delay: 0.2s; }
+        .rep-card:nth-child(3) { transition-delay: 0.3s; }
+        .rep-card:nth-child(4) { transition-delay: 0.4s; }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .museum-submit-btn {
+                background: #000;
+                border: 2px solid #000;
+            }
+
+            .rep-card {
+                border: 2px solid #000;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Museum Session Timer -->
+    <div class="session-timer" id="sessionTimer">
+        Time: <span id="timeDisplay">0:00</span>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="museum-progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Museum Header -->
+    <header class="museum-header">
+        <h1 class="museum-logo">Union</h1>
+        <p class="museum-tagline">Discover Your Civic Representation</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="museum-container" id="mainContent">
+
+        <!-- Welcome Screen -->
+        <section class="welcome-screen" id="welcomeScreen">
+            <h2 class="welcome-title">Find Your Representatives</h2>
+            <p class="welcome-description selectable-text">
+                Enter your zip code to discover who represents you in government.
+                This interactive experience shows you your federal, state, and local representatives.
+            </p>
+
+            <div class="museum-input-section">
+                <label for="zipcodeInput" class="input-label">Enter Your Zip Code</label>
+                <input
+                    type="text"
+                    id="zipcodeInput"
+                    class="museum-zipcode-input"
+                    placeholder="12345"
+                    maxlength="5"
+                    pattern="[0-9]{5}"
+                    aria-describedby="zipcode-help"
+                    autocomplete="postal-code"
+                    inputmode="numeric"
+                >
+                <div id="zipcode-help" class="sr-only">
+                    Enter a 5-digit zip code to find your representatives
+                </div>
+                <button
+                    type="button"
+                    id="submitBtn"
+                    class="museum-submit-btn touch-feedback"
+                    disabled
+                >
+                    Discover My Representatives
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Screen -->
+        <section class="results-screen" id="resultsScreen">
+            <div class="results-header">
+                <h2 class="results-title">Your Representatives</h2>
+                <p class="results-subtitle">These officials represent you in government</p>
+            </div>
+
+            <div class="representatives-grid" id="representativesGrid">
+                <!-- Representatives will be populated here -->
+            </div>
+
+            <!-- Key Insight -->
+            <div class="key-insight">
+                <div class="insight-label">Did You Know?</div>
+                <p class="insight-text selectable-text">
+                    You have representation at three levels of government:
+                    federal (nationwide), state, and local (city/county).
+                </p>
+            </div>
+
+            <!-- Completion Screen -->
+            <div class="completion-screen">
+                <div class="completion-icon">🎯</div>
+                <h3 class="completion-title">Experience Complete!</h3>
+                <p class="completion-message selectable-text">
+                    You've discovered your civic representation network.
+                    These officials work for you and your community.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Feedback Section -->
+    <section class="feedback-section" id="feedbackSection" style="display: none;">
+        <h3 class="feedback-title">How was this experience?</h3>
+        <div class="emoji-feedback">
+            <button class="emoji-btn touch-feedback" data-rating="1" aria-label="Poor experience">😞</button>
+            <button class="emoji-btn touch-feedback" data-rating="2" aria-label="Okay experience">😐</button>
+            <button class="emoji-btn touch-feedback" data-rating="3" aria-label="Good experience">🙂</button>
+            <button class="emoji-btn touch-feedback" data-rating="4" aria-label="Great experience">😊</button>
+            <button class="emoji-btn touch-feedback" data-rating="5" aria-label="Excellent experience">🤩</button>
+        </div>
+        <button class="restart-btn touch-feedback" id="restartBtn">
+            Try Another Zip Code
+        </button>
+    </section>
+
+    <!-- Museum Footer -->
+    <footer class="museum-footer">
+        <p>Science Museum Interactive Experience • Union Civic Platform Demo</p>
+    </footer>
+
+    <!-- Museum Analytics and Interaction Script -->
+    <script>
+        // ===== MUSEUM TABLET EXPERIENCE MANAGER =====
+
+        class MuseumExperienceManager {
+            constructor() {
+                this.startTime = Date.now();
+                this.currentStep = 1;
+                this.totalSteps = 4;
+                this.analytics = {
+                    sessionId: this.generateSessionId(),
+                    startTime: this.startTime,
+                    userAgent: navigator.userAgent,
+                    viewport: `${window.innerWidth}x${window.innerHeight}`,
+                    interactions: [],
+                    zipcode: null,
+                    completionTime: null,
+                    rating: null,
+                    completed: false
+                };
+
+                this.representatives = {
+                    // Sample data for different zip codes
+                    '02101': [
+                        {
+                            level: 'federal',
+                            name: 'Elizabeth Warren',
+                            title: 'U.S. Senator',
+                            party: 'Democratic',
+                            yearsInOffice: '10 years'
+                        },
+                        {
+                            level: 'state',
+                            name: 'Maura Healey',
+                            title: 'Governor',
+                            party: 'Democratic',
+                            yearsInOffice: '2 years'
+                        },
+                        {
+                            level: 'local',
+                            name: 'Michelle Wu',
+                            title: 'Mayor of Boston',
+                            party: 'Nonpartisan',
+                            yearsInOffice: '3 years'
+                        }
+                    ],
+                    '10001': [
+                        {
+                            level: 'federal',
+                            name: 'Chuck Schumer',
+                            title: 'U.S. Senator',
+                            party: 'Democratic',
+                            yearsInOffice: '25 years'
+                        },
+                        {
+                            level: 'state',
+                            name: 'Kathy Hochul',
+                            title: 'Governor',
+                            party: 'Democratic',
+                            yearsInOffice: '3 years'
+                        },
+                        {
+                            level: 'local',
+                            name: 'Eric Adams',
+                            title: 'Mayor of New York',
+                            party: 'Democratic',
+                            yearsInOffice: '3 years'
+                        }
+                    ],
+                    '90210': [
+                        {
+                            level: 'federal',
+                            name: 'Dianne Feinstein',
+                            title: 'U.S. Senator',
+                            party: 'Democratic',
+                            yearsInOffice: '31 years'
+                        },
+                        {
+                            level: 'state',
+                            name: 'Gavin Newsom',
+                            title: 'Governor',
+                            party: 'Democratic',
+                            yearsInOffice: '5 years'
+                        },
+                        {
+                            level: 'local',
+                            name: 'Karen Bass',
+                            title: 'Mayor of Los Angeles',
+                            party: 'Democratic',
+                            yearsInOffice: '2 years'
+                        }
+                    ],
+                    'default': [
+                        {
+                            level: 'federal',
+                            name: 'Your U.S. Senator',
+                            title: 'U.S. Senate',
+                            party: 'Represents your state',
+                            yearsInOffice: 'Varies'
+                        },
+                        {
+                            level: 'state',
+                            name: 'Your State Representative',
+                            title: 'State Legislature',
+                            party: 'Represents your district',
+                            yearsInOffice: 'Varies'
+                        },
+                        {
+                            level: 'local',
+                            name: 'Your Local Official',
+                            title: 'City/County Government',
+                            party: 'Represents your community',
+                            yearsInOffice: 'Varies'
+                        }
+                    ]
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.setupElements();
+                this.setupEventListeners();
+                this.startTimer();
+                this.updateProgress();
+                this.trackInteraction('session_start');
+
+                console.log('🏛️ Museum Experience Manager initialized');
+                console.log('📊 Session ID:', this.analytics.sessionId);
+            }
+
+            generateSessionId() {
+                return 'museum_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            setupElements() {
+                this.elements = {
+                    zipcodeInput: document.getElementById('zipcodeInput'),
+                    submitBtn: document.getElementById('submitBtn'),
+                    welcomeScreen: document.getElementById('welcomeScreen'),
+                    resultsScreen: document.getElementById('resultsScreen'),
+                    representativesGrid: document.getElementById('representativesGrid'),
+                    feedbackSection: document.getElementById('feedbackSection'),
+                    restartBtn: document.getElementById('restartBtn'),
+                    progressBar: document.getElementById('progressBar'),
+                    timeDisplay: document.getElementById('timeDisplay')
+                };
+            }
+
+            setupEventListeners() {
+                // Zipcode input handling
+                this.elements.zipcodeInput.addEventListener('input', (e) => {
+                    this.handleZipcodeInput(e);
+                });
+
+                this.elements.zipcodeInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !this.elements.submitBtn.disabled) {
+                        this.handleSubmit();
+                    }
+                });
+
+                // Submit button
+                this.elements.submitBtn.addEventListener('click', () => {
+                    this.handleSubmit();
+                });
+
+                // Touch feedback for buttons
+                document.querySelectorAll('.touch-feedback').forEach(btn => {
+                    btn.addEventListener('touchstart', this.addTouchFeedback.bind(this));
+                    btn.addEventListener('animationend', this.removeTouchFeedback.bind(this));
+                });
+
+                // Feedback buttons
+                document.querySelectorAll('.emoji-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.handleFeedback(e);
+                    });
+                });
+
+                // Restart button
+                this.elements.restartBtn.addEventListener('click', () => {
+                    this.restart();
+                });
+
+                // Track page visibility for analytics
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.trackInteraction('page_hidden');
+                    } else {
+                        this.trackInteraction('page_visible');
+                    }
+                });
+
+                // Track touch interactions for analytics
+                document.addEventListener('touchstart', (e) => {
+                    this.trackInteraction('touch', {
+                        target: e.target.tagName,
+                        className: e.target.className,
+                        x: e.touches[0].clientX,
+                        y: e.touches[0].clientY
+                    });
+                });
+            }
+
+            addTouchFeedback(e) {
+                e.currentTarget.classList.add('active');
+            }
+
+            removeTouchFeedback(e) {
+                e.currentTarget.classList.remove('active');
+            }
+
+            handleZipcodeInput(e) {
+                const value = e.target.value.replace(/\D/g, '').substr(0, 5);
+                e.target.value = value;
+
+                // Enable submit button when we have 5 digits
+                const isValid = value.length === 5;
+                this.elements.submitBtn.disabled = !isValid;
+
+                if (isValid) {
+                    this.elements.submitBtn.textContent = 'Discover My Representatives';
+                    this.trackInteraction('zipcode_complete', { zipcode: value });
+                } else {
+                    this.elements.submitBtn.textContent = 'Enter 5 Digits';
+                }
+
+                // Track typing progress
+                if (value.length > 0) {
+                    this.trackInteraction('zipcode_typing', { length: value.length });
+                }
+            }
+
+            async handleSubmit() {
+                const zipcode = this.elements.zipcodeInput.value;
+                this.analytics.zipcode = zipcode;
+
+                this.trackInteraction('submit_clicked', { zipcode });
+
+                // Show loading state
+                this.elements.submitBtn.classList.add('btn-loading');
+                this.elements.submitBtn.textContent = '';
+                this.elements.submitBtn.disabled = true;
+
+                // Update progress
+                this.currentStep = 2;
+                this.updateProgress();
+
+                // Simulate API delay for realism
+                await this.delay(1500);
+
+                // Show results
+                this.showResults(zipcode);
+            }
+
+            showResults(zipcode) {
+                // Hide welcome screen
+                this.elements.welcomeScreen.classList.add('hidden');
+
+                // Update progress
+                this.currentStep = 3;
+                this.updateProgress();
+
+                // Get representatives data
+                const reps = this.representatives[zipcode] || this.representatives['default'];
+
+                // Populate representatives
+                this.populateRepresentatives(reps);
+
+                // Show results screen
+                setTimeout(() => {
+                    this.elements.resultsScreen.classList.add('visible');
+                    this.trackInteraction('results_shown', { zipcode, representativesCount: reps.length });
+                }, 300);
+
+                // Animate cards in sequence
+                setTimeout(() => {
+                    const cards = document.querySelectorAll('.rep-card');
+                    cards.forEach((card, index) => {
+                        setTimeout(() => {
+                            card.classList.add('animate-in');
+                        }, index * 200);
+                    });
+                }, 800);
+
+                // Show completion after cards animate
+                setTimeout(() => {
+                    this.completeExperience();
+                }, 2000);
+            }
+
+            populateRepresentatives(reps) {
+                const grid = this.elements.representativesGrid;
+                grid.innerHTML = '';
+
+                reps.forEach(rep => {
+                    const card = document.createElement('div');
+                    card.className = 'rep-card';
+                    card.innerHTML = `
+                        <div class="rep-level ${rep.level}">${rep.level.toUpperCase()}</div>
+                        <h3 class="rep-name">${rep.name}</h3>
+                        <p class="rep-title">${rep.title}</p>
+                        <div class="rep-details">
+                            <strong>Party:</strong> ${rep.party}<br>
+                            <strong>In Office:</strong> ${rep.yearsInOffice}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+
+            completeExperience() {
+                this.currentStep = 4;
+                this.updateProgress();
+                this.analytics.completed = true;
+                this.analytics.completionTime = Date.now() - this.startTime;
+
+                this.trackInteraction('experience_completed', {
+                    completionTime: this.analytics.completionTime,
+                    zipcode: this.analytics.zipcode
+                });
+
+                // Show feedback section
+                setTimeout(() => {
+                    this.elements.feedbackSection.style.display = 'block';
+                    this.elements.feedbackSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                }, 1000);
+
+                console.log('🎉 Experience completed in', this.analytics.completionTime / 1000, 'seconds');
+            }
+
+            handleFeedback(e) {
+                const rating = parseInt(e.target.dataset.rating);
+                this.analytics.rating = rating;
+
+                // Visual feedback
+                document.querySelectorAll('.emoji-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+
+                this.trackInteraction('feedback_given', { rating });
+
+                // Send analytics data
+                setTimeout(() => {
+                    this.sendAnalytics();
+                }, 500);
+
+                console.log('📊 Feedback received:', rating);
+            }
+
+            restart() {
+                this.trackInteraction('restart_clicked');
+
+                // Reset UI
+                this.elements.welcomeScreen.classList.remove('hidden');
+                this.elements.resultsScreen.classList.remove('visible');
+                this.elements.feedbackSection.style.display = 'none';
+
+                // Reset form
+                this.elements.zipcodeInput.value = '';
+                this.elements.submitBtn.disabled = true;
+                this.elements.submitBtn.textContent = 'Enter 5 Digits';
+                this.elements.submitBtn.classList.remove('btn-loading');
+
+                // Reset feedback
+                document.querySelectorAll('.emoji-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+
+                // Reset progress
+                this.currentStep = 1;
+                this.updateProgress();
+
+                // Start new session
+                const previousSessionId = this.analytics.sessionId;
+                this.analytics = {
+                    sessionId: this.generateSessionId(),
+                    previousSession: previousSessionId,
+                    startTime: Date.now(),
+                    userAgent: navigator.userAgent,
+                    viewport: `${window.innerWidth}x${window.innerHeight}`,
+                    interactions: [],
+                    zipcode: null,
+                    completionTime: null,
+                    rating: null,
+                    completed: false
+                };
+
+                this.startTime = Date.now();
+                this.trackInteraction('new_session_started');
+
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            updateProgress() {
+                const percentage = (this.currentStep / this.totalSteps) * 100;
+                this.elements.progressBar.style.width = `${percentage}%`;
+            }
+
+            startTimer() {
+                setInterval(() => {
+                    const elapsed = Date.now() - this.startTime;
+                    const minutes = Math.floor(elapsed / 60000);
+                    const seconds = Math.floor((elapsed % 60000) / 1000);
+                    this.elements.timeDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            trackInteraction(action, data = {}) {
+                const interaction = {
+                    timestamp: Date.now(),
+                    action,
+                    data,
+                    timeFromStart: Date.now() - this.startTime
+                };
+
+                this.analytics.interactions.push(interaction);
+
+                // Log for museum staff monitoring
+                console.log('📊 Interaction:', action, data);
+
+                // Store in localStorage for debugging
+                try {
+                    const stored = JSON.parse(localStorage.getItem('museumAnalytics') || '[]');
+                    stored.push(interaction);
+
+                    // Keep only last 100 interactions
+                    if (stored.length > 100) {
+                        stored.splice(0, stored.length - 100);
+                    }
+
+                    localStorage.setItem('museumAnalytics', JSON.stringify(stored));
+                } catch (e) {
+                    console.warn('Could not store analytics:', e);
+                }
+            }
+
+            async sendAnalytics() {
+                // In a real implementation, this would send to your analytics service
+                console.log('📊 Sending analytics data:', this.analytics);
+
+                // For museum debugging, store in localStorage
+                try {
+                    const key = `museum_session_${this.analytics.sessionId}`;
+                    localStorage.setItem(key, JSON.stringify(this.analytics));
+
+                    // Also store in a summary format
+                    const summary = {
+                        sessionId: this.analytics.sessionId,
+                        zipcode: this.analytics.zipcode,
+                        completionTime: this.analytics.completionTime,
+                        rating: this.analytics.rating,
+                        completed: this.analytics.completed,
+                        timestamp: new Date().toISOString(),
+                        interactionCount: this.analytics.interactions.length
+                    };
+
+                    const summaries = JSON.parse(localStorage.getItem('museumSummaries') || '[]');
+                    summaries.push(summary);
+
+                    // Keep only last 50 sessions
+                    if (summaries.length > 50) {
+                        summaries.splice(0, summaries.length - 50);
+                    }
+
+                    localStorage.setItem('museumSummaries', JSON.stringify(summaries));
+
+                    console.log('💾 Analytics stored locally for museum staff review');
+                } catch (e) {
+                    console.warn('Could not store analytics summary:', e);
+                }
+
+                // Simulate sending to server
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        console.log('✅ Analytics sent successfully');
+                        resolve();
+                    }, 1000);
+                });
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            // Public methods for museum staff
+            getAnalytics() {
+                return this.analytics;
+            }
+
+            getAllStoredSessions() {
+                try {
+                    return JSON.parse(localStorage.getItem('museumSummaries') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            clearStoredData() {
+                localStorage.removeItem('museumAnalytics');
+                localStorage.removeItem('museumSummaries');
+
+                // Clear individual session data
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith('museum_session_')) {
+                        localStorage.removeItem(key);
+                    }
+                });
+
+                console.log('🧹 All stored analytics data cleared');
+            }
+        }
+
+        // Initialize the museum experience
+        let museumExperience;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            museumExperience = new MuseumExperienceManager();
+
+            // Make available globally for museum staff debugging
+            window.museumExperience = museumExperience;
+            window.getMuseumAnalytics = () => museumExperience.getAllStoredSessions();
+            window.clearMuseumData = () => museumExperience.clearStoredData();
+
+            console.log('🏛️ Museum tablet experience ready!');
+            console.log('📊 Staff commands: window.getMuseumAnalytics(), window.clearMuseumData()');
+        });
+
+        // Handle page unload to save final analytics
+        window.addEventListener('beforeunload', () => {
+            if (museumExperience) {
+                museumExperience.trackInteraction('session_end');
+                museumExperience.sendAnalytics();
+            }
+        });
+
+        // Auto-restart after 5 minutes of inactivity
+        let inactivityTimer;
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                if (museumExperience) {
+                    museumExperience.trackInteraction('auto_restart_inactivity');
+                    museumExperience.restart();
+                }
+            }, 5 * 60 * 1000); // 5 minutes
+        }
+
+        // Reset timer on any interaction
+        document.addEventListener('touchstart', resetInactivityTimer);
+        document.addEventListener('click', resetInactivityTimer);
+        document.addEventListener('keypress', resetInactivityTimer);
+
+        // Initial timer
+        resetInactivityTimer();
+    </script>
+</body>
+</html>

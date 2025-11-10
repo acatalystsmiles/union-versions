@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union 3D Galaxy Renderer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #000;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .galaxy-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #galaxy-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+
+        #galaxy-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* UI Overlays */
+        .galaxy-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .control-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 300px;
+            pointer-events: auto;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4ECDC4;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .control-button {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.4);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin: 5px 5px 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .control-button:hover {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: rgba(78, 205, 196, 0.6);
+        }
+
+        .control-button.active {
+            background: rgba(78, 205, 196, 0.5);
+            border-color: #4ECDC4;
+        }
+
+        .user-info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 280px;
+            pointer-events: auto;
+        }
+
+        .user-signature {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .user-coordinates {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .coordinate-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .connection-stats {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: auto;
+            text-align: center;
+        }
+
+        .stat-item {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            color: #4ECDC4;
+            font-weight: 600;
+        }
+
+        .navigation-help {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: auto;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.95);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(78, 205, 196, 0.5);
+            pointer-events: none;
+            z-index: 2000;
+            max-width: 300px;
+            display: none;
+            backdrop-filter: blur(15px);
+        }
+
+        .tooltip-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4ECDC4;
+        }
+
+        .tooltip-compatibility {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .tooltip-distance {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(78, 205, 196, 0.3);
+            border-top: 3px solid #4ECDC4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            pointer-events: auto;
+        }
+
+        .zoom-btn {
+            display: block;
+            width: 40px;
+            height: 40px;
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.4);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: rgba(78, 205, 196, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="galaxy-container">
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <h3 style="color: #4ECDC4; margin-bottom: 10px;">Generating Galaxy</h3>
+                <p style="opacity: 0.8;">Positioning communities in 4D space...</p>
+            </div>
+        </div>
+
+        <!-- 3D Galaxy Canvas -->
+        <canvas id="galaxy-canvas"></canvas>
+
+        <!-- UI Overlays -->
+        <div class="galaxy-ui">
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="panel-title">Galaxy Controls</div>
+                
+                <div class="control-group">
+                    <div class="control-label">View Mode:</div>
+                    <button class="control-button active" onclick="setViewMode('all')" id="view-all">All Nodes</button>
+                    <button class="control-button" onclick="setViewMode('connections')" id="view-connections">Connections Only</button>
+                    <button class="control-button" onclick="setViewMode('high-compatibility')" id="view-high">High Compatibility</button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">Dimension Focus:</div>
+                    <button class="control-button" onclick="focusDimension('values')" id="focus-values">Values (X)</button>
+                    <button class="control-button" onclick="focusDimension('implementation')" id="focus-implementation">Implementation (Y)</button>
+                    <button class="control-button" onclick="focusDimension('context')" id="focus-context">Context (Z)</button>
+                    <button class="control-button" onclick="focusDimension('reasoning')" id="focus-reasoning">Reasoning (T)</button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">Animation:</div>
+                    <button class="control-button" onclick="toggleAnimation()" id="animation-toggle">Pause Animation</button>
+                    <button class="control-button" onclick="resetCamera()" id="reset-camera">Reset View</button>
+                </div>
+            </div>
+
+            <!-- User Info Panel -->
+            <div class="user-info-panel">
+                <div class="panel-title">Your Position</div>
+                <div class="user-signature" id="user-signature">Security Architect</div>
+                <div class="user-coordinates" id="user-coordinates">
+                    <div class="coordinate-item">
+                        <span>Values (X):</span>
+                        <span id="user-x">15</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Implementation (Y):</span>
+                        <span id="user-y">30</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Context (Z):</span>
+                        <span id="user-z">40</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Reasoning (T):</span>
+                        <span id="user-t">15</span>
+                    </div>
+                </div>
+                <div style="font-size: 0.85rem; opacity: 0.7;">
+                    Camera Distance: <span id="camera-distance">100</span> units
+                </div>
+            </div>
+
+            <!-- Connection Stats -->
+            <div class="connection-stats">
+                <div class="stat-item">
+                    <span>Visible Communities: </span>
+                    <span class="stat-value" id="visible-communities">42</span>
+                </div>
+                <div class="stat-item">
+                    <span>High Compatibility: </span>
+                    <span class="stat-value" id="high-compatibility">8</span>
+                </div>
+                <div class="stat-item">
+                    <span>Bridge Opportunities: </span>
+                    <span class="stat-value" id="bridge-opportunities">15</span>
+                </div>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoomIn()">+</button>
+                <button class="zoom-btn" onclick="zoomOut()">−</button>
+            </div>
+
+            <!-- Navigation Help -->
+            <div class="navigation-help">
+                <div><strong>Navigation:</strong></div>
+                <div>• Drag to orbit</div>
+                <div>• Scroll to zoom</div>
+                <div>• Click nodes to focus</div>
+                <div>• Hover for details</div>
+            </div>
+        </div>
+
+        <!-- Tooltip -->
+        <div class="tooltip" id="tooltip">
+            <div class="tooltip-name" id="tooltip-name">Community Name</div>
+            <div class="tooltip-compatibility" id="tooltip-compatibility">85% Compatibility</div>
+            <div class="tooltip-distance" id="tooltip-distance">Distance: 23.4 units</div>
+        </div>
+    </div>
+
+    <!-- Three.js from local file for offline support -->
+    <script src="./lib/three.min.js"></script>
+
+    <script>
+        // 3D Galaxy Renderer
+        class GalaxyRenderer {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.raycaster = null;
+                this.mouse = new THREE.Vector2();
+                
+                this.galaxyNodes = [];
+                this.connectionLines = [];
+                this.userNode = null;
+                
+                this.viewMode = 'all';
+                this.isAnimating = true;
+                this.animationFrame = null;
+                
+                this.currentFocus = null;
+                this.cameraControls = {
+                    isOrbitingEnabled: true,
+                    autoRotate: false,
+                    rotationSpeed: 0.005
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.setupScene();
+                this.setupCamera();
+                this.setupRenderer();
+                this.setupLighting();
+                this.setupEventListeners();
+                this.createStarfield();
+                
+                // Generate demo galaxy
+                setTimeout(() => {
+                    this.generateDemoGalaxy();
+                    this.hideLoading();
+                    this.startAnimation();
+                }, 1500);
+            }
+
+            setupScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x000000);
+                this.raycaster = new THREE.Raycaster();
+            }
+
+            setupCamera() {
+                this.camera = new THREE.PerspectiveCamera(
+                    75, 
+                    window.innerWidth / window.innerHeight, 
+                    0.1, 
+                    2000
+                );
+                this.camera.position.set(0, 0, 150);
+                this.camera.lookAt(0, 0, 0);
+            }
+
+            setupRenderer() {
+                this.renderer = new THREE.WebGLRenderer({ 
+                    canvas: document.getElementById('galaxy-canvas'),
+                    alpha: true,
+                    antialias: true
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setClearColor(0x000000, 1);
+            }
+
+            setupLighting() {
+                // Ambient light for overall illumination
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+
+                // Point light for dramatic effect
+                const pointLight = new THREE.PointLight(0x4ECDC4, 1, 300);
+                pointLight.position.set(0, 0, 0);
+                this.scene.add(pointLight);
+            }
+
+            createStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 3000;
+                const starPositions = new Float32Array(starCount * 3);
+                
+                for (let i = 0; i < starCount * 3; i += 3) {
+                    const radius = 500 + Math.random() * 1000;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    
+                    starPositions[i] = radius * Math.sin(phi) * Math.cos(theta);
+                    starPositions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    starPositions[i + 2] = radius * Math.cos(phi);
+                }
+                
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+                
+                const starMaterial = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 2,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const stars = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(stars);
+            }
+
+            generateDemoGalaxy() {
+                // Clear existing nodes
+                this.clearGalaxy();
+
+                // Create user node at center
+                this.createUserNode();
+
+                // Generate community nodes
+                this.generateCommunityNodes();
+
+                // Create connections
+                this.createConnections();
+
+                // Update stats
+                this.updateStats();
+            }
+
+            clearGalaxy() {
+                this.galaxyNodes.forEach(node => {
+                    if (node.mesh) this.scene.remove(node.mesh);
+                    if (node.glow) this.scene.remove(node.glow);
+                });
+                
+                this.connectionLines.forEach(line => {
+                    this.scene.remove(line);
+                });
+                
+                this.galaxyNodes = [];
+                this.connectionLines = [];
+            }
+
+            createUserNode() {
+                // User's democratic signature
+                const userProfile = {
+                    name: 'You',
+                    signature: 'Security Architect',
+                    coordinates: { x: 15, y: 30, z: 40, t: 15 },
+                    primaryEnergy: 'security',
+                    approach: 'builder'
+                };
+
+                // Scale coordinates for 3D space (0-100 -> -50 to +50)
+                const scaledCoords = {
+                    x: (userProfile.coordinates.x - 50) * 2,
+                    y: (userProfile.coordinates.y - 50) * 2,
+                    z: (userProfile.coordinates.z - 50) * 2
+                };
+
+                // Create central pulsing star
+                const userGeometry = new THREE.SphereGeometry(4, 16, 16);
+                const userMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x4ECDC4,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+                const userMesh = new THREE.Mesh(userGeometry, userMaterial);
+                userMesh.position.set(scaledCoords.x, scaledCoords.y, scaledCoords.z);
+                this.scene.add(userMesh);
+                
+                // Add pulsing glow
+                const glowGeometry = new THREE.SphereGeometry(8, 16, 16);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x4ECDC4,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                
+                const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                glowMesh.position.copy(userMesh.position);
+                this.scene.add(glowMesh);
+                
+                this.userNode = {
+                    id: 'user',
+                    profile: userProfile,
+                    mesh: userMesh,
+                    glow: glowMesh,
+                    coordinates: userProfile.coordinates,
+                    scaledPosition: scaledCoords,
+                    isUser: true
+                };
+
+                this.galaxyNodes.push(this.userNode);
+
+                // Update UI
+                document.getElementById('user-signature').textContent = userProfile.signature;
+                document.getElementById('user-x').textContent = userProfile.coordinates.x;
+                document.getElementById('user-y').textContent = userProfile.coordinates.y;
+                document.getElementById('user-z').textContent = userProfile.coordinates.z;
+                document.getElementById('user-t').textContent = userProfile.coordinates.t;
+            }
+
+            generateCommunityNodes() {
+                const communityTemplates = [
+                    // Security communities
+                    { name: 'Emergency Response Network', type: 'security', color: 0xFF6B6B, coords: { x: 10, y: 25, z: 60, t: 20 } },
+                    { name: 'Food Security Advocates', type: 'security', color: 0xFF6B6B, coords: { x: 18, y: 45, z: 35, t: 25 } },
+                    { name: 'Community Safety Alliance', type: 'security', color: 0xFF6B6B, coords: { x: 12, y: 55, z: 50, t: 15 } },
+                    
+                    // Creativity communities
+                    { name: 'Urban Artists Collective', type: 'creativity', color: 0xFFD93D, coords: { x: 30, y: 65, z: 40, t: 70 } },
+                    { name: 'Community Storytellers', type: 'creativity', color: 0xFFD93D, coords: { x: 28, y: 40, z: 55, t: 75 } },
+                    { name: 'Creative Healing Circle', type: 'creativity', color: 0xFFD93D, coords: { x: 32, y: 70, z: 30, t: 80 } },
+                    
+                    // Power communities
+                    { name: 'Worker Rights Coalition', type: 'power', color: 0x6BCF7F, coords: { x: 45, y: 35, z: 65, t: 30 } },
+                    { name: 'Policy Innovation Hub', type: 'power', color: 0x6BCF7F, coords: { x: 42, y: 25, z: 45, t: 35 } },
+                    { name: 'Economic Justice Network', type: 'power', color: 0x6BCF7F, coords: { x: 48, y: 60, z: 55, t: 25 } },
+                    
+                    // Connection communities
+                    { name: 'Healing Circles Network', type: 'connection', color: 0x4D96FF, coords: { x: 60, y: 55, z: 70, t: 85 } },
+                    { name: 'Mutual Aid Coordinators', type: 'connection', color: 0x4D96FF, coords: { x: 58, y: 45, z: 60, t: 90 } },
+                    { name: 'Community Builders Alliance', type: 'connection', color: 0x4D96FF, coords: { x: 62, y: 65, z: 50, t: 80 } },
+                    
+                    // Truth communities
+                    { name: 'Independent Journalists', type: 'truth', color: 0x9B59B6, coords: { x: 75, y: 30, z: 40, t: 25 } },
+                    { name: 'Transparency Advocates', type: 'truth', color: 0x9B59B6, coords: { x: 72, y: 40, z: 55, t: 20 } },
+                    { name: 'Digital Literacy Alliance', type: 'truth', color: 0x9B59B6, coords: { x: 78, y: 50, z: 35, t: 30 } },
+                    
+                    // Wisdom communities
+                    { name: 'Systems Thinking Circle', type: 'wisdom', color: 0xE17055, coords: { x: 88, y: 35, z: 45, t: 35 } },
+                    { name: 'Future Planning Network', type: 'wisdom', color: 0xE17055, coords: { x: 85, y: 55, z: 60, t: 40 } },
+                    { name: 'Research Collaborative', type: 'wisdom', color: 0xE17055, coords: { x: 90, y: 25, z: 50, t: 30 } },
+                    
+                    // Purpose communities
+                    { name: 'Sacred Activism Network', type: 'purpose', color: 0xA29BFE, coords: { x: 95, y: 70, z: 80, t: 85 } },
+                    { name: 'Service Learning Hub', type: 'purpose', color: 0xA29BFE, coords: { x: 92, y: 60, z: 65, t: 90 } },
+                    { name: 'Meaning Making Circle', type: 'purpose', color: 0xA29BFE, coords: { x: 98, y: 80, z: 70, t: 80 } }
+                ];
+
+                communityTemplates.forEach((template, index) => {
+                    this.createCommunityNode(template, index + 1);
+                });
+
+                // Add some additional random communities for density
+                for (let i = 0; i < 20; i++) {
+                    const randomTemplate = {
+                        name: `Community ${i + 20}`,
+                        type: ['security', 'creativity', 'power', 'connection', 'truth', 'wisdom', 'purpose'][Math.floor(Math.random() * 7)],
+                        color: [0xFF6B6B, 0xFFD93D, 0x6BCF7F, 0x4D96FF, 0x9B59B6, 0xE17055, 0xA29BFE][Math.floor(Math.random() * 7)],
+                        coords: {
+                            x: Math.random() * 100,
+                            y: Math.random() * 100,
+                            z: Math.random() * 100,
+                            t: Math.random() * 100
+                        }
+                    };
+                    this.createCommunityNode(randomTemplate, i + 50);
+                }
+            }
+
+            createCommunityNode(template, id) {
+                // Calculate compatibility with user
+                const userCoords = this.userNode.coordinates;
+                const compatibility = this.calculateCompatibility(userCoords, template.coords);
+                
+                // Scale coordinates for 3D space
+                const scaledCoords = {
+                    x: (template.coords.x - 50) * 2,
+                    y: (template.coords.y - 50) * 2,
+                    z: (template.coords.z - 50) * 2
+                };
+
+                // Node size based on compatibility and random factor
+                const baseSize = 1.5 + (compatibility / 100) * 2;
+                const memberCount = Math.floor(50 + Math.random() * 500);
+                const sizeModifier = Math.log10(memberCount / 50);
+                const finalSize = Math.max(1, baseSize + sizeModifier * 0.5);
+
+                // Create node geometry
+                const nodeGeometry = new THREE.SphereGeometry(finalSize, 12, 12);
+                const nodeMaterial = new THREE.MeshBasicMaterial({
+                    color: template.color,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const nodeMesh = new THREE.Mesh(nodeGeometry, nodeMaterial);
+                nodeMesh.position.set(scaledCoords.x, scaledCoords.y, scaledCoords.z);
+                this.scene.add(nodeMesh);
+
+                // Add glow for high compatibility
+                let glowMesh = null;
+                if (compatibility > 75) {
+                    const glowGeometry = new THREE.SphereGeometry(finalSize * 2, 12, 12);
+                    const glowMaterial = new THREE.MeshBasicMaterial({
+                        color: template.color,
+                        transparent: true,
+                        opacity: 0.2
+                    });
+                    glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                    glowMesh.position.copy(nodeMesh.position);
+                    this.scene.add(glowMesh);
+                }
+
+                const node = {
+                    id: id,
+                    name: template.name,
+                    type: template.type,
+                    mesh: nodeMesh,
+                    glow: glowMesh,
+                    coordinates: template.coords,
+                    scaledPosition: scaledCoords,
+                    compatibility: compatibility,
+                    memberCount: memberCount,
+                    color: template.color,
+                    isUser: false
+                };
+
+                this.galaxyNodes.push(node);
+            }
+
+            calculateCompatibility(coordsA, coordsB) {
+                // Simple distance-based compatibility (inverse relationship)
+                const dx = coordsA.x - coordsB.x;
+                const dy = coordsA.y - coordsB.y;
+                const dz = coordsA.z - coordsB.z;
+                const dt = coordsA.t - coordsB.t;
+                
+                const distance = Math.sqrt(dx*dx + dy*dy + dz*dz + dt*dt);
+                const maxDistance = Math.sqrt(100*100 + 100*100 + 100*100 + 100*100); // Maximum possible distance
+                
+                // Convert distance to compatibility percentage (closer = higher compatibility)
+                const compatibility = Math.max(20, 100 - (distance / maxDistance) * 80);
+                return Math.round(compatibility);
+            }
+
+            createConnections() {
+                // Create connections between user and high-compatibility communities
+                const userNode = this.userNode;
+                
+                this.galaxyNodes.forEach(node => {
+                    if (node.isUser) return;
+                    
+                    // Connect to high compatibility communities
+                    if (node.compatibility > 70) {
+                        this.createConnectionLine(userNode, node, node.compatibility);
+                    }
+                });
+
+                // Create some inter-community connections
+                for (let i = 0; i < this.galaxyNodes.length; i++) {
+                    for (let j = i + 1; j < this.galaxyNodes.length; j++) {
+                        const nodeA = this.galaxyNodes[i];
+                        const nodeB = this.galaxyNodes[j];
+                        
+                        if (nodeA.isUser || nodeB.isUser) continue;
+                        
+                        // Connect communities with very high mutual compatibility
+                        const mutualCompatibility = this.calculateCompatibility(nodeA.coordinates, nodeB.coordinates);
+                        if (mutualCompatibility > 85 && Math.random() > 0.7) {
+                            this.createConnectionLine(nodeA, nodeB, mutualCompatibility, false);
+                        }
+                    }
+                }
+            }
+
+            createConnectionLine(nodeA, nodeB, strength, isUserConnection = true) {
+                const points = [
+                    new THREE.Vector3(nodeA.scaledPosition.x, nodeA.scaledPosition.y, nodeA.scaledPosition.z),
+                    new THREE.Vector3(nodeB.scaledPosition.x, nodeB.scaledPosition.y, nodeB.scaledPosition.z)
+                ];
+                
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                // Connection appearance based on strength and type
+                let color = isUserConnection ? 0x4ECDC4 : 0x96CEB4;
+                let opacity = (strength / 100) * 0.6;
+                
+                if (isUserConnection && strength > 85) {
+                    color = 0xFFD700; // Gold for very high compatibility
+                    opacity = 0.8;
+                }
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: opacity
+                });
+                
+                const line = new THREE.Line(geometry, material);
+                this.scene.add(line);
+                this.connectionLines.push(line);
+            }
+
+            setupEventListeners() {
+                // Mouse interaction
+                document.addEventListener('mousemove', (event) => this.onMouseMove(event));
+                document.addEventListener('click', (event) => this.onMouseClick(event));
+                document.addEventListener('wheel', (event) => this.onMouseWheel(event));
+                
+                // Mouse controls for camera orbiting
+                let isDragging = false;
+                let previousMousePosition = { x: 0, y: 0 };
+                
+                document.addEventListener('mousedown', (event) => {
+                    isDragging = true;
+                    previousMousePosition = { x: event.clientX, y: event.clientY };
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                });
+                
+                document.addEventListener('mousemove', (event) => {
+                    if (!isDragging || !this.cameraControls.isOrbitingEnabled) return;
+                    
+                    const deltaMove = {
+                        x: event.clientX - previousMousePosition.x,
+                        y: event.clientY - previousMousePosition.y
+                    };
+                    
+                    // Convert camera position to spherical coordinates
+                    const spherical = new THREE.Spherical();
+                    spherical.setFromVector3(this.camera.position);
+                    
+                    // Adjust angles based on mouse movement
+                    spherical.theta -= deltaMove.x * 0.01;
+                    spherical.phi += deltaMove.y * 0.01;
+                    
+                    // Clamp phi to prevent camera flipping
+                    spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+                    
+                    // Update camera position
+                    this.camera.position.setFromSpherical(spherical);
+                    this.camera.lookAt(0, 0, 0);
+                    
+                    previousMousePosition = { x: event.clientX, y: event.clientY };
+                    
+                    // Update camera distance display
+                    this.updateCameraDistance();
+                });
+                
+                // Window resize
+                window.addEventListener('resize', () => this.onWindowResize());
+            }
+
+            onMouseMove(event) {
+                // Calculate mouse position in normalized device coordinates
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                // Check for node intersection
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(
+                    this.galaxyNodes.filter(n => !n.isUser).map(n => n.mesh)
+                );
+                
+                if (intersects.length > 0) {
+                    const intersectedMesh = intersects[0].object;
+                    const hoveredNode = this.galaxyNodes.find(n => n.mesh === intersectedMesh);
+                    
+                    if (hoveredNode) {
+                        this.showTooltip(hoveredNode, event.clientX, event.clientY);
+                    }
+                } else {
+                    this.hideTooltip();
+                }
+            }
+
+            onMouseClick(event) {
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(
+                    this.galaxyNodes.filter(n => !n.isUser).map(n => n.mesh)
+                );
+                
+                if (intersects.length > 0) {
+                    const intersectedMesh = intersects[0].object;
+                    const clickedNode = this.galaxyNodes.find(n => n.mesh === intersectedMesh);
+                    
+                    if (clickedNode) {
+                        this.focusOnNode(clickedNode);
+                    }
+                }
+            }
+
+            onMouseWheel(event) {
+                event.preventDefault();
+                
+                const direction = event.deltaY > 0 ? 1 : -1;
+                const zoomSpeed = 10;
+                
+                // Zoom camera position
+                const direction3D = new THREE.Vector3();
+                this.camera.getWorldDirection(direction3D);
+                direction3D.multiplyScalar(direction * zoomSpeed);
+                this.camera.position.add(direction3D);
+                
+                // Clamp zoom distance
+                const distance = this.camera.position.length();
+                if (distance < 20) {
+                    this.camera.position.normalize().multiplyScalar(20);
+                } else if (distance > 400) {
+                    this.camera.position.normalize().multiplyScalar(400);
+                }
+                
+                this.updateCameraDistance();
+            }
+
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            focusOnNode(node) {
+                const targetPosition = new THREE.Vector3(
+                    node.scaledPosition.x,
+                    node.scaledPosition.y,
+                    node.scaledPosition.z + 30
+                );
+                
+                this.animateCameraToPosition(targetPosition, new THREE.Vector3(
+                    node.scaledPosition.x,
+                    node.scaledPosition.y,
+                    node.scaledPosition.z
+                ));
+            }
+
+            animateCameraToPosition(targetPosition, lookAtTarget) {
+                const startPosition = this.camera.position.clone();
+                let progress = 0;
+                
+                const animate = () => {
+                    progress += 0.05;
+                    if (progress >= 1) {
+                        this.camera.position.copy(targetPosition);
+                        this.camera.lookAt(lookAtTarget);
+                        this.updateCameraDistance();
+                        return;
+                    }
+                    
+                    this.camera.position.lerpVectors(startPosition, targetPosition, progress);
+                    this.camera.lookAt(lookAtTarget);
+                    this.updateCameraDistance();
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+
+            showTooltip(node, x, y) {
+                const distance = this.calculateDistance(this.userNode.coordinates, node.coordinates);
+                
+                document.getElementById('tooltip-name').textContent = node.name;
+                document.getElementById('tooltip-compatibility').textContent = `${node.compatibility}% Compatibility`;
+                document.getElementById('tooltip-distance').textContent = `Distance: ${distance.toFixed(1)} units`;
+                
+                const tooltip = document.getElementById('tooltip');
+                tooltip.style.left = Math.min(x + 15, window.innerWidth - 300) + 'px';
+                tooltip.style.top = Math.max(y - 15, 10) + 'px';
+                tooltip.style.display = 'block';
+            }
+
+            hideTooltip() {
+                document.getElementById('tooltip').style.display = 'none';
+            }
+
+            calculateDistance(coordsA, coordsB) {
+                const dx = coordsA.x - coordsB.x;
+                const dy = coordsA.y - coordsB.y;
+                const dz = coordsA.z - coordsB.z;
+                const dt = coordsA.t - coordsB.t;
+                return Math.sqrt(dx*dx + dy*dy + dz*dz + dt*dt);
+            }
+
+            updateCameraDistance() {
+                const distance = this.camera.position.length();
+                document.getElementById('camera-distance').textContent = Math.round(distance);
+            }
+
+            updateStats() {
+                const visibleNodes = this.galaxyNodes.filter(n => !n.isUser);
+                const highCompatibility = visibleNodes.filter(n => n.compatibility > 75);
+                const bridgeOpportunities = visibleNodes.filter(n => n.compatibility >= 50 && n.compatibility <= 75);
+                
+                document.getElementById('visible-communities').textContent = visibleNodes.length;
+                document.getElementById('high-compatibility').textContent = highCompatibility.length;
+                document.getElementById('bridge-opportunities').textContent = bridgeOpportunities.length;
+            }
+
+            startAnimation() {
+                const animate = () => {
+                    if (!this.isAnimating) return;
+                    
+                    // Animate user node pulsing
+                    if (this.userNode && this.userNode.glow) {
+                        const time = Date.now() * 0.002;
+                        this.userNode.glow.scale.setScalar(1 + Math.sin(time) * 0.15);
+                        this.userNode.glow.material.opacity = 0.2 + Math.sin(time) * 0.1;
+                    }
+                    
+                    // Animate high compatibility node glows
+                    this.galaxyNodes.forEach(node => {
+                        if (node.glow && !node.isUser) {
+                            const time = Date.now() * 0.001 + node.id * 0.1;
+                            node.glow.material.opacity = 0.15 + Math.sin(time) * 0.05;
+                        }
+                    });
+                    
+                    // Auto-rotate if enabled
+                    if (this.cameraControls.autoRotate) {
+                        const radius = this.camera.position.length();
+                        const theta = Date.now() * this.cameraControls.rotationSpeed;
+                        this.camera.position.x = radius * Math.cos(theta);
+                        this.camera.position.z = radius * Math.sin(theta);
+                        this.camera.lookAt(0, 0, 0);
+                        this.updateCameraDistance();
+                    }
+                    
+                    this.renderer.render(this.scene, this.camera);
+                    this.animationFrame = requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+
+            hideLoading() {
+                document.getElementById('loading-overlay').style.display = 'none';
+            }
+
+            // Public methods for UI controls
+            setViewMode(mode) {
+                this.viewMode = mode;
+                
+                // Update button states
+                document.querySelectorAll('.control-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.getElementById(`view-${mode}`).classList.add('active');
+                
+                // Apply view mode
+                this.galaxyNodes.forEach(node => {
+                    if (node.isUser) return;
+                    
+                    let visible = true;
+                    let opacity = 0.8;
+                    
+                    switch(mode) {
+                        case 'connections':
+                            visible = node.compatibility > 70;
+                            break;
+                        case 'high-compatibility':
+                            visible = node.compatibility > 80;
+                            break;
+                        case 'all':
+                        default:
+                            visible = true;
+                            break;
+                    }
+                    
+                    node.mesh.visible = visible;
+                    if (node.glow) node.glow.visible = visible;
+                });
+                
+                // Update connection visibility
+                this.connectionLines.forEach(line => {
+                    line.visible = (mode !== 'high-compatibility');
+                });
+            }
+
+            focusDimension(dimension) {
+                // Remove active state from all dimension buttons
+                document.querySelectorAll('[id^="focus-"]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.getElementById(`focus-${dimension}`).classList.add('active');
+                
+                // Animate camera to show dimension perspective
+                let targetPosition;
+                
+                switch(dimension) {
+                    case 'values': // X-axis
+                        targetPosition = new THREE.Vector3(200, 0, 0);
+                        break;
+                    case 'implementation': // Y-axis
+                        targetPosition = new THREE.Vector3(0, 200, 0);
+                        break;
+                    case 'context': // Z-axis
+                        targetPosition = new THREE.Vector3(0, 0, 200);
+                        break;
+                    case 'reasoning': // T-axis (diagonal view)
+                        targetPosition = new THREE.Vector3(150, 150, 150);
+                        break;
+                }
+                
+                this.animateCameraToPosition(targetPosition, new THREE.Vector3(0, 0, 0));
+            }
+
+            toggleAnimation() {
+                this.isAnimating = !this.isAnimating;
+                const button = document.getElementById('animation-toggle');
+                
+                if (this.isAnimating) {
+                    button.textContent = 'Pause Animation';
+                    this.startAnimation();
+                } else {
+                    button.textContent = 'Resume Animation';
+                    if (this.animationFrame) {
+                        cancelAnimationFrame(this.animationFrame);
+                    }
+                }
+            }
+
+            resetCamera() {
+                this.animateCameraToPosition(new THREE.Vector3(0, 0, 150), new THREE.Vector3(0, 0, 0));
+                
+                // Remove active state from dimension buttons
+                document.querySelectorAll('[id^="focus-"]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            }
+
+            zoomIn() {
+                const direction = new THREE.Vector3();
+                this.camera.getWorldDirection(direction);
+                direction.multiplyScalar(-20);
+                this.camera.position.add(direction);
+                
+                const distance = this.camera.position.length();
+                if (distance < 20) {
+                    this.camera.position.normalize().multiplyScalar(20);
+                }
+                
+                this.updateCameraDistance();
+            }
+
+            zoomOut() {
+                const direction = new THREE.Vector3();
+                this.camera.getWorldDirection(direction);
+                direction.multiplyScalar(20);
+                this.camera.position.add(direction);
+                
+                const distance = this.camera.position.length();
+                if (distance > 400) {
+                    this.camera.position.normalize().multiplyScalar(400);
+                }
+                
+                this.updateCameraDistance();
+            }
+        }
+
+        // Global functions for UI controls
+        let galaxyRenderer;
+
+        function setViewMode(mode) {
+            galaxyRenderer.setViewMode(mode);
+        }
+
+        function focusDimension(dimension) {
+            galaxyRenderer.focusDimension(dimension);
+        }
+
+        function toggleAnimation() {
+            galaxyRenderer.toggleAnimation();
+        }
+
+        function resetCamera() {
+            galaxyRenderer.resetCamera();
+        }
+
+        function zoomIn() {
+            galaxyRenderer.zoomIn();
+        }
+
+        function zoomOut() {
+            galaxyRenderer.zoomOut();
+        }
+
+        // Initialize galaxy renderer when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            galaxyRenderer = new GalaxyRenderer();
+        });
+    </script>
+</body>
+</html>

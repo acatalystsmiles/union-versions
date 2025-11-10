@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Real-time Analytics Dashboard</title>
+    <style>
+        :root {
+            --union-navy: #1a365d;
+            --union-blue: #2d3748;
+            --union-light-blue: #4a5568;
+            --union-gray: #718096;
+            --union-light-gray: #e2e8f0;
+            --union-white: #ffffff;
+            --union-red: #e53e3e;
+            --union-green: #38a169;
+            --union-yellow: #d69e2e;
+            --union-orange: #dd6b20;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+            --weight-bold: 700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--union-navy) 0%, var(--union-blue) 100%);
+            color: var(--union-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .union-logo {
+            font-size: 2rem;
+            font-weight: var(--weight-semibold);
+            color: var(--union-white);
+            text-decoration: none;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--union-red);
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: var(--union-green);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: var(--weight-semibold);
+            color: var(--union-white);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 0.25rem;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: var(--weight-bold);
+            color: var(--union-white);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .chart-container {
+            height: 200px;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .live-events {
+            height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border-left: 3px solid var(--union-blue);
+            font-size: 0.875rem;
+        }
+
+        .event-item.error {
+            border-left-color: var(--union-red);
+        }
+
+        .event-item.warning {
+            border-left-color: var(--union-yellow);
+        }
+
+        .event-item.success {
+            border-left-color: var(--union-green);
+        }
+
+        .event-timestamp {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.75rem;
+        }
+
+        .service-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 0.5rem;
+        }
+
+        .service-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--union-green);
+        }
+
+        .service-indicator.degraded {
+            background: var(--union-yellow);
+        }
+
+        .service-indicator.down {
+            background: var(--union-red);
+        }
+
+        .rate-limit-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .rate-limit-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--union-green) 0%, var(--union-yellow) 70%, var(--union-red) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .metric-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--union-white);
+            animation: spin 1s linear infinite;
+        }
+
+        .error-message {
+            padding: 1rem;
+            background: rgba(229, 62, 62, 0.1);
+            border: 1px solid var(--union-red);
+            border-radius: 8px;
+            color: var(--union-white);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="union-logo">UNION</a>
+            <div class="connection-status">
+                <div class="status-indicator" id="connectionIndicator"></div>
+                <span id="connectionText">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="dashboard-grid">
+            <!-- System Overview -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">System Overview</h2>
+                        <p class="card-subtitle">Real-time performance metrics</p>
+                    </div>
+                    <span class="timestamp" id="lastUpdate">--</span>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value" id="totalRequests">--</div>
+                        <div class="metric-label">Total Requests</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="errorRate">--%</div>
+                        <div class="metric-label">Error Rate</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="avgResponseTime">--ms</div>
+                        <div class="metric-label">Avg Response</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="uptime">--</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Circuit Breakers -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Circuit Breakers</h2>
+                        <p class="card-subtitle">Service health monitoring</p>
+                    </div>
+                </div>
+
+                <div id="circuitBreakerList">
+                    <div class="service-status">
+                        <div class="service-indicator"></div>
+                        <span>Loading services...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rate Limiting -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Rate Limiting</h2>
+                        <p class="card-subtitle">API usage monitoring</p>
+                    </div>
+                </div>
+
+                <div id="rateLimitStatus">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Performance Trends -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Performance Trends</h2>
+                        <p class="card-subtitle">Response time history</p>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="responseTimeChart">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Events -->
+            <div class="analytics-card full-width">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Live Events</h2>
+                        <p class="card-subtitle">Real-time system activity</p>
+                    </div>
+                    <span class="refresh-indicator" id="refreshIndicator">⟳</span>
+                </div>
+
+                <div class="live-events" id="liveEvents">
+                    <div class="event-item">
+                        <span>Initializing real-time monitoring...</span>
+                        <span class="event-timestamp">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        class RealtimeAnalyticsDashboard {
+            constructor() {
+                this.socket = null;
+                this.isConnected = false;
+                this.lastUpdate = null;
+                this.eventHistory = [];
+                this.maxEvents = 50;
+
+                this.initializeElements();
+                this.connectWebSocket();
+                this.setupPeriodicUpdates();
+            }
+
+            initializeElements() {
+                this.elements = {
+                    connectionIndicator: document.getElementById('connectionIndicator'),
+                    connectionText: document.getElementById('connectionText'),
+                    lastUpdate: document.getElementById('lastUpdate'),
+                    totalRequests: document.getElementById('totalRequests'),
+                    errorRate: document.getElementById('errorRate'),
+                    avgResponseTime: document.getElementById('avgResponseTime'),
+                    uptime: document.getElementById('uptime'),
+                    circuitBreakerList: document.getElementById('circuitBreakerList'),
+                    rateLimitStatus: document.getElementById('rateLimitStatus'),
+                    responseTimeChart: document.getElementById('responseTimeChart'),
+                    liveEvents: document.getElementById('liveEvents'),
+                    refreshIndicator: document.getElementById('refreshIndicator')
+                };
+            }
+
+            connectWebSocket() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${protocol}//${window.location.hostname}:3000`;
+
+                this.addEvent('info', `Connecting to ${wsUrl}...`);
+
+                this.socket = io(wsUrl, {
+                    transports: ['websocket', 'polling'],
+                    timeout: 5000,
+                    reconnection: true,
+                    reconnectionAttempts: 5,
+                    reconnectionDelay: 1000
+                });
+
+                this.setupSocketEvents();
+            }
+
+            setupSocketEvents() {
+                this.socket.on('connect', () => {
+                    this.isConnected = true;
+                    this.updateConnectionStatus();
+                    this.addEvent('success', 'Connected to real-time analytics service');
+
+                    // Subscribe to all data streams
+                    this.socket.emit('subscribe', ['analytics', 'circuit_breakers', 'rate_limits', 'health']);
+                });
+
+                this.socket.on('disconnect', (reason) => {
+                    this.isConnected = false;
+                    this.updateConnectionStatus();
+                    this.addEvent('error', `Disconnected: ${reason}`);
+                });
+
+                this.socket.on('connect_error', (error) => {
+                    this.addEvent('error', `Connection error: ${error.message}`);
+                });
+
+                // Analytics updates
+                this.socket.on('analytics_update', (data) => {
+                    this.updateAnalytics(data);
+                });
+
+                this.socket.on('analytics_dashboard', (data) => {
+                    this.updateAnalytics(data);
+                });
+
+                // Circuit breaker updates
+                this.socket.on('circuit_breaker_update', (data) => {
+                    this.updateCircuitBreakers(data);
+                });
+
+                this.socket.on('circuit_breaker_event', (event) => {
+                    this.handleCircuitBreakerEvent(event);
+                });
+
+                // Rate limiting updates
+                this.socket.on('rate_limit_update', (data) => {
+                    this.updateRateLimits(data);
+                });
+
+                this.socket.on('rate_limit_event', (event) => {
+                    this.handleRateLimitEvent(event);
+                });
+
+                // Health updates
+                this.socket.on('health_update', (data) => {
+                    this.updateSystemHealth(data);
+                });
+
+                // Subscription confirmation
+                this.socket.on('subscription_confirmed', (streams) => {
+                    this.addEvent('info', `Subscribed to streams: ${streams.join(', ')}`);
+                });
+
+                // Error handling
+                this.socket.on('error', (error) => {
+                    this.addEvent('error', error.message || 'Unknown error occurred');
+                });
+            }
+
+            updateConnectionStatus() {
+                if (this.isConnected) {
+                    this.elements.connectionIndicator.classList.add('connected');
+                    this.elements.connectionText.textContent = 'Connected';
+                } else {
+                    this.elements.connectionIndicator.classList.remove('connected');
+                    this.elements.connectionText.textContent = 'Disconnected';
+                }
+            }
+
+            updateAnalytics(data) {
+                if (!data || !data.overview) return;
+
+                const { overview, recent } = data;
+
+                this.elements.totalRequests.textContent = overview.totalRequests || 0;
+                this.elements.errorRate.textContent = `${(overview.errorRate || 0).toFixed(1)}%`;
+                this.elements.avgResponseTime.textContent = `${overview.averageResponseTime || 0}ms`;
+                this.elements.uptime.textContent = this.formatUptime(overview.uptime || 0);
+
+                this.lastUpdate = new Date();
+                this.elements.lastUpdate.textContent = this.formatTime(this.lastUpdate);
+
+                // Update performance chart if we have response time history
+                if (data.performance && data.performance.responseTimeHistory) {
+                    this.updateResponseTimeChart(data.performance.responseTimeHistory);
+                }
+
+                this.addEvent('info', `Analytics updated: ${overview.totalRequests} requests, ${(overview.errorRate || 0).toFixed(1)}% errors`);
+            }
+
+            updateCircuitBreakers(data) {
+                if (!data || typeof data !== 'object') return;
+
+                const container = this.elements.circuitBreakerList;
+                container.innerHTML = '';
+
+                // Handle both array and object formats
+                const breakers = Array.isArray(data) ? data : Object.entries(data).map(([name, status]) => ({
+                    serviceName: name,
+                    ...status
+                }));
+
+                if (breakers.length === 0) {
+                    container.innerHTML = '<div class="service-status"><div class="service-indicator"></div><span>No circuit breakers configured</span></div>';
+                    return;
+                }
+
+                breakers.forEach(breaker => {
+                    const statusDiv = document.createElement('div');
+                    statusDiv.className = 'service-status';
+
+                    const indicator = document.createElement('div');
+                    indicator.className = 'service-indicator';
+
+                    if (breaker.state === 'CLOSED' || breaker.isHealthy) {
+                        indicator.classList.add(''); // green (default)
+                    } else if (breaker.state === 'HALF_OPEN') {
+                        indicator.classList.add('degraded');
+                    } else {
+                        indicator.classList.add('down');
+                    }
+
+                    const label = document.createElement('span');
+                    label.textContent = `${breaker.serviceName || 'Unknown'}: ${breaker.state || 'UNKNOWN'}`;
+
+                    statusDiv.appendChild(indicator);
+                    statusDiv.appendChild(label);
+                    container.appendChild(statusDiv);
+                });
+            }
+
+            updateRateLimits(data) {
+                if (!data) return;
+
+                const container = this.elements.rateLimitStatus;
+                container.innerHTML = '';
+
+                // Handle both array and object formats
+                const limits = Array.isArray(data) ? data : Object.entries(data).map(([name, status]) => ({
+                    serviceName: name,
+                    ...status
+                }));
+
+                if (limits.length === 0) {
+                    container.innerHTML = '<div>No rate limiting data available</div>';
+                    return;
+                }
+
+                limits.forEach(limit => {
+                    const limitDiv = document.createElement('div');
+                    limitDiv.style.marginBottom = '1rem';
+
+                    const header = document.createElement('div');
+                    header.style.display = 'flex';
+                    header.style.justifyContent = 'space-between';
+                    header.style.marginBottom = '0.5rem';
+
+                    const serviceName = document.createElement('span');
+                    serviceName.textContent = limit.serviceName || 'Unknown Service';
+
+                    const utilization = document.createElement('span');
+                    const utilizationPercent = Math.round((limit.utilization || 0) * 100);
+                    utilization.textContent = `${utilizationPercent}%`;
+
+                    header.appendChild(serviceName);
+                    header.appendChild(utilization);
+
+                    const bar = document.createElement('div');
+                    bar.className = 'rate-limit-bar';
+
+                    const fill = document.createElement('div');
+                    fill.className = 'rate-limit-fill';
+                    fill.style.width = `${utilizationPercent}%`;
+
+                    bar.appendChild(fill);
+                    limitDiv.appendChild(header);
+                    limitDiv.appendChild(bar);
+                    container.appendChild(limitDiv);
+                });
+            }
+
+            updateResponseTimeChart(history) {
+                if (!history || !Array.isArray(history) || history.length === 0) {
+                    this.elements.responseTimeChart.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%;">No response time data available</div>';
+                    return;
+                }
+
+                // Simple text-based chart for now
+                const latest = history.slice(-10);
+                const maxTime = Math.max(...latest.map(h => h.responseTime));
+                const minTime = Math.min(...latest.map(h => h.responseTime));
+
+                let chartHtml = '<div style="font-family: monospace; font-size: 0.75rem;">';
+                chartHtml += `<div style="margin-bottom: 0.5rem;">Response Time Trend (last ${latest.length} requests)</div>`;
+                chartHtml += '<div style="display: flex; align-items: end; height: 120px; gap: 2px;">';
+
+                latest.forEach((item, index) => {
+                    const height = maxTime > minTime ? ((item.responseTime - minTime) / (maxTime - minTime)) * 100 : 50;
+                    chartHtml += `<div style="background: rgba(56, 161, 105, 0.7); width: 20px; height: ${Math.max(height, 10)}%; border-radius: 2px; position: relative;" title="${item.responseTime}ms - ${item.endpoint}"></div>`;
+                });
+
+                chartHtml += '</div>';
+                chartHtml += `<div style="margin-top: 0.5rem; display: flex; justify-content: space-between;">`;
+                chartHtml += `<span>Min: ${minTime}ms</span>`;
+                chartHtml += `<span>Max: ${maxTime}ms</span>`;
+                chartHtml += `<span>Avg: ${Math.round(latest.reduce((sum, h) => sum + h.responseTime, 0) / latest.length)}ms</span>`;
+                chartHtml += '</div>';
+                chartHtml += '</div>';
+
+                this.elements.responseTimeChart.innerHTML = chartHtml;
+            }
+
+            handleCircuitBreakerEvent(event) {
+                const eventType = event.toState === 'OPEN' ? 'error' :
+                                 event.toState === 'CLOSED' ? 'success' : 'warning';
+                this.addEvent(eventType, `Circuit breaker ${event.serviceName}: ${event.fromState} → ${event.toState}`);
+            }
+
+            handleRateLimitEvent(event) {
+                const eventType = event.action === 'throttled' ? 'warning' : 'info';
+                this.addEvent(eventType, `Rate limit ${event.serviceName}: ${event.action} (${Math.round(event.utilization * 100)}%)`);
+            }
+
+            updateSystemHealth(data) {
+                if (!data) return;
+
+                const status = data.status || 'unknown';
+                const eventType = status === 'healthy' ? 'success' :
+                                 status === 'degraded' ? 'warning' : 'error';
+
+                this.addEvent(eventType, `System health: ${status}`);
+            }
+
+            addEvent(type, message) {
+                const timestamp = new Date();
+                const event = {
+                    type,
+                    message,
+                    timestamp
+                };
+
+                this.eventHistory.unshift(event);
+                if (this.eventHistory.length > this.maxEvents) {
+                    this.eventHistory = this.eventHistory.slice(0, this.maxEvents);
+                }
+
+                this.renderEvents();
+            }
+
+            renderEvents() {
+                const container = this.elements.liveEvents;
+                container.innerHTML = '';
+
+                this.eventHistory.forEach(event => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = `event-item ${event.type}`;
+
+                    const messageSpan = document.createElement('span');
+                    messageSpan.textContent = event.message;
+
+                    const timestampSpan = document.createElement('span');
+                    timestampSpan.className = 'event-timestamp';
+                    timestampSpan.textContent = this.formatTime(event.timestamp);
+
+                    eventDiv.appendChild(messageSpan);
+                    eventDiv.appendChild(timestampSpan);
+                    container.appendChild(eventDiv);
+                });
+            }
+
+            setupPeriodicUpdates() {
+                // Update refresh indicator
+                setInterval(() => {
+                    if (this.isConnected) {
+                        this.elements.refreshIndicator.style.opacity = '0.5';
+                        setTimeout(() => {
+                            this.elements.refreshIndicator.style.opacity = '1';
+                        }, 200);
+                    }
+                }, 2000);
+
+                // Request fresh data periodically
+                setInterval(() => {
+                    if (this.isConnected && this.socket) {
+                        this.socket.emit('request_analytics', { type: 'dashboard' });
+                    }
+                }, 10000);
+            }
+
+            formatTime(date) {
+                if (!date) return '--:--:--';
+                return date.toLocaleTimeString();
+            }
+
+            formatUptime(seconds) {
+                if (!seconds) return '--';
+
+                const days = Math.floor(seconds / 86400);
+                const hours = Math.floor((seconds % 86400) / 3600);
+                const mins = Math.floor((seconds % 3600) / 60);
+
+                if (days > 0) return `${days}d ${hours}h`;
+                if (hours > 0) return `${hours}h ${mins}m`;
+                return `${mins}m`;
+            }
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new RealtimeAnalyticsDashboard();
+        });
+    </script>
+</body>
+</html>

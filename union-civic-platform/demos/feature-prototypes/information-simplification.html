@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Information Simplification Patterns</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --civic-blue: #2B4C7E;
+            --civic-blue-light: #4A6FA5;
+            --civic-blue-dark: #1E3A5F;
+            --earth-warm: #8B7355;
+            --earth-cool: #6B7C7C;
+            --neutral-warm: #F5F4F0;
+            --neutral-cool: #F8F9FA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --accent: #E67E22;
+            --border-light: #E8ECEF;
+            --shadow-subtle: 0 2px 8px rgba(43, 76, 126, 0.08);
+            --shadow-medium: 0 4px 16px rgba(43, 76, 126, 0.12);
+            --shadow-strong: 0 8px 32px rgba(43, 76, 126, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--neutral-cool);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue-dark);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Campaign Finance Simplification */
+        .finance-simplification {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .complexity-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .complexity-button {
+            background: var(--neutral-warm);
+            border: 2px solid var(--border-light);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .complexity-button.active {
+            background: var(--civic-blue);
+            color: white;
+            border-color: var(--civic-blue);
+        }
+
+        .complexity-button:hover {
+            border-color: var(--civic-blue);
+            transform: translateY(-1px);
+        }
+
+        .finance-display {
+            min-height: 400px;
+            transition: all 0.4s ease;
+        }
+
+        /* Beginner Level */
+        .finance-beginner {
+            text-align: center;
+        }
+
+        .money-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .money-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--neutral-warm);
+            padding: 1.5rem;
+            border-radius: 12px;
+            min-width: 150px;
+        }
+
+        .money-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .money-label {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.25rem;
+        }
+
+        .money-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .simple-explanation {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--success);
+        }
+
+        /* Intermediate Level */
+        .finance-intermediate {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .donation-chart {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            gap: 1rem;
+        }
+
+        .bar-label {
+            font-weight: 500;
+            min-width: 80px;
+            font-size: 0.9rem;
+        }
+
+        .bar-visual {
+            flex: 1;
+            height: 24px;
+            background: var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            border-radius: 12px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .comparison-section {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .comparison-item:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-metric {
+            font-weight: 500;
+        }
+
+        .comparison-value {
+            font-weight: 600;
+            color: var(--civic-blue);
+        }
+
+        /* Expert Level */
+        .finance-expert {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 1.5rem;
+        }
+
+        .prediction-model {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            grid-column: span 2;
+        }
+
+        .model-output {
+            font-family: 'Courier New', monospace;
+            background: var(--civic-blue-dark);
+            color: #00ff00;
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .confidence-meter {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning) 0%, var(--success) 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Legislative Process Simplification */
+        .legislative-simplification {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .process-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .process-step {
+            background: white;
+            border: 2px solid var(--civic-blue);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            min-width: 120px;
+            flex: 1;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .process-step:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .process-step.active {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        .step-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: var(--civic-blue);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .process-explanation {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .process-explanation.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Representative Comparison */
+        .rep-comparison {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .rep-card {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .rep-card:hover {
+            border-color: var(--civic-blue);
+            transform: translateY(-2px);
+        }
+
+        .rep-card.selected {
+            border-color: var(--civic-blue);
+            background: rgba(43, 76, 126, 0.05);
+        }
+
+        .rep-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--civic-blue);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .rep-name {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .rep-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--civic-blue);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Voting Record Visualization */
+        .voting-visualization {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .vote-timeline {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-light);
+        }
+
+        .vote-item {
+            position: relative;
+            margin: 1.5rem 0;
+            padding-left: 100px;
+        }
+
+        .vote-dot {
+            position: absolute;
+            left: 41px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .vote-dot.yes {
+            background: var(--success);
+        }
+
+        .vote-dot.no {
+            background: var(--warning);
+        }
+
+        .vote-dot.abstain {
+            background: var(--text-secondary);
+        }
+
+        .vote-content {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .vote-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .vote-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .vote-impact {
+            font-size: 0.8rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border-left: 3px solid var(--civic-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .finance-intermediate {
+                grid-template-columns: 1fr;
+            }
+
+            .finance-expert {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-flow {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            .money-visual {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .complexity-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .complexity-button {
+                text-align: center;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Information Simplification Patterns</h1>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+            Transforming complex political data into accessible, actionable insights for all citizens
+        </p>
+
+        <!-- Campaign Finance Simplification -->
+        <div class="finance-simplification">
+            <h2>Campaign Finance Made Simple</h2>
+            <p>Choose your comfort level to see the same data presented differently:</p>
+
+            <div class="complexity-controls">
+                <button class="complexity-button active" onclick="showFinanceLevel('beginner')">
+                    🌱 I'm New to Politics
+                </button>
+                <button class="complexity-button" onclick="showFinanceLevel('intermediate')">
+                    📊 I Understand Basics
+                </button>
+                <button class="complexity-button" onclick="showFinanceLevel('expert')">
+                    🔬 Show Me Everything
+                </button>
+            </div>
+
+            <div class="finance-display" id="finance-display">
+                <!-- Beginner Level Content -->
+                <div class="finance-beginner" id="finance-beginner">
+                    <h3>Who Gave Money to Rep. Sarah Johnson?</h3>
+
+                    <div class="money-visual">
+                        <div class="money-stack">
+                            <div class="money-icon">💻</div>
+                            <div class="money-label">Tech Companies</div>
+                            <div class="money-amount">$125,000</div>
+                        </div>
+                        <div class="money-stack">
+                            <div class="money-icon">🏭</div>
+                            <div class="money-label">Labor Unions</div>
+                            <div class="money-amount">$103,000</div>
+                        </div>
+                        <div class="money-stack">
+                            <div class="money-icon">🏥</div>
+                            <div class="money-label">Healthcare</div>
+                            <div class="money-amount">$67,000</div>
+                        </div>
+                    </div>
+
+                    <div class="simple-explanation">
+                        <h4>What This Means</h4>
+                        <p><strong>Tech companies gave the most money</strong> to support Rep. Johnson's campaigns. This might influence how she votes on technology issues.</p>
+                        <p><strong>Labor unions also gave a lot,</strong> so she might support workers' rights.</p>
+                        <p><strong>Remember:</strong> Getting money doesn't mean she's "bought" - but it's good to know about these relationships when evaluating her votes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legislative Process Simplification -->
+        <div class="legislative-simplification">
+            <h2>How a Bill Becomes Law</h2>
+            <p>Click each step to learn more about the process:</p>
+
+            <div class="process-flow">
+                <div class="process-step" onclick="showProcessStep('intro')">
+                    <div class="step-icon">💡</div>
+                    <div class="step-title">Idea</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="process-step" onclick="showProcessStep('committee')">
+                    <div class="step-icon">👥</div>
+                    <div class="step-title">Committee</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="process-step" onclick="showProcessStep('vote')">
+                    <div class="step-icon">🗳️</div>
+                    <div class="step-title">Floor Vote</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="process-step" onclick="showProcessStep('senate')">
+                    <div class="step-icon">🏛️</div>
+                    <div class="step-title">Other Chamber</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="process-step" onclick="showProcessStep('president')">
+                    <div class="step-icon">✍️</div>
+                    <div class="step-title">President</div>
+                </div>
+            </div>
+
+            <div class="process-explanation" id="process-explanation">
+                <h4>Select a step above to learn more</h4>
+                <p>Understanding how bills move through Congress helps you evaluate when and how your representatives can influence legislation.</p>
+            </div>
+        </div>
+
+        <!-- Representative Comparison -->
+        <div class="rep-comparison">
+            <h2>Compare Your Representatives</h2>
+            <p>Select representatives to see side-by-side comparisons:</p>
+
+            <div class="comparison-grid">
+                <div class="rep-card" onclick="selectRep(this, 'johnson')">
+                    <div class="rep-photo">SJ</div>
+                    <div class="rep-name">Sarah Johnson</div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">D-CA-12</div>
+                    <div class="rep-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">87%</div>
+                            <div class="stat-label">Progressive Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$365K</div>
+                            <div class="stat-label">Campaign Funds</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">94%</div>
+                            <div class="stat-label">Attendance</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">23</div>
+                            <div class="stat-label">Bills Sponsored</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rep-card" onclick="selectRep(this, 'martinez')">
+                    <div class="rep-photo">RM</div>
+                    <div class="rep-name">Robert Martinez</div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">R-TX-16</div>
+                    <div class="rep-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">23%</div>
+                            <div class="stat-label">Progressive Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$521K</div>
+                            <div class="stat-label">Campaign Funds</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">91%</div>
+                            <div class="stat-label">Attendance</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">17</div>
+                            <div class="stat-label">Bills Sponsored</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rep-card" onclick="selectRep(this, 'chen')">
+                    <div class="rep-photo">LC</div>
+                    <div class="rep-name">Lisa Chen</div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">D-WA-7</div>
+                    <div class="rep-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">91%</div>
+                            <div class="stat-label">Progressive Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$298K</div>
+                            <div class="stat-label">Campaign Funds</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">98%</div>
+                            <div class="stat-label">Attendance</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">31</div>
+                            <div class="stat-label">Bills Sponsored</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="comparison-results" style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem; display: none;">
+                <h4>Comparison Results</h4>
+                <p>Select representatives above to see detailed comparisons of their voting records, funding sources, and policy positions.</p>
+            </div>
+        </div>
+
+        <!-- Voting Record Visualization -->
+        <div class="voting-visualization">
+            <h2>Voting Record Timeline</h2>
+            <p>Recent votes by Rep. Sarah Johnson with impact explanations:</p>
+
+            <div class="vote-timeline">
+                <div class="timeline-line"></div>
+
+                <div class="vote-item slide-in-left">
+                    <div class="vote-dot yes"></div>
+                    <div class="vote-content">
+                        <div class="vote-title">Climate Action Bill - VOTED YES</div>
+                        <div class="vote-description">Comprehensive legislation to reduce carbon emissions and invest in renewable energy</div>
+                        <div class="vote-impact">
+                            <strong>Real Impact:</strong> Could create 50,000 green jobs in California and reduce emissions by 15% by 2030
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vote-item slide-in-right">
+                    <div class="vote-dot no"></div>
+                    <div class="vote-content">
+                        <div class="vote-title">Defense Spending Increase - VOTED NO</div>
+                        <div class="vote-description">$75 billion increase to defense budget for new weapons systems</div>
+                        <div class="vote-impact">
+                            <strong>Real Impact:</strong> Money could have funded universal pre-K for 2 million children instead
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vote-item slide-in-left">
+                    <div class="vote-dot abstain"></div>
+                    <div class="vote-content">
+                        <div class="vote-title">Tech Regulation Amendment - ABSTAINED</div>
+                        <div class="vote-description">Amendment to strengthen privacy protections for social media users</div>
+                        <div class="vote-impact">
+                            <strong>Why Abstain?:</strong> Has received $45K from tech companies this cycle - potential conflict of interest
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vote-item slide-in-right">
+                    <div class="vote-dot yes"></div>
+                    <div class="vote-content">
+                        <div class="vote-title">Student Loan Relief - VOTED YES</div>
+                        <div class="vote-description">$10,000 loan forgiveness for borrowers making under $75,000</div>
+                        <div class="vote-impact">
+                            <strong>Real Impact:</strong> Would help 127,000 borrowers in her district, average savings of $8,200 each
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Campaign Finance Complexity Levels
+        function showFinanceLevel(level) {
+            // Update active button
+            document.querySelectorAll('.complexity-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show appropriate content
+            const display = document.getElementById('finance-display');
+
+            if (level === 'beginner') {
+                display.innerHTML = `
+                    <div class="finance-beginner fade-in">
+                        <h3>Who Gave Money to Rep. Sarah Johnson?</h3>
+
+                        <div class="money-visual">
+                            <div class="money-stack">
+                                <div class="money-icon">💻</div>
+                                <div class="money-label">Tech Companies</div>
+                                <div class="money-amount">$125,000</div>
+                            </div>
+                            <div class="money-stack">
+                                <div class="money-icon">🏭</div>
+                                <div class="money-label">Labor Unions</div>
+                                <div class="money-amount">$103,000</div>
+                            </div>
+                            <div class="money-stack">
+                                <div class="money-icon">🏥</div>
+                                <div class="money-label">Healthcare</div>
+                                <div class="money-amount">$67,000</div>
+                            </div>
+                        </div>
+
+                        <div class="simple-explanation">
+                            <h4>What This Means</h4>
+                            <p><strong>Tech companies gave the most money</strong> to support Rep. Johnson's campaigns. This might influence how she votes on technology issues.</p>
+                            <p><strong>Labor unions also gave a lot,</strong> so she might support workers' rights.</p>
+                            <p><strong>Remember:</strong> Getting money doesn't mean she's "bought" - but it's good to know about these relationships when evaluating her votes.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (level === 'intermediate') {
+                display.innerHTML = `
+                    <div class="finance-intermediate fade-in">
+                        <div class="donation-chart slide-in-left">
+                            <h3>Contribution Breakdown</h3>
+                            <div class="chart-bar">
+                                <div class="bar-label">Tech</div>
+                                <div class="bar-visual">
+                                    <div class="bar-fill" style="width: 34%;">34%</div>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <div class="bar-label">Labor</div>
+                                <div class="bar-visual">
+                                    <div class="bar-fill" style="width: 28%;">28%</div>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <div class="bar-label">Healthcare</div>
+                                <div class="bar-visual">
+                                    <div class="bar-fill" style="width: 18%;">18%</div>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <div class="bar-label">Energy</div>
+                                <div class="bar-visual">
+                                    <div class="bar-fill" style="width: 12%;">12%</div>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <div class="bar-label">Other</div>
+                                <div class="bar-visual">
+                                    <div class="bar-fill" style="width: 8%;">8%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="comparison-section slide-in-right">
+                            <h3>Peer Comparison</h3>
+                            <div class="comparison-item">
+                                <div class="comparison-metric">Total Raised</div>
+                                <div class="comparison-value">$365K (Above Average)</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-metric">Individual Donors</div>
+                                <div class="comparison-value">2,341 (High)</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-metric">PAC Percentage</div>
+                                <div class="comparison-value">48% (Typical)</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-metric">Out-of-State Funding</div>
+                                <div class="comparison-value">23% (Low)</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-metric">Industry Diversity</div>
+                                <div class="comparison-value">8.2/10 (High)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                display.innerHTML = `
+                    <div class="finance-expert fade-in">
+                        <div class="prediction-model">
+                            <h3>AI Influence Prediction Model</h3>
+                            <div class="model-output">
+Running Campaign Finance Analysis v2.8...
+Industry Influence Vectors:
+> Tech Sector Alignment: 0.73 (HIGH)
+> Labor Relations Score: 0.82 (HIGH)
+> Healthcare Policy Vector: 0.45 (MODERATE)
+> Energy Industry Correlation: 0.31 (LOW)
+
+Voting Prediction Matrix:
+Tech Regulation Bills: 34% AGAINST (confidence: 0.73)
+Labor Rights Legislation: 87% FOR (confidence: 0.91)
+Healthcare Reform: 52% FOR (confidence: 0.68)
+Climate/Energy Bills: 78% FOR (confidence: 0.84)
+
+Cross-Reference Analysis:
+Similar funding patterns to: Rep. Chen (D-WA-7), Rep. Martinez (D-AZ-3)
+Anomaly detected: Higher pharma funding than peer group (+$12K vs avg)
+Influence Network Strength: 7.2/10
+                            </div>
+
+                            <h4>Confidence Levels</h4>
+                            <div class="confidence-meter">
+                                <span style="min-width: 100px;">Tech Votes:</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 73%;"></div>
+                                </div>
+                                <span>73%</span>
+                            </div>
+                            <div class="confidence-meter">
+                                <span style="min-width: 100px;">Labor Votes:</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 91%;"></div>
+                                </div>
+                                <span>91%</span>
+                            </div>
+                            <div class="confidence-meter">
+                                <span style="min-width: 100px;">Healthcare:</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: 68%;"></div>
+                                </div>
+                                <span>68%</span>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                            <h4>Network Analysis</h4>
+                            <p><strong>Shared Donors:</strong> 23 overlap with tech-friendly Democrats, 41 with labor-backed representatives</p>
+                            <p><strong>Funding Velocity:</strong> +15% vs previous cycle (accelerating)</p>
+                            <p><strong>Geographic Distribution:</strong> 77% in-state, 23% out-of-state (healthy local support)</p>
+                        </div>
+
+                        <div style="background: var(--neutral-warm); border-radius: 8px; padding: 1.5rem;">
+                            <h4>Risk Assessment</h4>
+                            <p><strong>Conflict Probability:</strong> Moderate (tech regulation vs tech funding)</p>
+                            <p><strong>Transparency Score:</strong> 9.1/10 (excellent disclosure practices)</p>
+                            <p><strong>Ethical Risk:</strong> Low (diverse funding, strong local support)</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Legislative Process Steps
+        const processSteps = {
+            intro: {
+                title: "Someone Has an Idea",
+                content: "Anyone can suggest a new law - citizens, interest groups, or representatives themselves. The idea gets written up as a formal bill with specific legal language."
+            },
+            committee: {
+                title: "Committee Review",
+                content: "The bill goes to a specialized committee (like Education or Defense). Committee members are experts who study the bill, hold hearings, and can make changes. Most bills die here - committees are gatekeepers."
+            },
+            vote: {
+                title: "Floor Vote",
+                content: "If the committee approves it, the bill goes to the full House or Senate for debate and voting. Representatives can propose amendments to change the bill during this process."
+            },
+            senate: {
+                title: "Other Chamber",
+                content: "If it passes one chamber, it goes to the other (House to Senate or vice versa). If both chambers pass different versions, they must agree on a single version."
+            },
+            president: {
+                title: "Presidential Decision",
+                content: "The President can sign it into law or veto it. Congress can override a veto with a 2/3 majority in both chambers, but this is very difficult to achieve."
+            }
+        };
+
+        function showProcessStep(step) {
+            // Remove active class from all steps
+            document.querySelectorAll('.process-step').forEach(s => s.classList.remove('active'));
+
+            // Add active class to clicked step
+            event.target.closest('.process-step').classList.add('active');
+
+            // Show explanation
+            const explanation = document.getElementById('process-explanation');
+            const stepData = processSteps[step];
+
+            explanation.innerHTML = `
+                <h4>${stepData.title}</h4>
+                <p>${stepData.content}</p>
+            `;
+            explanation.classList.add('visible');
+        }
+
+        // Representative Selection
+        let selectedReps = [];
+
+        function selectRep(element, repId) {
+            element.classList.toggle('selected');
+
+            if (element.classList.contains('selected')) {
+                selectedReps.push(repId);
+            } else {
+                selectedReps = selectedReps.filter(id => id !== repId);
+            }
+
+            // Show comparison if multiple reps selected
+            const results = document.getElementById('comparison-results');
+            if (selectedReps.length >= 2) {
+                results.style.display = 'block';
+                results.innerHTML = `
+                    <h4>Comparison Results</h4>
+                    <p><strong>Progressive Scores:</strong> Johnson (87%) vs ${selectedReps.includes('martinez') ? 'Martinez (23%)' : 'Chen (91%)'}</p>
+                    <p><strong>Campaign Funding:</strong> Different approaches to fundraising reveal different priorities and potential influences.</p>
+                    <p><strong>Bill Sponsorship:</strong> Higher numbers may indicate more active legislative participation.</p>
+                    <p><strong>Voting Similarity:</strong> Johnson and Chen vote similarly 89% of the time, while Johnson and Martinez agree only 23% of the time.</p>
+                `;
+                results.classList.add('fade-in');
+            } else {
+                results.style.display = 'none';
+            }
+        }
+
+        // Initialize with animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate bars after page load
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill').forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.width = bar.style.width; // Trigger animation
+                    }, index * 200);
+                });
+            }, 500);
+
+            // Animate confidence meters
+            setTimeout(() => {
+                document.querySelectorAll('.confidence-fill').forEach((fill, index) => {
+                    setTimeout(() => {
+                        fill.style.width = fill.style.width; // Trigger animation
+                    }, index * 300);
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

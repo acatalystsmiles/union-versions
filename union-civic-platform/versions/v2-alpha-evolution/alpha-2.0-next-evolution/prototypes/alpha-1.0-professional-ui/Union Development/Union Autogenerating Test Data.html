@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Population System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4ECDC4;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .header p {
+            color: #B8B8B8;
+            font-size: 1.1rem;
+        }
+
+        /* Generation Controls */
+        .generation-controls {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .control-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-section h3 {
+            color: #4ECDC4;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #B8B8B8;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .input-group input[type="range"] {
+            padding: 0;
+        }
+
+        .input-group span {
+            color: #4ECDC4;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress Section */
+        .generation-progress {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #44A08D);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .progress-stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .progress-stat .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        .progress-stat .label {
+            font-size: 0.8rem;
+            color: #B8B8B8;
+            margin-top: 5px;
+        }
+
+        .progress-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+
+        .log-entry.info { color: #4ECDC4; }
+        .log-entry.success { color: #2ECC71; }
+        .log-entry.warning { color: #F39C12; }
+        .log-entry.error { color: #E74C3C; }
+
+        /* Distribution Preview */
+        .distribution-preview {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .distribution-chart {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-title {
+            color: #4ECDC4;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .chart-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .chart-bar-label {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+        }
+
+        .chart-bar-value {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        /* Sample Users */
+        .sample-users {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .sample-user {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-name {
+            color: #4ECDC4;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .user-details {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+            line-height: 1.4;
+        }
+
+        .user-chakras {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .chakra-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .chakra-security { background: #E74C3C; border-color: #E74C3C; }
+        .chakra-stability { background: #F39C12; border-color: #F39C12; }
+        .chakra-confidence { background: #F1C40F; border-color: #F1C40F; }
+        .chakra-connection { background: #2ECC71; border-color: #2ECC71; }
+        .chakra-communication { background: #3498DB; border-color: #3498DB; }
+        .chakra-wisdom { background: #9B59B6; border-color: #9B59B6; }
+
+        .coordinates {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .auto-generation-notice {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .auto-generation-notice .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Union Population System</h1>
+            <p>Generating diverse, realistic test data for Union's democratic communities</p>
+        </div>
+
+        <div class="auto-generation-notice">
+            <div class="icon">🚀</div>
+            <strong>Auto-Generation Active</strong><br>
+            System will automatically generate 200 diverse users with complete profiles, assessments, and coordinates.
+        </div>
+
+        <!-- Population Controls -->
+        <div class="generation-controls">
+            <h2 style="color: #4ECDC4; margin-bottom: 20px; text-align: center;">🧬 Population Generation Engine</h2>
+            
+            <div class="control-sections">
+                <div class="control-section">
+                    <h3>Population Control</h3>
+                    <div class="input-group">
+                        <label>User Count</label>
+                        <input type="range" id="user-count" min="50" max="1000" value="200" oninput="updateUserCount(this.value)">
+                        <span id="user-count-display">200 users</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Generation Seed</label>
+                        <input type="number" id="generation-seed" value="42" placeholder="Random seed for reproducible results">
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>Demographics</h3>
+                    <div class="input-group">
+                        <label>Age Distribution</label>
+                        <select id="age-distribution">
+                            <option value="realistic">Realistic Civic Engagement</option>
+                            <option value="young">Young-Heavy (18-35)</option>
+                            <option value="mature">Mature-Heavy (35-65)</option>
+                            <option value="uniform">Uniform Distribution</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Geographic Spread</label>
+                        <select id="geographic-spread">
+                            <option value="global">Global Distribution</option>
+                            <option value="us-focused">US-Focused</option>
+                            <option value="urban-centered">Urban-Centered</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>Energy Distribution</h3>
+                    <div class="input-group">
+                        <label>Chakra Balance</label>
+                        <select id="chakra-balance">
+                            <option value="balanced">Balanced Distribution</option>
+                            <option value="security-heavy">Security-Heavy</option>
+                            <option value="connection-heavy">Connection-Heavy</option>
+                            <option value="wisdom-heavy">Wisdom-Heavy</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Approach Styles</label>
+                        <select id="approach-styles">
+                            <option value="realistic">Realistic Distribution</option>
+                            <option value="connector-heavy">Connector-Heavy</option>
+                            <option value="builder-heavy">Builder-Heavy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>Relationships</h3>
+                    <div class="input-group">
+                        <label>Bridge Builder %</label>
+                        <input type="range" id="bridge-builder-percent" min="5" max="30" value="15" oninput="updateBridgeBuilderPercent(this.value)">
+                        <span id="bridge-builder-display">15%</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Generate Connections</label>
+                        <select id="generate-connections">
+                            <option value="true">Yes - Generate Networks</option>
+                            <option value="false">No - Users Only</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generate-btn" onclick="generatePopulation()">
+                🚀 Generate Population
+            </button>
+        </div>
+
+        <!-- Generation Progress -->
+        <div class="generation-progress" id="generation-progress" style="display: none;">
+            <h2 style="color: #4ECDC4; margin-bottom: 20px; text-align: center;">Generation Progress</h2>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <div class="progress-stats">
+                <div class="progress-stat">
+                    <div class="value" id="users-generated">0</div>
+                    <div class="label">Users Generated</div>
+                </div>
+                <div class="progress-stat">
+                    <div class="value" id="bridge-builders-count">0</div>
+                    <div class="label">Bridge Builders</div>
+                </div>
+                <div class="progress-stat">
+                    <div class="value" id="communities-formed">0</div>
+                    <div class="label">Communities</div>
+                </div>
+                <div class="progress-stat">
+                    <div class="value" id="connections-made">0</div>
+                    <div class="label">Connections</div>
+                </div>
+            </div>
+            <div class="progress-log" id="progress-log"></div>
+        </div>
+
+        <!-- Distribution Preview -->
+        <div class="distribution-preview" id="distribution-preview" style="display: none;">
+            <h2 style="color: #4ECDC4; margin-bottom: 20px; text-align: center;">Population Distribution</h2>
+            <div class="preview-grid">
+                <div class="distribution-chart">
+                    <div class="chart-title">Primary Energy (Chakras)</div>
+                    <div id="chakra-distribution"></div>
+                </div>
+                
+                <div class="distribution-chart">
+                    <div class="chart-title">Approach Styles</div>
+                    <div id="approach-distribution"></div>
+                </div>
+                
+                <div class="distribution-chart">
+                    <div class="chart-title">Age Groups</div>
+                    <div id="age-distribution-display"></div>
+                </div>
+                
+                <div class="distribution-chart">
+                    <div class="chart-title">Activity Levels</div>
+                    <div id="activity-distribution"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Users -->
+        <div class="sample-users" id="sample-users" style="display: none;">
+            <h2 style="color: #4ECDC4; margin-bottom: 20px; text-align: center;">Sample Generated Users</h2>
+            <div class="sample-grid" id="sample-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Union Dataset Population Engine
+        class PopulationEngine {
+            constructor() {
+                this.generatedUsers = [];
+                this.generationSettings = {};
+                this.isGenerating = false;
+                this.populationStats = {};
+                
+                // Name pools for realistic user generation
+                this.nameData = {
+                    firstNames: [
+                        'Aiden', 'Zara', 'Marcus', 'Priya', 'Elena', 'Kai', 'Simone', 'Diego', 'Aria', 'Jamal',
+                        'Luna', 'Omar', 'Sage', 'Kenji', 'Zora', 'Finn', 'Asha', 'River', 'Devi', 'Atlas',
+                        'Nova', 'Ezra', 'Kira', 'Phoenix', 'Indira', 'Leo', 'Anya', 'Miro', 'Celeste', 'Taj',
+                        'Iris', 'Cruz', 'Vera', 'Dante', 'Naia', 'Orion', 'Maya', 'Zion', 'Lyra', 'Bodhi',
+                        'Quinn', 'Amara', 'Leif', 'Noor', 'Reed', 'Sasha', 'Enzo', 'Kaia', 'Arlo', 'Gia'
+                    ],
+                    lastNames: [
+                        'Chen', 'Rodriguez', 'Johnson', 'Patel', 'Kim', 'Anderson', 'Garcia', 'Singh', 'Thompson', 'Lee',
+                        'Martinez', 'Brown', 'Taylor', 'Wilson', 'Moore', 'Jackson', 'Martin', 'Davis', 'Miller', 'Lopez',
+                        'Gonzalez', 'Williams', 'Jones', 'Smith', 'Clark', 'Lewis', 'Walker', 'Hall', 'Young', 'King'
+                    ]
+                };
+
+                this.locationData = {
+                    global: [
+                        'Tokyo, Japan', 'Berlin, Germany', 'São Paulo, Brazil', 'Mumbai, India', 'Cairo, Egypt',
+                        'Sydney, Australia', 'Lagos, Nigeria', 'Mexico City, Mexico', 'Stockholm, Sweden', 'Seoul, South Korea'
+                    ],
+                    us: [
+                        'Portland, OR', 'Austin, TX', 'Burlington, VT', 'Boulder, CO', 'Madison, WI',
+                        'Asheville, NC', 'Santa Fe, NM', 'Minneapolis, MN', 'Seattle, WA', 'Ann Arbor, MI'
+                    ],
+                    urban: [
+                        'Brooklyn, NY', 'San Francisco, CA', 'Chicago, IL', 'Washington, DC', 'Boston, MA',
+                        'Philadelphia, PA', 'Los Angeles, CA', 'Denver, CO', 'Atlanta, GA', 'Miami, FL'
+                    ]
+                };
+
+                this.occupationData = [
+                    'Community Organizer', 'Teacher', 'Social Worker', 'Urban Planner', 'Environmental Scientist',
+                    'Public Health Researcher', 'Nonprofit Director', 'Local Journalist', 'Youth Counselor', 'Librarian',
+                    'Cooperative Owner', 'Renewable Energy Engineer', 'Food Justice Advocate', 'Art Therapist', 'Mediator'
+                ];
+
+                this.lifeStageData = [
+                    'Graduate Student', 'New Parent', 'Career Changer', 'Community Leader', 'Recent Retiree',
+                    'Young Professional', 'Caregiver', 'Entrepreneur', 'Artist', 'Activist'
+                ];
+            }
+
+            // Agreement Calculator Integration
+            calculateAgreementScore(user1Assessment, user2Assessment) {
+                let totalScore = 0;
+                let totalWeight = 0;
+
+                // Calculate chakra agreement (40% weight)
+                const chakraWeight = 40;
+                let chakraAgreement = 0;
+                
+                for (let chakra in user1Assessment.chakras) {
+                    const diff = Math.abs(user1Assessment.chakras[chakra] - user2Assessment.chakras[chakra]);
+                    chakraAgreement += (100 - diff);
+                }
+                chakraAgreement = chakraAgreement / 6; // Average across 6 chakras
+                
+                totalScore += chakraAgreement * chakraWeight;
+                totalWeight += chakraWeight;
+
+                // Calculate approach agreement (35% weight)
+                const approachWeight = 35;
+                let approachAgreement = 0;
+                
+                for (let approach in user1Assessment.approaches) {
+                    const diff = Math.abs(user1Assessment.approaches[approach] - user2Assessment.approaches[approach]);
+                    approachAgreement += (100 - diff);
+                }
+                approachAgreement = approachAgreement / 3; // Average across 3 approaches
+                
+                totalScore += approachAgreement * approachWeight;
+                totalWeight += approachWeight;
+
+                // Calculate lens agreement (25% weight)
+                const lensWeight = 25;
+                let lensAgreement = 0;
+                
+                for (let lens in user1Assessment.lens) {
+                    const diff = Math.abs(user1Assessment.lens[lens] - user2Assessment.lens[lens]);
+                    lensAgreement += (100 - diff);
+                }
+                lensAgreement = lensAgreement / 3; // Average across 3 lens dimensions
+                
+                totalScore += lensAgreement * lensWeight;
+                totalWeight += lensWeight;
+
+                return Math.round(totalScore / totalWeight);
+            }
+
+            calculateCoordinates(assessment) {
+                // Convert 0-100 assessment values to -100 to +100 coordinates
+                const mapToCoordinate = (value) => (value - 50) * 2;
+                
+                return {
+                    x: mapToCoordinate(assessment.chakras.connection - assessment.chakras.security),
+                    y: mapToCoordinate(assessment.chakras.wisdom - assessment.chakras.stability),
+                    z: mapToCoordinate(assessment.approaches.collaborative - assessment.approaches.individual),
+                    w: mapToCoordinate(assessment.lens.systemic - assessment.lens.immediate)
+                };
+            }
+
+            async generatePopulation() {
+                if (this.isGenerating) return;
+                
+                this.isGenerating = true;
+                this.generatedUsers = [];
+                
+                // Collect settings
+                this.generationSettings = {
+                    userCount: parseInt(document.getElementById('user-count').value),
+                    seed: parseInt(document.getElementById('generation-seed').value),
+                    ageDistribution: document.getElementById('age-distribution').value,
+                    geographicSpread: document.getElementById('geographic-spread').value,
+                    chakraBalance: document.getElementById('chakra-balance').value,
+                    approachStyles: document.getElementById('approach-styles').value,
+                    bridgeBuilderPercent: parseInt(document.getElementById('bridge-builder-percent').value),
+                    generateConnections: document.getElementById('generate-connections').value === 'true'
+                };
+
+                // Seed random number generator for reproducible results
+                Math.seedrandom = (function() {
+                    let seed = this.generationSettings.seed;
+                    return function() {
+                        seed = (seed * 9301 + 49297) % 233280;
+                        return seed / 233280;
+                    };
+                })();
+
+                // Show progress UI
+                document.getElementById('generation-progress').style.display = 'block';
+                document.getElementById('distribution-preview').style.display = 'none';
+                document.getElementById('sample-users').style.display = 'none';
+                document.getElementById('generate-btn').disabled = true;
+                document.getElementById('generate-btn').textContent = '🔄 Generating...';
+
+                this.logProgress('Starting population generation...', 'info');
+                this.logProgress(`Target: ${this.generationSettings.userCount} users`, 'info');
+
+                // Generate users in batches
+                const batchSize = 10;
+                const totalBatches = Math.ceil(this.generationSettings.userCount / batchSize);
+                
+                for (let batch = 0; batch < totalBatches; batch++) {
+                    const startIndex = batch * batchSize;
+                    const endIndex = Math.min(startIndex + batchSize, this.generationSettings.userCount);
+                    
+                    this.logProgress(`Generating batch ${batch + 1}/${totalBatches} (users ${startIndex + 1}-${endIndex})...`, 'info');
+                    
+                    for (let i = startIndex; i < endIndex; i++) {
+                        const user = this.generateSingleUser(i);
+                        this.generatedUsers.push(user);
+                        
+                        // Update progress
+                        const progress = ((i + 1) / this.generationSettings.userCount) * 100;
+                        document.getElementById('progress-fill').style.width = `${progress}%`;
+                        document.getElementById('users-generated').textContent = i + 1;
+                    }
+                    
+                    // Small delay to show progress
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+
+                this.finalizeGeneration();
+            }
+
+            generateSingleUser(index) {
+                // Generate basic profile
+                const name = this.generateName();
+                const demographics = this.generateDemographics();
+                const assessment = this.generateAssessment();
+                const coordinates = this.calculateCoordinates(assessment);
+                const engagement = this.generateEngagement();
+                
+                return {
+                    id: `user_${String(index + 1).padStart(4, '0')}`,
+                    name: name,
+                    demographics: demographics,
+                    assessment: assessment,
+                    coordinates: coordinates,
+                    engagement: engagement,
+                    metadata: {
+                        created: new Date(),
+                        lastActive: this.generateLastActiveDate(),
+                        isValid: true,
+                        generationIndex: index
+                    }
+                };
+            }
+
+            generateName() {
+                const first = this.randomChoice(this.nameData.firstNames);
+                const last = this.randomChoice(this.nameData.lastNames);
+                return `${first} ${last}`;
+            }
+
+            generateDemographics() {
+                return {
+                    age: this.generateAge(),
+                    location: this.generateLocation(),
+                    lifeStage: this.generateLifeStage(),
+                    occupation: this.generateOccupation()
+                };
+            }
+
+            generateAge() {
+                const distribution = this.generationSettings.ageDistribution;
+                
+                switch(distribution) {
+                    case 'young':
+                        return 18 + Math.floor(Math.seedrandom() * 17); // 18-35
+                    case 'mature':
+                        return 35 + Math.floor(Math.seedrandom() * 30); // 35-65
+                    case 'uniform':
+                        return 18 + Math.floor(Math.seedrandom() * 62); // 18-80
+                    case 'realistic':
+                    default:
+                        // Weighted toward civic engagement age groups
+                        const weights = [0.1, 0.3, 0.4, 0.2]; // 18-30, 30-45, 45-60, 60+
+                        const ageGroup = this.weightedChoice(weights);
+                        switch(ageGroup) {
+                            case 0: return 18 + Math.floor(Math.seedrandom() * 12);
+                            case 1: return 30 + Math.floor(Math.seedrandom() * 15);
+                            case 2: return 45 + Math.floor(Math.seedrandom() * 15);
+                            case 3: return 60 + Math.floor(Math.seedrandom() * 20);
+                        }
+                }
+            }
+
+            generateLocation() {
+                const spread = this.generationSettings.geographicSpread;
+                
+                switch(spread) {
+                    case 'global':
+                        return this.randomChoice(this.locationData.global);
+                    case 'us-focused':
+                        return this.randomChoice(this.locationData.us);
+                    case 'urban-centered':
+                        return this.randomChoice(this.locationData.urban);
+                    default:
+                        return this.randomChoice(this.locationData.global);
+                }
+            }
+
+            generateLifeStage() {
+                return this.randomChoice(this.lifeStageData);
+            }
+
+            generateOccupation() {
+                return this.randomChoice(this.occupationData);
+            }
+
+            generateAssessment() {
+                return {
+                    chakras: this.generateChakras(),
+                    approaches: this.generateApproaches(),
+                    lens: this.generateLens()
+                };
+            }
+
+            generateChakras() {
+                const balance = this.generationSettings.chakraBalance;
+                
+                let chakras = {
+                    security: 50,
+                    stability: 50,
+                    confidence: 50,
+                    connection: 50,
+                    communication: 50,
+                    wisdom: 50
+                };
+
+                switch(balance) {
+                    case 'security-heavy':
+                        chakras.security += this.randomRange(-10, 30);
+                        chakras.stability += this.randomRange(-10, 25);
+                        break;
+                    case 'connection-heavy':
+                        chakras.connection += this.randomRange(-10, 30);
+                        chakras.communication += this.randomRange(-10, 25);
+                        break;
+                    case 'wisdom-heavy':
+                        chakras.wisdom += this.randomRange(-10, 30);
+                        chakras.communication += this.randomRange(-10, 25);
+                        break;
+                    case 'balanced':
+                    default:
+                        // Add natural variation
+                        for (let chakra in chakras) {
+                            chakras[chakra] += this.randomRange(-20, 20);
+                        }
+                        break;
+                }
+
+                // Ensure values stay within 0-100 range
+                for (let chakra in chakras) {
+                    chakras[chakra] = Math.max(0, Math.min(100, chakras[chakra]));
+                }
+
+                return chakras;
+            }
+
+            generateApproaches() {
+                const styles = this.generationSettings.approachStyles;
+                
+                let approaches = {
+                    individual: 50,
+                    collaborative: 50,
+                    systemic: 50
+                };
+
+                switch(styles) {
+                    case 'connector-heavy':
+                        approaches.collaborative += this.randomRange(-10, 30);
+                        approaches.systemic += this.randomRange(-10, 20);
+                        break;
+                    case 'builder-heavy':
+                        approaches.individual += this.randomRange(-10, 25);
+                        approaches.systemic += this.randomRange(-10, 30);
+                        break;
+                    case 'realistic':
+                    default:
+                        for (let approach in approaches) {
+                            approaches[approach] += this.randomRange(-25, 25);
+                        }
+                        break;
+                }
+
+                // Ensure values stay within 0-100 range
+                for (let approach in approaches) {
+                    approaches[approach] = Math.max(0, Math.min(100, approaches[approach]));
+                }
+
+                return approaches;
+            }
+
+            generateLens() {
+                return {
+                    immediate: 30 + Math.floor(Math.seedrandom() * 40), // 30-70
+                    systemic: 30 + Math.floor(Math.seedrandom() * 40),  // 30-70
+                    pragmatic: 20 + Math.floor(Math.seedrandom() * 60)  // 20-80
+                };
+            }
+
+            generateEngagement() {
+                const isBridgeBuilder = Math.seedrandom() * 100 < this.generationSettings.bridgeBuilderPercent;
+                
+                return {
+                    activityLevel: this.randomChoice(['low', 'moderate', 'high']),
+                    bridgePoints: isBridgeBuilder ? this.randomRange(50, 100) : this.randomRange(0, 49),
+                    isBridgeBuilder: isBridgeBuilder,
+                    communities: isBridgeBuilder ? this.randomRange(3, 7) : this.randomRange(1, 4),
+                    connections: this.randomRange(5, 25)
+                };
+            }
+
+            generateLastActiveDate() {
+                const daysAgo = Math.floor(Math.seedrandom() * 30);
+                const date = new Date();
+                date.setDate(date.getDate() - daysAgo);
+                return date;
+            }
+
+            finalizeGeneration() {
+                this.logProgress('Calculating statistics...', 'info');
+                
+                // Generate connections if enabled
+                if (this.generationSettings.generateConnections) {
+                    this.generateUserConnections();
+                }
+                
+                // Calculate final statistics
+                this.calculatePopulationStats();
+                
+                // Display results
+                this.displayDistribution();
+                this.displaySampleUsers();
+                
+                // Reset UI
+                document.getElementById('generate-btn').disabled = false;
+                document.getElementById('generate-btn').textContent = '🚀 Generate Population';
+                document.getElementById('generation-progress').style.display = 'none';
+                
+                this.isGenerating = false;
+                this.logProgress(`Generation complete! ${this.generatedUsers.length} users created.`, 'success');
+                
+                // Show results
+                document.getElementById('distribution-preview').style.display = 'block';
+                document.getElementById('sample-users').style.display = 'block';
+            }
+
+            generateUserConnections() {
+                this.logProgress('Generating user connections...', 'info');
+                
+                let totalConnections = 0;
+                
+                this.generatedUsers.forEach(user => {
+                    const maxConnections = user.engagement.isBridgeBuilder ? 15 : 8;
+                    const numConnections = Math.floor(Math.seedrandom() * maxConnections) + 1;
+                    
+                    // Find compatible users
+                    const compatibleUsers = this.generatedUsers
+                        .filter(other => other.id !== user.id)
+                        .map(other => ({
+                            user: other,
+                            compatibility: this.calculateAgreementScore(user.assessment, other.assessment)
+                        }))
+                        .filter(item => item.compatibility > 50)
+                        .sort((a, b) => b.compatibility - a.compatibility)
+                        .slice(0, numConnections);
+                    
+                    user.connections = compatibleUsers.map(item => ({
+                        userId: item.user.id,
+                        compatibility: item.compatibility,
+                        connectionType: this.determineConnectionType(item.compatibility)
+                    }));
+                    
+                    totalConnections += user.connections.length;
+                });
+                
+                document.getElementById('connections-made').textContent = Math.floor(totalConnections / 2); // Divide by 2 to avoid double counting
+            }
+
+            determineConnectionType(compatibility) {
+                if (compatibility >= 85) return 'close-ally';
+                if (compatibility >= 75) return 'collaborator';
+                if (compatibility >= 60) return 'bridge-connection';
+                return 'acquaintance';
+            }
+
+            calculatePopulationStats() {
+                this.populationStats = {
+                    totalUsers: this.generatedUsers.length,
+                    bridgeBuilders: this.generatedUsers.filter(u => u.engagement.isBridgeBuilder).length,
+                    chakraDistribution: {},
+                    approachDistribution: {},
+                    ageGroups: {},
+                    activityLevels: {}
+                };
+
+                // Calculate chakra distribution
+                const chakraTypes = ['security', 'stability', 'confidence', 'connection', 'communication', 'wisdom'];
+                chakraTypes.forEach(chakra => {
+                    this.populationStats.chakraDistribution[chakra] = 0;
+                });
+
+                this.generatedUsers.forEach(user => {
+                    // Find dominant chakra
+                    let dominantChakra = 'security';
+                    let maxValue = 0;
+                    
+                    for (let chakra in user.assessment.chakras) {
+                        if (user.assessment.chakras[chakra] > maxValue) {
+                            maxValue = user.assessment.chakras[chakra];
+                            dominantChakra = chakra;
+                        }
+                    }
+                    
+                    this.populationStats.chakraDistribution[dominantChakra]++;
+                });
+
+                // Calculate approach distribution
+                const approachTypes = ['individual', 'collaborative', 'systemic'];
+                approachTypes.forEach(approach => {
+                    this.populationStats.approachDistribution[approach] = 0;
+                });
+
+                this.generatedUsers.forEach(user => {
+                    let dominantApproach = 'individual';
+                    let maxValue = 0;
+                    
+                    for (let approach in user.assessment.approaches) {
+                        if (user.assessment.approaches[approach] > maxValue) {
+                            maxValue = user.assessment.approaches[approach];
+                            dominantApproach = approach;
+                        }
+                    }
+                    
+                    this.populationStats.approachDistribution[dominantApproach]++;
+                });
+
+                // Calculate age groups
+                this.populationStats.ageGroups = {
+                    '18-30': 0,
+                    '30-45': 0,
+                    '45-60': 0,
+                    '60+': 0
+                };
+
+                this.generatedUsers.forEach(user => {
+                    const age = user.demographics.age;
+                    if (age < 30) this.populationStats.ageGroups['18-30']++;
+                    else if (age < 45) this.populationStats.ageGroups['30-45']++;
+                    else if (age < 60) this.populationStats.ageGroups['45-60']++;
+                    else this.populationStats.ageGroups['60+']++;
+                });
+
+                // Calculate activity levels
+                this.populationStats.activityLevels = { low: 0, moderate: 0, high: 0 };
+                this.generatedUsers.forEach(user => {
+                    this.populationStats.activityLevels[user.engagement.activityLevel]++;
+                });
+
+                // Update stats display
+                document.getElementById('bridge-builders-count').textContent = this.populationStats.bridgeBuilders;
+                document.getElementById('communities-formed').textContent = Math.floor(this.populationStats.totalUsers / 15); // Rough estimate
+            }
+
+            displayDistribution() {
+                // Display chakra distribution
+                const chakraContainer = document.getElementById('chakra-distribution');
+                chakraContainer.innerHTML = '';
+                
+                for (let chakra in this.populationStats.chakraDistribution) {
+                    const count = this.populationStats.chakraDistribution[chakra];
+                    const percentage = Math.round((count / this.populationStats.totalUsers) * 100);
+                    
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.innerHTML = `
+                        <span class="chart-bar-label">${chakra.charAt(0).toUpperCase() + chakra.slice(1)}</span>
+                        <span class="chart-bar-value">${count} (${percentage}%)</span>
+                    `;
+                    chakraContainer.appendChild(bar);
+                }
+
+                // Display approach distribution
+                const approachContainer = document.getElementById('approach-distribution');
+                approachContainer.innerHTML = '';
+                
+                for (let approach in this.populationStats.approachDistribution) {
+                    const count = this.populationStats.approachDistribution[approach];
+                    const percentage = Math.round((count / this.populationStats.totalUsers) * 100);
+                    
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.innerHTML = `
+                        <span class="chart-bar-label">${approach.charAt(0).toUpperCase() + approach.slice(1)}</span>
+                        <span class="chart-bar-value">${count} (${percentage}%)</span>
+                    `;
+                    approachContainer.appendChild(bar);
+                }
+
+                // Display age distribution
+                const ageContainer = document.getElementById('age-distribution-display');
+                ageContainer.innerHTML = '';
+                
+                for (let ageGroup in this.populationStats.ageGroups) {
+                    const count = this.populationStats.ageGroups[ageGroup];
+                    const percentage = Math.round((count / this.populationStats.totalUsers) * 100);
+                    
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.innerHTML = `
+                        <span class="chart-bar-label">${ageGroup}</span>
+                        <span class="chart-bar-value">${count} (${percentage}%)</span>
+                    `;
+                    ageContainer.appendChild(bar);
+                }
+
+                // Display activity distribution
+                const activityContainer = document.getElementById('activity-distribution');
+                activityContainer.innerHTML = '';
+                
+                for (let level in this.populationStats.activityLevels) {
+                    const count = this.populationStats.activityLevels[level];
+                    const percentage = Math.round((count / this.populationStats.totalUsers) * 100);
+                    
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.innerHTML = `
+                        <span class="chart-bar-label">${level.charAt(0).toUpperCase() + level.slice(1)}</span>
+                        <span class="chart-bar-value">${count} (${percentage}%)</span>
+                    `;
+                    activityContainer.appendChild(bar);
+                }
+            }
+
+            displaySampleUsers() {
+                const sampleContainer = document.getElementById('sample-grid');
+                sampleContainer.innerHTML = '';
+                
+                // Show 6 random users
+                const sampleUsers = this.generatedUsers
+                    .sort(() => Math.seedrandom() - 0.5)
+                    .slice(0, 6);
+                
+                sampleUsers.forEach(user => {
+                    const userCard = document.createElement('div');
+                    userCard.className = 'sample-user';
+                    
+                    // Generate chakra indicators
+                    const chakraIndicators = Object.entries(user.assessment.chakras)
+                        .map(([chakra, value]) => {
+                            const opacity = value / 100;
+                            return `<div class="chakra-indicator chakra-${chakra}" style="opacity: ${opacity}" title="${chakra}: ${value}"></div>`;
+                        }).join('');
+                    
+                    userCard.innerHTML = `
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-details">
+                            ${user.demographics.age} years old • ${user.demographics.location}<br>
+                            ${user.demographics.lifeStage} • ${user.demographics.occupation}<br>
+                            Activity: ${user.engagement.activityLevel} ${user.engagement.isBridgeBuilder ? '• Bridge Builder' : ''}
+                        </div>
+                        <div class="user-chakras">
+                            ${chakraIndicators}
+                        </div>
+                        <div class="coordinates">
+                            Position: (${user.coordinates.x}, ${user.coordinates.y}, ${user.coordinates.z}, ${user.coordinates.w})
+                        </div>
+                    `;
+                    
+                    sampleContainer.appendChild(userCard);
+                });
+            }
+
+            // Utility functions
+            randomChoice(array) {
+                return array[Math.floor(Math.seedrandom() * array.length)];
+            }
+
+            randomRange(min, max) {
+                return Math.floor(Math.seedrandom() * (max - min + 1)) + min;
+            }
+
+            weightedChoice(weights) {
+                const random = Math.seedrandom();
+                let sum = 0;
+                
+                for (let i = 0; i < weights.length; i++) {
+                    sum += weights[i];
+                    if (random <= sum) {
+                        return i;
+                    }
+                }
+                
+                return weights.length - 1;
+            }
+
+            logProgress(message, type = 'info') {
+                const log = document.getElementById('progress-log');
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${type}`;
+                entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+                log.appendChild(entry);
+                log.scrollTop = log.scrollHeight;
+            }
+        }
+
+        // Global functions for UI
+        function updateUserCount(value) {
+            document.getElementById('user-count-display').textContent = `${value} users`;
+        }
+
+        function updateBridgeBuilderPercent(value) {
+            document.getElementById('bridge-builder-display').textContent = `${value}%`;
+        }
+
+        function generatePopulation() {
+            populationEngine.generatePopulation();
+        }
+
+        // Initialize the engine
+        const populationEngine = new PopulationEngine();
+
+        // Auto-generate immediately on load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Population Engine loaded, auto-generating dataset...');
+            setTimeout(() => {
+                populationEngine.generatePopulation();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

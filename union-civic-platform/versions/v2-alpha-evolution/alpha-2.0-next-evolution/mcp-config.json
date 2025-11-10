@@ -1,0 +1,114 @@
+{
+  "mcpServers": {
+    "pipedream": {
+      "command": "npx",
+      "args": ["@pipedream/mcp"],
+      "description": "Access to 2,800+ APIs with 10,000+ tools for workflow automation",
+      "free": true,
+      "capabilities": [
+        "API integrations",
+        "Workflow automation",
+        "Real-time notifications",
+        "Data synchronization"
+      ]
+    },
+    "composio": {
+      "command": "npx",
+      "args": ["composio-mcp"],
+      "env": {
+        "COMPOSIO_API_KEY": "${COMPOSIO_API_KEY}"
+      },
+      "description": "90+ tool integrations for AI agents with authentication",
+      "free": true,
+      "capabilities": [
+        "AI agent tools",
+        "Authentication management",
+        "Tool orchestration",
+        "Real-time monitoring"
+      ]
+    },
+    "apify": {
+      "command": "npx",
+      "args": ["@apify/mcp-server"],
+      "env": {
+        "APIFY_API_TOKEN": "${APIFY_API_TOKEN}"
+      },
+      "description": "Web scraping and data extraction from 1,600+ ready-made scrapers",
+      "free": true,
+      "capabilities": [
+        "Web scraping",
+        "Data extraction",
+        "Browser automation",
+        "Document processing"
+      ]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/allowed/files"],
+      "description": "Secure file operations with configurable access controls",
+      "free": true,
+      "capabilities": [
+        "File operations",
+        "Directory access",
+        "Secure file management"
+      ]
+    },
+    "git": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-git", "--repository", "/path/to/git/repo"],
+      "description": "Tools to read, search, and manipulate Git repositories",
+      "free": true,
+      "capabilities": [
+        "Git operations",
+        "Repository search",
+        "Version control"
+      ]
+    },
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "description": "Web content fetching and conversion for efficient LLM usage",
+      "free": true,
+      "capabilities": [
+        "Web content fetching",
+        "HTML to markdown conversion",
+        "Content extraction"
+      ]
+    }
+  },
+  "environment": {
+    "COMPOSIO_API_KEY": "your-composio-api-key-here",
+    "APIFY_API_TOKEN": "your-apify-token-here",
+    "PIPEDREAM_TOKEN": "your-pipedream-token-here"
+  },
+  "unionPlatformIntegration": {
+    "civicDataPipeline": {
+      "servers": ["apify", "composio", "pipedream"],
+      "workflow": [
+        {
+          "step": "data_collection",
+          "server": "apify",
+          "tools": ["government-scraper", "news-monitor", "social-tracker"]
+        },
+        {
+          "step": "data_validation",
+          "server": "composio",
+          "tools": ["fact-checker", "cross-reference", "confidence-scorer"]
+        },
+        {
+          "step": "citizen_engagement",
+          "server": "pipedream",
+          "tools": ["notification-sender", "social-poster", "email-campaign"]
+        }
+      ]
+    },
+    "realTimeMonitoring": {
+      "servers": ["fetch", "git", "filesystem"],
+      "capabilities": [
+        "Monitor government websites for updates",
+        "Track repository changes for policy documents",
+        "Process local document uploads from citizens"
+      ]
+    }
+  }
+}

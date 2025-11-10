@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Democratic Education Center</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --education-color: #3f51b5;
+            --learning-color: #00bcd4;
+            --wisdom-color: #9c27b0;
+            --growth-color: #4caf50;
+            --innovation-color: #ff5722;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --critical-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .education-center {
+            max-width: 1900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .center-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--education-color), var(--learning-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .education-stats {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--education-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .center-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .center-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--education-color);
+            background: rgba(63, 81, 181, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--education-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .education-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .education-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .learning-active {
+            border-color: var(--learning-color);
+            background: rgba(0, 188, 212, 0.05);
+        }
+
+        .wisdom-sharing {
+            border-color: var(--wisdom-color);
+            background: rgba(156, 39, 176, 0.05);
+        }
+
+        .growth-focused {
+            border-color: var(--growth-color);
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        .innovation-lab {
+            border-color: var(--innovation-color);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .card-type {
+            background: var(--education-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-type.learning { background: var(--learning-color); color: var(--bg-primary); }
+        .card-type.wisdom { background: var(--wisdom-color); }
+        .card-type.growth { background: var(--growth-color); color: var(--bg-primary); }
+        .card-type.innovation { background: var(--innovation-color); }
+
+        .card-progress {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--education-color);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .learning-path {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .path-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--education-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .path-steps {
+            display: grid;
+            gap: 10px;
+        }
+
+        .path-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .step-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+
+        .step-indicator.completed {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .step-indicator.current {
+            background: var(--education-color);
+            border-color: var(--education-color);
+            color: white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .step-indicator.pending {
+            border-color: var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .step-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .learning-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .learning-module {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .learning-module:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--education-color);
+        }
+
+        .module-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .module-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .module-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .module-progress {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--education-color), var(--learning-color));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.7rem;
+            color: var(--education-color);
+            font-weight: 600;
+        }
+
+        .education-metrics {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .metrics-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--education-color);
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--education-color), var(--learning-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(63, 81, 181, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--education-color);
+            color: var(--education-color);
+        }
+
+        .btn-wisdom {
+            background: var(--wisdom-color);
+            color: white;
+        }
+
+        .btn-wisdom:hover {
+            background: #7b1fa2;
+            transform: translateY(-2px);
+        }
+
+        .btn-growth {
+            background: var(--growth-color);
+            color: var(--bg-primary);
+        }
+
+        .btn-growth:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--education-color);
+        }
+
+        .learning-progress {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--education-color), var(--learning-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .progress-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .progress-indicators {
+            display: grid;
+            gap: 10px;
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .indicator-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .indicator-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--education-color);
+        }
+
+        .active-learning {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .learning-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--education-color);
+        }
+
+        .learning-item.wisdom {
+            border-left-color: var(--wisdom-color);
+        }
+
+        .learning-item.growth {
+            border-left-color: var(--growth-color);
+        }
+
+        .learning-item.innovation {
+            border-left-color: var(--innovation-color);
+        }
+
+        .learning-item-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .learning-item-progress {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .wisdom-feed {
+            display: grid;
+            gap: 10px;
+        }
+
+        .wisdom-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .wisdom-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--wisdom-color);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .wisdom-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .wisdom-source {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .education-center {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .education-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .center-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .education-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .learning-modules {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .glow {
+            animation: glow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(63, 81, 181, 0.5); }
+            to { box-shadow: 0 0 25px rgba(63, 81, 181, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="education-center">
+        <!-- Main Education Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="center-header">
+                <h1 class="header-title">🎓 Democratic Education Center</h1>
+                <p class="header-subtitle">Lifelong learning and wisdom cultivation for democratic citizenship and community leadership</p>
+                
+                <div class="education-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-learners">284.7K</span>
+                        <span class="stat-label">Active Learners</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="learning-programs">156</span>
+                        <span class="stat-label">Learning Programs</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="wisdom-keepers">2.8K</span>
+                        <span class="stat-label">Wisdom Keepers</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="completion-rate">94%</span>
+                        <span class="stat-label">Completion Rate</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="skill-mastery">89%</span>
+                        <span class="stat-label">Skill Mastery</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="knowledge-shared">47.8M</span>
+                        <span class="stat-label">Knowledge Units</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education Content -->
+            <div class="center-container">
+                <!-- Education Tabs -->
+                <div class="center-tabs">
+                    <button class="tab-button active" data-tab="courses">📚 Democratic Courses</button>
+                    <button class="tab-button" data-tab="wisdom">🧙 Wisdom Circles</button>
+                    <button class="tab-button" data-tab="skills">🛠️ Civic Skills Lab</button>
+                    <button class="tab-button" data-tab="mentorship">👥 Community Mentorship</button>
+                </div>
+
+                <!-- Democratic Courses Tab -->
+                <div class="tab-content active" id="courses-tab">
+                    <div id="democratic-courses">
+                        <!-- Courses will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Wisdom Circles Tab -->
+                <div class="tab-content" id="wisdom-tab">
+                    <div id="wisdom-circles">
+                        <!-- Wisdom circles will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Civic Skills Lab Tab -->
+                <div class="tab-content" id="skills-tab">
+                    <div id="civic-skills">
+                        <!-- Skills training will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Community Mentorship Tab -->
+                <div class="tab-content" id="mentorship-tab">
+                    <div id="community-mentorship">
+                        <!-- Mentorship programs will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Learning Progress -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Your Learning Journey</h3>
+                
+                <div class="learning-progress">
+                    <span class="progress-score">87</span>
+                    <span class="progress-label">Democratic Citizenship Level</span>
+                </div>
+
+                <div class="progress-indicators">
+                    <div class="progress-indicator">
+                        <span class="indicator-name">Consensus Building</span>
+                        <span class="indicator-value">Expert</span>
+                    </div>
+                    <div class="progress-indicator">
+                        <span class="indicator-name">Community Organizing</span>
+                        <span class="indicator-value">Advanced</span>
+                    </div>
+                    <div class="progress-indicator">
+                        <span class="indicator-name">Conflict Resolution</span>
+                        <span class="indicator-value">Intermediate</span>
+                    </div>
+                    <div class="progress-indicator">
+                        <span class="indicator-name">Cultural Bridge Building</span>
+                        <span class="indicator-value">Advanced</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Learning -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Current Learning</h3>
+                
+                <ul class="active-learning" id="active-learning">
+                    <!-- Learning items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Wisdom Feed -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Community Wisdom</h3>
+                
+                <div class="wisdom-feed" id="wisdom-feed">
+                    <!-- Wisdom items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Democratic Education Center - Lifelong Learning for Democracy
+        const DemocraticEducationCenter = {
+            // Sample education data
+            educationData: {
+                democraticCourses: [
+                    {
+                        id: 'foundations-of-democratic-participation',
+                        title: 'Foundations of Democratic Participation',
+                        type: 'learning',
+                        level: 'Foundational',
+                        duration: '6 weeks',
+                        participants: 12400,
+                        completion_rate: '97%',
+                        description: 'Comprehensive introduction to democratic principles, community organizing, consensus building, and civic engagement. Learn the fundamental skills needed for authentic participation in democratic communities.',
+                        learning_path: [
+                            { title: 'Democratic Theory & History', description: 'Understanding democratic evolution and principles', status: 'completed' },
+                            { title: 'Community Assessment & Listening', description: 'Learning to understand community needs', status: 'completed' },
+                            { title: 'Consensus Building Fundamentals', description: 'Basic facilitation and agreement-seeking', status: 'current' },
+                            { title: 'Conflict Transformation Basics', description: 'Turning conflict into cooperation', status: 'pending' },
+                            { title: 'Community Action Planning', description: 'From discussion to effective action', status: 'pending' }
+                        ],
+                        modules: [
+                            { icon: '🏛️', title: 'Democratic Principles', description: 'Core values and practices', progress: 85 },
+                            { icon: '👂', title: 'Active Listening', description: 'Deep community engagement', progress: 92 },
+                            { icon: '🤝', title: 'Consensus Building', description: 'Agreement and cooperation', progress: 67 },
+                            { icon: '⚖️', title: 'Conflict Resolution', description: 'Transforming disagreement', progress: 45 }
+                        ],
+                        outcomes: {
+                            'Community Engagement': '+234% participation',
+                            'Leadership Capacity': '89% show leadership',
+                            'Conflict Resolution': '+67% success rate',
+                            'Civic Confidence': '94% feel empowered'
+                        }
+                    },
+                    {
+                        id: 'advanced-consensus-facilitation',
+                        title: 'Advanced Consensus Facilitation & Process Design',
+                        type: 'learning',
+                        level: 'Advanced',
+                        duration: '8 weeks',
+                        participants: 4700,
+                        completion_rate: '91%',
+                        description: 'Master-level training in facilitation techniques, process design, and group dynamics for complex democratic decisions. Learn to guide communities through challenging conversations and decisions.',
+                        learning_path: [
+                            { title: 'Group Dynamics Psychology', description: 'Understanding how groups function', status: 'completed' },
+                            { title: 'Advanced Facilitation Techniques', description: 'Complex conversation leadership', status: 'completed' },
+                            { title: 'Process Design Innovation', description: 'Creating custom democratic processes', status: 'current' },
+                            { title: 'Digital Democracy Integration', description: 'Hybrid online/offline facilitation', status: 'pending' },
+                            { title: 'Trauma-Informed Facilitation', description: 'Healing-centered group processes', status: 'pending' }
+                        ],
+                        modules: [
+                            { icon: '🧠', title: 'Group Psychology', description: 'Understanding group dynamics', progress: 78 },
+                            { icon: '🎭', title: 'Advanced Techniques', description: 'Master facilitation skills', progress: 83 },
+                            { icon: '⚙️', title: 'Process Innovation', description: 'Designing new methods', progress: 56 },
+                            { icon: '💻', title: 'Digital Integration', description: 'Online democracy tools', progress: 34 }
+                        ],
+                        outcomes: {
+                            'Facilitation Success': '96% effective sessions',
+                            'Complex Decision Rate': '+67% completion',
+                            'Participant Satisfaction': '94% positive feedback',
+                            'Innovation Development': '156 new methods created'
+                        }
+                    }
+                ],
+
+                wisdomCircles: [
+                    {
+                        id: 'indigenous-democratic-wisdom',
+                        title: 'Indigenous Democratic Wisdom Integration',
+                        type: 'wisdom',
+                        tradition: 'Multi-Indigenous',
+                        participants: 890,
+                        elders: 67,
+                        description: 'Learning from indigenous democratic traditions across cultures - council processes, consensus methods, land-based decision making, and seven-generation thinking. Honoring ancient wisdom while building modern democratic capacity.',
+                        wisdom_traditions: [
+                            'Haudenosaunee (Iroquois) Confederacy consensus methods',
+                            'African traditional council and palaver systems',
+                            'Andean community assemblies and ayllu organization',
+                            'Pacific Island consensus and collective leadership',
+                            'Nordic thing assemblies and deliberative traditions'
+                        ],
+                        learning_principles: [
+                            'Seven-generation impact consideration',
+                            'Land-based and ecological democracy',
+                            'Circular rather than hierarchical decision-making',
+                            'Spiritual and practical integration',
+                            'Ancestral wisdom with contemporary adaptation'
+                        ],
+                        outcomes: {
+                            'Cultural Understanding': '89% deeper appreciation',
+                            'Decision Quality': '+45% long-term thinking',
+                            'Community Healing': '78% report healing benefits',
+                            'Wisdom Integration': '234 practices adopted'
+                        }
+                    },
+                    {
+                        id: 'intergenerational-wisdom-exchange',
+                        title: 'Intergenerational Wisdom & Innovation Exchange',
+                        type: 'wisdom',
+                        tradition: 'Multi-Generational',
+                        participants: 2340,
+                        age_range: '8-94 years',
+                        description: 'Bridging generational knowledge and perspectives in democratic practice. Elders share institutional memory and wisdom while younger generations contribute innovation and fresh perspectives.',
+                        exchange_formats: [
+                            'Story circles mixing personal and political history',
+                            'Innovation labs pairing elders with youth inventors',
+                            'Mentorship programs for democratic leadership',
+                            'Reverse mentoring on technology and social change',
+                            'Multi-generational action planning and visioning'
+                        ],
+                        wisdom_themes: [
+                            'Historical lessons from past democratic movements',
+                            'Technology integration with human wisdom',
+                            'Sustainable practices across generations',
+                            'Cultural preservation and innovation balance',
+                            'Long-term community visioning and planning'
+                        ],
+                        outcomes: {
+                            'Cross-Generation Understanding': '+67% improvement',
+                            'Innovation Acceleration': '234 new solutions',
+                            'Wisdom Preservation': '890 stories documented',
+                            'Leadership Development': '89% cross-age mentoring'
+                        }
+                    }
+                ],
+
+                civicSkills: [
+                    {
+                        id: 'community-organizing-mastery',
+                        title: 'Community Organizing & Power Building Mastery',
+                        type: 'growth',
+                        skill_level: 'Intermediate to Advanced',
+                        duration: '12 weeks intensive',
+                        participants: 5600,
+                        description: 'Comprehensive training in community organizing, power analysis, campaign strategy, and movement building. Learn to identify issues, build coalitions, develop strategies, and create lasting change.',
+                        core_skills: [
+                            'Power mapping and analysis techniques',
+                            'One-to-one relationship building at scale',
+                            'Issue identification and campaign development',
+                            'Coalition building across difference',
+                            'Strategic campaign planning and execution',
+                            'Media strategy and narrative development',
+                            'Fundraising for grassroots movements'
+                        ],
+                        practicum: 'Real organizing campaigns with mentor support',
+                        outcomes: {
+                            'Successful Campaigns': '78% achieve primary goals',
+                            'Coalition Building': '456 new alliances formed',
+                            'Leadership Development': '89% become organizers',
+                            'Community Power': '+123% in organized communities'
+                        }
+                    },
+                    {
+                        id: 'digital-democracy-tools',
+                        title: 'Digital Democracy Tools & Platform Development',
+                        type: 'innovation',
+                        skill_level: 'Technical/Advanced',
+                        duration: '10 weeks hands-on',
+                        participants: 2800,
+                        description: 'Learn to build, customize, and deploy digital tools for democratic participation. Covers consensus platforms, voting systems, deliberation tools, and community communication systems.',
+                        technical_skills: [
+                            'Democratic process design principles',
+                            'User experience for civic engagement',
+                            'Security and privacy for political platforms',
+                            'Accessibility and inclusion in digital tools',
+                            'Integration with offline democratic processes',
+                            'Data ethics and community ownership',
+                            'Open source development and community'
+                        ],
+                        projects: 'Build working democratic platforms for real communities',
+                        outcomes: {
+                            'Tools Deployed': '156 platforms launched',
+                            'Community Adoption': '89% user satisfaction',
+                            'Democratic Participation': '+234% online engagement',
+                            'Innovation Rate': '47 new tools monthly'
+                        }
+                    }
+                ],
+
+                mentorshipPrograms: [
+                    {
+                        id: 'democratic-leadership-mentorship',
+                        title: 'Democratic Leadership Development Mentorship',
+                        type: 'growth',
+                        structure: 'One-to-One with Group Support',
+                        duration: '18 months',
+                        participants: 890,
+                        mentors: 234,
+                        description: 'Intensive mentorship program pairing emerging democratic leaders with experienced practitioners. Focuses on practical leadership development, personal growth, and community impact.',
+                        mentorship_elements: [
+                            'Monthly one-on-one mentoring sessions',
+                            'Quarterly group cohort meetings',
+                            'Real-world leadership project development',
+                            'Peer learning and mutual support networks',
+                            'Skills assessment and personalized development',
+                            'Community presentation and feedback cycles'
+                        ],
+                        mentor_qualifications: 'Minimum 10 years democratic organizing experience',
+                        outcomes: {
+                            'Leadership Positions': '67% assume leadership roles',
+                            'Community Impact': '234 successful projects',
+                            'Network Growth': '+456% professional connections',
+                            'Skill Development': '94% exceed development goals'
+                        }
+                    }
+                ]
+            },
+
+            // Active learning items
+            activeLearning: [
+                { title: 'Consensus Building Fundamentals', progress: 'Module 3 of 5 complete', type: 'learning' },
+                { title: 'Indigenous Wisdom Circle', progress: 'Weekly session tomorrow', type: 'wisdom' },
+                { title: 'Community Organizing Project', progress: 'Campaign planning phase', type: 'growth' },
+                { title: 'Digital Democracy Development', progress: 'Platform testing this week', type: 'innovation' },
+                { title: 'Leadership Mentorship Program', progress: 'Month 8 of 18 complete', type: 'growth' }
+            ],
+
+            // Wisdom feed
+            wisdomFeed: [
+                { text: 'The quality of democracy is measured not by the speed of decisions, but by the depth of participation and wisdom of outcomes.', source: 'Elder Maria Santos, Indigenous Wisdom Circle' },
+                { text: 'Every conflict is an opportunity for deeper understanding and stronger community bonds.', source: 'Conflict Transformation Workshop' },
+                { text: 'True leadership is creating conditions where others can lead themselves.', source: 'Democratic Leadership Mentorship' },
+                { text: 'Technology serves democracy best when it amplifies human connection rather than replacing it.', source: 'Digital Democracy Tools Lab' },
+                { text: 'The ancestors\' wisdom and the children\'s dreams must both inform today\'s decisions.', source: 'Intergenerational Wisdom Exchange' }
+            ],
+
+            currentTab: 'courses',
+
+            // Initialize the education center
+            init: function() {
+                console.log('🎓 Democratic Education Center Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startLearningMonitoring();
+                
+                console.log('✅ Democratic Education Center loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'courses':
+                        this.loadDemocraticCourses();
+                        break;
+                    case 'wisdom':
+                        this.loadWisdomCircles();
+                        break;
+                    case 'skills':
+                        this.loadCivicSkills();
+                        break;
+                    case 'mentorship':
+                        this.loadMentorshipPrograms();
+                        break;
+                }
+            },
+
+            // Load democratic courses
+            loadDemocraticCourses: function() {
+                const container = document.getElementById('democratic-courses');
+                container.innerHTML = '';
+
+                this.educationData.democraticCourses.forEach(course => {
+                    const courseElement = this.createCourseElement(course);
+                    container.appendChild(courseElement);
+                });
+            },
+
+            // Create course element
+            createCourseElement: function(course) {
+                const div = document.createElement('div');
+                div.className = 'education-card learning-active glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type learning">Course</div>
+                        <div class="card-progress">${course.level} - ${course.completion_rate}</div>
+                    </div>
+                    
+                    <div class="card-title">${course.title}</div>
+                    <div class="card-description">${course.description}</div>
+                    
+                    <div class="learning-path">
+                        <div class="path-title">Learning Path</div>
+                        <div class="path-steps">
+                            ${course.learning_path.map((step, index) => `
+                                <div class="path-step">
+                                    <div class="step-indicator ${step.status}">
+                                        ${step.status === 'completed' ? '✓' : 
+                                          step.status === 'current' ? (index + 1) : (index + 1)}
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-title">${step.title}</div>
+                                        <div class="step-description">${step.description}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="learning-modules">
+                        ${course.modules.map(module => `
+                            <div class="learning-module">
+                                <span class="module-icon">${module.icon}</span>
+                                <div class="module-title">${module.title}</div>
+                                <div class="module-description">${module.description}</div>
+                                <div class="module-progress">
+                                    <div class="progress-fill" style="width: ${module.progress}%"></div>
+                                </div>
+                                <div class="progress-text">${module.progress}% complete</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="education-metrics">
+                        <div class="metrics-title">Course Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(course.outcomes).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(0,188,212,0.05); border-radius: 8px; border: 1px solid var(--learning-color);">
+                        <strong>Duration:</strong> ${course.duration}<br>
+                        <strong>Participants:</strong> ${course.participants.toLocaleString()}<br>
+                        <strong>Completion Rate:</strong> ${course.completion_rate}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="DemocraticEducationCenter.enrollInCourse('${course.id}')">
+                            📚 Enroll in Course
+                        </button>
+                        <button class="btn btn-growth" onclick="DemocraticEducationCenter.previewContent('${course.id}')">
+                            👁️ Preview Content
+                        </button>
+                        <button class="btn btn-secondary" onclick="DemocraticEducationCenter.trackProgress('${course.id}')">
+                            📊 Track Progress
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load wisdom circles
+            loadWisdomCircles: function() {
+                const container = document.getElementById('wisdom-circles');
+                container.innerHTML = '';
+
+                this.educationData.wisdomCircles.forEach(circle => {
+                    const circleElement = this.createWisdomElement(circle);
+                    container.appendChild(circleElement);
+                });
+            },
+
+            // Create wisdom element
+            createWisdomElement: function(circle) {
+                const div = document.createElement('div');
+                div.className = 'education-card wisdom-sharing';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type wisdom">Wisdom Circle</div>
+                        <div class="card-progress">${circle.participants} participants</div>
+                    </div>
+                    
+                    <div class="card-title">${circle.title}</div>
+                    <div class="card-description">${circle.description}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--wisdom-color); margin-bottom: 10px;">Wisdom Traditions:</h4>
+                        ${circle.wisdom_traditions.map(tradition => `<div style="margin: 5px 0;">• ${tradition}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--wisdom-color); margin-bottom: 10px;">Learning Principles:</h4>
+                        ${circle.learning_principles.map(principle => `<div style="margin: 5px 0;">• ${principle}</div>`).join('')}
+                    </div>
+                    
+                    <div class="education-metrics">
+                        <div class="metrics-title">Wisdom Integration</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(circle.outcomes).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(156,39,176,0.05); border-radius: 8px; border: 1px solid var(--wisdom-color);">
+                        <strong>Tradition:</strong> ${circle.tradition}<br>
+                        <strong>Participants:</strong> ${circle.participants}<br>
+                        ${circle.elders ? `<strong>Elder Guides:</strong> ${circle.elders}<br>` : ''}
+                        ${circle.age_range ? `<strong>Age Range:</strong> ${circle.age_range}` : ''}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-wisdom" onclick="DemocraticEducationCenter.joinWisdomCircle('${circle.id}')">
+                            🧙 Join Wisdom Circle
+                        </button>
+                        <button class="btn btn-primary" onclick="DemocraticEducationCenter.shareWisdom('${circle.id}')">
+                            💎 Share Your Wisdom
+                        </button>
+                        <button class="btn btn-secondary" onclick="DemocraticEducationCenter.exploreWisdom('${circle.id}')">
+                            🔍 Explore Traditions
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load civic skills
+            loadCivicSkills: function() {
+                const container = document.getElementById('civic-skills');
+                container.innerHTML = '';
+
+                this.educationData.civicSkills.forEach(skill => {
+                    const skillElement = this.createSkillElement(skill);
+                    container.appendChild(skillElement);
+                });
+            },
+
+            // Create skill element
+            createSkillElement: function(skill) {
+                const div = document.createElement('div');
+                div.className = `education-card ${skill.type === 'growth' ? 'growth-focused' : 'innovation-lab'}`;
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type ${skill.type}">${skill.type === 'growth' ? 'Skills Lab' : 'Innovation Lab'}</div>
+                        <div class="card-progress">${skill.skill_level}</div>
+                    </div>
+                    
+                    <div class="card-title">${skill.title}</div>
+                    <div class="card-description">${skill.description}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--${skill.type === 'growth' ? 'growth' : 'innovation'}-color); margin-bottom: 10px;">${skill.core_skills ? 'Core Skills:' : 'Technical Skills:'}</h4>
+                        ${(skill.core_skills || skill.technical_skills).map(skillItem => `<div style="margin: 5px 0;">• ${skillItem}</div>`).join('')}
+                    </div>
+                    
+                    <div class="education-metrics">
+                        <div class="metrics-title">Skills Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(skill.outcomes).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(${skill.type === 'growth' ? '76,175,80' : '255,87,34'},0.05); border-radius: 8px; border: 1px solid var(--${skill.type === 'growth' ? 'growth' : 'innovation'}-color);">
+                        <strong>Duration:</strong> ${skill.duration}<br>
+                        <strong>Participants:</strong> ${skill.participants.toLocaleString()}<br>
+                        <strong>Practicum:</strong> ${skill.practicum || skill.projects}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-${skill.type === 'growth' ? 'growth' : 'primary'}" onclick="DemocraticEducationCenter.joinSkillsLab('${skill.id}')">
+                            🛠️ Join Skills Lab
+                        </button>
+                        <button class="btn btn-primary" onclick="DemocraticEducationCenter.startProject('${skill.id}')">
+                            🚀 Start Project
+                        </button>
+                        <button class="btn btn-secondary" onclick="DemocraticEducationCenter.viewPortfolio('${skill.id}')">
+                            📋 View Portfolio
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load mentorship programs
+            loadMentorshipPrograms: function() {
+                const container = document.getElementById('community-mentorship');
+                container.innerHTML = '';
+
+                this.educationData.mentorshipPrograms.forEach(program => {
+                    const programElement = this.createMentorshipElement(program);
+                    container.appendChild(programElement);
+                });
+            },
+
+            // Create mentorship element
+            createMentorshipElement: function(program) {
+                const div = document.createElement('div');
+                div.className = 'education-card growth-focused glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type growth">Mentorship</div>
+                        <div class="card-progress">${program.structure}</div>
+                    </div>
+                    
+                    <div class="card-title">${program.title}</div>
+                    <div class="card-description">${program.description}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--growth-color); margin-bottom: 10px;">Mentorship Elements:</h4>
+                        ${program.mentorship_elements.map(element => `<div style="margin: 5px 0;">• ${element}</div>`).join('')}
+                    </div>
+                    
+                    <div class="education-metrics">
+                        <div class="metrics-title">Mentorship Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(program.outcomes).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(76,175,80,0.05); border-radius: 8px; border: 1px solid var(--growth-color);">
+                        <strong>Duration:</strong> ${program.duration}<br>
+                        <strong>Participants:</strong> ${program.participants}<br>
+                        <strong>Mentors:</strong> ${program.mentors}<br>
+                        <strong>Requirements:</strong> ${program.mentor_qualifications}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-growth" onclick="DemocraticEducationCenter.applyMentorship('${program.id}')">
+                            👥 Apply for Mentorship
+                        </button>
+                        <button class="btn btn-primary" onclick="DemocraticEducationCenter.becomeMentor('${program.id}')">
+                            🌟 Become a Mentor
+                        </button>
+                        <button class="btn btn-secondary" onclick="DemocraticEducationCenter.viewNetwork('${program.id}')">
+                            🔗 View Network
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load active learning
+                const learningContainer = document.getElementById('active-learning');
+                learningContainer.innerHTML = '';
+
+                this.activeLearning.forEach(learning => {
+                    const li = document.createElement('li');
+                    li.className = `learning-item ${learning.type}`;
+                    li.innerHTML = `
+                        <div class="learning-item-title">${learning.title}</div>
+                        <div class="learning-item-progress">${learning.progress}</div>
+                    `;
+                    learningContainer.appendChild(li);
+                });
+
+                // Load wisdom feed
+                const wisdomContainer = document.getElementById('wisdom-feed');
+                wisdomContainer.innerHTML = '';
+
+                this.wisdomFeed.forEach(wisdom => {
+                    const div = document.createElement('div');
+                    div.className = 'wisdom-item';
+                    div.innerHTML = `
+                        <div class="wisdom-icon"></div>
+                        <div>
+                            <div class="wisdom-text">${wisdom.text}</div>
+                            <div class="wisdom-source">— ${wisdom.source}</div>
+                        </div>
+                    `;
+                    wisdomContainer.appendChild(div);
+                });
+            },
+
+            // Start learning monitoring
+            startLearningMonitoring: function() {
+                // Simulate real-time learning updates
+                setInterval(() => {
+                    this.simulateLearningUpdate();
+                }, 20000); // Every 20 seconds
+            },
+
+            // Simulate learning updates
+            simulateLearningUpdate: function() {
+                const updates = [
+                    "🎓 847 new learners enrolled in democratic courses this week",
+                    "🧙 Indigenous Wisdom Circle shared powerful teaching on seven-generation thinking",
+                    "🛠️ Community organizing cohort launched successful campaign - 89% success rate",
+                    "👥 67 new mentorship pairs formed - leadership development accelerating",
+                    "💡 Digital democracy tools lab created 12 new platforms this month",
+                    "📚 Knowledge sharing increased 234% - community wisdom growing"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('🎓 Education Update:', randomUpdate);
+            },
+
+            // Education interaction methods
+            enrollInCourse: function(courseId) {
+                console.log('🎓 Enrolling in course:', courseId);
+                
+                const course = this.educationData.democraticCourses.find(c => c.id === courseId);
+                if (course) {
+                    alert(`🎓 Enrolling in Democratic Course\n\n"${course.title}"\n\nCourse Benefits:\n• Comprehensive ${course.level.toLowerCase()} training\n• ${course.duration} of structured learning\n• Join ${course.participants.toLocaleString()} other learners\n• ${course.completion_rate} completion rate\n• Real-world application opportunities\n\nLearning Path:\n✓ Interactive modules and assessments\n✓ Community practice opportunities\n✓ Peer learning and support groups\n✓ Expert feedback and guidance\n✓ Certificate of completion\n\nWelcome to your democratic education journey!`);
+                }
+            },
+
+            joinWisdomCircle: function(circleId) {
+                const circle = this.educationData.wisdomCircles.find(c => c.id === circleId);
+                if (circle) {
+                    alert(`🧙 Joining Wisdom Circle\n\n"${circle.title}"\n\nWisdom Circle Experience:\n• Learn from ${circle.tradition} traditions\n• ${circle.participants} diverse participants\n• Deep listening and sharing practices\n• Integration of ancient and modern wisdom\n• Community healing and growth\n\nCommitment:\n• Regular circle attendance\n• Respectful listening and sharing\n• Cultural humility and openness\n• Application of wisdom in community life\n\nWisdom grows when shared with open hearts and minds.`);
+                }
+            },
+
+            joinSkillsLab: function(skillId) {
+                const skill = this.educationData.civicSkills.find(s => s.id === skillId);
+                if (skill) {
+                    alert(`🛠️ Joining Civic Skills Lab\n\n"${skill.title}"\n\nSkills Development:\n• ${skill.skill_level} level training\n• ${skill.duration} hands-on learning\n• Real-world project application\n• Expert mentorship and feedback\n• Portfolio development\n\nPractical Focus:\n• ${skill.practicum || skill.projects}\n• Community impact projects\n• Peer collaboration and learning\n• Skills assessment and certification\n\nBuild the civic skills our communities need!`);
+                }
+            },
+
+            applyMentorship: function(programId) {
+                const program = this.educationData.mentorshipPrograms.find(p => p.id === programId);
+                if (program) {
+                    alert(`👥 Applying for Mentorship Program\n\n"${program.title}"\n\nMentorship Journey:\n• ${program.duration} of guided development\n• One-to-one mentor relationship\n• Group cohort support and learning\n• Real leadership project development\n• Network building and connections\n\nCommitment:\n• Regular mentoring sessions\n• Active participation in development\n• Community leadership project\n• Peer support and collaboration\n\nInvest in your leadership development for community transformation!`);
+                }
+            },
+
+            becomeMentor: function(programId) {
+                alert(`🌟 Becoming a Democratic Mentor\n\nMentor Responsibilities:\n• Guide emerging leaders through development\n• Share experience and wisdom\n• Support community projects and growth\n• Participate in mentor training and support\n• Contribute to program improvement\n\nQualifications:\n• Minimum 10 years democratic organizing experience\n• Demonstrated community leadership\n• Commitment to mentorship principles\n• Cultural humility and inclusive practices\n\nMentorship is how we grow the next generation of democratic leaders.`);
+            },
+
+            trackProgress: function(courseId) {
+                alert(`📊 Learning Progress Tracking\n\nComprehensive progress analysis:\n\n• Module completion and mastery levels\n• Skill development and application\n• Community practice opportunities\n• Peer feedback and collaboration\n• Knowledge retention and growth\n• Real-world impact measurement\n\nPersonalized learning dashboard shows your growth in democratic citizenship skills and community leadership capacity.`);
+            },
+
+            shareWisdom: function(circleId) {
+                alert(`💎 Sharing Community Wisdom\n\nWisdom sharing opportunities:\n\n• Traditional knowledge and practices\n• Life experience and lessons learned\n• Cultural insights and perspectives\n• Democratic innovation and solutions\n• Healing and transformation stories\n\nEvery person carries wisdom that can benefit the whole community. Your unique perspective and experience are valuable gifts.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Democratic Education Center');
+            DemocraticEducationCenter.init();
+        });
+
+        // Make DemocraticEducationCenter globally available
+        window.DemocraticEducationCenter = DemocraticEducationCenter;
+    </script>
+</body>
+</html>

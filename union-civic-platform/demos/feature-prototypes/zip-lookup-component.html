@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - ZIP Lookup Component</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-responsive-foundation.css">
+    <style>
+        /* ZIP Lookup Component Styles */
+        .zip-lookup-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Mobile-First Quick Entry Design */
+        .zip-lookup-mobile {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            padding: var(--space-6);
+            border-radius: var(--border-radius-lg);
+            color: white;
+            margin-bottom: var(--space-6);
+        }
+
+        .zip-lookup-mobile h2 {
+            color: white;
+            margin-bottom: var(--space-2);
+            font-size: var(--text-xl);
+        }
+
+        .zip-lookup-mobile p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: var(--space-6);
+            font-size: var(--text-base);
+        }
+
+        .mobile-input-group {
+            position: relative;
+            margin-bottom: var(--space-4);
+        }
+
+        .mobile-zip-input {
+            width: 100%;
+            padding: var(--space-4) var(--space-6);
+            font-size: var(--text-xl);
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.1em;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--border-radius-lg);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all var(--transition-normal);
+        }
+
+        .mobile-zip-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .mobile-zip-input:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .quick-action-btn {
+            flex: 1;
+            padding: var(--space-3) var(--space-4);
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            backdrop-filter: blur(10px);
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Location Services Integration */
+        .location-services {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--space-4);
+            backdrop-filter: blur(10px);
+        }
+
+        .location-icon {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        .location-text {
+            flex: 1;
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .use-location-btn {
+            padding: var(--space-2) var(--space-4);
+            background: white;
+            color: var(--civic-blue);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .use-location-btn:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Desktop Enhanced Search */
+        .zip-lookup-desktop {
+            display: none;
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-8);
+        }
+
+        .desktop-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .desktop-header h2 {
+            font-size: var(--text-3xl);
+            margin-bottom: var(--space-3);
+            color: var(--civic-blue);
+        }
+
+        .desktop-header p {
+            font-size: var(--text-lg);
+            color: var(--neutral-600);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .enhanced-search-form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .enhanced-zip-input {
+            padding: var(--space-4) var(--space-6);
+            font-size: var(--text-xl);
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.05em;
+            border: 2px solid var(--neutral-200);
+            border-radius: var(--border-radius-lg);
+            transition: all var(--transition-normal);
+        }
+
+        .enhanced-zip-input:focus {
+            border-color: var(--civic-blue);
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.1);
+        }
+
+        .search-btn {
+            padding: var(--space-4) var(--space-8);
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-width: 140px;
+        }
+
+        .search-btn:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .search-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .search-option {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .search-option:hover {
+            background: var(--neutral-100);
+            border-color: var(--civic-blue);
+        }
+
+        .search-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--civic-blue);
+        }
+
+        .search-option-content {
+            flex: 1;
+        }
+
+        .search-option-title {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-1);
+        }
+
+        .search-option-desc {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+
+        /* Alternative Input Methods */
+        .alternative-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .alt-input-card {
+            padding: var(--space-6);
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .alt-input-card:hover {
+            background: white;
+            border-color: var(--civic-blue);
+            box-shadow: var(--shadow-md);
+        }
+
+        .alt-input-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto var(--space-3);
+            color: var(--civic-blue);
+        }
+
+        .alt-input-title {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: var(--space-2);
+        }
+
+        .alt-input-desc {
+            font-size: var(--text-sm);
+            color: var(--neutral-600);
+        }
+
+        /* Progressive Disclosure */
+        .advanced-options {
+            margin-top: var(--space-6);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--neutral-200);
+        }
+
+        .advanced-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            background: none;
+            border: none;
+            color: var(--civic-blue);
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: var(--space-4);
+        }
+
+        .advanced-content {
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .advanced-content.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 768px) {
+            .zip-lookup-mobile {
+                display: none;
+            }
+
+            .zip-lookup-desktop {
+                display: block;
+            }
+
+            .mobile-input-group {
+                display: none;
+            }
+        }
+
+        /* Voting Line Emergency Mode */
+        .emergency-mode {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--error);
+            color: white;
+            padding: var(--space-4);
+            z-index: var(--z-fixed);
+            transform: translateY(100%);
+            transition: transform var(--transition-normal);
+        }
+
+        .emergency-mode.active {
+            transform: translateY(0);
+        }
+
+        .emergency-content {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .emergency-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .emergency-text {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .emergency-btn {
+            padding: var(--space-2) var(--space-4);
+            background: white;
+            color: var(--error);
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+        }
+
+        /* Loading States */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius-lg);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--neutral-200);
+            border-top: 4px solid var(--civic-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Offline Indicator */
+        .offline-indicator {
+            position: fixed;
+            top: var(--space-4);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--warning);
+            color: white;
+            padding: var(--space-3) var(--space-6);
+            border-radius: var(--border-radius-lg);
+            font-weight: 600;
+            z-index: var(--z-toast);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .offline-indicator.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="p-6">
+            <!-- Mobile Quick Entry -->
+            <div class="zip-lookup-mobile">
+                <h2>Find Your Representatives</h2>
+                <p>Enter your ZIP code to discover who represents you in Congress</p>
+
+                <!-- Location Services Integration -->
+                <div class="location-services">
+                    <svg class="location-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                    <span class="location-text">Use your current location for instant results</span>
+                    <button class="use-location-btn" onclick="useCurrentLocation()">Use Location</button>
+                </div>
+
+                <div class="mobile-input-group">
+                    <input
+                        type="text"
+                        class="mobile-zip-input"
+                        placeholder="12345"
+                        maxlength="5"
+                        pattern="[0-9]{5}"
+                        inputmode="numeric"
+                        autocomplete="postal-code"
+                        id="mobileZipInput"
+                    >
+                </div>
+
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="findRepresentatives()">Find Reps</button>
+                    <button class="quick-action-btn" onclick="findPollingLocation()">Polling Place</button>
+                    <button class="quick-action-btn" onclick="emergencyMode()">In Line?</button>
+                </div>
+            </div>
+
+            <!-- Desktop Enhanced Search -->
+            <div class="zip-lookup-desktop">
+                <div class="desktop-header">
+                    <h2>Discover Your Civic Connection</h2>
+                    <p>Enter your ZIP code to access comprehensive information about your representatives, voting locations, and upcoming elections</p>
+                </div>
+
+                <form class="enhanced-search-form" onsubmit="performSearch(event)">
+                    <input
+                        type="text"
+                        class="enhanced-zip-input"
+                        placeholder="Enter ZIP Code"
+                        maxlength="5"
+                        pattern="[0-9]{5}"
+                        inputmode="numeric"
+                        autocomplete="postal-code"
+                        id="desktopZipInput"
+                        required
+                    >
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+
+                <div class="search-options">
+                    <label class="search-option">
+                        <input type="radio" name="searchType" value="standard" checked>
+                        <div class="search-option-content">
+                            <div class="search-option-title">Standard Search</div>
+                            <div class="search-option-desc">Find representatives and basic info</div>
+                        </div>
+                    </label>
+
+                    <label class="search-option">
+                        <input type="radio" name="searchType" value="detailed">
+                        <div class="search-option-content">
+                            <div class="search-option-title">Detailed Analysis</div>
+                            <div class="search-option-desc">Include voting records and funding</div>
+                        </div>
+                    </label>
+
+                    <label class="search-option">
+                        <input type="radio" name="searchType" value="comparison">
+                        <div class="search-option-content">
+                            <div class="search-option-title">Comparison Mode</div>
+                            <div class="search-option-desc">Compare with neighboring districts</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="alternative-inputs">
+                    <div class="alt-input-card" onclick="useCurrentLocation()">
+                        <svg class="alt-input-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        <div class="alt-input-title">Use GPS Location</div>
+                        <div class="alt-input-desc">Automatically detect your ZIP code using device location</div>
+                    </div>
+
+                    <div class="alt-input-card" onclick="browseByState()">
+                        <svg class="alt-input-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        <div class="alt-input-title">Browse by State</div>
+                        <div class="alt-input-desc">Explore representatives by state and district</div>
+                    </div>
+
+                    <div class="alt-input-card" onclick="addressLookup()">
+                        <svg class="alt-input-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                        </svg>
+                        <div class="alt-input-title">Full Address</div>
+                        <div class="alt-input-desc">Use complete address for precise district mapping</div>
+                    </div>
+                </div>
+
+                <div class="advanced-options">
+                    <button class="advanced-toggle" onclick="toggleAdvanced()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        Advanced Options
+                    </button>
+
+                    <div class="advanced-content" id="advancedContent">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Historical Data Range</label>
+                                <select class="input">
+                                    <option>Current Term</option>
+                                    <option>Last 2 Years</option>
+                                    <option>Last 5 Years</option>
+                                    <option>Full Career</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Data Sources</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" checked> Voting Records
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" checked> Campaign Finance
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox"> Social Media
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="text-center">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-4 text-lg font-medium">Finding your representatives...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Mode for Voting Line -->
+            <div class="emergency-mode" id="emergencyMode">
+                <div class="emergency-content">
+                    <svg class="emergency-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                    </svg>
+                    <span class="emergency-text">Quick voter info - You're in line!</span>
+                    <button class="emergency-btn" onclick="quickVoterInfo()">Get Info</button>
+                </div>
+            </div>
+
+            <!-- Offline Indicator -->
+            <div class="offline-indicator" id="offlineIndicator">
+                Working offline - Limited features available
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Progressive Enhancement and Device Detection
+        const isMobile = window.innerWidth < 768 || 'ontouchstart' in window;
+        const isOnline = navigator.onLine;
+
+        // Location Services
+        function useCurrentLocation() {
+            if ('geolocation' in navigator) {
+                showLoading();
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const { latitude, longitude } = position.coords;
+
+                        try {
+                            // Simulate API call to reverse geocode
+                            const zipCode = await reverseGeocode(latitude, longitude);
+
+                            if (isMobile) {
+                                document.getElementById('mobileZipInput').value = zipCode;
+                            } else {
+                                document.getElementById('desktopZipInput').value = zipCode;
+                            }
+
+                            hideLoading();
+                            findRepresentatives();
+                        } catch (error) {
+                            hideLoading();
+                            showError('Unable to determine ZIP code from location');
+                        }
+                    },
+                    (error) => {
+                        hideLoading();
+                        showError('Location access denied or unavailable');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000 // 5 minutes
+                    }
+                );
+            } else {
+                showError('Location services not available on this device');
+            }
+        }
+
+        // ZIP Code Validation and Formatting
+        function validateZipCode(zipCode) {
+            const zipRegex = /^\d{5}$/;
+            return zipRegex.test(zipCode);
+        }
+
+        function formatZipInput(input) {
+            // Remove non-numeric characters
+            let value = input.value.replace(/\D/g, '');
+
+            // Limit to 5 digits
+            if (value.length > 5) {
+                value = value.substring(0, 5);
+            }
+
+            input.value = value;
+        }
+
+        // Mobile-optimized input handling
+        document.getElementById('mobileZipInput')?.addEventListener('input', function(e) {
+            formatZipInput(e.target);
+
+            // Auto-submit on 5 digits
+            if (e.target.value.length === 5) {
+                setTimeout(() => findRepresentatives(), 300);
+            }
+        });
+
+        document.getElementById('desktopZipInput')?.addEventListener('input', function(e) {
+            formatZipInput(e.target);
+        });
+
+        // Search Functions
+        function findRepresentatives() {
+            const zipCode = isMobile ?
+                document.getElementById('mobileZipInput')?.value :
+                document.getElementById('desktopZipInput')?.value;
+
+            if (!validateZipCode(zipCode)) {
+                showError('Please enter a valid 5-digit ZIP code');
+                return;
+            }
+
+            showLoading();
+
+            // Simulate API call
+            setTimeout(() => {
+                hideLoading();
+                // Navigate to results (in real app)
+                console.log('Finding representatives for ZIP:', zipCode);
+                showSuccess(`Found representatives for ZIP code ${zipCode}`);
+            }, 1500);
+        }
+
+        function findPollingLocation() {
+            const zipCode = document.getElementById('mobileZipInput')?.value;
+
+            if (!validateZipCode(zipCode)) {
+                showError('Please enter a valid ZIP code first');
+                return;
+            }
+
+            showLoading();
+
+            // Use GPS for enhanced polling location
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        hideLoading();
+                        console.log('Finding nearest polling location for:', position.coords);
+                        showSuccess('Opening directions to your polling location');
+                        // In real app: open maps with directions
+                    },
+                    () => {
+                        hideLoading();
+                        // Fallback to ZIP-based lookup
+                        console.log('Finding polling location for ZIP:', zipCode);
+                        showSuccess('Found your polling location');
+                    }
+                );
+            }
+        }
+
+        function emergencyMode() {
+            document.getElementById('emergencyMode').classList.add('active');
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                document.getElementById('emergencyMode').classList.remove('active');
+            }, 5000);
+        }
+
+        function quickVoterInfo() {
+            document.getElementById('emergencyMode').classList.remove('active');
+
+            // Show condensed voter information
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showSuccess('Quick voter info loaded - Sample ballot and wait times');
+            }, 800);
+        }
+
+        // Desktop Enhanced Features
+        function performSearch(event) {
+            event.preventDefault();
+
+            const searchType = document.querySelector('input[name="searchType"]:checked').value;
+            const zipCode = document.getElementById('desktopZipInput').value;
+
+            if (!validateZipCode(zipCode)) {
+                showError('Please enter a valid 5-digit ZIP code');
+                return;
+            }
+
+            showLoading();
+
+            // Enhanced search based on type
+            setTimeout(() => {
+                hideLoading();
+                console.log(`Performing ${searchType} search for ZIP:`, zipCode);
+                showSuccess(`${searchType} search completed for ${zipCode}`);
+            }, 2000);
+        }
+
+        function browseByState() {
+            console.log('Opening state browser');
+            showSuccess('State browser opened');
+        }
+
+        function addressLookup() {
+            console.log('Opening address lookup');
+            showSuccess('Address lookup opened');
+        }
+
+        function toggleAdvanced() {
+            const content = document.getElementById('advancedContent');
+            const isVisible = content.classList.contains('show');
+
+            if (isVisible) {
+                content.classList.remove('show');
+            } else {
+                content.classList.add('show');
+            }
+        }
+
+        // Utility Functions
+        function showLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.classList.add('show');
+            }
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.classList.remove('show');
+            }
+        }
+
+        function showError(message) {
+            console.error(message);
+            // In real app: show toast notification
+        }
+
+        function showSuccess(message) {
+            console.log(message);
+            // In real app: show success notification
+        }
+
+        // Mock API Functions
+        async function reverseGeocode(lat, lng) {
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Mock ZIP code based on coordinates
+            return '10001'; // NYC example
+        }
+
+        // Offline Support
+        window.addEventListener('online', () => {
+            document.getElementById('offlineIndicator').classList.remove('show');
+        });
+
+        window.addEventListener('offline', () => {
+            document.getElementById('offlineIndicator').classList.add('show');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!isOnline) {
+                document.getElementById('offlineIndicator').classList.add('show');
+            }
+
+            // Add touch feedback for mobile
+            if (isMobile) {
+                document.body.style.webkitTapHighlightColor = 'rgba(43, 76, 126, 0.1)';
+            }
+        });
+
+        // Keyboard shortcuts for desktop
+        document.addEventListener('keydown', (e) => {
+            if (!isMobile && e.key === 'Enter' && e.ctrlKey) {
+                findRepresentatives();
+            }
+        });
+
+        // Touch gesture support for mobile
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const deltaY = touchStartY - touchEndY;
+
+            // Pull down to refresh (simple implementation)
+            if (deltaY < -100 && window.scrollY === 0) {
+                location.reload();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Community Interior Module</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4ecdc4;
+            --warning-color: #ffa726;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .community-interior {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Header */
+        .community-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .community-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .community-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .community-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Discussion Section */
+        .discussion-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .discussion-thread {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .thread-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .thread-header:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .thread-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .thread-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .thread-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .thread-body {
+            padding: 20px;
+            display: none;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .thread-body.expanded {
+            display: block;
+        }
+
+        .post {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .post-author {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .post-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .post-content {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .vote-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .vote-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .vote-btn:hover {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+        }
+
+        .vote-btn.upvoted {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .vote-btn.downvoted {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .consensus-indicator {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: var(--success-color);
+            color: white;
+        }
+
+        /* Voting Section */
+        .voting-section {
+            margin-bottom: 40px;
+        }
+
+        .proposal {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .proposal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .proposal-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .voting-interface {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .vote-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .vote-option {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .vote-option:hover {
+            background: var(--glass-bg);
+            border-color: var(--primary-color);
+        }
+
+        .vote-option.selected {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .vote-results {
+            text-align: right;
+        }
+
+        .vote-count {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--success-color);
+        }
+
+        .vote-percentage {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Sidebar Sections */
+        .member-list {
+            list-style: none;
+        }
+
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .member-name {
+            font-weight: 500;
+        }
+
+        .member-role {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            background: rgba(78, 205, 196, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .activity-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-content {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(74, 158, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .community-interior {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .community-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .vote-options {
+                flex-direction: column;
+            }
+            
+            .voting-interface {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="community-interior">
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Community Header -->
+            <div class="community-header">
+                <h1 class="community-title" id="community-name">Connection Circle</h1>
+                <p class="community-subtitle" id="community-description">A connection-focused democratic community dedicated to building bridges and fostering understanding</p>
+                <div class="community-stats">
+                    <div class="stat">
+                        <span class="stat-value" id="member-count">220</span>
+                        <span class="stat-label">Members</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="compatibility-score">88</span>
+                        <span class="stat-label">Your Compatibility</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="consensus-level">76</span>
+                        <span class="stat-label">Consensus Health</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Discussions -->
+            <section class="discussion-section">
+                <div class="section-header">
+                    <h2 class="section-title">Active Discussions</h2>
+                    <button class="btn">Start New Thread</button>
+                </div>
+
+                <div id="discussion-threads">
+                    <!-- Threads will be generated dynamically -->
+                </div>
+            </section>
+
+            <!-- Current Proposals -->
+            <section class="voting-section">
+                <div class="section-header">
+                    <h2 class="section-title">Community Proposals</h2>
+                    <button class="btn-secondary btn">Create Proposal</button>
+                </div>
+
+                <div id="proposals-container">
+                    <!-- Proposals will be generated dynamically -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Community Members -->
+            <div class="sidebar-section">
+                <h3>Active Members</h3>
+                <ul class="member-list" id="member-list">
+                    <!-- Members will be generated dynamically -->
+                </ul>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="sidebar-section">
+                <h3>Recent Activity</h3>
+                <div class="activity-feed" id="activity-feed">
+                    <!-- Activity will be generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Community Actions -->
+            <div class="sidebar-section">
+                <h3>Community Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn" id="bridge-builder">🌉 Suggest Bridge Project</button>
+                    <button class="btn-secondary btn" id="resource-share">📦 Share Resource</button>
+                    <button class="btn-secondary btn" id="mutual-aid">🤝 Coordinate Aid</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Community Interior System - Living Democratic Spaces
+        const CommunityInterior = {
+            // Sample data for demonstration
+            sampleData: {
+                discussions: [
+                    {
+                        id: 1,
+                        title: "Community Bridge Project with Creative Collective",
+                        author: "Maya Chen",
+                        time: "2 hours ago",
+                        replies: 12,
+                        consensus: 84,
+                        posts: [
+                            {
+                                author: "Maya Chen",
+                                time: "2 hours ago",
+                                content: "I've been in dialogue with members of the Creative Collective, and we've identified a fascinating opportunity for collaboration. They're working on public art installations, and we could contribute our community building expertise to make these installations into gathering spaces that foster connection.",
+                                votes: { up: 15, down: 1 }
+                            },
+                            {
+                                author: "Jordan Rivera",
+                                time: "1 hour ago", 
+                                content: "This resonates deeply. Art as a catalyst for community connection - exactly what both our communities value. I'd love to facilitate the initial conversations between our groups.",
+                                votes: { up: 12, down: 0 }
+                            },
+                            {
+                                author: "Sam Okafor",
+                                time: "45 minutes ago",
+                                content: "What would be the structure for shared decision-making on this project? We'd need clear agreements about how both communities maintain their autonomy while collaborating effectively.",
+                                votes: { up: 8, down: 0 }
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "Monthly Community Healing Circle - Format Discussion",
+                        author: "Elena Rodriguez",
+                        time: "5 hours ago",
+                        replies: 8,
+                        consensus: 91,
+                        posts: [
+                            {
+                                author: "Elena Rodriguez",
+                                time: "5 hours ago",
+                                content: "Our healing circles have been powerful spaces for processing conflict and building deeper understanding. I'd like to propose we establish a regular monthly format with rotating facilitation to ensure everyone has opportunity to both give and receive support.",
+                                votes: { up: 18, down: 1 }
+                            },
+                            {
+                                author: "David Kim",
+                                time: "3 hours ago",
+                                content: "The rotating facilitation idea is brilliant. It distributes emotional labor while helping everyone develop facilitation skills. Could we create a simple training process for new facilitators?",
+                                votes: { up: 11, down: 0 }
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "Cross-Community Dialogue: Security Network Collaboration",
+                        author: "Alex Thompson",
+                        time: "1 day ago",
+                        replies: 15,
+                        consensus: 72,
+                        posts: [
+                            {
+                                author: "Alex Thompson",
+                                time: "1 day ago",
+                                content: "The Security Network has approached us about collaborating on community safety initiatives. While our approaches differ - they focus on protective infrastructure, we focus on relationship building - there's real potential for mutual learning.",
+                                votes: { up: 13, down: 3 }
+                            },
+                            {
+                                author: "Maria Santos",
+                                time: "18 hours ago",
+                                content: "I appreciate the bridge-building intention, but I'm concerned about how to maintain our values of restorative rather than punitive approaches to safety. We'd need very clear agreements about methodology.",
+                                votes: { up: 9, down: 2 }
+                            }
+                        ]
+                    }
+                ],
+
+                proposals: [
+                    {
+                        id: 1,
+                        title: "Allocate Community Funds for Bridge Projects",
+                        description: "Propose setting aside 15% of our community resource allocation specifically for collaborative projects with other communities. This would formalize our commitment to bridge-building while ensuring we have dedicated resources for cross-community initiatives.",
+                        votes: { support: 156, concerns: 28, abstain: 36 },
+                        timeRemaining: "3 days",
+                        status: "active"
+                    },
+                    {
+                        id: 2,
+                        title: "Establish Community Conflict Resolution Council",
+                        description: "Create a rotating council of 7 members trained in restorative justice practices to help community members work through conflicts before they escalate. Council would operate through consensus and focus on healing rather than punishment.",
+                        votes: { support: 189, concerns: 12, abstain: 19 },
+                        timeRemaining: "1 week",
+                        status: "strong_support"
+                    }
+                ],
+
+                members: [
+                    { name: "Maya Chen", role: "Bridge Builder", status: "online" },
+                    { name: "Jordan Rivera", role: "Facilitator", status: "online" },
+                    { name: "Elena Rodriguez", role: "Healing Circle Guide", status: "away" },
+                    { name: "Sam Okafor", role: "Process Designer", status: "online" },
+                    { name: "David Kim", role: "Resource Coordinator", status: "offline" },
+                    { name: "Alex Thompson", role: "Community Connector", status: "online" },
+                    { name: "Maria Santos", role: "Values Keeper", status: "away" },
+                    { name: "Taylor Williams", role: "New Member", status: "online" }
+                ],
+
+                activities: [
+                    { content: "Maya Chen started a new discussion about Creative Collective bridge project", time: "2 hours ago" },
+                    { content: "Jordan Rivera offered to facilitate cross-community dialogue", time: "1 hour ago" },
+                    { content: "Community proposal voting extended by 3 days due to high engagement", time: "3 hours ago" },
+                    { content: "Elena Rodriguez scheduled next healing circle for Thursday 7PM", time: "4 hours ago" },
+                    { content: "New member Taylor Williams completed community orientation", time: "6 hours ago" },
+                    { content: "Resource sharing: David Kim offered carpentry tools to community", time: "8 hours ago" },
+                    { content: "Sam Okafor published consensus-building workshop notes", time: "12 hours ago" },
+                    { content: "Community achieved 89% consensus on accessibility improvements", time: "1 day ago" }
+                ]
+            },
+
+            // Initialize the community interior
+            init: function() {
+                console.log('🏘️ Community Interior System Initializing...');
+                
+                this.loadDiscussions();
+                this.loadProposals(); 
+                this.loadMembers();
+                this.loadActivityFeed();
+                this.setupEventListeners();
+                
+                console.log('✅ Community Interior loaded successfully');
+            },
+
+            // Load discussion threads
+            loadDiscussions: function() {
+                const container = document.getElementById('discussion-threads');
+                container.innerHTML = '';
+
+                this.sampleData.discussions.forEach(discussion => {
+                    const threadElement = this.createDiscussionThread(discussion);
+                    container.appendChild(threadElement);
+                });
+            },
+
+            // Create discussion thread element
+            createDiscussionThread: function(discussion) {
+                const thread = document.createElement('div');
+                thread.className = 'discussion-thread';
+                thread.innerHTML = `
+                    <div class="thread-header" onclick="CommunityInterior.toggleThread(${discussion.id})">
+                        <div class="thread-title">${discussion.title}</div>
+                        <div class="thread-meta">
+                            <span>Started by ${discussion.author} • ${discussion.time}</span>
+                            <div class="thread-stats">
+                                <span>${discussion.replies} replies</span>
+                                <span class="consensus-indicator">${discussion.consensus}% consensus</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="thread-body" id="thread-${discussion.id}">
+                        ${discussion.posts.map(post => this.createPostHTML(post)).join('')}
+                    </div>
+                `;
+                return thread;
+            },
+
+            // Create post HTML
+            createPostHTML: function(post) {
+                return `
+                    <div class="post">
+                        <div class="post-header">
+                            <span class="post-author">${post.author}</span>
+                            <span class="post-time">${post.time}</span>
+                        </div>
+                        <div class="post-content">${post.content}</div>
+                        <div class="post-actions">
+                            <div class="vote-buttons">
+                                <button class="vote-btn" onclick="CommunityInterior.voteOnPost(this, 'up')">👍 ${post.votes.up}</button>
+                                <button class="vote-btn" onclick="CommunityInterior.voteOnPost(this, 'down')">👎 ${post.votes.down}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // Toggle thread expansion
+            toggleThread: function(threadId) {
+                const threadBody = document.getElementById(`thread-${threadId}`);
+                threadBody.classList.toggle('expanded');
+            },
+
+            // Vote on post
+            voteOnPost: function(button, direction) {
+                // Reset other vote buttons in same group
+                const voteGroup = button.parentElement;
+                voteGroup.querySelectorAll('.vote-btn').forEach(btn => {
+                    btn.classList.remove('upvoted', 'downvoted');
+                });
+
+                // Apply vote styling
+                if (direction === 'up') {
+                    button.classList.add('upvoted');
+                } else {
+                    button.classList.add('downvoted');
+                }
+
+                // Update vote count (simple increment for demo)
+                const currentCount = parseInt(button.textContent.match(/\d+/)[0]);
+                button.innerHTML = button.innerHTML.replace(/\d+/, currentCount + 1);
+            },
+
+            // Load proposals
+            loadProposals: function() {
+                const container = document.getElementById('proposals-container');
+                container.innerHTML = '';
+
+                this.sampleData.proposals.forEach(proposal => {
+                    const proposalElement = this.createProposal(proposal);
+                    container.appendChild(proposalElement);
+                });
+            },
+
+            // Create proposal element
+            createProposal: function(proposal) {
+                const totalVotes = proposal.votes.support + proposal.votes.concerns + proposal.votes.abstain;
+                const supportPercentage = Math.round((proposal.votes.support / totalVotes) * 100);
+                
+                const proposalDiv = document.createElement('div');
+                proposalDiv.className = 'proposal';
+                proposalDiv.innerHTML = `
+                    <div class="proposal-title">${proposal.title}</div>
+                    <div class="proposal-description">${proposal.description}</div>
+                    <div class="voting-interface">
+                        <div class="vote-options">
+                            <button class="vote-option" onclick="CommunityInterior.castVote(${proposal.id}, 'support')">Support</button>
+                            <button class="vote-option" onclick="CommunityInterior.castVote(${proposal.id}, 'concerns')">Have Concerns</button>
+                            <button class="vote-option" onclick="CommunityInterior.castVote(${proposal.id}, 'abstain')">Abstain</button>
+                        </div>
+                        <div class="vote-results">
+                            <div class="vote-count">${proposal.votes.support} Supporting</div>
+                            <div class="vote-percentage">${supportPercentage}% consensus</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 5px;">
+                                ${proposal.timeRemaining} remaining
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return proposalDiv;
+            },
+
+            // Cast vote on proposal
+            castVote: function(proposalId, voteType) {
+                console.log(`Voted ${voteType} on proposal ${proposalId}`);
+                
+                // Find all vote buttons for this proposal
+                const proposal = event.target.closest('.proposal');
+                const voteButtons = proposal.querySelectorAll('.vote-option');
+                
+                // Reset all buttons
+                voteButtons.forEach(btn => btn.classList.remove('selected'));
+                
+                // Select clicked button
+                event.target.classList.add('selected');
+                
+                // In a real implementation, this would update the backend
+                // For demo purposes, we'll just show the selection
+            },
+
+            // Load community members
+            loadMembers: function() {
+                const container = document.getElementById('member-list');
+                container.innerHTML = '';
+
+                this.sampleData.members.forEach(member => {
+                    const memberItem = document.createElement('li');
+                    memberItem.className = 'member-item';
+                    
+                    const statusColor = member.status === 'online' ? '#4ecdc4' : 
+                                       member.status === 'away' ? '#ffa726' : '#6c757d';
+                    
+                    memberItem.innerHTML = `
+                        <div>
+                            <div class="member-name">
+                                <span style="color: ${statusColor}; margin-right: 8px;">●</span>
+                                ${member.name}
+                            </div>
+                        </div>
+                        <div class="member-role">${member.role}</div>
+                    `;
+                    
+                    container.appendChild(memberItem);
+                });
+            },
+
+            // Load activity feed
+            loadActivityFeed: function() {
+                const container = document.getElementById('activity-feed');
+                container.innerHTML = '';
+
+                this.sampleData.activities.forEach(activity => {
+                    const activityDiv = document.createElement('div');
+                    activityDiv.className = 'activity-item';
+                    activityDiv.innerHTML = `
+                        <div class="activity-content">${activity.content}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    `;
+                    container.appendChild(activityDiv);
+                });
+            },
+
+            // Setup event listeners
+            setupEventListeners: function() {
+                // Bridge builder action
+                document.getElementById('bridge-builder').addEventListener('click', () => {
+                    alert('🌉 Bridge project suggestion feature coming soon! This will help identify collaboration opportunities with other communities based on shared values and complementary strengths.');
+                });
+
+                // Resource sharing
+                document.getElementById('resource-share').addEventListener('click', () => {
+                    alert('📦 Resource sharing system coming soon! Members will be able to offer tools, skills, and resources to the community.');
+                });
+
+                // Mutual aid coordination
+                document.getElementById('mutual-aid').addEventListener('click', () => {
+                    alert('🤝 Mutual aid coordination coming soon! This will help organize community support for members in need.');
+                });
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Community Interior');
+            CommunityInterior.init();
+        });
+
+        // Make CommunityInterior globally available
+        window.CommunityInterior = CommunityInterior;
+    </script>
+</body>
+</html>

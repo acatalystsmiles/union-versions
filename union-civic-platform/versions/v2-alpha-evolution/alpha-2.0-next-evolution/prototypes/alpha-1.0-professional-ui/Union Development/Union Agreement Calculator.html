@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Agreement Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .calculator-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1, #96CEB4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .calculator-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .demo-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .user-profile {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        .profile-type {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-left: auto;
+        }
+
+        .profile-data {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-label {
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .data-value {
+            color: #96CEB4;
+            font-weight: 600;
+        }
+
+        .coordinates-display {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .coordinates-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #4ECDC4;
+        }
+
+        .coordinate-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .results-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .compatibility-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .compatibility-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .compatibility-score {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .score-breakdown {
+            margin-top: 15px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .score-bar {
+            width: 100px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #45B7D1);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .distance-info {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .algorithm-info {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .algorithm-title {
+            font-size: 1.3rem;
+            color: #96CEB4;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-details {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+
+        .coordinate-visualization {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .viz-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4ECDC4;
+        }
+
+        .axis-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .axis-item {
+            background: rgba(78, 205, 196, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .axis-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .axis-value {
+            font-size: 1.1rem;
+            color: #4ECDC4;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1 class="calculator-title">Union Agreement Calculator</h1>
+            <p class="calculator-subtitle">Multi-dimensional compatibility analysis</p>
+            <p style="font-style: italic; opacity: 0.6; color: #4ECDC4;">
+                Converting assessment data into spatial coordinates and agreement scores
+            </p>
+        </div>
+
+        <button class="calculate-btn" onclick="runCalculationDemo()">
+            Calculate Compatibility Demo
+        </button>
+
+        <div class="demo-section">
+            <!-- User Profile A -->
+            <div class="user-profile">
+                <div class="profile-header">
+                    <div class="profile-name">Alex Chen</div>
+                    <div class="profile-type">Enhanced Profile</div>
+                </div>
+                
+                <div class="profile-data">
+                    <div class="data-row">
+                        <span class="data-label">Primary Energy:</span>
+                        <span class="data-value" id="userA-primary">security</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Approach:</span>
+                        <span class="data-value" id="userA-approach">builder</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Values Tension:</span>
+                        <span class="data-value" id="userA-tension">rapid-pragmatic</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Decision Process:</span>
+                        <span class="data-value" id="userA-decision">research-first</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Collaboration:</span>
+                        <span class="data-value" id="userA-collab">join-adapt</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Context:</span>
+                        <span class="data-value" id="userA-context">skill-contribution</span>
+                    </div>
+                </div>
+
+                <div class="coordinates-display">
+                    <div class="coordinates-title">Spatial Coordinates</div>
+                    <div class="coordinate-item">
+                        <span>X (Values):</span>
+                        <span id="userA-x">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Y (Implementation):</span>
+                        <span id="userA-y">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Z (Context):</span>
+                        <span id="userA-z">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>T (Reasoning):</span>
+                        <span id="userA-t">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Profile B -->
+            <div class="user-profile">
+                <div class="profile-header">
+                    <div class="profile-name">Sam Rivera</div>
+                    <div class="profile-type">Enhanced Profile</div>
+                </div>
+                
+                <div class="profile-data">
+                    <div class="data-row">
+                        <span class="data-label">Primary Energy:</span>
+                        <span class="data-value" id="userB-primary">connection</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Approach:</span>
+                        <span class="data-value" id="userB-approach">connector</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Values Tension:</span>
+                        <span class="data-value" id="userB-tension">process-focused</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Decision Process:</span>
+                        <span class="data-value" id="userB-decision">relationship-first</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Collaboration:</span>
+                        <span class="data-value" id="userB-collab">bridge-approaches</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Context:</span>
+                        <span class="data-value" id="userB-context">connector-role</span>
+                    </div>
+                </div>
+
+                <div class="coordinates-display">
+                    <div class="coordinates-title">Spatial Coordinates</div>
+                    <div class="coordinate-item">
+                        <span>X (Values):</span>
+                        <span id="userB-x">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Y (Implementation):</span>
+                        <span id="userB-y">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>Z (Context):</span>
+                        <span id="userB-z">—</span>
+                    </div>
+                    <div class="coordinate-item">
+                        <span>T (Reasoning):</span>
+                        <span id="userB-t">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section" id="results-section" style="display: none;">
+            <div class="results-header">
+                <h2 class="results-title">Compatibility Analysis</h2>
+                <p style="opacity: 0.8;">Multi-dimensional agreement and connection scores</p>
+            </div>
+
+            <div class="compatibility-grid">
+                <div class="compatibility-card">
+                    <div class="compatibility-score" id="total-compatibility">—%</div>
+                    <h3 style="margin-bottom: 15px;">Overall Compatibility</h3>
+                    <div class="score-breakdown">
+                        <div class="score-item">
+                            <span>Values Alignment:</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="values-score">—%</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="values-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <span>Implementation Synergy:</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="implementation-score">—%</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="implementation-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <span>Context Compatibility:</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="context-score">—%</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="context-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <span>Reasoning Harmony:</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="reasoning-score">—%</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" id="reasoning-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compatibility-card">
+                    <h3 style="margin-bottom: 15px;">Spatial Distance</h3>
+                    <div id="distance-info">
+                        <div style="font-size: 1.2rem; color: #4ECDC4; margin-bottom: 10px;">
+                            <span id="euclidean-distance">—</span> units apart
+                        </div>
+                        <div class="distance-info">
+                            <strong>X-axis distance:</strong> <span id="x-distance">—</span><br>
+                            <strong>Y-axis distance:</strong> <span id="y-distance">—</span><br>
+                            <strong>Z-axis distance:</strong> <span id="z-distance">—</span><br>
+                            <strong>T-axis distance:</strong> <span id="t-distance">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compatibility-card">
+                    <h3 style="margin-bottom: 15px;">Bridge Potential</h3>
+                    <div id="bridge-analysis">
+                        <div style="margin-bottom: 10px;">
+                            <strong>Collaboration Type:</strong>
+                            <div id="collaboration-type" style="color: #96CEB4;">—</div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>Bridge Opportunities:</strong>
+                            <div id="bridge-opportunities" style="color: #96CEB4;">—</div>
+                        </div>
+                        <div>
+                            <strong>Working Dynamic:</strong>
+                            <div id="working-dynamic" style="color: #96CEB4;">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="coordinate-visualization" id="coordinate-viz" style="display: none;">
+            <div class="viz-title">4D Coordinate System</div>
+            <p style="opacity: 0.8; margin-bottom: 15px;">
+                Spatial positioning based on assessment responses
+            </p>
+            
+            <div class="axis-display">
+                <div class="axis-item">
+                    <div class="axis-label">X: Values Spectrum</div>
+                    <div class="axis-value" id="x-axis-desc">Security ↔ Purpose</div>
+                </div>
+                <div class="axis-item">
+                    <div class="axis-label">Y: Implementation Style</div>
+                    <div class="axis-value" id="y-axis-desc">Individual ↔ Systems</div>
+                </div>
+                <div class="axis-item">
+                    <div class="axis-label">Z: Context & Capacity</div>
+                    <div class="axis-value" id="z-axis-desc">Depth ↔ Breadth</div>
+                </div>
+                <div class="axis-item">
+                    <div class="axis-label">T: Reasoning Process</div>
+                    <div class="axis-value" id="t-axis-desc">Research ↔ Relationship</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="algorithm-info">
+            <div class="algorithm-title">Algorithm Overview</div>
+            <div class="algorithm-details">
+                <p><strong>Coordinate Assignment:</strong> Each user gets positioned in 4D space based on their assessment responses. Values determine X-position, implementation style determines Y-position, context patterns determine Z-position, and reasoning style determines T-position.</p>
+                
+                <p style="margin-top: 15px;"><strong>Compatibility Calculation:</strong> Agreement scores are computed using weighted multi-dimensional analysis:</p>
+                
+                <ul style="margin: 10px 0 10px 20px;">
+                    <li><strong>Values Alignment (30%):</strong> How similar are core priorities and tension responses</li>
+                    <li><strong>Implementation Synergy (25%):</strong> How well approaches and collaboration styles complement</li>
+                    <li><strong>Context Compatibility (25%):</strong> How well life situations and capacity patterns align</li>
+                    <li><strong>Reasoning Harmony (20%):</strong> How compatible are decision-making and thinking processes</li>
+                </ul>
+                
+                <p style="margin-top: 15px;"><strong>Spatial Distance:</strong> Euclidean distance in 4D space provides geometric measure of similarity, while weighted scores account for the importance of different dimensions.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Coordinate mapping functions
+        const CoordinateMapper = {
+            // X-Axis: Values Spectrum (0-100)
+            mapValues: function(primaryEnergy, valuesTension) {
+                const valuePositions = {
+                    security: 10,
+                    creativity: 25,
+                    power: 40,
+                    connection: 55,
+                    truth: 70,
+                    wisdom: 85,
+                    purpose: 100
+                };
+                
+                let baseX = valuePositions[primaryEnergy] || 50;
+                
+                // Modify based on values tension response
+                if (valuesTension) {
+                    const tensionModifiers = {
+                        'rapid-pragmatic': -5,
+                        'rapid-innovative': 0,
+                        'slow-principled': +5,
+                        'process-focused': +3,
+                        'individual-support': -3,
+                        'systems-analysis': +8
+                    };
+                    baseX += (tensionModifiers[valuesTension] || 0);
+                }
+                
+                return Math.max(0, Math.min(100, baseX));
+            },
+
+            // Y-Axis: Implementation Style (0-100)
+            mapImplementation: function(approach, collaborationStyle) {
+                const approachPositions = {
+                    builder: 20,
+                    connector: 40,
+                    catalyst: 60,
+                    nurturer: 80
+                };
+                
+                let baseY = approachPositions[approach] || 50;
+                
+                // Modify based on collaboration style
+                if (collaborationStyle) {
+                    const collabModifiers = {
+                        'join-adapt': +10,
+                        'parallel-path': -10,
+                        'bridge-approaches': +15,
+                        'influence-evolution': +5,
+                        'support-externally': -5,
+                        'seek-alternatives': -15
+                    };
+                    baseY += (collabModifiers[collaborationStyle] || 0);
+                }
+                
+                return Math.max(0, Math.min(100, baseY));
+            },
+
+            // Z-Axis: Context & Capacity (0-100)
+            mapContext: function(contextCapacity) {
+                const contextPositions = {
+                    'deep-focus': 85,
+                    'responsive-bursts': 30,
+                    'steady-support': 60,
+                    'skill-contribution': 40,
+                    'connector-role': 70,
+                    'learning-phase': 20
+                };
+                
+                return contextPositions[contextCapacity] || 50;
+            },
+
+            // T-Axis: Reasoning Process (0-100)
+            mapReasoning: function(decisionProcess) {
+                const reasoningPositions = {
+                    'research-first': 15,
+                    'relationship-first': 85,
+                    'systems-first': 35,
+                    'action-first': 65,
+                    'dialogue-first': 75,
+                    'alternative-first': 45
+                };
+                
+                return reasoningPositions[decisionProcess] || 50;
+            }
+        };
+
+        // Agreement calculation engine
+        const AgreementCalculator = {
+            calculateValuesAlignment: function(userA, userB) {
+                // Primary energy compatibility
+                const energyMatrix = {
+                    security: { security: 100, creativity: 60, power: 75, connection: 80, truth: 65, wisdom: 70, purpose: 55 },
+                    creativity: { security: 60, creativity: 100, power: 70, connection: 85, truth: 75, wisdom: 65, purpose: 80 },
+                    power: { security: 75, creativity: 70, power: 100, connection: 65, truth: 80, wisdom: 75, purpose: 70 },
+                    connection: { security: 80, creativity: 85, power: 65, connection: 100, truth: 70, wisdom: 75, purpose: 85 },
+                    truth: { security: 65, creativity: 75, power: 80, connection: 70, truth: 100, wisdom: 85, purpose: 75 },
+                    wisdom: { security: 70, creativity: 65, power: 75, connection: 75, truth: 85, wisdom: 100, purpose: 90 },
+                    purpose: { security: 55, creativity: 80, power: 70, connection: 85, truth: 75, wisdom: 90, purpose: 100 }
+                };
+                
+                let baseAlignment = energyMatrix[userA.primaryEnergy][userB.primaryEnergy] || 50;
+                
+                // Values tension compatibility
+                if (userA.valuesTension && userB.valuesTension) {
+                    const tensionCompatibility = this.calculateTensionCompatibility(userA.valuesTension, userB.valuesTension);
+                    baseAlignment = (baseAlignment * 0.7) + (tensionCompatibility * 0.3);
+                }
+                
+                return Math.round(baseAlignment);
+            },
+
+            calculateTensionCompatibility: function(tensionA, tensionB) {
+                const tensionMatrix = {
+                    'rapid-pragmatic': { 'rapid-pragmatic': 95, 'rapid-innovative': 80, 'slow-principled': 20, 'process-focused': 60, 'individual-support': 75, 'systems-analysis': 40 },
+                    'rapid-innovative': { 'rapid-pragmatic': 80, 'rapid-innovative': 95, 'slow-principled': 40, 'process-focused': 70, 'individual-support': 60, 'systems-analysis': 85 },
+                    'slow-principled': { 'rapid-pragmatic': 20, 'rapid-innovative': 40, 'slow-principled': 95, 'process-focused': 80, 'individual-support': 30, 'systems-analysis': 70 },
+                    'process-focused': { 'rapid-pragmatic': 60, 'rapid-innovative': 70, 'slow-principled': 80, 'process-focused': 95, 'individual-support': 50, 'systems-analysis': 85 },
+                    'individual-support': { 'rapid-pragmatic': 75, 'rapid-innovative': 60, 'slow-principled': 30, 'process-focused': 50, 'individual-support': 95, 'systems-analysis': 25 },
+                    'systems-analysis': { 'rapid-pragmatic': 40, 'rapid-innovative': 85, 'slow-principled': 70, 'process-focused': 85, 'individual-support': 25, 'systems-analysis': 95 }
+                };
+                
+                return tensionMatrix[tensionA][tensionB] || 50;
+            },
+
+            calculateImplementationSynergy: function(userA, userB) {
+                // Approach compatibility
+                const approachMatrix = {
+                    builder: { builder: 85, connector: 90, catalyst: 70, nurturer: 80 },
+                    connector: { builder: 90, connector: 95, catalyst: 85, nurturer: 85 },
+                    catalyst: { builder: 70, connector: 85, catalyst: 80, nurturer: 75 },
+                    nurturer: { builder: 80, connector: 85, catalyst: 75, nurturer: 90 }
+                };
+                
+                let baseSynergy = approachMatrix[userA.approach][userB.approach] || 50;
+                
+                // Collaboration style compatibility
+                if (userA.collaborationStyle && userB.collaborationStyle) {
+                    const collabCompatibility = this.calculateCollaborationCompatibility(userA.collaborationStyle, userB.collaborationStyle);
+                    baseSynergy = (baseSynergy * 0.6) + (collabCompatibility * 0.4);
+                }
+                
+                return Math.round(baseSynergy);
+            },
+
+            calculateCollaborationCompatibility: function(collabA, collabB) {
+                const collabMatrix = {
+                    'join-adapt': { 'join-adapt': 90, 'parallel-path': 60, 'bridge-approaches': 95, 'influence-evolution': 80, 'support-externally': 70, 'seek-alternatives': 40 },
+                    'parallel-path': { 'join-adapt': 60, 'parallel-path': 85, 'bridge-approaches': 75, 'influence-evolution': 50, 'support-externally': 80, 'seek-alternatives': 70 },
+                    'bridge-approaches': { 'join-adapt': 95, 'parallel-path': 75, 'bridge-approaches': 100, 'influence-evolution': 85, 'support-externally': 80, 'seek-alternatives': 60 },
+                    'influence-evolution': { 'join-adapt': 80, 'parallel-path': 50, 'bridge-approaches': 85, 'influence-evolution': 90, 'support-externally': 65, 'seek-alternatives': 55 },
+                    'support-externally': { 'join-adapt': 70, 'parallel-path': 80, 'bridge-approaches': 80, 'influence-evolution': 65, 'support-externally': 85, 'seek-alternatives': 75 },
+                    'seek-alternatives': { 'join-adapt': 40, 'parallel-path': 70, 'bridge-approaches': 60, 'influence-evolution': 55, 'support-externally': 75, 'seek-alternatives': 90 }
+                };
+                
+                return collabMatrix[collabA][collabB] || 50;
+            },
+
+            calculateContextCompatibility: function(userA, userB) {
+                const contextMatrix = {
+                    'deep-focus': { 'deep-focus': 95, 'responsive-bursts': 30, 'steady-support': 70, 'skill-contribution': 60, 'connector-role': 50, 'learning-phase': 40 },
+                    'responsive-bursts': { 'deep-focus': 30, 'responsive-bursts': 90, 'steady-support': 40, 'skill-contribution': 70, 'connector-role': 85, 'learning-phase': 60 },
+                    'steady-support': { 'deep-focus': 70, 'responsive-bursts': 40, 'steady-support': 95, 'skill-contribution': 80, 'connector-role': 75, 'learning-phase': 70 },
+                    'skill-contribution': { 'deep-focus': 60, 'responsive-bursts': 70, 'steady-support': 80, 'skill-contribution': 85, 'connector-role': 90, 'learning-phase': 65 },
+                    'connector-role': { 'deep-focus': 50, 'responsive-bursts': 85, 'steady-support': 75, 'skill-contribution': 90, 'connector-role': 95, 'learning-phase': 80 },
+                    'learning-phase': { 'deep-focus': 40, 'responsive-bursts': 60, 'steady-support': 70, 'skill-contribution': 65, 'connector-role': 80, 'learning-phase': 85 }
+                };
+                
+                return contextMatrix[userA.contextCapacity][userB.contextCapacity] || 50;
+            },
+
+            calculateReasoningHarmony: function(userA, userB) {
+                const reasoningMatrix = {
+                    'research-first': { 'research-first': 95, 'relationship-first': 40, 'systems-first': 85, 'action-first': 30, 'dialogue-first': 60, 'alternative-first': 70 },
+                    'relationship-first': { 'research-first': 40, 'relationship-first': 95, 'systems-first': 50, 'action-first': 70, 'dialogue-first': 90, 'alternative-first': 65 },
+                    'systems-first': { 'research-first': 85, 'relationship-first': 50, 'systems-first': 95, 'action-first': 60, 'dialogue-first': 55, 'alternative-first': 80 },
+                    'action-first': { 'research-first': 30, 'relationship-first': 70, 'systems-first': 60, 'action-first': 85, 'dialogue-first': 75, 'alternative-first': 50 },
+                    'dialogue-first': { 'research-first': 60, 'relationship-first': 90, 'systems-first': 55, 'action-first': 75, 'dialogue-first': 95, 'alternative-first': 70 },
+                    'alternative-first': { 'research-first': 70, 'relationship-first': 65, 'systems-first': 80, 'action-first': 50, 'dialogue-first': 70, 'alternative-first': 90 }
+                };
+                
+                return reasoningMatrix[userA.decisionProcess][userB.decisionProcess] || 50;
+            },
+
+            calculateOverallCompatibility: function(userA, userB) {
+                const valuesScore = this.calculateValuesAlignment(userA, userB);
+                const implementationScore = this.calculateImplementationSynergy(userA, userB);
+                const contextScore = this.calculateContextCompatibility(userA, userB);
+                const reasoningScore = this.calculateReasoningHarmony(userA, userB);
+                
+                // Weighted average
+                const overall = Math.round(
+                    (valuesScore * 0.30) +
+                    (implementationScore * 0.25) +
+                    (contextScore * 0.25) +
+                    (reasoningScore * 0.20)
+                );
+                
+                return {
+                    overall,
+                    values: valuesScore,
+                    implementation: implementationScore,
+                    context: contextScore,
+                    reasoning: reasoningScore
+                };
+            },
+
+            calculateSpatialDistance: function(coordsA, coordsB) {
+                const dx = coordsA.x - coordsB.x;
+                const dy = coordsA.y - coordsB.y;
+                const dz = coordsA.z - coordsB.z;
+                const dt = coordsA.t - coordsB.t;
+                
+                const euclideanDistance = Math.sqrt(dx*dx + dy*dy + dz*dz + dt*dt);
+                
+                return {
+                    euclidean: Math.round(euclideanDistance * 100) / 100,
+                    x: Math.abs(dx),
+                    y: Math.abs(dy),
+                    z: Math.abs(dz),
+                    t: Math.abs(dt)
+                };
+            },
+
+            analyzeBridgePotential: function(userA, userB, compatibility, distance) {
+                let collaborationType = '';
+                let bridgeOpportunities = '';
+                let workingDynamic = '';
+                
+                // Determine collaboration type based on compatibility scores
+                if (compatibility.overall >= 80) {
+                    collaborationType = 'Natural Allies';
+                    workingDynamic = 'High synergy - can work together on most initiatives';
+                } else if (compatibility.overall >= 65) {
+                    collaborationType = 'Compatible Partners';
+                    workingDynamic = 'Good collaboration potential with some areas of creative tension';
+                } else if (compatibility.overall >= 50) {
+                    collaborationType = 'Bridge Builders';
+                    workingDynamic = 'Different approaches that could complement each other well';
+                } else {
+                    collaborationType = 'Learning Partners';
+                    workingDynamic = 'Significant differences create opportunities for mutual growth';
+                }
+                
+                // Identify specific bridge opportunities
+                const opportunities = [];
+                
+                if (compatibility.values < 60 && compatibility.implementation > 70) {
+                    opportunities.push('tactical alliance despite different priorities');
+                }
+                if (compatibility.reasoning > 75 && compatibility.context < 60) {
+                    opportunities.push('thinking partnership across different life circumstances');
+                }
+                if (Math.abs(distance.x) > 30 && compatibility.overall > 55) {
+                    opportunities.push('cross-values collaboration potential');
+                }
+                if (compatibility.context > 80) {
+                    opportunities.push('shared life situation creates natural connection');
+                }
+                
+                bridgeOpportunities = opportunities.length > 0 ? 
+                    opportunities.join('; ') : 
+                    'standard collaboration patterns';
+                
+                return {
+                    collaborationType,
+                    bridgeOpportunities,
+                    workingDynamic
+                };
+            }
+        };
+
+        // Demo data
+        const demoUsers = {
+            userA: {
+                name: 'Alex Chen',
+                primaryEnergy: 'security',
+                approach: 'builder',
+                valuesTension: 'rapid-pragmatic',
+                decisionProcess: 'research-first',
+                collaborationStyle: 'join-adapt',
+                contextCapacity: 'skill-contribution'
+            },
+            userB: {
+                name: 'Sam Rivera',
+                primaryEnergy: 'connection',
+                approach: 'connector',
+                valuesTension: 'process-focused',
+                decisionProcess: 'relationship-first',
+                collaborationStyle: 'bridge-approaches',
+                contextCapacity: 'connector-role'
+            }
+        };
+
+        function runCalculationDemo() {
+            // Calculate coordinates for both users
+            const userA = demoUsers.userA;
+            const userB = demoUsers.userB;
+            
+            const coordsA = {
+                x: CoordinateMapper.mapValues(userA.primaryEnergy, userA.valuesTension),
+                y: CoordinateMapper.mapImplementation(userA.approach, userA.collaborationStyle),
+                z: CoordinateMapper.mapContext(userA.contextCapacity),
+                t: CoordinateMapper.mapReasoning(userA.decisionProcess)
+            };
+            
+            const coordsB = {
+                x: CoordinateMapper.mapValues(userB.primaryEnergy, userB.valuesTension),
+                y: CoordinateMapper.mapImplementation(userB.approach, userB.collaborationStyle),
+                z: CoordinateMapper.mapContext(userB.contextCapacity),
+                t: CoordinateMapper.mapReasoning(userB.decisionProcess)
+            };
+            
+            // Display coordinates
+            document.getElementById('userA-x').textContent = coordsA.x;
+            document.getElementById('userA-y').textContent = coordsA.y;
+            document.getElementById('userA-z').textContent = coordsA.z;
+            document.getElementById('userA-t').textContent = coordsA.t;
+            
+            document.getElementById('userB-x').textContent = coordsB.x;
+            document.getElementById('userB-y').textContent = coordsB.y;
+            document.getElementById('userB-z').textContent = coordsB.z;
+            document.getElementById('userB-t').textContent = coordsB.t;
+            
+            // Calculate compatibility
+            const compatibility = AgreementCalculator.calculateOverallCompatibility(userA, userB);
+            const distance = AgreementCalculator.calculateSpatialDistance(coordsA, coordsB);
+            const bridgeAnalysis = AgreementCalculator.analyzeBridgePotential(userA, userB, compatibility, distance);
+            
+            // Display results
+            document.getElementById('total-compatibility').textContent = compatibility.overall + '%';
+            document.getElementById('values-score').textContent = compatibility.values + '%';
+            document.getElementById('implementation-score').textContent = compatibility.implementation + '%';
+            document.getElementById('context-score').textContent = compatibility.context + '%';
+            document.getElementById('reasoning-score').textContent = compatibility.reasoning + '%';
+            
+            // Update progress bars
+            document.getElementById('values-bar').style.width = compatibility.values + '%';
+            document.getElementById('implementation-bar').style.width = compatibility.implementation + '%';
+            document.getElementById('context-bar').style.width = compatibility.context + '%';
+            document.getElementById('reasoning-bar').style.width = compatibility.reasoning + '%';
+            
+            // Display distance information
+            document.getElementById('euclidean-distance').textContent = distance.euclidean;
+            document.getElementById('x-distance').textContent = distance.x.toFixed(1);
+            document.getElementById('y-distance').textContent = distance.y.toFixed(1);
+            document.getElementById('z-distance').textContent = distance.z.toFixed(1);
+            document.getElementById('t-distance').textContent = distance.t.toFixed(1);
+            
+            // Display bridge analysis
+            document.getElementById('collaboration-type').textContent = bridgeAnalysis.collaborationType;
+            document.getElementById('bridge-opportunities').textContent = bridgeAnalysis.bridgeOpportunities;
+            document.getElementById('working-dynamic').textContent = bridgeAnalysis.workingDynamic;
+            
+            // Show results section
+            document.getElementById('results-section').style.display = 'block';
+            document.getElementById('coordinate-viz').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize with demo data display
+        document.addEventListener('DOMContentLoaded', function() {
+            // Display demo user data
+            const userA = demoUsers.userA;
+            const userB = demoUsers.userB;
+            
+            document.getElementById('userA-primary').textContent = userA.primaryEnergy;
+            document.getElementById('userA-approach').textContent = userA.approach;
+            document.getElementById('userA-tension').textContent = userA.valuesTension;
+            document.getElementById('userA-decision').textContent = userA.decisionProcess;
+            document.getElementById('userA-collab').textContent = userA.collaborationStyle;
+            document.getElementById('userA-context').textContent = userA.contextCapacity;
+            
+            document.getElementById('userB-primary').textContent = userB.primaryEnergy;
+            document.getElementById('userB-approach').textContent = userB.approach;
+            document.getElementById('userB-tension').textContent = userB.valuesTension;
+            document.getElementById('userB-decision').textContent = userB.decisionProcess;
+            document.getElementById('userB-collab').textContent = userB.collaborationStyle;
+            document.getElementById('userB-context').textContent = userB.contextCapacity;
+        });
+    </script>
+</body>
+</html>

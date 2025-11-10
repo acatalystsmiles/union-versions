@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Assessment Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .assessment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .assessment-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .assessment-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1, #96CEB4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .assessment-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .assessment-tagline {
+            font-style: italic;
+            opacity: 0.6;
+            color: #4ECDC4;
+        }
+
+        .step-container {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-header {
+            margin-bottom: 30px;
+        }
+
+        .step-number {
+            color: #4ECDC4;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .step-question {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .response-input {
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            min-height: 120px;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .response-input:focus {
+            outline: none;
+            border-color: #4ECDC4;
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.2);
+        }
+
+        .response-input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .response-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .response-option {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .response-option:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+            border-color: rgba(78, 205, 196, 0.4);
+        }
+
+        .response-option.selected {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.15);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .option-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4ECDC4;
+            font-size: 1rem;
+        }
+
+        .option-description {
+            opacity: 0.8;
+            line-height: 1.4;
+            font-size: 0.9rem;
+        }
+
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .continue-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .continue-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .continue-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            border-color: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #45B7D1);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .deep-dive-offer {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .deep-dive-link {
+            color: #4ECDC4;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .deep-dive-link:hover {
+            border-bottom-color: #4ECDC4;
+        }
+
+        .results-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .constellation-result {
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .constellation-type {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .constellation-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .constellation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: left;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #4ECDC4;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            opacity: 0.9;
+        }
+
+        .debug-panel {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .debug-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #96CEB4;
+        }
+
+        .debug-data {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="assessment-container">
+        <div class="assessment-header">
+            <h1 class="assessment-title">Union Assessment Engine</h1>
+            <p class="assessment-subtitle">Discover your democratic constellation</p>
+            <p class="assessment-tagline">"Like astrology, but for democracy"</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- Step 1: Core Drive -->
+        <div class="step-container active" id="step-1">
+            <div class="step-header">
+                <div class="step-number">Step 1 of 3</div>
+                <h2 class="step-title">What moves you?</h2>
+                <p class="step-question">
+                    What feels most alive and urgent in your life right now? What calls to your deepest attention?
+                </p>
+            </div>
+            
+            <textarea 
+                class="response-input" 
+                id="core-drive-input"
+                placeholder="Share what captures your energy and focus - there's no wrong answer..."
+            ></textarea>
+            
+            <div class="step-actions">
+                <div></div>
+                <button class="continue-btn" id="step1-continue">
+                    Reveal My Pattern
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Approach Style -->
+        <div class="step-container" id="step-2">
+            <div class="step-header">
+                <div class="step-number">Step 2 of 3</div>
+                <h2 class="step-title">How do you create change?</h2>
+                <p class="step-question">
+                    When you care deeply about something, how do you naturally approach making it happen?
+                </p>
+            </div>
+            
+            <div class="response-options" id="approach-options">
+                <div class="response-option" data-value="builder">
+                    <div class="option-title">Builder & Creator</div>
+                    <div class="option-description">I create solutions, build systems, and make things that work better</div>
+                </div>
+                <div class="response-option" data-value="connector">
+                    <div class="option-title">Connector & Bridge</div>
+                    <div class="option-description">I bring people together, facilitate understanding, and weave relationships</div>
+                </div>
+                <div class="response-option" data-value="catalyst">
+                    <div class="option-title">Catalyst & Challenger</div>
+                    <div class="option-description">I spark new thinking, question assumptions, and push for breakthrough</div>
+                </div>
+                <div class="response-option" data-value="nurturer">
+                    <div class="option-title">Nurturer & Healer</div>
+                    <div class="option-description">I care for what exists, heal what's broken, and help things flourish</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="step2-back">
+                    Back
+                </button>
+                <button class="continue-btn" id="step2-continue" disabled>
+                    Continue Discovery
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Values Priority -->
+        <div class="step-container" id="step-3">
+            <div class="step-header">
+                <div class="step-number">Step 3 of 3</div>
+                <h2 class="step-title">What's your north star?</h2>
+                <p class="step-question">
+                    If you could only focus on one thing to make the world better, what would it be?
+                </p>
+            </div>
+            
+            <div class="response-options" id="values-options">
+                <div class="response-option" data-value="security">
+                    <div class="option-title">Safety & Security</div>
+                    <div class="option-description">Everyone has what they need to survive and thrive</div>
+                </div>
+                <div class="response-option" data-value="creativity">
+                    <div class="option-title">Expression & Creativity</div>
+                    <div class="option-description">People can be authentic and create meaningful lives</div>
+                </div>
+                <div class="response-option" data-value="power">
+                    <div class="option-title">Agency & Empowerment</div>
+                    <div class="option-description">Everyone has a voice and the power to shape their world</div>
+                </div>
+                <div class="response-option" data-value="connection">
+                    <div class="option-title">Love & Connection</div>
+                    <div class="option-description">We care for each other and build genuine community</div>
+                </div>
+                <div class="response-option" data-value="truth">
+                    <div class="option-title">Truth & Communication</div>
+                    <div class="option-description">We can speak honestly and understand each other</div>
+                </div>
+                <div class="response-option" data-value="wisdom">
+                    <div class="option-title">Wisdom & Understanding</div>
+                    <div class="option-description">We make decisions based on deep insight and long-term thinking</div>
+                </div>
+                <div class="response-option" data-value="purpose">
+                    <div class="option-title">Meaning & Purpose</div>
+                    <div class="option-description">Life has deeper significance and we serve something greater</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="step3-back">
+                    Back
+                </button>
+                <button class="continue-btn" id="step3-continue" disabled>
+                    Generate Constellation
+                </button>
+            </div>
+
+            <div class="deep-dive-offer">
+                <p style="margin-bottom: 15px; opacity: 0.9;">
+                    Want more accurate matching and deeper insights?
+                </p>
+                <a href="#" id="deep-dive-link" class="deep-dive-link">
+                    Take the Deep Dive Assessment (3 additional questions)
+                </a>
+            </div>
+        </div>
+
+        <!-- Deep Dive Steps -->
+        <div class="step-container" id="deep-dive-1">
+            <div class="step-header">
+                <div class="step-number">Deep Dive: Step 1 of 4</div>
+                <h2 class="step-title">Values in Tension</h2>
+                <p class="step-question">
+                    Your community is facing a housing crisis. There's debate between a rapid-build solution that might compromise environmental standards vs. a slower sustainable approach while people remain homeless. What's your instinct?
+                </p>
+            </div>
+            
+            <div class="response-options">
+                <div class="response-option" data-value="rapid-pragmatic">
+                    <div class="option-title">Act Fast, Perfect Later</div>
+                    <div class="option-description">Get people housed immediately, then work on upgrading to sustainable standards over time</div>
+                </div>
+                <div class="response-option" data-value="rapid-innovative">
+                    <div class="option-title">Fast AND Sustainable</div>
+                    <div class="option-description">Push for innovative solutions that can be both quick and environmentally sound</div>
+                </div>
+                <div class="response-option" data-value="slow-principled">
+                    <div class="option-title">Hold the Standard</div>
+                    <div class="option-description">The environmental cost is too high; find other ways to support people while building right</div>
+                </div>
+                <div class="response-option" data-value="process-focused">
+                    <div class="option-title">Improve the Decision Process</div>
+                    <div class="option-description">The real problem is how this choice was framed; involve more voices to find better options</div>
+                </div>
+                <div class="response-option" data-value="individual-support">
+                    <div class="option-title">Direct Individual Aid</div>
+                    <div class="option-description">Focus resources on immediately helping homeless individuals while the building debate continues</div>
+                </div>
+                <div class="response-option" data-value="systems-analysis">
+                    <div class="option-title">Address Root Causes</div>
+                    <div class="option-description">Step back and tackle the underlying systems that created the housing crisis</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="deep-dive-1-back">
+                    Back to Basic
+                </button>
+                <button class="continue-btn" id="deep-dive-1-continue" disabled>
+                    Continue Deep Dive
+                </button>
+            </div>
+        </div>
+
+        <div class="step-container" id="deep-dive-2">
+            <div class="step-header">
+                <div class="step-number">Deep Dive: Step 2 of 4</div>
+                <h2 class="step-title">Your Decision-Making Process</h2>
+                <p class="step-question">
+                    You discover your local school board is making important decisions without meaningful community input. What's your first instinct?
+                </p>
+            </div>
+            
+            <div class="response-options">
+                <div class="response-option" data-value="research-first">
+                    <div class="option-title">Research & Understand</div>
+                    <div class="option-description">Dig into the legal requirements, precedents, and actual decision-making process</div>
+                </div>
+                <div class="response-option" data-value="relationship-first">
+                    <div class="option-title">Connect & Listen</div>
+                    <div class="option-description">Talk to other parents, teachers, and community members to understand their concerns</div>
+                </div>
+                <div class="response-option" data-value="systems-first">
+                    <div class="option-title">Map the System</div>
+                    <div class="option-description">Analyze the power structures and identify the most effective leverage points for change</div>
+                </div>
+                <div class="response-option" data-value="action-first">
+                    <div class="option-title">Mobilize & Act</div>
+                    <div class="option-description">Organize people to attend the next meeting and make their voices heard</div>
+                </div>
+                <div class="response-option" data-value="dialogue-first">
+                    <div class="option-title">Bridge & Facilitate</div>
+                    <div class="option-description">Reach out to school board members to understand their perspective and facilitate dialogue</div>
+                </div>
+                <div class="response-option" data-value="alternative-first">
+                    <div class="option-title">Create New Channels</div>
+                    <div class="option-description">Develop alternative ways for community input that work better than existing processes</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="deep-dive-2-back">
+                    Back
+                </button>
+                <button class="continue-btn" id="deep-dive-2-continue" disabled>
+                    Continue Deep Dive
+                </button>
+            </div>
+        </div>
+
+        <div class="step-container" id="deep-dive-3">
+            <div class="step-header">
+                <div class="step-number">Deep Dive: Step 3 of 4</div>
+                <h2 class="step-title">Collaboration Across Difference</h2>
+                <p class="step-question">
+                    You're passionate about an issue, but the most active group working on it has a completely different approach than you would take. What do you do?
+                </p>
+            </div>
+            
+            <div class="response-options">
+                <div class="response-option" data-value="join-adapt">
+                    <div class="option-title">Join & Adapt</div>
+                    <div class="option-description">Work within their approach - progress matters more than method</div>
+                </div>
+                <div class="response-option" data-value="parallel-path">
+                    <div class="option-title">Create Parallel Path</div>
+                    <div class="option-description">Start your own approach while staying loosely connected with the existing group</div>
+                </div>
+                <div class="response-option" data-value="bridge-approaches">
+                    <div class="option-title">Bridge the Approaches</div>
+                    <div class="option-description">Find ways to connect different methods and create a stronger combined effort</div>
+                </div>
+                <div class="response-option" data-value="influence-evolution">
+                    <div class="option-title">Influence from Within</div>
+                    <div class="option-description">Join with the goal of gradually helping the group evolve its approach</div>
+                </div>
+                <div class="response-option" data-value="support-externally">
+                    <div class="option-title">Support from Outside</div>
+                    <div class="option-description">Contribute resources or skills while maintaining your own independent approach</div>
+                </div>
+                <div class="response-option" data-value="seek-alternatives">
+                    <div class="option-title">Find Different Allies</div>
+                    <div class="option-description">Look for other people who share both your passion and your approach</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="deep-dive-3-back">
+                    Back
+                </button>
+                <button class="continue-btn" id="deep-dive-3-continue" disabled>
+                    Continue Deep Dive
+                </button>
+            </div>
+        </div>
+
+        <div class="step-container" id="deep-dive-4">
+            <div class="step-header">
+                <div class="step-number">Deep Dive: Step 4 of 4</div>
+                <h2 class="step-title">Your Context & Capacity</h2>
+                <p class="step-question">
+                    Thinking about your current life situation, what most accurately describes how you engage with causes you care about?
+                </p>
+            </div>
+            
+            <div class="response-options">
+                <div class="response-option" data-value="deep-focus">
+                    <div class="option-title">Deep Focus, Few Issues</div>
+                    <div class="option-description">I choose one or two things to focus on deeply and consistently over time</div>
+                </div>
+                <div class="response-option" data-value="responsive-bursts">
+                    <div class="option-title">Responsive Bursts</div>
+                    <div class="option-description">I respond intensely when something urgent arises, then return to daily life</div>
+                </div>
+                <div class="response-option" data-value="steady-support">
+                    <div class="option-title">Steady Background Support</div>
+                    <div class="option-description">I maintain consistent, moderate engagement across several issues</div>
+                </div>
+                <div class="response-option" data-value="skill-contribution">
+                    <div class="option-title">Skill-Based Contribution</div>
+                    <div class="option-description">I offer specific skills or expertise when needed, rather than ongoing time</div>
+                </div>
+                <div class="response-option" data-value="connector-role">
+                    <div class="option-title">Connector & Facilitator</div>
+                    <div class="option-description">I'm better at bringing people together than being the primary activist</div>
+                </div>
+                <div class="response-option" data-value="learning-phase">
+                    <div class="option-title">Learning & Exploring</div>
+                    <div class="option-description">I'm still figuring out how I want to contribute and what matches my capacity</div>
+                </div>
+            </div>
+            
+            <div class="step-actions">
+                <button class="back-btn" id="deep-dive-4-back">
+                    Back
+                </button>
+                <button class="continue-btn" id="deep-dive-4-continue" disabled>
+                    Generate Enhanced Constellation
+                </button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="step-container" id="results">
+            <div class="results-container">
+                <h2 class="step-title">Your Democratic Constellation</h2>
+                
+                <div class="constellation-result">
+                    <div class="constellation-type" id="constellation-type">
+                        Calculating your unique pattern...
+                    </div>
+                    <div class="constellation-description" id="constellation-description">
+                        Analyzing your responses to create your democratic DNA...
+                    </div>
+                    
+                    <div class="constellation-details" id="constellation-details">
+                        <!-- Details will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="back-btn" id="results-restart">
+                        Start Over
+                    </button>
+                    <button class="continue-btn" id="results-continue">
+                        Explore Galaxy
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Debug Panel -->
+        <div class="debug-panel">
+            <div class="debug-title">Assessment Data (Debug)</div>
+            <div class="debug-data" id="debug-data">
+                Assessment not started
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Assessment State
+        const assessmentState = {
+            currentStep: 1,
+            isDeepDive: false,
+            responses: {
+                coreDrive: '',
+                approach: '',
+                values: '',
+                valuesTension: '',
+                decisionProcess: '',
+                collaborationStyle: '',
+                contextCapacity: ''
+            },
+            constellation: null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAssessment();
+            updateDebugDisplay();
+        });
+
+        function initializeAssessment() {
+            // Step navigation buttons
+            document.getElementById('step1-continue').addEventListener('click', () => handleStep1Continue());
+            document.getElementById('step2-continue').addEventListener('click', () => goToStep(3));
+            document.getElementById('step3-continue').addEventListener('click', () => generateConstellation());
+            
+            // Back buttons
+            document.getElementById('step2-back').addEventListener('click', () => goToStep(1));
+            document.getElementById('step3-back').addEventListener('click', () => goToStep(2));
+            
+            // Deep dive flow
+            document.getElementById('deep-dive-link').addEventListener('click', startDeepDive);
+            document.getElementById('deep-dive-1-continue').addEventListener('click', () => goToStep('deep-dive-2'));
+            document.getElementById('deep-dive-2-continue').addEventListener('click', () => goToStep('deep-dive-3'));
+            document.getElementById('deep-dive-3-continue').addEventListener('click', () => goToStep('deep-dive-4'));
+            document.getElementById('deep-dive-4-continue').addEventListener('click', () => generateEnhancedConstellation());
+            
+            // Deep dive back buttons
+            document.getElementById('deep-dive-1-back').addEventListener('click', () => goToStep(3));
+            document.getElementById('deep-dive-2-back').addEventListener('click', () => goToStep('deep-dive-1'));
+            document.getElementById('deep-dive-3-back').addEventListener('click', () => goToStep('deep-dive-2'));
+            document.getElementById('deep-dive-4-back').addEventListener('click', () => goToStep('deep-dive-3'));
+            
+            // Results buttons
+            document.getElementById('results-restart').addEventListener('click', restartAssessment);
+            document.getElementById('results-continue').addEventListener('click', () => {
+                alert('Galaxy visualization would be loaded here');
+            });
+            
+            // Response option selection
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.response-option')) {
+                    selectOption(e.target.closest('.response-option'));
+                }
+            });
+
+            // Core drive input
+            document.getElementById('core-drive-input').addEventListener('input', function() {
+                const hasText = this.value.trim().length > 0;
+                document.getElementById('step1-continue').disabled = !hasText;
+            });
+
+            updateProgressBar();
+        }
+
+        function selectOption(element) {
+            const container = element.closest('.step-container');
+            const options = container.querySelectorAll('.response-option');
+            const value = element.dataset.value;
+            
+            // Clear other selections
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Select this option
+            element.classList.add('selected');
+            
+            // Store response
+            const stepId = container.id;
+            storeResponse(stepId, value);
+            
+            // Enable continue button
+            const continueBtn = container.querySelector('.continue-btn');
+            if (continueBtn) {
+                continueBtn.disabled = false;
+            }
+            
+            updateDebugDisplay();
+        }
+
+        function storeResponse(stepId, value) {
+            switch(stepId) {
+                case 'step-2':
+                    assessmentState.responses.approach = value;
+                    break;
+                case 'step-3':
+                    assessmentState.responses.values = value;
+                    break;
+                case 'deep-dive-1':
+                    assessmentState.responses.valuesTension = value;
+                    break;
+                case 'deep-dive-2':
+                    assessmentState.responses.decisionProcess = value;
+                    break;
+                case 'deep-dive-3':
+                    assessmentState.responses.collaborationStyle = value;
+                    break;
+                case 'deep-dive-4':
+                    assessmentState.responses.contextCapacity = value;
+                    break;
+            }
+        }
+
+        function handleStep1Continue() {
+            const coreDrive = document.getElementById('core-drive-input').value.trim();
+            if (!coreDrive) {
+                alert('Please share what moves you first!');
+                return;
+            }
+            
+            assessmentState.responses.coreDrive = coreDrive;
+            updateDebugDisplay();
+            goToStep(2);
+        }
+
+        function goToStep(stepNumber) {
+            // Hide all steps
+            document.querySelectorAll('.step-container').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Show target step
+            const targetStep = document.getElementById(typeof stepNumber === 'string' ? stepNumber : `step-${stepNumber}`);
+            if (targetStep) {
+                targetStep.classList.add('active');
+                assessmentState.currentStep = stepNumber;
+            }
+            
+            updateProgressBar();
+        }
+
+        function startDeepDive(e) {
+            e.preventDefault();
+            
+            if (!assessmentState.responses.values) {
+                alert('Please complete your north star selection first!');
+                return;
+            }
+            
+            assessmentState.isDeepDive = true;
+            goToStep('deep-dive-1');
+        }
+
+        function updateProgressBar() {
+            let progress = 0;
+            const totalSteps = assessmentState.isDeepDive ? 7 : 3;
+            
+            if (assessmentState.responses.coreDrive) progress += 1;
+            if (assessmentState.responses.approach) progress += 1;
+            if (assessmentState.responses.values) progress += 1;
+            
+            if (assessmentState.isDeepDive) {
+                if (assessmentState.responses.valuesTension) progress += 1;
+                if (assessmentState.responses.decisionProcess) progress += 1;
+                if (assessmentState.responses.collaborationStyle) progress += 1;
+                if (assessmentState.responses.contextCapacity) progress += 1;
+            }
+            
+            const percentage = (progress / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+        }
+
+        function generateConstellation() {
+            const constellation = analyzeResponses(false);
+            displayConstellation(constellation);
+            goToStep('results');
+        }
+
+        function generateEnhancedConstellation() {
+            assessmentState.isDeepDive = true;
+            const constellation = analyzeResponses(true);
+            displayConstellation(constellation);
+            goToStep('results');
+        }
+
+        function analyzeResponses(isEnhanced) {
+            const responses = assessmentState.responses;
+            
+            // Analyze core drive text
+            const driveAnalysis = analyzeCoreDriver(responses.coreDrive);
+            
+            // Create constellation object
+            const constellation = {
+                primaryEnergy: responses.values,
+                secondaryEnergy: driveAnalysis.secondaryFocus,
+                approach: responses.approach,
+                driveType: driveAnalysis.type,
+                isEnhanced: isEnhanced
+            };
+
+            // Add enhanced data if available
+            if (isEnhanced) {
+                constellation.valuesTension = responses.valuesTension;
+                constellation.decisionProcess = responses.decisionProcess;
+                constellation.collaborationStyle = responses.collaborationStyle;
+                constellation.contextCapacity = responses.contextCapacity;
+            }
+
+            // Generate signature
+            constellation.signature = generateSignature(constellation);
+            constellation.description = generateDescription(constellation);
+
+            assessmentState.constellation = constellation;
+            return constellation;
+        }
+
+        function analyzeCoreDriver(text) {
+            const lowerText = text.toLowerCase();
+            
+            let scores = {
+                security: 0, creativity: 0, power: 0, connection: 0,
+                truth: 0, wisdom: 0, purpose: 0
+            };
+
+            // Keyword analysis
+            const keywords = {
+                security: ['safe', 'secure', 'protect', 'need', 'basic', 'survival', 'health', 'economic', 'food', 'housing'],
+                creativity: ['creat', 'art', 'express', 'family', 'beauty', 'culture', 'innovat', 'design'],
+                power: ['power', 'lead', 'control', 'change', 'work', 'career', 'agency', 'achieve', 'build'],
+                connection: ['love', 'connect', 'community', 'together', 'care', 'help', 'relationship', 'heal'],
+                truth: ['truth', 'honest', 'communicate', 'speak', 'voice', 'transparent', 'media', 'inform'],
+                wisdom: ['understand', 'wisdom', 'learn', 'research', 'think', 'plan', 'future', 'strategy'],
+                purpose: ['meaning', 'purpose', 'spiritual', 'serve', 'sacred', 'divine', 'higher', 'transcend']
+            };
+
+            // Score based on keyword matches
+            Object.entries(keywords).forEach(([category, words]) => {
+                words.forEach(word => {
+                    if (lowerText.includes(word)) {
+                        scores[category] += 1;
+                    }
+                });
+            });
+
+            const primaryFocus = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const secondaryFocus = sortedScores[1][0];
+
+            // Determine drive type
+            let driveType = 'explorer';
+            if (lowerText.includes('build') || lowerText.includes('create') || lowerText.includes('make')) {
+                driveType = 'builder';
+            } else if (lowerText.includes('help') || lowerText.includes('heal') || lowerText.includes('care')) {
+                driveType = 'nurturer';
+            } else if (lowerText.includes('change') || lowerText.includes('fight') || lowerText.includes('challenge')) {
+                driveType = 'catalyst';
+            } else if (lowerText.includes('connect') || lowerText.includes('bridge') || lowerText.includes('bring')) {
+                driveType = 'connector';
+            }
+
+            return { type: driveType, primaryFocus, secondaryFocus };
+        }
+
+        function generateSignature(constellation) {
+            const signatureTypes = {
+                'security-builder': 'Security Architect',
+                'security-connector': 'Community Safety Weaver',
+                'security-catalyst': 'Resilience Revolutionary', 
+                'security-nurturer': 'Safety & Care Guardian',
+                'creativity-builder': 'Innovation Creator',
+                'creativity-connector': 'Cultural Bridge Builder',
+                'creativity-catalyst': 'Creative Disruptor',
+                'creativity-nurturer': 'Artistic Healer',
+                'power-builder': 'Systems Change Maker',
+                'power-connector': 'Empowerment Facilitator',
+                'power-catalyst': 'Justice Warrior',
+                'power-nurturer': 'Leadership Cultivator',
+                'connection-builder': 'Community Architect',
+                'connection-connector': 'Relationship Weaver',
+                'connection-catalyst': 'Love Revolutionary',
+                'connection-nurturer': 'Healing Circle Keeper',
+                'truth-builder': 'Information Systems Creator',
+                'truth-connector': 'Dialogue Bridge Builder',
+                'truth-catalyst': 'Truth Disruptor',
+                'truth-nurturer': 'Communication Healer',
+                'wisdom-builder': 'Knowledge Systems Architect',
+                'wisdom-connector': 'Wisdom Bridge',
+                'wisdom-catalyst': 'Paradigm Shifter',
+                'wisdom-nurturer': 'Ancient Wisdom Keeper',
+                'purpose-builder': 'Meaning Architect',
+                'purpose-connector': 'Sacred Bridge Builder',
+                'purpose-catalyst': 'Spiritual Revolutionary',
+                'purpose-nurturer': 'Soul Healer'
+            };
+            
+            const key = `${constellation.primaryEnergy}-${constellation.approach}`;
+            let signature = signatureTypes[key] || 'Unique Democratic Navigator';
+            
+            if (constellation.isEnhanced) {
+                signature += ' (Enhanced)';
+            }
+            
+            return signature;
+        }
+
+        function generateDescription(constellation) {
+            if (constellation.isEnhanced) {
+                return `Enhanced profile: Your democratic DNA shows ${constellation.approach} energy with ${constellation.primaryEnergy} focus. You navigate tensions through ${constellation.valuesTension} approaches, make decisions via ${constellation.decisionProcess} methods, collaborate through ${constellation.collaborationStyle} styles, and engage with ${constellation.contextCapacity} capacity patterns.`;
+            } else {
+                return `You navigate democracy through ${constellation.approach} energy, with ${constellation.primaryEnergy} as your guiding star.`;
+            }
+        }
+
+        function displayConstellation(constellation) {
+            document.getElementById('constellation-type').textContent = constellation.signature;
+            document.getElementById('constellation-description').textContent = constellation.description;
+            
+            // Generate details
+            const details = [];
+            details.push({ label: 'Primary Energy', value: constellation.primaryEnergy });
+            details.push({ label: 'Approach Style', value: constellation.approach });
+            details.push({ label: 'Drive Type', value: constellation.driveType });
+            
+            if (constellation.isEnhanced) {
+                details.push({ label: 'Values Tension Response', value: constellation.valuesTension });
+                details.push({ label: 'Decision Process', value: constellation.decisionProcess });
+                details.push({ label: 'Collaboration Style', value: constellation.collaborationStyle });
+                details.push({ label: 'Context & Capacity', value: constellation.contextCapacity });
+            }
+            
+            const detailsHtml = details.map(detail => `
+                <div class="detail-item">
+                    <div class="detail-label">${detail.label}</div>
+                    <div class="detail-value">${detail.value}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('constellation-details').innerHTML = detailsHtml;
+            
+            updateDebugDisplay();
+        }
+
+        function restartAssessment() {
+            // Reset state
+            assessmentState.currentStep = 1;
+            assessmentState.isDeepDive = false;
+            assessmentState.responses = {
+                coreDrive: '',
+                approach: '',
+                values: '',
+                valuesTension: '',
+                decisionProcess: '',
+                collaborationStyle: '',
+                contextCapacity: ''
+            };
+            assessmentState.constellation = null;
+            
+            // Clear form inputs
+            document.getElementById('core-drive-input').value = '';
+            document.querySelectorAll('.response-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelectorAll('.continue-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            document.getElementById('step1-continue').disabled = false;
+            
+            // Go to first step
+            goToStep(1);
+            updateDebugDisplay();
+        }
+
+        function updateDebugDisplay() {
+            const debugData = {
+                currentStep: assessmentState.currentStep,
+                isDeepDive: assessmentState.isDeepDive,
+                responses: assessmentState.responses,
+                constellation: assessmentState.constellation
+            };
+            
+            document.getElementById('debug-data').textContent = JSON.stringify(debugData, null, 2);
+        }
+    </script>
+</body>
+</html>

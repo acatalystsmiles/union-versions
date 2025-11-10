@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Test Version</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+        #container { 
+            position: relative; 
+            height: 100vh; 
+        }
+        #canvasContainer { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .ui-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        .debug-panel {
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status-item {
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .status-success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+        }
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        .status-loading {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvasContainer"></div>
+        
+        <div class="ui-panel debug-panel">
+            <h2 class="text-lg font-semibold mb-4">Platform Diagnostics</h2>
+            <div id="statusLog"></div>
+            <button onclick="runTest()" class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded w-full">
+                Run Test
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class PlatformTest {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.statusLog = document.getElementById('statusLog');
+                
+                this.log('Initializing platform test...', 'loading');
+            }
+            
+            log(message, type = 'success') {
+                console.log(message);
+                const statusItem = document.createElement('div');
+                statusItem.className = `status-item status-${type}`;
+                statusItem.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+                this.statusLog.appendChild(statusItem);
+                this.statusLog.scrollTop = this.statusLog.scrollHeight;
+            }
+            
+            async init() {
+                try {
+                    // Test 1: Check Three.js
+                    if (typeof THREE === 'undefined') {
+                        throw new Error('Three.js library not loaded');
+                    }
+                    this.log('✓ Three.js loaded successfully');
+                    
+                    // Test 2: Check OrbitControls
+                    if (typeof THREE.OrbitControls === 'undefined') {
+                        throw new Error('OrbitControls not loaded');
+                    }
+                    this.log('✓ OrbitControls loaded successfully');
+                    
+                    // Test 3: Initialize scene
+                    this.scene = new THREE.Scene();
+                    this.scene.background = new THREE.Color(0x0f1629);
+                    this.log('✓ Scene created');
+                    
+                    // Test 4: Initialize camera
+                    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+                    this.camera.position.set(0, 0, 50);
+                    this.log('✓ Camera created');
+                    
+                    // Test 5: Initialize renderer
+                    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.renderer.shadowMap.enabled = true;
+                    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                    this.log('✓ Renderer created');
+                    
+                    // Test 6: Add to DOM
+                    const container = document.getElementById('canvasContainer');
+                    if (!container) {
+                        throw new Error('Canvas container not found');
+                    }
+                    container.appendChild(this.renderer.domElement);
+                    this.log('✓ Canvas added to DOM');
+                    
+                    // Test 7: Initialize controls
+                    this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                    this.controls.enableDamping = true;
+                    this.controls.dampingFactor = 0.05;
+                    this.log('✓ Controls initialized');
+                    
+                    // Test 8: Add lighting
+                    const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                    this.scene.add(ambientLight);
+                    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                    directionalLight.position.set(100, 100, 50);
+                    this.scene.add(directionalLight);
+                    this.log('✓ Lighting added');
+                    
+                    // Test 9: Add test objects
+                    this.addTestObjects();
+                    this.log('✓ Test objects added');
+                    
+                    // Test 10: Start render loop
+                    this.startRenderLoop();
+                    this.log('✓ Render loop started');
+                    
+                    this.log('🎉 All tests passed! Platform ready.', 'success');
+                    
+                } catch (error) {
+                    this.log(`❌ Error: ${error.message}`, 'error');
+                    throw error;
+                }
+            }
+            
+            addTestObjects() {
+                // Add some test cubes to verify rendering
+                const geometry = new THREE.BoxGeometry(5, 5, 5);
+                const materials = [
+                    new THREE.MeshPhongMaterial({ color: 0x3b82f6 }), // Blue
+                    new THREE.MeshPhongMaterial({ color: 0xef4444 }), // Red
+                    new THREE.MeshPhongMaterial({ color: 0x22c55e }), // Green
+                ];
+                
+                for (let i = 0; i < 3; i++) {
+                    const cube = new THREE.Mesh(geometry, materials[i]);
+                    cube.position.set((i - 1) * 15, 0, 0);
+                    cube.userData = { 
+                        name: `Test Cube ${i + 1}`,
+                        originalPosition: cube.position.clone(),
+                        animationOffset: i * Math.PI / 3
+                    };
+                    this.scene.add(cube);
+                }
+                
+                // Add coordinate axes for reference
+                this.addAxes();
+            }
+            
+            addAxes() {
+                const axisLength = 20;
+                
+                // X-axis (Red)
+                const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-axisLength, 0, 0),
+                    new THREE.Vector3(axisLength, 0, 0)
+                ]);
+                const xMaterial = new THREE.LineBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.5 });
+                this.scene.add(new THREE.Line(xGeometry, xMaterial));
+                
+                // Y-axis (Green)
+                const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -axisLength, 0),
+                    new THREE.Vector3(0, axisLength, 0)
+                ]);
+                const yMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00, transparent: true, opacity: 0.5 });
+                this.scene.add(new THREE.Line(yGeometry, yMaterial));
+                
+                // Z-axis (Blue)
+                const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, -axisLength),
+                    new THREE.Vector3(0, 0, axisLength)
+                ]);
+                const zMaterial = new THREE.LineBasicMaterial({ color: 0x0000ff, transparent: true, opacity: 0.5 });
+                this.scene.add(new THREE.Line(zGeometry, zMaterial));
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Update controls
+                    this.controls.update();
+                    
+                    // Animate test cubes
+                    const time = Date.now() * 0.001;
+                    this.scene.traverse((object) => {
+                        if (object.userData.animationOffset !== undefined) {
+                            object.position.y = object.userData.originalPosition.y + 
+                                Math.sin(time + object.userData.animationOffset) * 3;
+                            object.rotation.x = time * 0.5;
+                            object.rotation.y = time * 0.3;
+                        }
+                    });
+                    
+                    // Render scene
+                    this.renderer.render(this.scene, this.camera);
+                };
+                
+                animate();
+            }
+        }
+        
+        let platformTest = null;
+        
+        function runTest() {
+            try {
+                platformTest = new PlatformTest();
+                platformTest.init();
+            } catch (error) {
+                console.error('Test failed:', error);
+            }
+        }
+        
+        // Auto-run test when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(runTest, 500);
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (platformTest && platformTest.camera && platformTest.renderer) {
+                platformTest.camera.aspect = window.innerWidth / window.innerHeight;
+                platformTest.camera.updateProjectionMatrix();
+                platformTest.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+    </script>
+</body>
+</html>
