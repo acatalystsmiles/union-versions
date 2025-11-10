@@ -1,0 +1,536 @@
+{
+  "syncTime": "2025-09-03T17:26:49.704Z",
+  "apiSource": "Congress.gov (Library of Congress)",
+  "apiVersion": "v3",
+  "congress": "118th (2023-2025)",
+  "stats": {
+    "houseMembers": 202,
+    "senateMembers": 93,
+    "totalMembers": 295,
+    "committees": 0,
+    "bills": 0,
+    "errors": 0
+  },
+  "sampleMembers": {
+    "house": [
+      {
+        "bioguideId": "Y000064",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/y000064_200.jpg"
+        },
+        "district": null,
+        "name": "Young, Todd",
+        "partyName": "Republican",
+        "state": "Indiana",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2017,
+              "startYear": 2011
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2017
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:34Z",
+        "url": "https://api.congress.gov/v3/member/Y000064?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000779",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000779_200.jpg"
+        },
+        "district": null,
+        "name": "Wyden, Ron",
+        "partyName": "Democratic",
+        "state": "Oregon",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 1996,
+              "startYear": 1981
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 1996
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:34Z",
+        "url": "https://api.congress.gov/v3/member/W000779?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000800",
+        "depiction": {
+          "attribution": "Official U.S. Senate Photo",
+          "imageUrl": "https://www.congress.gov/img/member/fd3cb364b8bf93c25834cff750637802_200.jpg"
+        },
+        "district": null,
+        "name": "Welch, Peter",
+        "partyName": "Democratic",
+        "state": "Vermont",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2023,
+              "startYear": 2007
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2023
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000800?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000437",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/f49ac425119375e9fe6a075762734079_200.jpg"
+        },
+        "district": null,
+        "name": "Wicker, Roger F.",
+        "partyName": "Republican",
+        "state": "Mississippi",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2007,
+              "startYear": 1995
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2007
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000437?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "T000250",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/t000250_200.jpg"
+        },
+        "district": null,
+        "name": "Thune, John",
+        "partyName": "Republican",
+        "state": "South Dakota",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2003,
+              "startYear": 1997
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2005
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:32Z",
+        "url": "https://api.congress.gov/v3/member/T000250?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "V000128",
+        "depiction": {
+          "attribution": "Courtesy U.S. Senate Historical Office",
+          "imageUrl": "https://www.congress.gov/img/member/v000128_200.jpg"
+        },
+        "district": null,
+        "name": "Van Hollen, Chris",
+        "partyName": "Democratic",
+        "state": "Maryland",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2017,
+              "startYear": 2003
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2017
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:32Z",
+        "url": "https://api.congress.gov/v3/member/V000128?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "S001208",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/s001208_200.jpg"
+        },
+        "district": 7,
+        "name": "Slotkin, Elissa",
+        "partyName": "Democratic",
+        "state": "Michigan",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2025,
+              "startYear": 2019
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2025
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:31Z",
+        "url": "https://api.congress.gov/v3/member/S001208?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "S001184",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/s001184_200.jpg"
+        },
+        "district": null,
+        "name": "Scott, Tim",
+        "partyName": "Republican",
+        "state": "South Carolina",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2013,
+              "startYear": 2011
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2013
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:31Z",
+        "url": "https://api.congress.gov/v3/member/S001184?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "S000148",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/s000148_200.jpg"
+        },
+        "district": null,
+        "name": "Schumer, Charles E.",
+        "partyName": "Democratic",
+        "state": "New York",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 1999,
+              "startYear": 1981
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 1999
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:31Z",
+        "url": "https://api.congress.gov/v3/member/S000148?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "R000608",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/r000608_200.jpg"
+        },
+        "district": null,
+        "name": "Rosen, Jacky",
+        "partyName": "Democratic",
+        "state": "Nevada",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2019,
+              "startYear": 2017
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2019
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:30Z",
+        "url": "https://api.congress.gov/v3/member/R000608?format=json",
+        "congress": 118
+      }
+    ],
+    "senate": [
+      {
+        "bioguideId": "Y000064",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/y000064_200.jpg"
+        },
+        "district": null,
+        "name": "Young, Todd",
+        "partyName": "Republican",
+        "state": "Indiana",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2017,
+              "startYear": 2011
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2017
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:34Z",
+        "url": "https://api.congress.gov/v3/member/Y000064?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000779",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000779_200.jpg"
+        },
+        "district": null,
+        "name": "Wyden, Ron",
+        "partyName": "Democratic",
+        "state": "Oregon",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 1996,
+              "startYear": 1981
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 1996
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:34Z",
+        "url": "https://api.congress.gov/v3/member/W000779?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000790",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000790_200.jpg"
+        },
+        "district": null,
+        "name": "Warnock, Raphael G.",
+        "partyName": "Democratic",
+        "state": "Georgia",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2021
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000790?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000817",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000817_200.jpg"
+        },
+        "district": null,
+        "name": "Warren, Elizabeth",
+        "partyName": "Democratic",
+        "state": "Massachusetts",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2013
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000817?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000802",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000802_200.jpg"
+        },
+        "district": null,
+        "name": "Whitehouse, Sheldon",
+        "partyName": "Democratic",
+        "state": "Rhode Island",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2007
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000802?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000805",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/w000805_200.jpg"
+        },
+        "district": null,
+        "name": "Warner, Mark R.",
+        "partyName": "Democratic",
+        "state": "Virginia",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2009
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000805?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000800",
+        "depiction": {
+          "attribution": "Official U.S. Senate Photo",
+          "imageUrl": "https://www.congress.gov/img/member/fd3cb364b8bf93c25834cff750637802_200.jpg"
+        },
+        "district": null,
+        "name": "Welch, Peter",
+        "partyName": "Democratic",
+        "state": "Vermont",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2023,
+              "startYear": 2007
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2023
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000800?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "W000437",
+        "depiction": {
+          "attribution": "Image courtesy of the Member",
+          "imageUrl": "https://www.congress.gov/img/member/f49ac425119375e9fe6a075762734079_200.jpg"
+        },
+        "district": null,
+        "name": "Wicker, Roger F.",
+        "partyName": "Republican",
+        "state": "Mississippi",
+        "terms": {
+          "item": [
+            {
+              "chamber": "House of Representatives",
+              "endYear": 2007,
+              "startYear": 1995
+            },
+            {
+              "chamber": "Senate",
+              "startYear": 2007
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:33Z",
+        "url": "https://api.congress.gov/v3/member/W000437?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "T000278",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/t000278_200.jpg"
+        },
+        "district": null,
+        "name": "Tuberville, Tommy",
+        "partyName": "Republican",
+        "state": "Alabama",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2021
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:32Z",
+        "url": "https://api.congress.gov/v3/member/T000278?format=json",
+        "congress": 118
+      },
+      {
+        "bioguideId": "S001203",
+        "depiction": {
+          "attribution": "<a href=\"http://www.senate.gov/artandhistory/history/common/generic/Photo_Collection_of_the_Senate_Historical_Office.htm\">Courtesy U.S. Senate Historical Office</a>",
+          "imageUrl": "https://www.congress.gov/img/member/s001203_200.jpg"
+        },
+        "district": null,
+        "name": "Smith, Tina",
+        "partyName": "Democratic",
+        "state": "Minnesota",
+        "terms": {
+          "item": [
+            {
+              "chamber": "Senate",
+              "startYear": 2018
+            }
+          ]
+        },
+        "updateDate": "2025-08-23T10:30:32Z",
+        "url": "https://api.congress.gov/v3/member/S001203?format=json",
+        "congress": 118
+      }
+    ],
+    "totalCount": {
+      "house": 202,
+      "senate": 93,
+      "total": 295
+    }
+  },
+  "note": "This is sample data from the live Congress.gov API sync"
+}

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Union reveals what officials are representing you and how they vote, so you can meaningfully participate in civic life.">
+    <meta name="keywords" content="civic engagement, representatives, voting, democracy, local government">
+    <meta name="author" content="Union Civic Platform">
+
+    <!-- Accessibility and Performance -->
+    <meta name="theme-color" content="#2B4C7E">
+    <meta name="robots" content="index, follow">
+
+    <!-- Preload critical fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <title>Union - Your Civic Platform</title>
+
+    <style>
+        /* Minimal CSS for semantic structure validation */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            line-height: 1.6;
+            color: #2e3440;
+            background: #faf9f7;
+        }
+
+        /* Hide content initially for progressive disclosure */
+        .hidden {
+            display: none;
+        }
+
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+
+        /* Basic layout for semantic validation */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Focus indicators for accessibility testing */
+        button:focus,
+        input:focus,
+        a:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        /* Basic responsive behavior */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip to main content link for screen readers -->
+    <a href="#main-content" class="visually-hidden">Skip to main content</a>
+
+    <!-- Site Header -->
+    <header role="banner" aria-label="Union Civic Platform">
+        <div class="container">
+            <!-- Union branding/logo area -->
+            <div id="union-branding" aria-labelledby="site-title">
+                <h1 id="site-title">Union</h1>
+                <p id="site-tagline" aria-describedby="site-title">Your Civic Platform</p>
+            </div>
+
+            <!-- Primary navigation (initially hidden, revealed after zipcode entry) -->
+            <nav id="primary-navigation" role="navigation" aria-label="Main navigation" class="hidden">
+                <ul role="menubar">
+                    <li role="none">
+                        <a href="#representatives" role="menuitem" aria-describedby="nav-representatives-desc">
+                            Your Representatives
+                            <span id="nav-representatives-desc" class="visually-hidden">View your federal, state, and local representatives</span>
+                        </a>
+                    </li>
+                    <li role="none">
+                        <a href="#voting-records" role="menuitem" aria-describedby="nav-voting-desc">
+                            Voting Records
+                            <span id="nav-voting-desc" class="visually-hidden">See how your representatives have voted on key issues</span>
+                        </a>
+                    </li>
+                    <li role="none">
+                        <a href="#contact" role="menuitem" aria-describedby="nav-contact-desc">
+                            Contact Info
+                            <span id="nav-contact-desc" class="visually-hidden">Find ways to contact your representatives</span>
+                        </a>
+                    </li>
+                    <li role="none">
+                        <a href="#about" role="menuitem" aria-describedby="nav-about-desc">
+                            About Union
+                            <span id="nav-about-desc" class="visually-hidden">Learn about Union's mission and methodology</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" role="main" aria-labelledby="main-heading">
+        <div class="container">
+
+            <!-- Hero Section: Scandinavian Clean Welcome -->
+            <section id="hero-section" aria-labelledby="main-heading" aria-describedby="hero-description">
+                <header>
+                    <h1 id="main-heading">Welcome to Union</h1>
+                    <p id="hero-description">
+                        Union reveals what officials are representing you and how they vote,
+                        so you can meaningfully participate in civic life.
+                    </p>
+                </header>
+
+                <!-- Primary Call to Action: Zipcode Entry -->
+                <div id="zipcode-entry-section" role="form" aria-labelledby="zipcode-heading">
+                    <h2 id="zipcode-heading">Enter your zip code to begin</h2>
+
+                    <form id="zipcode-form" novalidate aria-describedby="zipcode-instructions">
+                        <div id="zipcode-instructions" class="visually-hidden">
+                            Enter your 5-digit zip code to find your federal, state, and local representatives.
+                            You can also use a 9-digit zip+4 code for more precise results.
+                        </div>
+
+                        <label for="zipcode-input" class="visually-hidden">
+                            Zip Code (required)
+                        </label>
+                        <input
+                            type="text"
+                            id="zipcode-input"
+                            name="zipcode"
+                            placeholder="Enter your zip code"
+                            aria-required="true"
+                            aria-describedby="zipcode-error zipcode-help"
+                            autocomplete="postal-code"
+                            inputmode="numeric"
+                            pattern="[0-9]{5}(-[0-9]{4})?"
+                            maxlength="10"
+                        >
+
+                        <div id="zipcode-help" class="visually-hidden">
+                            Format: 12345 or 12345-6789
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="zipcode-submit"
+                            aria-describedby="submit-help"
+                        >
+                            Find My Representatives
+                        </button>
+
+                        <div id="submit-help" class="visually-hidden">
+                            This will search for your federal, state, and local representatives
+                        </div>
+
+                        <!-- Error message container -->
+                        <div id="zipcode-error" role="alert" aria-live="polite" class="hidden">
+                            <!-- Error messages will be inserted here by JavaScript -->
+                        </div>
+
+                        <!-- Loading state -->
+                        <div id="loading-state" role="status" aria-live="polite" class="hidden">
+                            <span aria-label="Loading your representatives">Searching for your representatives...</span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Results Section: Progressive Disclosure -->
+            <section id="results-section" aria-labelledby="results-heading" class="hidden">
+                <header>
+                    <h2 id="results-heading">Your Representatives</h2>
+                    <p id="results-description">
+                        These are the officials representing you at different levels of government.
+                    </p>
+                </header>
+
+                <!-- Three Tiers of Representation -->
+                <div id="representatives-container" role="region" aria-labelledby="representatives-nav">
+
+                    <!-- Tier Navigation -->
+                    <nav id="representatives-nav" role="tablist" aria-label="Levels of government">
+                        <button
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="federal-panel"
+                            id="federal-tab"
+                            tabindex="0"
+                        >
+                            Federal
+                        </button>
+                        <button
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="state-panel"
+                            id="state-tab"
+                            tabindex="-1"
+                        >
+                            State
+                        </button>
+                        <button
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="local-panel"
+                            id="local-tab"
+                            tabindex="-1"
+                        >
+                            Local
+                        </button>
+                    </nav>
+
+                    <!-- Federal Representatives -->
+                    <div
+                        id="federal-panel"
+                        role="tabpanel"
+                        aria-labelledby="federal-tab"
+                        tabindex="0"
+                    >
+                        <h3 id="federal-heading">Federal Representatives</h3>
+                        <p id="federal-description">
+                            Your representatives in the U.S. Congress and Executive Branch
+                        </p>
+
+                        <div id="federal-representatives" role="list" aria-labelledby="federal-heading">
+                            <!-- Federal representative cards will be inserted here -->
+                            <div role="listitem" class="representative-placeholder">
+                                <p>Loading federal representatives...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- State Representatives -->
+                    <div
+                        id="state-panel"
+                        role="tabpanel"
+                        aria-labelledby="state-tab"
+                        tabindex="0"
+                        class="hidden"
+                    >
+                        <h3 id="state-heading">State Representatives</h3>
+                        <p id="state-description">
+                            Your representatives in state government
+                        </p>
+
+                        <div id="state-representatives" role="list" aria-labelledby="state-heading">
+                            <!-- State representative cards will be inserted here -->
+                            <div role="listitem" class="representative-placeholder">
+                                <p>Loading state representatives...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Local Representatives -->
+                    <div
+                        id="local-panel"
+                        role="tabpanel"
+                        aria-labelledby="local-tab"
+                        tabindex="0"
+                        class="hidden"
+                    >
+                        <h3 id="local-heading">Local Representatives</h3>
+                        <p id="local-description">
+                            Your representatives in local government
+                        </p>
+
+                        <div id="local-representatives" role="list" aria-labelledby="local-heading">
+                            <!-- Local representative cards will be inserted here -->
+                            <div role="listitem" class="representative-placeholder">
+                                <p>Loading local representatives...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Representative Detail Section: Deep Dive Information -->
+            <section id="representative-detail" aria-labelledby="detail-heading" class="hidden">
+                <header>
+                    <h2 id="detail-heading">Representative Details</h2>
+                    <nav aria-label="Representative detail navigation">
+                        <button id="back-to-overview" aria-describedby="back-help">
+                            ← Back to Overview
+                        </button>
+                        <div id="back-help" class="visually-hidden">
+                            Return to your representatives overview
+                        </div>
+                    </nav>
+                </header>
+
+                <article id="representative-profile" aria-labelledby="profile-heading">
+                    <h3 id="profile-heading">Representative Profile</h3>
+
+                    <!-- Basic Information -->
+                    <section aria-labelledby="basic-info-heading">
+                        <h4 id="basic-info-heading">Basic Information</h4>
+                        <div id="basic-info-content">
+                            <!-- Basic representative info will be inserted here -->
+                        </div>
+                    </section>
+
+                    <!-- Voting Records -->
+                    <section aria-labelledby="voting-records-heading">
+                        <h4 id="voting-records-heading">Voting Records</h4>
+                        <div id="voting-records-content">
+                            <!-- Voting records will be inserted here -->
+                        </div>
+                    </section>
+
+                    <!-- Contact Information -->
+                    <section aria-labelledby="contact-info-heading">
+                        <h4 id="contact-info-heading">Contact Information</h4>
+                        <div id="contact-info-content">
+                            <!-- Contact information will be inserted here -->
+                        </div>
+                    </section>
+
+                    <!-- Campaign Information (Investigative Tools) -->
+                    <section aria-labelledby="campaign-info-heading">
+                        <h4 id="campaign-info-heading">
+                            Campaign & Funding Information
+                            <span aria-describedby="investigative-help">(Investigative Tools)</span>
+                        </h4>
+                        <div id="investigative-help" class="visually-hidden">
+                            Detailed information about campaign funding, donors, and political action committees
+                        </div>
+                        <div id="campaign-info-content">
+                            <!-- Campaign and funding information will be inserted here -->
+                        </div>
+                    </section>
+                </article>
+            </section>
+
+            <!-- About Section: Union Information -->
+            <section id="about-section" aria-labelledby="about-heading" class="hidden">
+                <header>
+                    <h2 id="about-heading">About Union</h2>
+                </header>
+
+                <article aria-labelledby="mission-heading">
+                    <h3 id="mission-heading">Our Mission</h3>
+                    <p>
+                        Union helps you see exactly what you need to remain informed about your city, state,
+                        and federal politics. We create vital connections between elected officials and the
+                        populace, so that politicians can accurately support their constituents and be held
+                        accountable to what they campaigned on.
+                    </p>
+                </article>
+
+                <article aria-labelledby="how-it-works-heading">
+                    <h3 id="how-it-works-heading">How It Works</h3>
+                    <ol>
+                        <li>Enter your zip code to identify your representatives</li>
+                        <li>Explore three tiers: Federal, State, and Local government</li>
+                        <li>Access voting records, contact information, and campaign data</li>
+                        <li>Use this information to engage meaningfully in civic life</li>
+                    </ol>
+                </article>
+
+                <article aria-labelledby="data-sources-heading">
+                    <h3 id="data-sources-heading">Data Sources</h3>
+                    <p>
+                        All information is sourced from official government databases and public records.
+                        We are committed to accuracy, transparency, and providing citizens with factual,
+                        non-partisan information to support informed democratic participation.
+                    </p>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer role="contentinfo" aria-labelledby="footer-heading">
+        <div class="container">
+            <h2 id="footer-heading" class="visually-hidden">Footer</h2>
+
+            <nav aria-label="Footer navigation">
+                <ul>
+                    <li><a href="#privacy">Privacy Policy</a></li>
+                    <li><a href="#terms">Terms of Service</a></li>
+                    <li><a href="#accessibility">Accessibility Statement</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <div id="footer-info">
+                <p>
+                    Union is committed to providing accurate, non-partisan civic information
+                    to support democratic participation.
+                </p>
+                <p>
+                    <small>© 2024 Union Civic Platform. Data sourced from official government records.</small>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Basic JavaScript for accessibility and progressive enhancement -->
+    <script>
+        // Basic form validation and accessibility enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            const zipcodeForm = document.getElementById('zipcode-form');
+            const zipcodeInput = document.getElementById('zipcode-input');
+            const errorContainer = document.getElementById('zipcode-error');
+            const loadingState = document.getElementById('loading-state');
+
+            // Form submission handler
+            zipcodeForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                validateAndSubmitZipcode();
+            });
+
+            // Real-time validation
+            zipcodeInput.addEventListener('input', function(e) {
+                clearErrors();
+                validateZipcodeFormat(e.target.value);
+            });
+
+            // Tab navigation for representatives
+            setupTabNavigation();
+
+            function validateZipcodeFormat(zipcode) {
+                const cleanZip = zipcode.replace(/\D/g, '');
+                const isValid = /^[0-9]{5}(-?[0-9]{4})?$/.test(zipcode);
+
+                if (zipcode.length > 0 && !isValid) {
+                    showError('Please enter a valid 5-digit zip code (e.g., 12345 or 12345-6789)');
+                    return false;
+                }
+
+                return true;
+            }
+
+            function validateAndSubmitZipcode() {
+                const zipcode = zipcodeInput.value.trim();
+
+                if (!zipcode) {
+                    showError('Please enter your zip code');
+                    zipcodeInput.focus();
+                    return;
+                }
+
+                if (!validateZipcodeFormat(zipcode)) {
+                    zipcodeInput.focus();
+                    return;
+                }
+
+                // Show loading state
+                showLoading();
+
+                // Simulate API call - replace with actual implementation
+                setTimeout(() => {
+                    hideLoading();
+                    showResults();
+                }, 2000);
+            }
+
+            function showError(message) {
+                errorContainer.textContent = message;
+                errorContainer.classList.remove('hidden');
+                errorContainer.setAttribute('aria-live', 'polite');
+                zipcodeInput.setAttribute('aria-invalid', 'true');
+            }
+
+            function clearErrors() {
+                errorContainer.classList.add('hidden');
+                errorContainer.textContent = '';
+                zipcodeInput.removeAttribute('aria-invalid');
+            }
+
+            function showLoading() {
+                loadingState.classList.remove('hidden');
+                zipcodeInput.disabled = true;
+                document.getElementById('zipcode-submit').disabled = true;
+            }
+
+            function hideLoading() {
+                loadingState.classList.add('hidden');
+                zipcodeInput.disabled = false;
+                document.getElementById('zipcode-submit').disabled = false;
+            }
+
+            function showResults() {
+                // Hide hero section and show results
+                document.getElementById('hero-section').style.display = 'none';
+                document.getElementById('results-section').classList.remove('hidden');
+                document.getElementById('primary-navigation').classList.remove('hidden');
+
+                // Focus on results heading for screen readers
+                document.getElementById('results-heading').focus();
+
+                // Announce to screen readers
+                const announcement = document.createElement('div');
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.setAttribute('aria-atomic', 'true');
+                announcement.className = 'visually-hidden';
+                announcement.textContent = 'Your representatives have been found. Use the tab navigation to explore federal, state, and local representatives.';
+                document.body.appendChild(announcement);
+
+                // Remove announcement after screen readers have processed it
+                setTimeout(() => {
+                    document.body.removeChild(announcement);
+                }, 3000);
+            }
+
+            function setupTabNavigation() {
+                const tabs = document.querySelectorAll('[role="tab"]');
+                const panels = document.querySelectorAll('[role="tabpanel"]');
+
+                tabs.forEach((tab, index) => {
+                    tab.addEventListener('click', function() {
+                        selectTab(index);
+                    });
+
+                    tab.addEventListener('keydown', function(e) {
+                        let newIndex;
+
+                        switch(e.key) {
+                            case 'ArrowLeft':
+                                newIndex = index > 0 ? index - 1 : tabs.length - 1;
+                                break;
+                            case 'ArrowRight':
+                                newIndex = index < tabs.length - 1 ? index + 1 : 0;
+                                break;
+                            case 'Home':
+                                newIndex = 0;
+                                break;
+                            case 'End':
+                                newIndex = tabs.length - 1;
+                                break;
+                            default:
+                                return;
+                        }
+
+                        e.preventDefault();
+                        selectTab(newIndex);
+                        tabs[newIndex].focus();
+                    });
+                });
+
+                function selectTab(index) {
+                    tabs.forEach((tab, i) => {
+                        const isSelected = i === index;
+                        tab.setAttribute('aria-selected', isSelected);
+                        tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+
+                        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+                        if (isSelected) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

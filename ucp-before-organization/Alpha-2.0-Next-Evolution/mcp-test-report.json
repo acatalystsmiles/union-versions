@@ -1,0 +1,42 @@
+{
+  "summary": {
+    "successRate": 100,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "total": 5
+  },
+  "details": [
+    {
+      "test": "Configuration Validation",
+      "passed": true,
+      "details": "All required configurations present",
+      "timestamp": "2025-09-22T21:41:17.330Z"
+    },
+    {
+      "test": "Server Availability",
+      "passed": true,
+      "details": "5/6 servers available (83.3%)",
+      "timestamp": "2025-09-22T21:41:18.519Z"
+    },
+    {
+      "test": "Union Workflow Integration",
+      "passed": true,
+      "details": "All workflows properly configured",
+      "timestamp": "2025-09-22T21:41:18.519Z"
+    },
+    {
+      "test": "Civic Data Processing",
+      "passed": true,
+      "details": "Processed 3 data types, 33.9% engagement",
+      "timestamp": "2025-09-22T21:41:18.519Z"
+    },
+    {
+      "test": "Error Handling",
+      "passed": true,
+      "details": "All error scenarios properly handled",
+      "timestamp": "2025-09-22T21:41:18.519Z"
+    }
+  ],
+  "timestamp": "2025-09-22T21:41:18.520Z"
+}

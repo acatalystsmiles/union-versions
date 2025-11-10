@@ -1,0 +1,86 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "#core-platform",
+      "color": {
+        "a": 1,
+        "rgb": 2832702
+      }
+    },
+    {
+      "query": "#backend-infrastructure",
+      "color": {
+        "a": 1,
+        "rgb": 4876835
+      }
+    },
+    {
+      "query": "#visualization-engine",
+      "color": {
+        "a": 1,
+        "rgb": 8064332
+      }
+    },
+    {
+      "query": "#user-experience",
+      "color": {
+        "a": 1,
+        "rgb": 16744576
+      }
+    },
+    {
+      "query": "#accessibility",
+      "color": {
+        "a": 1,
+        "rgb": 65280
+      }
+    },
+    {
+      "query": "#v2.7-scandinavian-clean",
+      "color": {
+        "a": 1,
+        "rgb": 43775
+      }
+    },
+    {
+      "query": "#v2.0-interactive-era",
+      "color": {
+        "a": 1,
+        "rgb": 16711935
+      }
+    },
+    {
+      "query": "#active-development",
+      "color": {
+        "a": 1,
+        "rgb": 16711680
+      }
+    },
+    {
+      "query": "#stable-release",
+      "color": {
+        "a": 1,
+        "rgb": 32768
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": -0.2,
+  "nodeSizeMultiplier": 1.2,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.3,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 0.8,
+  "close": false
+}

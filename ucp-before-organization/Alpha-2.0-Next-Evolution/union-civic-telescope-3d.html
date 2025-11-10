@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Civic Telescope Discovery</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            overflow: hidden;
+            color: white;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(16px);
+            background: rgba(10, 10, 30, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Telescope Interface Styles */
+        .telescope-control {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 420px;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 24px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .telescope-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), transparent);
+        }
+        
+        .search-input-container {
+            position: relative;
+            margin: 16px 0;
+        }
+        
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 16px 50px 16px 20px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .search-input:focus {
+            border-color: rgba(139, 92, 246, 0.8);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .search-button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            border: none;
+            border-radius: 12px;
+            width: 36px;
+            height: 36px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .search-button:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+        
+        .discovery-modes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .mode-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .mode-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(139, 92, 246, 0.5);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .mode-button.active {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(59, 130, 246, 0.3));
+            border-color: rgba(139, 92, 246, 0.6);
+            color: white;
+        }
+        
+        .search-suggestions {
+            margin: 16px 0;
+        }
+        
+        .suggestion-chip {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 6px 12px;
+            margin: 4px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-chip:hover {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        /* Discovery Results Panel */
+        .discovery-results {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 450px;
+            max-height: 85vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .discovery-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .discovery-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .discovery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--item-color, linear-gradient(90deg, #8b5cf6, #3b82f6));
+            border-radius: 16px 16px 0 0;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .item-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        .item-subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+        
+        .item-description {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        
+        .item-metrics {
+            display: flex;
+            gap: 16px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .metric-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        /* Bridge Builder Specific Styles */
+        .bridge-connection {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.2));
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+        
+        .bridge-strength {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.3);
+            border-radius: 8px;
+            padding: 2px 6px;
+            font-size: 9px;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+        
+        /* Exploration Mode Styles */
+        .exploration-path {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        
+        .path-step {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 2px 6px;
+            font-size: 9px;
+            color: #10b981;
+            margin: 2px;
+        }
+        
+        /* Learning Mode Styles */
+        .learning-item {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+        
+        .educational-tooltip {
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin: 8px 0;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.3;
+        }
+        
+        /* Comparison Mode Styles */
+        .comparison-item {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        
+        .comparison-chart {
+            width: 100%;
+            height: 60px;
+            margin: 8px 0;
+        }
+        
+        /* Navigation Panel */
+        .navigation-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 20px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .nav-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .nav-button:hover {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .nav-button.active {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            border-color: transparent;
+        }
+        
+        /* Telescope Crosshair */
+        .telescope-crosshair {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 150;
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+        
+        .crosshair-line {
+            position: absolute;
+            background: rgba(139, 92, 246, 0.8);
+        }
+        
+        .crosshair-h {
+            width: 40px;
+            height: 1px;
+            left: -20px;
+            top: 0;
+        }
+        
+        .crosshair-v {
+            width: 1px;
+            height: 40px;
+            left: 0;
+            top: -20px;
+        }
+        
+        .crosshair-center {
+            width: 8px;
+            height: 8px;
+            border: 2px solid rgba(139, 92, 246, 0.8);
+            border-radius: 50%;
+            left: -4px;
+            top: -4px;
+            background: transparent;
+        }
+        
+        /* Constellation Lines */
+        .constellation-line {
+            opacity: 0.2;
+            transition: opacity 0.5s ease;
+        }
+        
+        .constellation-line.highlighted {
+            opacity: 0.8;
+        }
+        
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .telescope-loading {
+            text-align: center;
+            color: white;
+        }
+        
+        .telescope-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: telescope-rotate 3s ease-in-out infinite;
+        }
+        
+        @keyframes telescope-rotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(10deg); }
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .telescope-control,
+            .discovery-results {
+                width: 360px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .telescope-control,
+            .discovery-results {
+                width: calc(100vw - 40px);
+                left: 20px;
+            }
+            
+            .discovery-results {
+                top: auto;
+                bottom: 100px;
+                right: 20px;
+                max-height: 50vh;
+            }
+        }
+        
+        .search-results-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-count {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .close-results {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 20px;
+            transition: color 0.3s ease;
+        }
+        
+        .close-results:hover {
+            color: white;
+        }
+        
+        .alignment-strength {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .strength-high {
+            background: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+        
+        .strength-medium {
+            background: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        
+        .strength-low {
+            background: rgba(107, 114, 128, 0.3);
+            color: #9ca3af;
+        }
+        
+        .entity-type-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+        
+        .type-representative { background: rgba(59, 130, 246, 0.3); color: #3b82f6; }
+        .type-organization { background: rgba(16, 185, 129, 0.3); color: #10b981; }
+        .type-community { background: rgba(139, 92, 246, 0.3); color: #8b5cf6; }
+        .type-campaign { background: rgba(245, 158, 11, 0.3); color: #f59e0b; }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .stat-label {
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="telescope-loading">
+            <div class="telescope-icon">🔭</div>
+            <h2 class="text-3xl font-bold mb-4">Initializing Civic Telescope</h2>
+            <p id="loadingText" class="text-lg mb-4">Calibrating discovery systems...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Discovering constellations of civic engagement</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Telescope Crosshair -->
+    <div id="telescopeCrosshair" class="telescope-crosshair">
+        <div class="crosshair-line crosshair-h"></div>
+        <div class="crosshair-line crosshair-v"></div>
+        <div class="crosshair-center"></div>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Telescope Control Panel -->
+        <div class="telescope-control ui-panel">
+            <div class="telescope-header">
+                <div class="flex items-center mb-2">
+                    <div class="text-3xl mr-3">🔭</div>
+                    <div>
+                        <h3 class="text-white font-bold text-xl">Civic Telescope</h3>
+                        <p class="text-gray-400 text-sm">Discover constellations of civic engagement</p>
+                    </div>
+                </div>
+                
+                <div class="search-input-container">
+                    <input type="text" id="searchInput" class="search-input" 
+                           placeholder="Find representatives who voted YES on climate bills...">
+                    <button id="searchButton" class="search-button">🔍</button>
+                </div>
+                
+                <div class="search-suggestions">
+                    <div class="text-xs text-gray-400 mb-2">Try searching for:</div>
+                    <div class="suggestion-chip" data-query="representatives who voted YES on climate bills">Climate votes</div>
+                    <div class="suggestion-chip" data-query="organizations focused on privacy rights">Privacy orgs</div>
+                    <div class="suggestion-chip" data-query="communities discussing housing policy">Housing discussions</div>
+                    <div class="suggestion-chip" data-query="surprising bipartisan alignments">Bipartisan bridges</div>
+                    <div class="suggestion-chip" data-query="senators from california">CA senators</div>
+                    <div class="suggestion-chip" data-query="healthcare advocacy organizations">Healthcare advocates</div>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="text-white text-sm mb-3">Discovery Modes:</div>
+                <div class="discovery-modes">
+                    <button id="bridgeMode" class="mode-button active" data-mode="bridge">
+                        🌉 Bridge Builder
+                    </button>
+                    <button id="explorationMode" class="mode-button" data-mode="exploration">
+                        🗺️ Exploration
+                    </button>
+                    <button id="learningMode" class="mode-button" data-mode="learning">
+                        📚 Learning
+                    </button>
+                    <button id="comparisonMode" class="mode-button" data-mode="comparison">
+                        📊 Comparison
+                    </button>
+                </div>
+                
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <div id="totalEntities" class="stat-value">0</div>
+                        <div class="stat-label">Entities</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="totalConnections" class="stat-value">0</div>
+                        <div class="stat-label">Connections</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="activeBridges" class="stat-value">0</div>
+                        <div class="stat-label">Bridges</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discovery Results Panel -->
+        <div id="discoveryResults" class="discovery-results ui-panel">
+            <div class="search-results-header">
+                <div>
+                    <h4 class="text-white font-bold text-lg">Discovery Results</h4>
+                    <div id="resultsCount" class="results-count">0 discoveries found</div>
+                </div>
+                <button id="closeResults" class="close-results">&times;</button>
+            </div>
+            
+            <div id="resultsContent" class="p-6 space-y-4">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+
+        <!-- Navigation Panel -->
+        <div class="navigation-panel">
+            <button id="randomDiscovery" class="nav-button">
+                🎲 Random Discovery
+            </button>
+            <button id="focusMode" class="nav-button">
+                🎯 Focus Mode
+            </button>
+            <button id="overviewMode" class="nav-button active">
+                🌌 Overview
+            </button>
+            <button id="helpMode" class="nav-button">
+                ❓ Help
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // COMPREHENSIVE CIVIC DATA
+        const CIVIC_ENTITIES = {
+            representatives: [
+                {
+                    id: 'sen_warren_ma',
+                    name: 'Elizabeth Warren',
+                    title: 'U.S. Senator',
+                    state: 'Massachusetts',
+                    party: 'Democratic',
+                    position: { x: -0.72, y: 0.68, z: -0.45 },
+                    values: {
+                        economic_justice: 0.92,
+                        healthcare_access: 0.89,
+                        climate_action: 0.85,
+                        corporate_regulation: 0.91,
+                        workers_rights: 0.87
+                    },
+                    votingRecord: {
+                        climateAction: { vote: 'YES', bills: ['Clean Energy Act', 'Paris Agreement'] },
+                        healthcare: { vote: 'YES', bills: ['Medicare Expansion', 'Drug Price Reform'] },
+                        economicPolicy: { vote: 'YES', bills: ['Minimum Wage Act', 'Tax Reform'] }
+                    },
+                    committees: ['Banking', 'Health, Education, Labor and Pensions'],
+                    seniority: 12,
+                    influence: 0.89
+                },
+                {
+                    id: 'sen_sanders_vt',
+                    name: 'Bernie Sanders',
+                    title: 'U.S. Senator',
+                    state: 'Vermont',
+                    party: 'Independent',
+                    position: { x: -0.89, y: 0.45, z: -0.67 },
+                    values: {
+                        economic_justice: 0.98,
+                        healthcare_access: 0.96,
+                        climate_action: 0.88,
+                        workers_rights: 0.95,
+                        corporate_regulation: 0.94
+                    },
+                    votingRecord: {
+                        climateAction: { vote: 'YES', bills: ['Green New Deal', 'Clean Energy Act'] },
+                        healthcare: { vote: 'YES', bills: ['Medicare for All', 'Drug Price Reform'] },
+                        economicPolicy: { vote: 'YES', bills: ['Minimum Wage Act', 'Wealth Tax'] }
+                    },
+                    committees: ['Budget', 'Health, Education, Labor and Pensions'],
+                    seniority: 16,
+                    influence: 0.92
+                },
+                {
+                    id: 'sen_collins_me',
+                    name: 'Susan Collins',
+                    title: 'U.S. Senator',
+                    state: 'Maine',
+                    party: 'Republican',
+                    position: { x: 0.25, y: 0.42, z: 0.18 },
+                    values: {
+                        bipartisanship: 0.88,
+                        healthcare_access: 0.62,
+                        climate_action: 0.58,
+                        fiscal_responsibility: 0.79,
+                        women_rights: 0.71
+                    },
+                    votingRecord: {
+                        climateAction: { vote: 'YES', bills: ['Infrastructure Act', 'Clean Air Standards'] },
+                        healthcare: { vote: 'YES', bills: ['ACA Protection', 'Mental Health Act'] },
+                        economicPolicy: { vote: 'NO', bills: ['Minimum Wage Act'], vote2: 'YES', bills2: ['Infrastructure Spending'] }
+                    },
+                    committees: ['Appropriations', 'Intelligence'],
+                    seniority: 24,
+                    influence: 0.76,
+                    bipartisanRecord: 0.85
+                },
+                {
+                    id: 'rep_ocasio_cortez_ny',
+                    name: 'Alexandria Ocasio-Cortez',
+                    title: 'U.S. Representative',
+                    state: 'New York',
+                    district: '14th District',
+                    party: 'Democratic',
+                    position: { x: -0.85, y: 0.78, z: -0.52 },
+                    values: {
+                        climate_action: 0.96,
+                        economic_justice: 0.94,
+                        social_justice: 0.91,
+                        green_new_deal: 0.98,
+                        youth_advocacy: 0.89
+                    },
+                    votingRecord: {
+                        climateAction: { vote: 'YES', bills: ['Green New Deal', 'Clean Energy Act', 'Carbon Tax'] },
+                        healthcare: { vote: 'YES', bills: ['Medicare for All', 'Public Option'] },
+                        economicPolicy: { vote: 'YES', bills: ['Minimum Wage Act', 'Wealth Tax'] }
+                    },
+                    committees: ['Financial Services', 'Oversight and Reform'],
+                    seniority: 4,
+                    influence: 0.82,
+                    socialMediaFollowing: 13200000
+                },
+                {
+                    id: 'rep_cheney_wy',
+                    name: 'Liz Cheney',
+                    title: 'U.S. Representative',
+                    state: 'Wyoming',
+                    district: 'At Large',
+                    party: 'Republican',
+                    position: { x: 0.68, y: -0.22, z: 0.45 },
+                    values: {
+                        constitutional_principles: 0.92,
+                        national_security: 0.89,
+                        democratic_institutions: 0.85,
+                        fiscal_conservatism: 0.78,
+                        rule_of_law: 0.94
+                    },
+                    votingRecord: {
+                        climateAction: { vote: 'NO', bills: ['Green New Deal'], vote2: 'YES', bills2: ['Infrastructure Act'] },
+                        healthcare: { vote: 'NO', bills: ['Medicare for All', 'Public Option'] },
+                        economicPolicy: { vote: 'NO', bills: ['Minimum Wage Act'], vote2: 'YES', bills2: ['Tax Cuts'] }
+                    },
+                    committees: ['Armed Services', 'Natural Resources'],
+                    seniority: 8,
+                    influence: 0.74,
+                    bipartisanRecord: 0.45
+                }
+            ],
+            organizations: [
+                {
+                    id: 'org_sierra_club',
+                    name: 'Sierra Club',
+                    type: 'Environmental',
+                    membership: 3500000,
+                    founded: 1892,
+                    position: { x: -0.78, y: 0.85, z: -0.62 },
+                    values: {
+                        environmental_protection: 0.98,
+                        climate_action: 0.96,
+                        renewable_energy: 0.94,
+                        conservation: 0.92,
+                        environmental_justice: 0.88
+                    },
+                    focus_areas: ['Climate Change', 'Clean Energy', 'Conservation', 'Environmental Justice'],
+                    recent_campaigns: ['Beyond Coal', 'Ready for 100', 'Outdoors for All'],
+                    political_engagement: 0.89,
+                    lobbying_expenditure: 1200000
+                },
+                {
+                    id: 'org_aclu',
+                    name: 'American Civil Liberties Union',
+                    type: 'Civil Rights',
+                    membership: 1750000,
+                    founded: 1920,
+                    position: { x: -0.15, y: 0.85, z: -0.72 },
+                    values: {
+                        civil_rights: 0.98,
+                        privacy_rights: 0.95,
+                        free_speech: 0.97,
+                        due_process: 0.94,
+                        equal_protection: 0.96
+                    },
+                    focus_areas: ['Privacy Rights', 'Criminal Justice Reform', 'Voting Rights', 'LGBTQ+ Rights'],
+                    recent_campaigns: ['Stop Government Surveillance', 'Voting Rights Protection', 'Criminal Justice Reform'],
+                    political_engagement: 0.91,
+                    lobbying_expenditure: 2100000
+                },
+                {
+                    id: 'org_heritage_foundation',
+                    name: 'Heritage Foundation',
+                    type: 'Conservative Think Tank',
+                    membership: 500000,
+                    founded: 1973,
+                    position: { x: 0.85, y: -0.32, z: 0.58 },
+                    values: {
+                        conservative_principles: 0.96,
+                        free_market: 0.94,
+                        limited_government: 0.92,
+                        individual_liberty: 0.89,
+                        traditional_values: 0.87
+                    },
+                    focus_areas: ['Economic Policy', 'National Security', 'Constitutional Government', 'Family Values'],
+                    recent_campaigns: ['Tax Reform', 'Deregulation', 'School Choice'],
+                    political_engagement: 0.93,
+                    lobbying_expenditure: 1800000
+                },
+                {
+                    id: 'org_eff',
+                    name: 'Electronic Frontier Foundation',
+                    type: 'Digital Rights',
+                    membership: 950000,
+                    founded: 1990,
+                    position: { x: -0.25, y: 0.68, z: -0.45 },
+                    values: {
+                        privacy_rights: 0.97,
+                        digital_freedom: 0.95,
+                        free_speech: 0.92,
+                        innovation: 0.88,
+                        transparency: 0.91
+                    },
+                    focus_areas: ['Privacy Rights', 'Net Neutrality', 'Government Surveillance', 'Digital Innovation'],
+                    recent_campaigns: ['Stop Mass Surveillance', 'Protect Net Neutrality', 'Defend Encryption'],
+                    political_engagement: 0.85,
+                    lobbying_expenditure: 800000
+                }
+            ],
+            communities: [
+                {
+                    id: 'comm_r_politics',
+                    name: 'r/politics',
+                    type: 'Political Discussion',
+                    platform: 'Reddit',
+                    subscribers: 8200000,
+                    position: { x: -0.25, y: 0.15, z: 0.10 },
+                    values: {
+                        political_engagement: 0.89,
+                        democratic_participation: 0.82,
+                        news_discussion: 0.95,
+                        progressive_lean: 0.67,
+                        civic_education: 0.74
+                    },
+                    activity_level: 0.93,
+                    discussion_topics: ['Elections', 'Policy Analysis', 'Breaking News', 'Candidate Discussions'],
+                    sentiment: 'mixed_progressive',
+                    moderation_quality: 0.78
+                },
+                {
+                    id: 'comm_r_conservative',
+                    name: 'r/Conservative',
+                    type: 'Political Discussion',
+                    platform: 'Reddit',
+                    subscribers: 1200000,
+                    position: { x: 0.65, y: -0.28, z: 0.42 },
+                    values: {
+                        conservative_principles: 0.91,
+                        limited_government: 0.88,
+                        free_market: 0.85,
+                        traditional_values: 0.82,
+                        constitutional_originalism: 0.89
+                    },
+                    activity_level: 0.87,
+                    discussion_topics: ['Conservative Policy', 'Constitutional Issues', 'Economic Freedom', 'Cultural Values'],
+                    sentiment: 'conservative',
+                    moderation_quality: 0.72
+                },
+                {
+                    id: 'comm_local_housing_sf',
+                    name: 'SF Housing Coalition',
+                    type: 'Local Advocacy',
+                    platform: 'Various',
+                    members: 45000,
+                    position: { x: -0.45, y: 0.72, z: -0.28 },
+                    values: {
+                        affordable_housing: 0.95,
+                        urban_planning: 0.88,
+                        tenant_rights: 0.91,
+                        community_development: 0.85,
+                        housing_justice: 0.89
+                    },
+                    activity_level: 0.91,
+                    discussion_topics: ['Housing Policy', 'Tenant Protection', 'Development Planning', 'Affordability Crisis'],
+                    location: 'San Francisco, CA',
+                    recent_victories: ['Prop K Passage', 'Tenant Protection Ordinance']
+                }
+            ]
+        };
+
+        // SEARCH QUERIES AND PATTERNS
+        const SEARCH_PATTERNS = {
+            'representatives who voted YES on climate bills': {
+                type: 'voting_query',
+                filters: { entityType: 'representatives', vote: 'YES', topic: 'climateAction' }
+            },
+            'organizations focused on privacy rights': {
+                type: 'value_query',
+                filters: { entityType: 'organizations', value: 'privacy_rights', threshold: 0.8 }
+            },
+            'communities discussing housing policy': {
+                type: 'topic_query',
+                filters: { entityType: 'communities', topic: 'housing' }
+            },
+            'surprising bipartisan alignments': {
+                type: 'bridge_query',
+                filters: { bridgeType: 'bipartisan', surprise_threshold: 0.7 }
+            },
+            'senators from california': {
+                type: 'location_query',
+                filters: { entityType: 'representatives', title: 'Senator', state: 'California' }
+            },
+            'healthcare advocacy organizations': {
+                type: 'topic_query',
+                filters: { entityType: 'organizations', topic: 'healthcare' }
+            }
+        };
+
+        // MAIN CIVIC TELESCOPE CLASS
+        class CivicTelescope {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.entities = CIVIC_ENTITIES;
+                this.entityNodes = new Map();
+                this.connectionLines = [];
+                this.bridgeConnections = [];
+                
+                this.currentMode = 'bridge';
+                this.searchResults = [];
+                this.explorationPath = [];
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.telescopePosition = { x: 0, y: 0, z: 25 };
+                this.focusTarget = null;
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Civic Telescope...');
+                
+                this.showLoadingProgress(10, 'Mapping civic entities...');
+                await this.mapCivicEntities();
+                
+                this.showLoadingProgress(30, 'Calculating alignments...');
+                await this.calculateAlignments();
+                
+                this.showLoadingProgress(50, 'Building constellation network...');
+                await this.buildConstellations();
+                
+                this.showLoadingProgress(70, 'Calibrating telescope optics...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(90, 'Initializing discovery modes...');
+                await this.initializeDiscoveryModes();
+                
+                this.showLoadingProgress(100, 'Telescope ready for exploration!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateStatistics();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async mapCivicEntities() {
+                console.log('Mapping civic entities across the democratic landscape...');
+                
+                // Process each entity type
+                Object.keys(this.entities).forEach(entityType => {
+                    this.entities[entityType].forEach(entity => {
+                        // Calculate entity metrics
+                        entity.influence_score = this.calculateInfluenceScore(entity, entityType);
+                        entity.reach = this.calculateReach(entity, entityType);
+                        entity.engagement = this.calculateEngagement(entity, entityType);
+                        
+                        // Determine visual properties
+                        entity.nodeSize = this.calculateNodeSize(entity, entityType);
+                        entity.nodeColor = this.getEntityColor(entity, entityType);
+                        entity.category = entityType;
+                    });
+                });
+            }
+            
+            calculateInfluenceScore(entity, entityType) {
+                switch (entityType) {
+                    case 'representatives':
+                        return (entity.seniority || 0) * 0.1 + (entity.influence || 0.5) + (entity.committees?.length || 0) * 0.05;
+                    case 'organizations':
+                        return Math.log10(entity.membership || 100000) / 7 + (entity.political_engagement || 0.5);
+                    case 'communities':
+                        return Math.log10(entity.subscribers || entity.members || 1000) / 7 + (entity.activity_level || 0.5);
+                    default:
+                        return 0.5;
+                }
+            }
+            
+            calculateReach(entity, entityType) {
+                switch (entityType) {
+                    case 'representatives':
+                        return (entity.state === 'National' ? 1.0 : 0.6) + (entity.socialMediaFollowing ? 0.2 : 0);
+                    case 'organizations':
+                        return Math.log10(entity.membership || 100000) / 7;
+                    case 'communities':
+                        return Math.log10(entity.subscribers || entity.members || 1000) / 7;
+                    default:
+                        return 0.5;
+                }
+            }
+            
+            calculateEngagement(entity, entityType) {
+                switch (entityType) {
+                    case 'representatives':
+                        return entity.bipartisanRecord || entity.influence || 0.5;
+                    case 'organizations':
+                        return entity.political_engagement || 0.5;
+                    case 'communities':
+                        return entity.activity_level || 0.5;
+                    default:
+                        return 0.5;
+                }
+            }
+            
+            calculateNodeSize(entity, entityType) {
+                const baseSize = 0.3;
+                const scaleFactor = 0.8;
+                return baseSize + (entity.influence_score * scaleFactor);
+            }
+            
+            getEntityColor(entity, entityType) {
+                const colors = {
+                    representatives: {
+                        'Democratic': 0x3b82f6,
+                        'Republican': 0xef4444,
+                        'Independent': 0x8b5cf6
+                    },
+                    organizations: 0x10b981,
+                    communities: 0xf59e0b
+                };
+                
+                if (entityType === 'representatives') {
+                    return colors.representatives[entity.party] || colors.representatives['Independent'];
+                }
+                return colors[entityType] || 0x8b5cf6;
+            }
+            
+            async calculateAlignments() {
+                console.log('Calculating alignments between civic entities...');
+                
+                // Calculate alignments between all entity pairs
+                const allEntities = [
+                    ...this.entities.representatives,
+                    ...this.entities.organizations,
+                    ...this.entities.communities
+                ];
+                
+                allEntities.forEach((entityA, i) => {
+                    entityA.alignments = [];
+                    
+                    allEntities.forEach((entityB, j) => {
+                        if (i !== j) {
+                            const alignment = this.calculateEntityAlignment(entityA, entityB);
+                            if (alignment.strength > 0.3) {
+                                entityA.alignments.push({
+                                    entity: entityB,
+                                    strength: alignment.strength,
+                                    commonValues: alignment.commonValues,
+                                    type: alignment.type
+                                });
+                            }
+                        }
+                    });
+                    
+                    // Sort by alignment strength
+                    entityA.alignments.sort((a, b) => b.strength - a.strength);
+                });
+            }
+            
+            calculateEntityAlignment(entityA, entityB) {
+                const valuesA = entityA.values || {};
+                const valuesB = entityB.values || {};
+                
+                const commonKeys = Object.keys(valuesA).filter(key => valuesB[key] !== undefined);
+                
+                if (commonKeys.length === 0) {
+                    return { strength: 0, commonValues: [], type: 'none' };
+                }
+                
+                let totalAlignment = 0;
+                const commonValues = [];
+                
+                commonKeys.forEach(key => {
+                    const diff = Math.abs(valuesA[key] - valuesB[key]);
+                    const alignment = 1 - diff;
+                    totalAlignment += alignment;
+                    
+                    if (alignment > 0.7) {
+                        commonValues.push({ key, alignment, valueA: valuesA[key], valueB: valuesB[key] });
+                    }
+                });
+                
+                const averageAlignment = totalAlignment / commonKeys.length;
+                
+                // Determine alignment type
+                let alignmentType = 'standard';
+                if (entityA.category === 'representatives' && entityB.category === 'representatives') {
+                    if (entityA.party !== entityB.party && averageAlignment > 0.6) {
+                        alignmentType = 'bipartisan';
+                    }
+                }
+                if (averageAlignment > 0.8) alignmentType = 'strong';
+                if (averageAlignment < 0.4) alignmentType = 'weak';
+                
+                return {
+                    strength: averageAlignment,
+                    commonValues,
+                    type: alignmentType
+                };
+            }
+            
+            async buildConstellations() {
+                console.log('Building constellation network...');
+                
+                // Identify bridge connections (surprising alignments)
+                this.identifyBridgeConnections();
+                
+                // Create exploration paths
+                this.generateExplorationPaths();
+                
+                // Build learning relationships
+                this.buildLearningRelationships();
+            }
+            
+            identifyBridgeConnections() {
+                const allEntities = [
+                    ...this.entities.representatives,
+                    ...this.entities.organizations,
+                    ...this.entities.communities
+                ];
+                
+                allEntities.forEach(entity => {
+                    entity.alignments?.forEach(alignment => {
+                        // Look for surprising connections
+                        if (this.isSurprisingAlignment(entity, alignment.entity, alignment.strength)) {
+                            this.bridgeConnections.push({
+                                entityA: entity,
+                                entityB: alignment.entity,
+                                strength: alignment.strength,
+                                surprise_factor: this.calculateSurpriseFactor(entity, alignment.entity),
+                                bridge_type: this.getBridgeType(entity, alignment.entity),
+                                commonValues: alignment.commonValues
+                            });
+                        }
+                    });
+                });
+                
+                // Sort bridges by surprise factor
+                this.bridgeConnections.sort((a, b) => b.surprise_factor - a.surprise_factor);
+            }
+            
+            isSurprisingAlignment(entityA, entityB, strength) {
+                // Bipartisan alignments
+                if (entityA.category === 'representatives' && entityB.category === 'representatives') {
+                    if (entityA.party !== entityB.party && strength > 0.6) return true;
+                }
+                
+                // Cross-category alignments
+                if (entityA.category !== entityB.category && strength > 0.75) return true;
+                
+                // Ideological distance bridges
+                const posA = entityA.position;
+                const posB = entityB.position;
+                const distance = Math.sqrt((posA.x - posB.x)**2 + (posA.y - posB.y)**2 + (posA.z - posB.z)**2);
+                if (distance > 1.5 && strength > 0.65) return true;
+                
+                return false;
+            }
+            
+            calculateSurpriseFactor(entityA, entityB) {
+                let surprise = 0;
+                
+                // Party difference surprise
+                if (entityA.party && entityB.party && entityA.party !== entityB.party) {
+                    surprise += 0.4;
+                }
+                
+                // Ideological distance surprise
+                const posA = entityA.position;
+                const posB = entityB.position;
+                const distance = Math.sqrt((posA.x - posB.x)**2 + (posA.y - posB.y)**2 + (posA.z - posB.z)**2);
+                surprise += Math.min(distance / 3, 0.4);
+                
+                // Category difference surprise
+                if (entityA.category !== entityB.category) {
+                    surprise += 0.2;
+                }
+                
+                return Math.min(surprise, 1.0);
+            }
+            
+            getBridgeType(entityA, entityB) {
+                if (entityA.category === 'representatives' && entityB.category === 'representatives') {
+                    if (entityA.party !== entityB.party) return 'bipartisan';
+                    return 'intraparty';
+                }
+                
+                if (entityA.category !== entityB.category) {
+                    return `${entityA.category}_${entityB.category}`;
+                }
+                
+                return 'standard';
+            }
+            
+            generateExplorationPaths() {
+                // Create interesting paths through the civic network
+                this.explorationPaths = [];
+                
+                // Start with high-influence entities
+                const startingPoints = [
+                    ...this.entities.representatives.filter(r => r.influence > 0.8),
+                    ...this.entities.organizations.filter(o => o.political_engagement > 0.8)
+                ];
+                
+                startingPoints.forEach(start => {
+                    const path = this.generatePathFrom(start, 4); // 4-step paths
+                    if (path.length > 2) {
+                        this.explorationPaths.push(path);
+                    }
+                });
+            }
+            
+            generatePathFrom(startEntity, maxSteps) {
+                const path = [startEntity];
+                let currentEntity = startEntity;
+                
+                for (let step = 0; step < maxSteps; step++) {
+                    if (!currentEntity.alignments || currentEntity.alignments.length === 0) break;
+                    
+                    // Choose next entity (prefer stronger alignments but add some randomness)
+                    const candidates = currentEntity.alignments
+                        .filter(a => !path.includes(a.entity))
+                        .slice(0, 5); // Top 5 candidates
+                    
+                    if (candidates.length === 0) break;
+                    
+                    // Weighted random selection
+                    const weights = candidates.map(a => a.strength);
+                    const selectedAlignment = this.weightedRandomSelection(candidates, weights);
+                    
+                    path.push(selectedAlignment.entity);
+                    currentEntity = selectedAlignment.entity;
+                }
+                
+                return path;
+            }
+            
+            weightedRandomSelection(items, weights) {
+                const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+                let randomNum = Math.random() * totalWeight;
+                
+                for (let i = 0; i < items.length; i++) {
+                    randomNum -= weights[i];
+                    if (randomNum <= 0) {
+                        return items[i];
+                    }
+                }
+                
+                return items[items.length - 1];
+            }
+            
+            buildLearningRelationships() {
+                // Add educational context to entities
+                Object.keys(this.entities).forEach(entityType => {
+                    this.entities[entityType].forEach(entity => {
+                        entity.learningContent = this.generateLearningContent(entity, entityType);
+                    });
+                });
+            }
+            
+            generateLearningContent(entity, entityType) {
+                const content = {
+                    overview: '',
+                    role: '',
+                    process: '',
+                    influence: '',
+                    connections: ''
+                };
+                
+                switch (entityType) {
+                    case 'representatives':
+                        content.overview = `${entity.title} representing ${entity.state}${entity.district ? ` (${entity.district})` : ''}`;
+                        content.role = entity.title.includes('Senator') ? 
+                            'Senators serve 6-year terms and represent entire states. They confirm presidential appointments and try impeachments.' :
+                            'Representatives serve 2-year terms and represent congressional districts. All revenue bills must originate in the House.';
+                        content.process = `Serves on ${entity.committees?.length || 0} committees, with ${entity.seniority} years of seniority.`;
+                        content.influence = `Influence score: ${(entity.influence * 100).toFixed(0)}% based on leadership roles, committee positions, and legislative success.`;
+                        break;
+                        
+                    case 'organizations':
+                        content.overview = `${entity.type} organization with ${this.formatNumber(entity.membership)} members`;
+                        content.role = `Advocacy organizations influence policy through lobbying, public campaigns, and voter mobilization.`;
+                        content.process = `Founded in ${entity.founded}, focuses on: ${entity.focus_areas?.join(', ')}`;
+                        content.influence = `Annual lobbying expenditure: $${this.formatNumber(entity.lobbying_expenditure)}`;
+                        break;
+                        
+                    case 'communities':
+                        content.overview = `${entity.type} with ${this.formatNumber(entity.subscribers || entity.members)} members`;
+                        content.role = `Online communities shape public opinion and political discourse through discussion and information sharing.`;
+                        content.process = `Platform: ${entity.platform}, focuses on: ${entity.discussion_topics?.join(', ')}`;
+                        content.influence = `Activity level: ${(entity.activity_level * 100).toFixed(0)}%`;
+                        break;
+                }
+                
+                return content;
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0f0f23);
+                this.scene.fog = new THREE.Fog(0x0f0f23, 30, 100);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.03;
+                this.controls.maxDistance = 80;
+                this.controls.minDistance = 5;
+                
+                // Lighting - starfield effect
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+                directionalLight.position.set(20, 20, 10);
+                this.scene.add(directionalLight);
+                
+                // Add starfield background
+                this.createStarfield();
+                
+                // Create entity nodes
+                this.createEntityNodes();
+                
+                // Setup user interface
+                this.setupUserInterface();
+            }
+            
+            createStarfield() {
+                const starsGeometry = new THREE.BufferGeometry();
+                const starsCount = 2000;
+                const positions = new Float32Array(starsCount * 3);
+                
+                for (let i = 0; i < starsCount * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * 200;
+                }
+                
+                starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                
+                const starsMaterial = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.1,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const stars = new THREE.Points(starsGeometry, starsMaterial);
+                this.scene.add(stars);
+            }
+            
+            createEntityNodes() {
+                console.log('Creating entity constellation nodes...');
+                
+                Object.keys(this.entities).forEach(entityType => {
+                    this.entities[entityType].forEach(entity => {
+                        const node = this.createEntityNode(entity);
+                        this.scene.add(node);
+                        this.entityNodes.set(entity.id, node);
+                    });
+                });
+                
+                // Create constellation connections
+                this.createConstellationLines();
+            }
+            
+            createEntityNode(entity) {
+                const geometry = new THREE.SphereGeometry(entity.nodeSize, 16, 12);
+                const material = new THREE.MeshLambertMaterial({
+                    color: entity.nodeColor,
+                    transparent: true,
+                    opacity: 0.8,
+                    emissive: entity.nodeColor,
+                    emissiveIntensity: 0.1
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                // Position in world space
+                const worldPos = {
+                    x: entity.position.x * 15,
+                    y: entity.position.y * 15,
+                    z: entity.position.z * 15
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = {
+                    entity: entity,
+                    originalSize: entity.nodeSize,
+                    originalOpacity: 0.8,
+                    type: entity.category
+                };
+                
+                // Add gentle pulsing based on influence
+                if (entity.influence_score > 0.7) {
+                    node.userData.shouldPulse = true;
+                    node.userData.pulseSpeed = 1.0 + entity.influence_score;
+                }
+                
+                return node;
+            }
+            
+            createConstellationLines() {
+                console.log('Creating constellation connection lines...');
+                
+                // Create connections based on current mode
+                this.updateConstellationConnections();
+            }
+            
+            updateConstellationConnections() {
+                // Clear existing connections
+                this.connectionLines.forEach(line => {
+                    this.scene.remove(line);
+                });
+                this.connectionLines = [];
+                
+                switch (this.currentMode) {
+                    case 'bridge':
+                        this.createBridgeConnections();
+                        break;
+                    case 'exploration':
+                        this.createExplorationConnections();
+                        break;
+                    case 'learning':
+                        this.createLearningConnections();
+                        break;
+                    case 'comparison':
+                        this.createComparisonConnections();
+                        break;
+                }
+            }
+            
+            createBridgeConnections() {
+                // Show top bridge connections
+                this.bridgeConnections.slice(0, 15).forEach(bridge => {
+                    const nodeA = this.entityNodes.get(bridge.entityA.id);
+                    const nodeB = this.entityNodes.get(bridge.entityB.id);
+                    
+                    if (nodeA && nodeB) {
+                        const connection = this.createConnectionLine(
+                            nodeA.position,
+                            nodeB.position,
+                            0xfbbf24, // Golden bridge color
+                            bridge.strength * 0.6
+                        );
+                        
+                        connection.userData = {
+                            bridge: bridge,
+                            type: 'bridge'
+                        };
+                        
+                        this.scene.add(connection);
+                        this.connectionLines.push(connection);
+                    }
+                });
+            }
+            
+            createExplorationConnections() {
+                // Show exploration paths
+                this.explorationPaths.slice(0, 8).forEach((path, pathIndex) => {
+                    const pathColor = [0x10b981, 0x3b82f6, 0x8b5cf6, 0xf59e0b][pathIndex % 4];
+                    
+                    for (let i = 0; i < path.length - 1; i++) {
+                        const nodeA = this.entityNodes.get(path[i].id);
+                        const nodeB = this.entityNodes.get(path[i + 1].id);
+                        
+                        if (nodeA && nodeB) {
+                            const connection = this.createConnectionLine(
+                                nodeA.position,
+                                nodeB.position,
+                                pathColor,
+                                0.4
+                            );
+                            
+                            connection.userData = {
+                                path: path,
+                                pathIndex: pathIndex,
+                                stepIndex: i,
+                                type: 'exploration'
+                            };
+                            
+                            this.scene.add(connection);
+                            this.connectionLines.push(connection);
+                        }
+                    }
+                });
+            }
+            
+            createLearningConnections() {
+                // Show educational relationships
+                const representatives = this.entities.representatives;
+                representatives.forEach(rep => {
+                    // Connect representatives to their aligned organizations
+                    rep.alignments?.slice(0, 3).forEach(alignment => {
+                        if (alignment.entity.category === 'organizations') {
+                            const nodeA = this.entityNodes.get(rep.id);
+                            const nodeB = this.entityNodes.get(alignment.entity.id);
+                            
+                            if (nodeA && nodeB) {
+                                const connection = this.createConnectionLine(
+                                    nodeA.position,
+                                    nodeB.position,
+                                    0x3b82f6, // Educational blue
+                                    0.3
+                                );
+                                
+                                connection.userData = {
+                                    representative: rep,
+                                    organization: alignment.entity,
+                                    alignment: alignment,
+                                    type: 'learning'
+                                };
+                                
+                                this.scene.add(connection);
+                                this.connectionLines.push(connection);
+                            }
+                        }
+                    });
+                });
+            }
+            
+            createComparisonConnections() {
+                // Group representatives by state for comparison
+                const stateGroups = {};
+                this.entities.representatives.forEach(rep => {
+                    if (!stateGroups[rep.state]) stateGroups[rep.state] = [];
+                    stateGroups[rep.state].push(rep);
+                });
+                
+                // Connect representatives from same state
+                Object.values(stateGroups).forEach(stateReps => {
+                    if (stateReps.length > 1) {
+                        for (let i = 0; i < stateReps.length; i++) {
+                            for (let j = i + 1; j < stateReps.length; j++) {
+                                const nodeA = this.entityNodes.get(stateReps[i].id);
+                                const nodeB = this.entityNodes.get(stateReps[j].id);
+                                
+                                if (nodeA && nodeB) {
+                                    const connection = this.createConnectionLine(
+                                        nodeA.position,
+                                        nodeB.position,
+                                        0xef4444, // Comparison red
+                                        0.3
+                                    );
+                                    
+                                    connection.userData = {
+                                        representatives: [stateReps[i], stateReps[j]],
+                                        state: stateReps[i].state,
+                                        type: 'comparison'
+                                    };
+                                    
+                                    this.scene.add(connection);
+                                    this.connectionLines.push(connection);
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            createConnectionLine(posA, posB, color, opacity) {
+                const geometry = new THREE.BufferGeometry().setFromPoints([posA, posB]);
+                const material = new THREE.LineBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: opacity,
+                    linewidth: 2
+                });
+                
+                const line = new THREE.Line(geometry, material);
+                line.userData.originalOpacity = opacity;
+                
+                return line;
+            }
+            
+            async initializeDiscoveryModes() {
+                console.log('Initializing discovery modes...');
+                
+                // Set initial mode to Bridge Builder
+                this.setDiscoveryMode('bridge');
+            }
+            
+            setDiscoveryMode(mode) {
+                console.log(`Switching to ${mode} mode`);
+                this.currentMode = mode;
+                
+                // Update mode buttons
+                document.querySelectorAll('.mode-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+                
+                // Update constellation connections
+                this.updateConstellationConnections();
+                
+                // Update crosshair visibility based on mode
+                const crosshair = document.getElementById('telescopeCrosshair');
+                if (crosshair) {
+                    crosshair.style.opacity = ['bridge', 'exploration'].includes(mode) ? '0.3' : '0.1';
+                }
+            }
+            
+            setupUserInterface() {
+                // Search functionality
+                document.getElementById('searchButton').addEventListener('click', () => {
+                    this.performSearch();
+                });
+                
+                document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.performSearch();
+                    }
+                });
+                
+                // Search suggestions
+                document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        document.getElementById('searchInput').value = chip.dataset.query;
+                        this.performSearch();
+                    });
+                });
+                
+                // Discovery mode buttons
+                document.querySelectorAll('.mode-button').forEach(button => {
+                    button.addEventListener('click', () => {
+                        this.setDiscoveryMode(button.dataset.mode);
+                    });
+                });
+                
+                // Navigation buttons
+                document.getElementById('randomDiscovery').addEventListener('click', () => {
+                    this.randomDiscovery();
+                });
+                
+                document.getElementById('focusMode').addEventListener('click', () => {
+                    this.toggleFocusMode();
+                });
+                
+                document.getElementById('overviewMode').addEventListener('click', () => {
+                    this.setOverviewMode();
+                });
+                
+                document.getElementById('helpMode').addEventListener('click', () => {
+                    this.showHelpMode();
+                });
+                
+                // Results panel
+                document.getElementById('closeResults').addEventListener('click', () => {
+                    document.getElementById('discoveryResults').style.display = 'none';
+                });
+                
+                // Mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+            }
+            
+            performSearch() {
+                const query = document.getElementById('searchInput').value.toLowerCase().trim();
+                if (!query) return;
+                
+                console.log('Performing search:', query);
+                
+                this.searchResults = this.executeSearch(query);
+                this.displaySearchResults(this.searchResults, query);
+                this.highlightSearchResults();
+            }
+            
+            executeSearch(query) {
+                const results = [];
+                
+                // Check for predefined patterns first
+                const matchedPattern = Object.keys(SEARCH_PATTERNS).find(pattern => 
+                    query.includes(pattern.toLowerCase()) || pattern.toLowerCase().includes(query)
+                );
+                
+                if (matchedPattern) {
+                    const pattern = SEARCH_PATTERNS[matchedPattern];
+                    return this.executePatternSearch(pattern);
+                }
+                
+                // Fallback to keyword search
+                return this.executeKeywordSearch(query);
+            }
+            
+            executePatternSearch(pattern) {
+                const results = [];
+                const filters = pattern.filters;
+                
+                switch (pattern.type) {
+                    case 'voting_query':
+                        this.entities.representatives.forEach(rep => {
+                            const votingRecord = rep.votingRecord?.[filters.topic];
+                            if (votingRecord && votingRecord.vote === filters.vote) {
+                                results.push({
+                                    entity: rep,
+                                    relevance: 0.9,
+                                    matchReason: `Voted ${filters.vote} on ${filters.topic} bills: ${votingRecord.bills?.join(', ')}`,
+                                    searchType: 'voting_record'
+                                });
+                            }
+                        });
+                        break;
+                        
+                    case 'value_query':
+                        const entityType = filters.entityType;
+                        if (this.entities[entityType]) {
+                            this.entities[entityType].forEach(entity => {
+                                const valueScore = entity.values?.[filters.value];
+                                if (valueScore && valueScore >= filters.threshold) {
+                                    results.push({
+                                        entity: entity,
+                                        relevance: valueScore,
+                                        matchReason: `Strong focus on ${filters.value.replace(/_/g, ' ')}: ${(valueScore * 100).toFixed(0)}%`,
+                                        searchType: 'value_match'
+                                    });
+                                }
+                            });
+                        }
+                        break;
+                        
+                    case 'topic_query':
+                        this.searchEntitiesByTopic(filters.topic, results);
+                        break;
+                        
+                    case 'bridge_query':
+                        this.bridgeConnections
+                            .filter(bridge => bridge.surprise_factor >= filters.surprise_threshold)
+                            .slice(0, 10)
+                            .forEach(bridge => {
+                                results.push({
+                                    entity: bridge,
+                                    relevance: bridge.surprise_factor,
+                                    matchReason: `${bridge.bridge_type} bridge: ${bridge.strength.toFixed(2)} alignment`,
+                                    searchType: 'bridge_connection'
+                                });
+                            });
+                        break;
+                }
+                
+                return results.sort((a, b) => b.relevance - a.relevance);
+            }
+            
+            executeKeywordSearch(query) {
+                const results = [];
+                const keywords = query.split(/\s+/);
+                
+                // Search all entities
+                Object.keys(this.entities).forEach(entityType => {
+                    this.entities[entityType].forEach(entity => {
+                        let relevance = 0;
+                        let matchReasons = [];
+                        
+                        // Name match
+                        if (entity.name.toLowerCase().includes(query)) {
+                            relevance += 0.8;
+                            matchReasons.push('name match');
+                        }
+                        
+                        // Value keys match
+                        if (entity.values) {
+                            Object.keys(entity.values).forEach(valueKey => {
+                                if (keywords.some(keyword => valueKey.includes(keyword))) {
+                                    relevance += entity.values[valueKey] * 0.6;
+                                    matchReasons.push(`${valueKey.replace(/_/g, ' ')} focus`);
+                                }
+                            });
+                        }
+                        
+                        // Additional properties match
+                        ['title', 'state', 'party', 'type', 'platform'].forEach(prop => {
+                            if (entity[prop] && entity[prop].toLowerCase().includes(query)) {
+                                relevance += 0.5;
+                                matchReasons.push(`${prop} match`);
+                            }
+                        });
+                        
+                        if (relevance > 0.2) {
+                            results.push({
+                                entity: entity,
+                                relevance: Math.min(relevance, 1.0),
+                                matchReason: matchReasons.join(', '),
+                                searchType: 'keyword'
+                            });
+                        }
+                    });
+                });
+                
+                return results.sort((a, b) => b.relevance - a.relevance).slice(0, 20);
+            }
+            
+            searchEntitiesByTopic(topic, results) {
+                // Search communities
+                this.entities.communities.forEach(community => {
+                    const topicMatch = community.discussion_topics?.some(t => 
+                        t.toLowerCase().includes(topic.toLowerCase())
+                    ) || community.name.toLowerCase().includes(topic.toLowerCase());
+                    
+                    if (topicMatch) {
+                        results.push({
+                            entity: community,
+                            relevance: 0.85,
+                            matchReason: `Discusses ${topic} regularly`,
+                            searchType: 'topic_discussion'
+                        });
+                    }
+                });
+                
+                // Search organizations
+                this.entities.organizations.forEach(org => {
+                    const topicMatch = org.focus_areas?.some(area => 
+                        area.toLowerCase().includes(topic.toLowerCase())
+                    ) || org.recent_campaigns?.some(campaign =>
+                        campaign.toLowerCase().includes(topic.toLowerCase())
+                    );
+                    
+                    if (topicMatch) {
+                        results.push({
+                            entity: org,
+                            relevance: 0.8,
+                            matchReason: `Active in ${topic} advocacy`,
+                            searchType: 'topic_advocacy'
+                        });
+                    }
+                });
+            }
+            
+            displaySearchResults(results, query) {
+                const resultsPanel = document.getElementById('discoveryResults');
+                const resultsContent = document.getElementById('resultsContent');
+                const resultsCount = document.getElementById('resultsCount');
+                
+                resultsCount.textContent = `${results.length} discoveries found for "${query}"`;
+                
+                resultsContent.innerHTML = results.map(result => {
+                    return this.createResultItem(result);
+                }).join('');
+                
+                resultsPanel.style.display = 'block';
+                
+                // Add click listeners
+                resultsContent.querySelectorAll('.discovery-item').forEach((item, index) => {
+                    item.addEventListener('click', () => {
+                        this.focusOnSearchResult(results[index]);
+                    });
+                });
+            }
+            
+            createResultItem(result) {
+                const entity = result.searchType === 'bridge_connection' ? result.entity : result.entity;
+                const isBridge = result.searchType === 'bridge_connection';
+                
+                if (isBridge) {
+                    return this.createBridgeResultItem(result);
+                } else {
+                    return this.createEntityResultItem(result);
+                }
+            }
+            
+            createEntityResultItem(result) {
+                const entity = result.entity;
+                const category = entity.category;
+                
+                const colorMap = {
+                    representatives: '#3b82f6',
+                    organizations: '#10b981',
+                    communities: '#f59e0b'
+                };
+                
+                return `
+                    <div class="discovery-item" style="--item-color: ${colorMap[category] || '#8b5cf6'}" data-entity-id="${entity.id}">
+                        <div class="item-header">
+                            <div class="flex-1">
+                                <div class="item-title">${entity.name}</div>
+                                <div class="item-subtitle">
+                                    ${entity.title || entity.type || category}
+                                    ${entity.state ? ` • ${entity.state}` : ''}
+                                    <span class="entity-type-badge type-${category}">${category.slice(0, -1)}</span>
+                                </div>
+                            </div>
+                            <div class="alignment-strength strength-${this.getStrengthClass(result.relevance)}">
+                                ${Math.round(result.relevance * 100)}% match
+                            </div>
+                        </div>
+                        
+                        <div class="item-description">
+                            ${result.matchReason}
+                        </div>
+                        
+                        <div class="item-metrics">
+                            ${this.generateEntityMetrics(entity)}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            createBridgeResultItem(result) {
+                const bridge = result.entity;
+                
+                return `
+                    <div class="discovery-item bridge-connection" data-bridge-id="${bridge.entityA.id}_${bridge.entityB.id}">
+                        <div class="item-header">
+                            <div class="flex-1">
+                                <div class="item-title">🌉 ${bridge.entityA.name} ↔ ${bridge.entityB.name}</div>
+                                <div class="item-subtitle">
+                                    ${bridge.bridge_type} bridge
+                                    <span class="bridge-strength">${Math.round(bridge.surprise_factor * 100)}% surprise</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="item-description">
+                            ${result.matchReason}
+                            <br><small>Common values: ${bridge.commonValues?.map(v => v.key.replace(/_/g, ' ')).join(', ') || 'Various'}</small>
+                        </div>
+                        
+                        <div class="item-metrics">
+                            <div class="metric-badge">
+                                🤝 ${Math.round(bridge.strength * 100)}% alignment
+                            </div>
+                            <div class="metric-badge">
+                                ⚡ ${bridge.bridge_type}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateEntityMetrics(entity) {
+                const metrics = [];
+                
+                if (entity.influence_score !== undefined) {
+                    metrics.push(`<div class="metric-badge">📊 ${Math.round(entity.influence_score * 100)}% influence</div>`);
+                }
+                
+                if (entity.membership) {
+                    metrics.push(`<div class="metric-badge">👥 ${this.formatNumber(entity.membership)} members</div>`);
+                }
+                
+                if (entity.subscribers) {
+                    metrics.push(`<div class="metric-badge">👥 ${this.formatNumber(entity.subscribers)} subscribers</div>`);
+                }
+                
+                if (entity.seniority) {
+                    metrics.push(`<div class="metric-badge">⏱️ ${entity.seniority} years</div>`);
+                }
+                
+                if (entity.political_engagement) {
+                    metrics.push(`<div class="metric-badge">🗳️ ${Math.round(entity.political_engagement * 100)}% engagement</div>`);
+                }
+                
+                return metrics.join('');
+            }
+            
+            getStrengthClass(strength) {
+                if (strength >= 0.8) return 'high';
+                if (strength >= 0.5) return 'medium';
+                return 'low';
+            }
+            
+            highlightSearchResults() {
+                // Reset all nodes
+                this.entityNodes.forEach(node => {
+                    node.material.emissiveIntensity = 0.1;
+                    node.scale.setScalar(1);
+                });
+                
+                // Highlight search result nodes
+                this.searchResults.forEach(result => {
+                    if (result.searchType === 'bridge_connection') {
+                        // Highlight bridge entities
+                        const nodeA = this.entityNodes.get(result.entity.entityA.id);
+                        const nodeB = this.entityNodes.get(result.entity.entityB.id);
+                        
+                        if (nodeA) {
+                            nodeA.material.emissiveIntensity = 0.4;
+                            nodeA.scale.setScalar(1.2);
+                        }
+                        if (nodeB) {
+                            nodeB.material.emissiveIntensity = 0.4;
+                            nodeB.scale.setScalar(1.2);
+                        }
+                    } else {
+                        const node = this.entityNodes.get(result.entity.id);
+                        if (node) {
+                            node.material.emissiveIntensity = 0.3 + (result.relevance * 0.2);
+                            node.scale.setScalar(1 + (result.relevance * 0.3));
+                        }
+                    }
+                });
+            }
+            
+            focusOnSearchResult(result) {
+                console.log('Focusing on search result:', result);
+                
+                if (result.searchType === 'bridge_connection') {
+                    // Focus on bridge connection
+                    const bridge = result.entity;
+                    const nodeA = this.entityNodes.get(bridge.entityA.id);
+                    const nodeB = this.entityNodes.get(bridge.entityB.id);
+                    
+                    if (nodeA && nodeB) {
+                        const midpoint = new THREE.Vector3()
+                            .addVectors(nodeA.position, nodeB.position)
+                            .multiplyScalar(0.5);
+                        
+                        this.controls.target.copy(midpoint);
+                        this.camera.position.copy(midpoint).add(new THREE.Vector3(0, 0, 15));
+                    }
+                } else {
+                    // Focus on entity
+                    const node = this.entityNodes.get(result.entity.id);
+                    if (node) {
+                        this.controls.target.copy(node.position);
+                        this.camera.position.copy(node.position).add(new THREE.Vector3(0, 0, 12));
+                    }
+                }
+            }
+            
+            randomDiscovery() {
+                console.log('Performing random discovery...');
+                
+                const discoveries = [];
+                
+                // Random bridge connection
+                if (this.bridgeConnections.length > 0) {
+                    const randomBridge = this.bridgeConnections[Math.floor(Math.random() * Math.min(10, this.bridgeConnections.length))];
+                    discoveries.push({
+                        entity: randomBridge,
+                        relevance: randomBridge.surprise_factor,
+                        matchReason: `Random discovery: ${randomBridge.bridge_type} bridge`,
+                        searchType: 'bridge_connection'
+                    });
+                }
+                
+                // Random high-influence entity
+                const allEntities = [
+                    ...this.entities.representatives,
+                    ...this.entities.organizations,
+                    ...this.entities.communities
+                ];
+                
+                const highInfluenceEntities = allEntities.filter(e => e.influence_score > 0.7);
+                if (highInfluenceEntities.length > 0) {
+                    const randomEntity = highInfluenceEntities[Math.floor(Math.random() * highInfluenceEntities.length)];
+                    discoveries.push({
+                        entity: randomEntity,
+                        relevance: randomEntity.influence_score,
+                        matchReason: 'Random high-influence discovery',
+                        searchType: 'random'
+                    });
+                }
+                
+                this.displaySearchResults(discoveries, 'random discovery');
+                this.highlightSearchResults();
+            }
+            
+            toggleFocusMode() {
+                // Implementation for focus mode
+                console.log('Toggling focus mode');
+            }
+            
+            setOverviewMode() {
+                // Reset camera to overview position
+                this.controls.target.set(0, 0, 0);
+                this.camera.position.set(0, 0, 25);
+                
+                // Reset all node highlights
+                this.entityNodes.forEach(node => {
+                    node.material.emissiveIntensity = 0.1;
+                    node.scale.setScalar(1);
+                });
+            }
+            
+            showHelpMode() {
+                // Show help information
+                console.log('Showing help mode');
+            }
+            
+            updateStatistics() {
+                const allEntities = [
+                    ...this.entities.representatives,
+                    ...this.entities.organizations,
+                    ...this.entities.communities
+                ];
+                
+                const totalConnections = this.connectionLines.length;
+                const activeBridges = this.bridgeConnections.length;
+                
+                document.getElementById('totalEntities').textContent = allEntities.length;
+                document.getElementById('totalConnections').textContent = totalConnections;
+                document.getElementById('activeBridges').textContent = activeBridges;
+            }
+            
+            formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num?.toString() || '0';
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.entityNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    this.renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.entityNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    const entity = intersectedNode.userData.entity;
+                    
+                    console.log('Clicked on entity:', entity.name);
+                    this.focusOnEntity(entity);
+                }
+            }
+            
+            focusOnEntity(entity) {
+                const node = this.entityNodes.get(entity.id);
+                if (!node) return;
+                
+                // Focus camera
+                this.controls.target.copy(node.position);
+                this.camera.position.copy(node.position).add(new THREE.Vector3(0, 0, 12));
+                
+                // Create a focused search result
+                const focusResult = [{
+                    entity: entity,
+                    relevance: 1.0,
+                    matchReason: `Focused view of ${entity.name}`,
+                    searchType: 'focus'
+                }];
+                
+                this.displaySearchResults(focusResult, `focus: ${entity.name}`);
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate pulsing nodes
+                    const time = Date.now() * 0.001;
+                    this.entityNodes.forEach(node => {
+                        const userData = node.userData;
+                        
+                        if (userData.shouldPulse) {
+                            const pulse = Math.sin(time * userData.pulseSpeed) * 0.1 + 1;
+                            node.scale.setScalar(pulse);
+                            node.material.emissiveIntensity = 0.1 + (pulse - 1) * 0.2;
+                        }
+                    });
+                    
+                    // Animate constellation lines
+                    this.connectionLines.forEach((line, index) => {
+                        if (line.userData.type === 'exploration') {
+                            const wave = Math.sin(time * 2 + index * 0.5) * 0.2 + 0.4;
+                            line.material.opacity = wave;
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the Civic Telescope
+        window.addEventListener('DOMContentLoaded', () => {
+            const telescope = new CivicTelescope();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => telescope.onWindowResize());
+        });
+    </script>
+</body>
+</html>

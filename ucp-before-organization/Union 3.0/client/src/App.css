@@ -1,0 +1,54 @@
+/* Union Alpha 3.1 - App Styles */
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0A0A0F 100%);
+}
+
+/* Node detail panel - minimalist */
+.node-detail {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  background: rgba(10, 10, 15, 0.92);
+  border: 1px solid rgba(232, 244, 255, 0.15);
+  border-radius: 4px;
+  padding: 24px;
+  max-width: 340px;
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.node-detail h3 {
+  font-family: var(--font-thought);
+  font-size: 17px;
+  margin-bottom: 14px;
+  color: var(--thought-bright);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.node-detail p {
+  font-size: 12px;
+  color: rgba(255, 228, 184, 0.6);
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  letter-spacing: 0.3px;
+}
+
+/* Loading state */
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  color: rgba(232, 244, 255, 0.5);
+  font-family: var(--font-ui);
+  letter-spacing: 2px;
+}
+
+/* Minimal - no chrome */

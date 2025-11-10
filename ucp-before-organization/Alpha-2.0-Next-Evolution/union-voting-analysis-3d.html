@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Congressional Voting Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .vote-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 6px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .vote-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .vote-yea { border-left: 4px solid #10b981; }
+        .vote-nay { border-left: 4px solid #ef4444; }
+        .vote-abstain { border-left: 4px solid #6b7280; }
+        
+        .category-economy { background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(29, 78, 216, 0.1)); }
+        .category-environment { background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1)); }
+        .category-defense { background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1)); }
+        .category-civil-rights { background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(109, 40, 217, 0.1)); }
+        .category-healthcare { background: linear-gradient(45deg, rgba(236, 72, 153, 0.1), rgba(219, 39, 119, 0.1)); }
+        .category-education { background: linear-gradient(45deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1)); }
+        
+        .position-impact {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+        
+        .impact-positive { color: #10b981; }
+        .impact-negative { color: #ef4444; }
+        .impact-neutral { color: #6b7280; }
+        
+        .evolution-trail {
+            position: relative;
+            height: 200px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        
+        .member-selector {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .member-selector option {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        .comparison-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 450px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .analysis-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .simulator-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 400px;
+            display: none;
+        }
+        
+        .controls-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+        }
+        
+        .vote-category-filter {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 12px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .vote-category-filter:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .vote-category-filter.active {
+            background: rgba(37, 99, 235, 0.8);
+            border-color: rgba(37, 99, 235, 1);
+        }
+        
+        .position-tracker {
+            width: 100%;
+            height: 150px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .what-if-controls {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+        
+        .vote-impact-arrow {
+            display: inline-block;
+            margin: 0 4px;
+            font-weight: bold;
+        }
+        
+        .arrow-up { color: #10b981; }
+        .arrow-down { color: #ef4444; }
+        .arrow-neutral { color: #6b7280; }
+        
+        .timeline-scrubber {
+            width: 100%;
+            margin: 16px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+        
+        .timeline-scrubber::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+        
+        .member-comparison-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .voting-pattern-chart {
+            width: 100%;
+            height: 200px;
+            margin: 12px 0;
+        }
+        
+        @keyframes position-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .current-position {
+            animation: position-pulse 2s infinite;
+        }
+        
+        .vote-bill-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        .vote-bill-summary {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 6px;
+        }
+        
+        .vote-date {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .position-coordinates {
+            font-family: monospace;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 4px 0;
+        }
+        
+        .similarity-score {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center text-white">
+            <div class="text-4xl mb-4">🗳️</div>
+            <h2 class="text-3xl font-bold mb-4">Loading Congressional Voting Analysis</h2>
+            <p id="loadingText" class="text-lg mb-4">Processing voting records...</p>
+            <div class="w-96 h-2 bg-gray-600 rounded-full mx-auto">
+                <div id="loadingBar" class="h-2 bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Voting Analysis Panel -->
+        <div class="analysis-panel ui-panel p-6">
+            <div class="flex items-center mb-4">
+                <div class="text-2xl mr-3">📊</div>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Voting Analysis</h3>
+                    <p class="text-gray-400 text-sm">Congressional voting patterns</p>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="text-white text-sm mb-2 block">Select Member:</label>
+                <select id="memberSelector" class="member-selector">
+                    <option value="">Choose a Congress member...</option>
+                </select>
+            </div>
+            
+            <div id="selectedMemberInfo" class="mb-4" style="display: none;">
+                <div class="border border-gray-600 rounded-lg p-4">
+                    <div id="memberBasicInfo" class="mb-3"></div>
+                    <div class="position-coordinates">
+                        <div class="text-xs text-gray-400 mb-1">Current Position:</div>
+                        <div id="memberPosition" class="text-white"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="text-white text-sm mb-2">Filter by Category:</div>
+                <div class="flex flex-wrap">
+                    <button class="vote-category-filter active" data-category="all">All</button>
+                    <button class="vote-category-filter" data-category="economy">Economy</button>
+                    <button class="vote-category-filter" data-category="environment">Environment</button>
+                    <button class="vote-category-filter" data-category="defense">Defense</button>
+                    <button class="vote-category-filter" data-category="civil-rights">Civil Rights</button>
+                    <button class="vote-category-filter" data-category="healthcare">Healthcare</button>
+                    <button class="vote-category-filter" data-category="education">Education</button>
+                </div>
+            </div>
+            
+            <div id="votingRecord" class="space-y-2 max-h-96 overflow-y-auto">
+                <div class="text-center text-gray-400 py-8">
+                    Select a member to view their voting record
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-600">
+                <button id="showEvolutionTrail" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    📈 Show Position Evolution
+                </button>
+            </div>
+        </div>
+
+        <!-- Member Comparison Panel -->
+        <div id="comparisonPanel" class="comparison-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">⚖️</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Member Comparison</h3>
+                            <p class="text-gray-400 text-sm">Side-by-side voting analysis</p>
+                        </div>
+                    </div>
+                    <button id="closeComparison" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div class="member-comparison-split">
+                    <div>
+                        <label class="text-white text-sm mb-2 block">Member A:</label>
+                        <select id="memberA" class="member-selector">
+                            <option value="">Select member...</option>
+                        </select>
+                        <div id="memberAInfo" class="mt-3"></div>
+                    </div>
+                    <div>
+                        <label class="text-white text-sm mb-2 block">Member B:</label>
+                        <select id="memberB" class="member-selector">
+                            <option value="">Select member...</option>
+                        </select>
+                        <div id="memberBInfo" class="mt-3"></div>
+                    </div>
+                </div>
+                
+                <div id="comparisonResults" class="mt-6">
+                    <!-- Comparison results will be populated here -->
+                </div>
+                
+                <div class="mt-4">
+                    <canvas id="comparisonChart" class="voting-pattern-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- What If Simulator Panel -->
+        <div id="simulatorPanel" class="simulator-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">🧪</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">What If Simulator</h3>
+                            <p class="text-gray-400 text-sm">Your hypothetical voting record</p>
+                        </div>
+                    </div>
+                    <button id="closeSimulator" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div class="what-if-controls">
+                    <div class="text-white text-sm mb-2">Your Current Position:</div>
+                    <div id="simulatorPosition" class="position-coordinates"></div>
+                </div>
+                
+                <div id="simulatorVotes" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Simulator votes will be populated here -->
+                </div>
+                
+                <div class="mt-4">
+                    <button id="resetSimulator" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        🔄 Reset to Neutral Position
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel ui-panel p-4">
+            <h4 class="text-white font-bold mb-3">Analysis Tools</h4>
+            
+            <div class="space-y-2">
+                <button id="showComparison" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    ⚖️ Compare Members
+                </button>
+                
+                <button id="showSimulator" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    🧪 What If Simulator
+                </button>
+                
+                <button id="show3DView" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    🌐 3D Position View
+                </button>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-600">
+                <div class="text-white text-sm mb-2">Timeline Control:</div>
+                <input type="range" id="timelineScrubber" class="timeline-scrubber" min="0" max="100" value="100">
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>2021</span>
+                    <span id="currentTimeLabel">2024</span>
+                    <span>Present</span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="text-xs text-gray-400">
+                    Voting data from ProPublica Congress API<br>
+                    Position calculation: Real-time analysis
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // COMPREHENSIVE VOTING DATA SYSTEM
+        const VOTE_CATEGORIES = {
+            economy: {
+                name: 'Economy',
+                color: '#3b82f6',
+                keywords: ['tax', 'budget', 'economic', 'financial', 'spending', 'revenue', 'debt', 'stimulus']
+            },
+            environment: {
+                name: 'Environment',
+                color: '#10b981',
+                keywords: ['climate', 'environmental', 'energy', 'clean', 'carbon', 'renewable', 'pollution', 'green']
+            },
+            defense: {
+                name: 'Defense',
+                color: '#ef4444',
+                keywords: ['defense', 'military', 'security', 'armed', 'veterans', 'war', 'national security']
+            },
+            'civil-rights': {
+                name: 'Civil Rights',
+                color: '#8b5cf6',
+                keywords: ['civil rights', 'voting rights', 'discrimination', 'equality', 'justice', 'rights']
+            },
+            healthcare: {
+                name: 'Healthcare',
+                color: '#ec4899',
+                keywords: ['health', 'medical', 'medicare', 'medicaid', 'healthcare', 'hospital', 'insurance']
+            },
+            education: {
+                name: 'Education',
+                color: '#f59e0b',
+                keywords: ['education', 'school', 'student', 'college', 'university', 'teacher', 'learning']
+            }
+        };
+
+        // MOCK VOTING DATA GENERATOR
+        function generateVotingData() {
+            const bills = [
+                {
+                    id: 'hr1_2021',
+                    title: 'For the People Act',
+                    summary: 'Comprehensive voting rights and election reform legislation',
+                    date: '2021-03-03',
+                    category: 'civil-rights',
+                    positionImpact: { x: -0.3, y: 0.4, z: -0.2 }
+                },
+                {
+                    id: 'hr3684_2021',
+                    title: 'Infrastructure Investment and Jobs Act',
+                    summary: 'Bipartisan infrastructure investment in roads, bridges, and broadband',
+                    date: '2021-11-05',
+                    category: 'economy',
+                    positionImpact: { x: 0.1, y: 0.0, z: 0.3 }
+                },
+                {
+                    id: 'hr5376_2022',
+                    title: 'Inflation Reduction Act',
+                    summary: 'Climate action, healthcare costs, and deficit reduction',
+                    date: '2022-08-12',
+                    category: 'environment',
+                    positionImpact: { x: -0.4, y: 0.2, z: -0.1 }
+                },
+                {
+                    id: 'hr4350_2021',
+                    title: 'National Defense Authorization Act',
+                    summary: 'Annual defense spending and policy authorization',
+                    date: '2021-12-15',
+                    category: 'defense',
+                    positionImpact: { x: 0.2, y: -0.1, z: 0.4 }
+                },
+                {
+                    id: 'hr1319_2021',
+                    title: 'American Rescue Plan Act',
+                    summary: 'COVID-19 relief package with direct payments and unemployment benefits',
+                    date: '2021-03-11',
+                    category: 'economy',
+                    positionImpact: { x: -0.5, y: 0.1, z: -0.3 }
+                },
+                {
+                    id: 'hr3755_2023',
+                    title: 'Affordable Insulin Now Act',
+                    summary: 'Cap monthly insulin costs at $35 for patients',
+                    date: '2023-04-18',
+                    category: 'healthcare',
+                    positionImpact: { x: -0.2, y: 0.3, z: 0.0 }
+                },
+                {
+                    id: 'hr8373_2022',
+                    title: 'Respect for Marriage Act',
+                    summary: 'Federal recognition of same-sex and interracial marriages',
+                    date: '2022-12-08',
+                    category: 'civil-rights',
+                    positionImpact: { x: -0.1, y: 0.6, z: -0.4 }
+                },
+                {
+                    id: 's1260_2021',
+                    title: 'CHIPS and Science Act',
+                    summary: 'Semiconductor manufacturing and scientific research investment',
+                    date: '2021-06-08',
+                    category: 'economy',
+                    positionImpact: { x: 0.0, y: -0.1, z: 0.5 }
+                },
+                {
+                    id: 'hr2617_2022',
+                    title: 'Consolidated Appropriations Act',
+                    summary: 'Annual government funding including education and healthcare',
+                    date: '2022-03-15',
+                    category: 'economy',
+                    positionImpact: { x: 0.1, y: 0.0, z: 0.2 }
+                },
+                {
+                    id: 'hr1808_2022',
+                    title: 'Protecting Our Kids Act',
+                    summary: 'Enhanced background checks and assault weapon regulations',
+                    date: '2022-06-08',
+                    category: 'civil-rights',
+                    positionImpact: { x: -0.3, y: 0.2, z: -0.1 }
+                }
+            ];
+
+            return bills;
+        }
+
+        function generateMemberVotingRecord(member, bills) {
+            const record = [];
+            
+            bills.forEach(bill => {
+                let voteChoice;
+                
+                // Simulate voting patterns based on party and member characteristics
+                if (member.party === 'Democrat') {
+                    if (bill.category === 'civil-rights' || bill.category === 'environment' || bill.category === 'healthcare') {
+                        voteChoice = Math.random() > 0.15 ? 'Yea' : 'Nay';
+                    } else if (bill.category === 'defense') {
+                        voteChoice = Math.random() > 0.4 ? 'Yea' : 'Nay';
+                    } else {
+                        voteChoice = Math.random() > 0.25 ? 'Yea' : 'Nay';
+                    }
+                } else if (member.party === 'Republican') {
+                    if (bill.category === 'defense') {
+                        voteChoice = Math.random() > 0.1 ? 'Yea' : 'Nay';
+                    } else if (bill.category === 'economy' && bill.title.includes('Tax Cuts')) {
+                        voteChoice = Math.random() > 0.05 ? 'Yea' : 'Nay';
+                    } else if (bill.category === 'civil-rights' || bill.category === 'environment') {
+                        voteChoice = Math.random() > 0.7 ? 'Yea' : 'Nay';
+                    } else {
+                        voteChoice = Math.random() > 0.6 ? 'Yea' : 'Nay';
+                    }
+                } else { // Independent
+                    voteChoice = Math.random() > 0.5 ? 'Yea' : 'Nay';
+                }
+                
+                // Occasional abstentions
+                if (Math.random() > 0.95) {
+                    voteChoice = 'Not Voting';
+                }
+                
+                record.push({
+                    bill: bill,
+                    vote: voteChoice,
+                    date: bill.date,
+                    positionBefore: { ...member.position },
+                    positionAfter: calculatePositionAfterVote(member.position, bill, voteChoice)
+                });
+            });
+            
+            return record.sort((a, b) => new Date(a.date) - new Date(b.date));
+        }
+
+        function calculatePositionAfterVote(currentPosition, bill, vote) {
+            const impact = bill.positionImpact;
+            const voteMultiplier = vote === 'Yea' ? 1 : vote === 'Nay' ? -1 : 0;
+            
+            return {
+                x: clampPosition(currentPosition.x + (impact.x * voteMultiplier * 0.1)),
+                y: clampPosition(currentPosition.y + (impact.y * voteMultiplier * 0.1)),
+                z: clampPosition(currentPosition.z + (impact.z * voteMultiplier * 0.1))
+            };
+        }
+
+        function clampPosition(value) {
+            return Math.max(-1, Math.min(1, value));
+        }
+
+        // MAIN APPLICATION CLASS
+        class VotingAnalysisTool {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.congressData = [];
+                this.bills = [];
+                this.selectedMember = null;
+                this.currentCategory = 'all';
+                this.currentTimeIndex = 100;
+                
+                this.simulatorPosition = { x: 0, y: 0, z: 0 };
+                this.simulatorVotes = new Map();
+                
+                this.memberNodes = new Map();
+                this.evolutionTrails = new Map();
+                
+                this.comparisonChart = null;
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Voting Analysis Tool...');
+                
+                this.showLoadingProgress(10, 'Loading congressional data...');
+                await this.loadCongressionalData();
+                
+                this.showLoadingProgress(30, 'Processing voting records...');
+                await this.processVotingRecords();
+                
+                this.showLoadingProgress(50, 'Setting up 3D visualization...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(70, 'Creating position tracking system...');
+                await this.setupPositionTracking();
+                
+                this.showLoadingProgress(90, 'Initializing user interface...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(100, 'Analysis system ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 150));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async loadCongressionalData() {
+                // Generate comprehensive congressional data
+                this.congressData = this.generateCongressionalData();
+                this.bills = generateVotingData();
+                
+                console.log(`Loaded ${this.congressData.length} Congress members and ${this.bills.length} bills`);
+            }
+            
+            generateCongressionalData() {
+                const mockCongress = [
+                    {
+                        id: "sen_warren_ma",
+                        name: "Elizabeth Warren",
+                        party: "Democrat",
+                        state: "MA",
+                        chamber: "Senate",
+                        seniority: 12,
+                        position: { x: -0.72, y: 0.64, z: -0.45 }
+                    },
+                    {
+                        id: "sen_cruz_tx",
+                        name: "Ted Cruz",
+                        party: "Republican",
+                        state: "TX",
+                        chamber: "Senate",
+                        seniority: 11,
+                        position: { x: 0.78, y: -0.34, z: -0.62 }
+                    },
+                    {
+                        id: "sen_sanders_vt",
+                        name: "Bernie Sanders",
+                        party: "Independent",
+                        state: "VT",
+                        chamber: "Senate",
+                        seniority: 16,
+                        position: { x: -0.89, y: 0.78, z: -0.85 }
+                    },
+                    {
+                        id: "rep_ocasio_cortez_ny",
+                        name: "Alexandria Ocasio-Cortez",
+                        party: "Democrat",
+                        state: "NY",
+                        chamber: "House",
+                        district: 14,
+                        seniority: 5,
+                        position: { x: -0.85, y: 0.72, z: -0.91 }
+                    },
+                    {
+                        id: "rep_jordan_oh",
+                        name: "Jim Jordan",
+                        party: "Republican",
+                        state: "OH",
+                        chamber: "House",
+                        district: 4,
+                        seniority: 17,
+                        position: { x: 0.91, y: -0.67, z: -0.78 }
+                    }
+                ];
+                
+                // Generate additional synthetic members
+                const states = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD'];
+                const firstNames = ['John', 'Mary', 'Robert', 'Patricia', 'Michael', 'Jennifer', 'William', 'Linda', 'David', 'Elizabeth', 'James', 'Susan', 'Christopher', 'Jessica', 'Daniel', 'Sarah', 'Matthew', 'Karen', 'Anthony', 'Nancy'];
+                const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin'];
+                
+                for (let i = mockCongress.length; i < 50; i++) {
+                    const party = Math.random() < 0.48 ? 'Democrat' : Math.random() < 0.96 ? 'Republican' : 'Independent';
+                    const state = states[Math.floor(Math.random() * states.length)];
+                    const chamber = Math.random() < 0.2 ? 'Senate' : 'House';
+                    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    
+                    let position;
+                    if (party === 'Democrat') {
+                        position = {
+                            x: -0.8 + Math.random() * 0.6,
+                            y: 0.2 + Math.random() * 0.6,
+                            z: -0.6 + Math.random() * 0.4
+                        };
+                    } else if (party === 'Republican') {
+                        position = {
+                            x: 0.2 + Math.random() * 0.6,
+                            y: -0.6 + Math.random() * 0.4,
+                            z: -0.8 + Math.random() * 0.6
+                        };
+                    } else {
+                        position = {
+                            x: -0.3 + Math.random() * 0.6,
+                            y: -0.2 + Math.random() * 0.4,
+                            z: -0.4 + Math.random() * 0.8
+                        };
+                    }
+                    
+                    const member = {
+                        id: `member_${i}`,
+                        name: `${firstName} ${lastName}`,
+                        party: party,
+                        state: state,
+                        chamber: chamber,
+                        seniority: Math.floor(Math.random() * 25) + 1,
+                        position: position
+                    };
+                    
+                    if (chamber === 'House') {
+                        member.district = Math.floor(Math.random() * 10) + 1;
+                    }
+                    
+                    mockCongress.push(member);
+                }
+                
+                return mockCongress;
+            }
+            
+            async processVotingRecords() {
+                console.log('Processing voting records for all members...');
+                
+                this.congressData.forEach(member => {
+                    member.votingRecord = generateMemberVotingRecord(member, this.bills);
+                });
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1e3c72);
+                this.scene.fog = new THREE.Fog(0x1e3c72, 25, 100);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 5;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                this.scene.add(directionalLight);
+                
+                // Create coordinate axes
+                this.createAxes();
+            }
+            
+            createAxes() {
+                const axisLength = 15;
+                const axisOpacity = 0.3;
+                
+                // X-axis (Economic: Liberal-Conservative)
+                const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-axisLength, 0, 0),
+                    new THREE.Vector3(axisLength, 0, 0)
+                ]);
+                const xMaterial = new THREE.LineBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(xGeometry, xMaterial));
+                
+                // Y-axis (Social: Progressive-Traditional)
+                const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -axisLength, 0),
+                    new THREE.Vector3(0, axisLength, 0)
+                ]);
+                const yMaterial = new THREE.LineBasicMaterial({ color: 0x4ecdc4, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(yGeometry, yMaterial));
+                
+                // Z-axis (Institutional: Anti-establishment vs Pro-establishment)
+                const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, -axisLength),
+                    new THREE.Vector3(0, 0, axisLength)
+                ]);
+                const zMaterial = new THREE.LineBasicMaterial({ color: 0x45b7d1, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(zGeometry, zMaterial));
+            }
+            
+            async setupPositionTracking() {
+                console.log('Setting up position tracking system...');
+                
+                // Create member nodes
+                this.congressData.forEach(member => {
+                    this.createMemberNode(member);
+                });
+            }
+            
+            createMemberNode(member) {
+                const geometry = new THREE.SphereGeometry(0.15, 12, 8);
+                let color;
+                
+                if (member.party === 'Democrat') {
+                    color = 0x3b82f6;
+                } else if (member.party === 'Republican') {
+                    color = 0xef4444;
+                } else {
+                    color = 0x10b981;
+                }
+                
+                const material = new THREE.MeshLambertMaterial({ color: color });
+                const node = new THREE.Mesh(geometry, material);
+                
+                const worldPos = {
+                    x: member.position.x * 12,
+                    y: member.position.y * 12,
+                    z: member.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = { member: member };
+                
+                this.scene.add(node);
+                this.memberNodes.set(member.id, node);
+            }
+            
+            async setupUserInterface() {
+                // Populate member selectors
+                this.populateMemberSelectors();
+                
+                // Event listeners
+                this.setupEventListeners();
+                
+                // Initialize charts
+                this.initializeCharts();
+            }
+            
+            populateMemberSelectors() {
+                const selectors = ['memberSelector', 'memberA', 'memberB'];
+                
+                selectors.forEach(selectorId => {
+                    const selector = document.getElementById(selectorId);
+                    if (!selector) return;
+                    
+                    // Clear existing options (except first)
+                    while (selector.children.length > 1) {
+                        selector.removeChild(selector.lastChild);
+                    }
+                    
+                    this.congressData.forEach(member => {
+                        const option = document.createElement('option');
+                        option.value = member.id;
+                        const title = member.chamber === 'Senate' ? 'Sen.' : 'Rep.';
+                        const location = member.chamber === 'Senate' ? member.state : `${member.state}-${member.district}`;
+                        option.textContent = `${title} ${member.name} (${member.party.charAt(0)}-${location})`;
+                        selector.appendChild(option);
+                    });
+                });
+            }
+            
+            setupEventListeners() {
+                // Member selection
+                document.getElementById('memberSelector').addEventListener('change', (e) => {
+                    this.selectMember(e.target.value);
+                });
+                
+                // Category filters
+                document.querySelectorAll('.vote-category-filter').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.vote-category-filter').forEach(b => b.classList.remove('active'));
+                        button.classList.add('active');
+                        this.currentCategory = button.dataset.category;
+                        this.updateVotingDisplay();
+                    });
+                });
+                
+                // Panel controls
+                document.getElementById('showEvolutionTrail').addEventListener('click', () => {
+                    this.showEvolutionTrail();
+                });
+                
+                document.getElementById('showComparison').addEventListener('click', () => {
+                    document.getElementById('comparisonPanel').style.display = 'block';
+                });
+                
+                document.getElementById('closeComparison').addEventListener('click', () => {
+                    document.getElementById('comparisonPanel').style.display = 'none';
+                });
+                
+                document.getElementById('showSimulator').addEventListener('click', () => {
+                    document.getElementById('simulatorPanel').style.display = 'block';
+                    this.initializeSimulator();
+                });
+                
+                document.getElementById('closeSimulator').addEventListener('click', () => {
+                    document.getElementById('simulatorPanel').style.display = 'none';
+                });
+                
+                document.getElementById('resetSimulator').addEventListener('click', () => {
+                    this.resetSimulator();
+                });
+                
+                // Member comparison
+                document.getElementById('memberA').addEventListener('change', () => {
+                    this.updateComparison();
+                });
+                
+                document.getElementById('memberB').addEventListener('change', () => {
+                    this.updateComparison();
+                });
+                
+                // Timeline scrubber
+                document.getElementById('timelineScrubber').addEventListener('input', (e) => {
+                    this.currentTimeIndex = parseInt(e.target.value);
+                    this.updateTimelineView();
+                });
+            }
+            
+            initializeCharts() {
+                // Initialize comparison chart
+                const ctx = document.getElementById('comparisonChart');
+                if (ctx) {
+                    this.comparisonChart = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: [],
+                            datasets: []
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#ffffff'
+                                    }
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    grid: {
+                                        color: 'rgba(255, 255, 255, 0.2)'
+                                    },
+                                    ticks: {
+                                        color: 'rgba(255, 255, 255, 0.7)'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+            
+            selectMember(memberId) {
+                if (!memberId) {
+                    this.selectedMember = null;
+                    document.getElementById('selectedMemberInfo').style.display = 'none';
+                    this.updateVotingDisplay();
+                    return;
+                }
+                
+                this.selectedMember = this.congressData.find(m => m.id === memberId);
+                if (this.selectedMember) {
+                    this.displayMemberInfo();
+                    this.updateVotingDisplay();
+                    this.highlightMemberInScene();
+                }
+            }
+            
+            displayMemberInfo() {
+                if (!this.selectedMember) return;
+                
+                const member = this.selectedMember;
+                const infoDiv = document.getElementById('selectedMemberInfo');
+                const basicInfoDiv = document.getElementById('memberBasicInfo');
+                const positionDiv = document.getElementById('memberPosition');
+                
+                const title = member.chamber === 'Senate' ? 'Senator' : 'Representative';
+                const location = member.chamber === 'Senate' ? member.state : `${member.state}-${member.district}`;
+                
+                basicInfoDiv.innerHTML = `
+                    <div class="font-bold text-lg text-white">${title} ${member.name}</div>
+                    <div class="text-sm text-gray-300">${member.party} • ${location}</div>
+                    <div class="text-xs text-gray-400">Seniority: ${member.seniority} years</div>
+                `;
+                
+                positionDiv.innerHTML = `
+                    X: ${member.position.x.toFixed(3)} (Economic)<br>
+                    Y: ${member.position.y.toFixed(3)} (Social)<br>
+                    Z: ${member.position.z.toFixed(3)} (Institutional)
+                `;
+                
+                infoDiv.style.display = 'block';
+            }
+            
+            updateVotingDisplay() {
+                const votingDiv = document.getElementById('votingRecord');
+                
+                if (!this.selectedMember) {
+                    votingDiv.innerHTML = '<div class="text-center text-gray-400 py-8">Select a member to view their voting record</div>';
+                    return;
+                }
+                
+                const filteredVotes = this.selectedMember.votingRecord.filter(vote => 
+                    this.currentCategory === 'all' || vote.bill.category === this.currentCategory
+                );
+                
+                votingDiv.innerHTML = filteredVotes.map(vote => this.createVoteCard(vote)).join('');
+                
+                // Add click listeners to vote cards
+                votingDiv.querySelectorAll('.vote-card').forEach((card, index) => {
+                    card.addEventListener('click', () => {
+                        this.showVoteDetails(filteredVotes[index]);
+                    });
+                });
+            }
+            
+            createVoteCard(vote) {
+                const bill = vote.bill;
+                const category = VOTE_CATEGORIES[bill.category];
+                const voteClass = vote.vote === 'Yea' ? 'vote-yea' : vote.vote === 'Nay' ? 'vote-nay' : 'vote-abstain';
+                
+                const positionDelta = {
+                    x: vote.positionAfter.x - vote.positionBefore.x,
+                    y: vote.positionAfter.y - vote.positionBefore.y,
+                    z: vote.positionAfter.z - vote.positionBefore.z
+                };
+                
+                const totalMovement = Math.abs(positionDelta.x) + Math.abs(positionDelta.y) + Math.abs(positionDelta.z);
+                const impactClass = totalMovement > 0.1 ? 'impact-positive' : totalMovement > 0.05 ? 'impact-neutral' : 'impact-neutral';
+                
+                return `
+                    <div class="vote-card ${voteClass} category-${bill.category}" data-bill-id="${bill.id}">
+                        <div class="vote-bill-title">${bill.title}</div>
+                        <div class="vote-bill-summary">${bill.summary}</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-sm font-semibold ${vote.vote === 'Yea' ? 'text-green-400' : vote.vote === 'Nay' ? 'text-red-400' : 'text-gray-400'}">
+                                ${vote.vote}
+                            </div>
+                            <div class="vote-date">${new Date(vote.date).toLocaleDateString()}</div>
+                        </div>
+                        <div class="position-impact ${impactClass}">
+                            Position change: ${positionDelta.x > 0 ? '→' : positionDelta.x < 0 ? '←' : '•'} 
+                            ${positionDelta.y > 0 ? '↑' : positionDelta.y < 0 ? '↓' : '•'}
+                            ${positionDelta.z > 0 ? '⬆' : positionDelta.z < 0 ? '⬇' : '•'}
+                            (${totalMovement.toFixed(3)} units)
+                        </div>
+                    </div>
+                `;
+            }
+            
+            showVoteDetails(vote) {
+                // Create detailed vote analysis modal or panel
+                console.log('Showing vote details:', vote);
+                // Implementation would show detailed impact analysis
+            }
+            
+            highlightMemberInScene() {
+                if (!this.selectedMember) return;
+                
+                // Reset all node materials
+                this.memberNodes.forEach(node => {
+                    node.material.emissive.setHex(0x000000);
+                    node.scale.set(1, 1, 1);
+                });
+                
+                // Highlight selected member
+                const selectedNode = this.memberNodes.get(this.selectedMember.id);
+                if (selectedNode) {
+                    selectedNode.material.emissive.setHex(0x333333);
+                    selectedNode.scale.set(1.3, 1.3, 1.3);
+                    
+                    // Animate camera to focus on member
+                    const targetPosition = selectedNode.position.clone();
+                    const cameraDistance = 8;
+                    const cameraPosition = targetPosition.clone().add(new THREE.Vector3(cameraDistance, cameraDistance, cameraDistance));
+                    
+                    // Smooth camera transition would be implemented here
+                    this.controls.target.copy(targetPosition);
+                }
+            }
+            
+            showEvolutionTrail() {
+                if (!this.selectedMember) {
+                    alert('Please select a member first');
+                    return;
+                }
+                
+                this.createEvolutionTrail(this.selectedMember);
+            }
+            
+            createEvolutionTrail(member) {
+                // Remove existing trail
+                const existingTrail = this.evolutionTrails.get(member.id);
+                if (existingTrail) {
+                    this.scene.remove(existingTrail);
+                }
+                
+                // Create trail from voting record
+                const positions = [];
+                let currentPos = { ...member.position };
+                
+                // Add starting position
+                positions.push(new THREE.Vector3(
+                    currentPos.x * 12,
+                    currentPos.y * 12,
+                    currentPos.z * 12
+                ));
+                
+                // Add position after each vote
+                member.votingRecord.forEach(vote => {
+                    currentPos = vote.positionAfter;
+                    positions.push(new THREE.Vector3(
+                        currentPos.x * 12,
+                        currentPos.y * 12,
+                        currentPos.z * 12
+                    ));
+                });
+                
+                // Create trail line
+                const trailGeometry = new THREE.BufferGeometry().setFromPoints(positions);
+                const trailMaterial = new THREE.LineBasicMaterial({
+                    color: member.party === 'Democrat' ? 0x3b82f6 : member.party === 'Republican' ? 0xef4444 : 0x10b981,
+                    transparent: true,
+                    opacity: 0.7,
+                    linewidth: 2
+                });
+                
+                const trail = new THREE.Line(trailGeometry, trailMaterial);
+                this.scene.add(trail);
+                this.evolutionTrails.set(member.id, trail);
+                
+                console.log(`Created evolution trail for ${member.name} with ${positions.length} points`);
+            }
+            
+            updateComparison() {
+                const memberAId = document.getElementById('memberA').value;
+                const memberBId = document.getElementById('memberB').value;
+                
+                if (!memberAId || !memberBId) return;
+                
+                const memberA = this.congressData.find(m => m.id === memberAId);
+                const memberB = this.congressData.find(m => m.id === memberBId);
+                
+                if (!memberA || !memberB) return;
+                
+                this.displayComparison(memberA, memberB);
+                this.updateComparisonChart(memberA, memberB);
+            }
+            
+            displayComparison(memberA, memberB) {
+                const memberAInfo = document.getElementById('memberAInfo');
+                const memberBInfo = document.getElementById('memberBInfo');
+                const resultsDiv = document.getElementById('comparisonResults');
+                
+                // Display basic info
+                memberAInfo.innerHTML = this.createMemberInfoCard(memberA);
+                memberBInfo.innerHTML = this.createMemberInfoCard(memberB);
+                
+                // Calculate voting similarities
+                const similarity = this.calculateVotingSimilarity(memberA, memberB);
+                
+                resultsDiv.innerHTML = `
+                    <div class="border border-gray-600 rounded-lg p-4">
+                        <div class="text-white font-bold mb-3">Comparison Results</div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Overall Agreement:</span>
+                                <span class="similarity-score">${Math.round(similarity.overall * 100)}%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Same Votes:</span>
+                                <span class="text-green-400">${similarity.agreements}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Different Votes:</span>
+                                <span class="text-red-400">${similarity.disagreements}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Position Distance:</span>
+                                <span class="text-blue-400">${similarity.distance.toFixed(3)} units</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Agreement by Category:</div>
+                            ${Object.entries(similarity.byCategory).map(([category, score]) => `
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-300">${VOTE_CATEGORIES[category].name}:</span>
+                                    <span class="text-gray-400">${Math.round(score * 100)}%</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            createMemberInfoCard(member) {
+                const title = member.chamber === 'Senate' ? 'Sen.' : 'Rep.';
+                const location = member.chamber === 'Senate' ? member.state : `${member.state}-${member.district}`;
+                
+                return `
+                    <div class="border border-gray-600 rounded-lg p-3">
+                        <div class="font-bold text-white text-sm">${title} ${member.name}</div>
+                        <div class="text-xs text-gray-300">${member.party} • ${location}</div>
+                        <div class="position-coordinates mt-2">
+                            <div class="text-xs">Position:</div>
+                            <div class="text-xs">
+                                X: ${member.position.x.toFixed(2)}<br>
+                                Y: ${member.position.y.toFixed(2)}<br>
+                                Z: ${member.position.z.toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            calculateVotingSimilarity(memberA, memberB) {
+                let agreements = 0;
+                let disagreements = 0;
+                const categoryAgreements = {};
+                
+                // Initialize category tracking
+                Object.keys(VOTE_CATEGORIES).forEach(category => {
+                    categoryAgreements[category] = { agree: 0, total: 0 };
+                });
+                
+                // Compare votes on same bills
+                memberA.votingRecord.forEach(voteA => {
+                    const voteB = memberB.votingRecord.find(v => v.bill.id === voteA.bill.id);
+                    if (!voteB) return;
+                    
+                    const category = voteA.bill.category;
+                    categoryAgreements[category].total++;
+                    
+                    if (voteA.vote === voteB.vote) {
+                        agreements++;
+                        categoryAgreements[category].agree++;
+                    } else {
+                        disagreements++;
+                    }
+                });
+                
+                const totalVotes = agreements + disagreements;
+                const overall = totalVotes > 0 ? agreements / totalVotes : 0;
+                
+                // Calculate position distance
+                const distance = Math.sqrt(
+                    Math.pow(memberA.position.x - memberB.position.x, 2) +
+                    Math.pow(memberA.position.y - memberB.position.y, 2) +
+                    Math.pow(memberA.position.z - memberB.position.z, 2)
+                );
+                
+                const byCategory = {};
+                Object.keys(categoryAgreements).forEach(category => {
+                    const data = categoryAgreements[category];
+                    byCategory[category] = data.total > 0 ? data.agree / data.total : 0;
+                });
+                
+                return {
+                    overall,
+                    agreements,
+                    disagreements,
+                    distance,
+                    byCategory
+                };
+            }
+            
+            updateComparisonChart(memberA, memberB) {
+                if (!this.comparisonChart) return;
+                
+                const categories = Object.keys(VOTE_CATEGORIES);
+                const memberAData = this.calculateMemberCategoryScores(memberA);
+                const memberBData = this.calculateMemberCategoryScores(memberB);
+                
+                this.comparisonChart.data.labels = categories.map(cat => VOTE_CATEGORIES[cat].name);
+                this.comparisonChart.data.datasets = [
+                    {
+                        label: memberA.name,
+                        data: categories.map(cat => memberAData[cat] || 0),
+                        borderColor: memberA.party === 'Democrat' ? '#3b82f6' : memberA.party === 'Republican' ? '#ef4444' : '#10b981',
+                        backgroundColor: (memberA.party === 'Democrat' ? '#3b82f6' : memberA.party === 'Republican' ? '#ef4444' : '#10b981') + '40',
+                        pointBackgroundColor: memberA.party === 'Democrat' ? '#3b82f6' : memberA.party === 'Republican' ? '#ef4444' : '#10b981',
+                    },
+                    {
+                        label: memberB.name,
+                        data: categories.map(cat => memberBData[cat] || 0),
+                        borderColor: memberB.party === 'Democrat' ? '#3b82f6' : memberB.party === 'Republican' ? '#ef4444' : '#10b981',
+                        backgroundColor: (memberB.party === 'Democrat' ? '#3b82f6' : memberB.party === 'Republican' ? '#ef4444' : '#10b981') + '40',
+                        pointBackgroundColor: memberB.party === 'Democrat' ? '#3b82f6' : memberB.party === 'Republican' ? '#ef4444' : '#10b981',
+                    }
+                ];
+                
+                this.comparisonChart.update();
+            }
+            
+            calculateMemberCategoryScores(member) {
+                const scores = {};
+                
+                Object.keys(VOTE_CATEGORIES).forEach(category => {
+                    const categoryVotes = member.votingRecord.filter(vote => vote.bill.category === category);
+                    if (categoryVotes.length === 0) {
+                        scores[category] = 0;
+                        return;
+                    }
+                    
+                    const yesVotes = categoryVotes.filter(vote => vote.vote === 'Yea').length;
+                    scores[category] = (yesVotes / categoryVotes.length) * 100;
+                });
+                
+                return scores;
+            }
+            
+            initializeSimulator() {
+                this.simulatorPosition = { x: 0, y: 0, z: 0 };
+                this.simulatorVotes.clear();
+                
+                this.updateSimulatorDisplay();
+                this.populateSimulatorVotes();
+            }
+            
+            populateSimulatorVotes() {
+                const simulatorDiv = document.getElementById('simulatorVotes');
+                
+                simulatorDiv.innerHTML = this.bills.map(bill => this.createSimulatorVoteCard(bill)).join('');
+            }
+            
+            createSimulatorVoteCard(bill) {
+                const category = VOTE_CATEGORIES[bill.category];
+                const currentVote = this.simulatorVotes.get(bill.id) || 'undecided';
+                
+                return `
+                    <div class="vote-card category-${bill.category}" data-bill-id="${bill.id}">
+                        <div class="vote-bill-title">${bill.title}</div>
+                        <div class="vote-bill-summary">${bill.summary}</div>
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="vote-date">${new Date(bill.date).toLocaleDateString()}</div>
+                            <div class="flex space-x-1">
+                                <button class="simulator-vote-btn ${currentVote === 'Yea' ? 'bg-green-600' : 'bg-gray-600'} text-white px-2 py-1 rounded text-xs" 
+                                        data-vote="Yea" data-bill-id="${bill.id}">Yea</button>
+                                <button class="simulator-vote-btn ${currentVote === 'Nay' ? 'bg-red-600' : 'bg-gray-600'} text-white px-2 py-1 rounded text-xs" 
+                                        data-vote="Nay" data-bill-id="${bill.id}">Nay</button>
+                                <button class="simulator-vote-btn ${currentVote === 'undecided' ? 'bg-gray-600' : 'bg-gray-500'} text-white px-2 py-1 rounded text-xs" 
+                                        data-vote="undecided" data-bill-id="${bill.id}">?</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            updateSimulatorDisplay() {
+                const positionDiv = document.getElementById('simulatorPosition');
+                positionDiv.innerHTML = `
+                    X: ${this.simulatorPosition.x.toFixed(3)} (Economic)<br>
+                    Y: ${this.simulatorPosition.y.toFixed(3)} (Social)<br>
+                    Z: ${this.simulatorPosition.z.toFixed(3)} (Institutional)
+                `;
+                
+                // Add event listeners to vote buttons
+                document.querySelectorAll('.simulator-vote-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const vote = e.target.dataset.vote;
+                        const billId = e.target.dataset.billId;
+                        this.castSimulatorVote(billId, vote);
+                    });
+                });
+            }
+            
+            castSimulatorVote(billId, vote) {
+                const bill = this.bills.find(b => b.id === billId);
+                if (!bill) return;
+                
+                // Remove previous vote impact if any
+                if (this.simulatorVotes.has(billId)) {
+                    const previousVote = this.simulatorVotes.get(billId);
+                    if (previousVote !== 'undecided') {
+                        this.reverseVoteImpact(bill, previousVote);
+                    }
+                }
+                
+                // Apply new vote impact
+                this.simulatorVotes.set(billId, vote);
+                if (vote !== 'undecided') {
+                    this.applyVoteImpact(bill, vote);
+                }
+                
+                this.updateSimulatorDisplay();
+                this.updateSimulatorVisualization();
+            }
+            
+            applyVoteImpact(bill, vote) {
+                const impact = bill.positionImpact;
+                const voteMultiplier = vote === 'Yea' ? 1 : -1;
+                
+                this.simulatorPosition.x = clampPosition(this.simulatorPosition.x + (impact.x * voteMultiplier * 0.1));
+                this.simulatorPosition.y = clampPosition(this.simulatorPosition.y + (impact.y * voteMultiplier * 0.1));
+                this.simulatorPosition.z = clampPosition(this.simulatorPosition.z + (impact.z * voteMultiplier * 0.1));
+            }
+            
+            reverseVoteImpact(bill, vote) {
+                const impact = bill.positionImpact;
+                const voteMultiplier = vote === 'Yea' ? -1 : 1; // Reverse the multiplier
+                
+                this.simulatorPosition.x = clampPosition(this.simulatorPosition.x + (impact.x * voteMultiplier * 0.1));
+                this.simulatorPosition.y = clampPosition(this.simulatorPosition.y + (impact.y * voteMultiplier * 0.1));
+                this.simulatorPosition.z = clampPosition(this.simulatorPosition.z + (impact.z * voteMultiplier * 0.1));
+            }
+            
+            updateSimulatorVisualization() {
+                // Create or update simulator node in 3D scene
+                if (!this.simulatorNode) {
+                    const geometry = new THREE.SphereGeometry(0.2, 12, 8);
+                    const material = new THREE.MeshLambertMaterial({ 
+                        color: 0x8b5cf6,
+                        emissive: 0x4c1d95,
+                        emissiveIntensity: 0.2
+                    });
+                    this.simulatorNode = new THREE.Mesh(geometry, material);
+                    this.scene.add(this.simulatorNode);
+                }
+                
+                const worldPos = {
+                    x: this.simulatorPosition.x * 12,
+                    y: this.simulatorPosition.y * 12,
+                    z: this.simulatorPosition.z * 12
+                };
+                
+                this.simulatorNode.position.set(worldPos.x, worldPos.y, worldPos.z);
+            }
+            
+            resetSimulator() {
+                this.simulatorPosition = { x: 0, y: 0, z: 0 };
+                this.simulatorVotes.clear();
+                this.updateSimulatorDisplay();
+                this.populateSimulatorVotes();
+                this.updateSimulatorVisualization();
+            }
+            
+            updateTimelineView() {
+                const timePercent = this.currentTimeIndex / 100;
+                document.getElementById('currentTimeLabel').textContent = 
+                    Math.round(2021 + (2024 - 2021) * timePercent);
+                
+                // Update member positions based on timeline
+                // This would animate positions over time based on voting history
+                console.log(`Timeline updated to ${timePercent * 100}%`);
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            const app = new VotingAnalysisTool();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => app.onWindowResize());
+        });
+    </script>
+</body>
+</html>

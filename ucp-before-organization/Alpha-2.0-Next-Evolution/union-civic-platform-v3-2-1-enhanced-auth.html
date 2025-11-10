@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform v3.2.1 - Enhanced Authentication</title>
+    <!-- Working CDN paths - Three.js 0.140.0 -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google OAuth -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+        
+        #container { position: relative; height: 100vh; }
+        #canvasContainer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .ui-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .main-nav {
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .mode-controls {
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .bottom-info {
+            bottom: 20px;
+            left: 320px;
+            right: 360px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .nav-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateX(4px);
+        }
+        
+        .nav-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+            transform: translateX(8px);
+        }
+        
+        .feature-section {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .feature-title {
+            color: #a5b4fc;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        
+        .control-section {
+            margin-bottom: 16px;
+        }
+        
+        /* Enhanced Hover-Over Login with Better UX */
+        .hover-login {
+            position: absolute;
+            top: 20px;
+            right: 360px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 180px;
+            font-size: 14px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .hover-login:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        .hover-login-dropdown {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            width: 320px;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 16px;
+            padding: 24px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .hover-login:hover .hover-login-dropdown {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .hover-login-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 24px;
+            width: 16px;
+            height: 16px;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-bottom: none;
+            border-right: none;
+            transform: rotate(45deg);
+            border-radius: 2px;
+        }
+
+        /* Enhanced form styling */
+        .auth-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .auth-input:focus {
+            border-color: #6366f1;
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .auth-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .auth-button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-button-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .auth-button-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .auth-button-secondary {
+            background: rgba(99, 102, 241, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .auth-button-secondary:hover:not(:disabled) {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .auth-button-google {
+            background: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .auth-button-google:hover:not(:disabled) {
+            background: #f9fafb;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Benefits section styling */
+        .benefits-section {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .benefit-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .benefit-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .guest-mode-indicator {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        /* Loading states */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error states */
+        .auth-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .auth-error::before {
+            content: '⚠️';
+            margin-right: 8px;
+        }
+
+        /* Success states */
+        .auth-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .auth-success::before {
+            content: '✅';
+            margin-right: 8px;
+        }
+
+        /* Progressive disclosure */
+        .collapsible {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible.open {
+            max-height: 200px;
+        }
+
+        .disclosure-button {
+            background: none;
+            border: none;
+            color: #a5b4fc;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s ease;
+        }
+
+        .disclosure-button:hover {
+            color: #c7d2fe;
+        }
+
+        .disclosure-button::after {
+            content: '▼';
+            margin-left: 4px;
+            transition: transform 0.2s ease;
+        }
+
+        .disclosure-button.open::after {
+            transform: rotate(180deg);
+        }
+
+        /* Responsive design improvements */
+        @media (max-width: 768px) {
+            .hover-login {
+                right: 20px;
+                top: 80px;
+            }
+            
+            .hover-login-dropdown {
+                width: 280px;
+                right: -20px;
+            }
+            
+            .mode-controls {
+                top: 140px;
+            }
+        }
+
+        /* Rest of the original styles... */
+        .status-indicator.authenticated {
+            background: rgba(76, 175, 80, 0.3);
+            border: 1px solid #4CAF50;
+        }
+
+        /* Additional animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvasContainer"></div>
+        
+        <!-- Main Navigation -->
+        <div class="ui-panel main-nav">
+            <div class="feature-section">
+                <div class="feature-title">Civic Exploration Modes</div>
+                <button class="nav-button" id="congressMode">🏛️ Congressional Network</button>
+                <button class="nav-button" id="localMode">🏘️ Local Democracy</button>
+                <button class="nav-button" id="votingMode">🗳️ Voting Analysis</button>
+                <button class="nav-button" id="campaignMode">📢 Civic Campaigns</button>
+                <button class="nav-button" id="educationMode">📚 Civic Education</button>
+            </div>
+            
+            <div class="feature-section">
+                <div class="feature-title">Advanced Features</div>
+                <button class="nav-button" id="federalismMode">⚖️ Federalism Explorer</button>
+                <button class="nav-button" id="ecosystemMode">🌐 Civic Ecosystem</button>
+                <button class="nav-button" id="telescopeMode">🔭 Civic Telescope</button>
+                <button class="nav-button" id="dashboardMode">📊 Personal Dashboard</button>
+            </div>
+        </div>
+        
+        <!-- Enhanced Hover-Over Login -->
+        <div class="hover-login" id="hoverLogin">
+            <div class="flex items-center">
+                <span id="loginStatus">👤 Continue as Guest</span>
+                <span class="guest-mode-indicator" id="guestIndicator">Full Access</span>
+            </div>
+            
+            <div class="hover-login-dropdown" id="loginDropdown">
+                <div class="text-center mb-6">
+                    <div class="text-xl font-semibold text-white">Welcome</div>
+                    <div class="text-sm text-slate-300">Explore civic data freely, or create an account for personalized features</div>
+                </div>
+                
+                <!-- Guest Mode Info -->
+                <div id="guestInfo" class="mb-6">
+                    <div class="benefits-section">
+                        <div class="text-sm font-semibold text-white mb-3">✨ You have full platform access!</div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon bg-green-500/20">🔍</div>
+                            <div class="text-xs text-slate-300">Search all congressional data</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon bg-blue-500/20">🗳️</div>
+                            <div class="text-xs text-slate-300">Analyze voting patterns</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon bg-purple-500/20">🏛️</div>
+                            <div class="text-xs text-slate-300">Explore 3D civic networks</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Why Create Account -->
+                <div class="mb-4">
+                    <button class="disclosure-button" id="whyAccountBtn">
+                        Why create an account?
+                    </button>
+                    <div class="collapsible" id="whyAccountContent">
+                        <div class="benefits-section mt-2">
+                            <div class="benefit-item">
+                                <div class="benefit-icon bg-amber-500/20">💾</div>
+                                <div class="text-xs text-slate-300">Save favorites across all devices</div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon bg-cyan-500/20">📊</div>
+                                <div class="text-xs text-slate-300">Get personalized civic insights</div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon bg-emerald-500/20">📈</div>
+                                <div class="text-xs text-slate-300">Track your engagement over time</div>
+                            </div>
+                            <div class="benefit-item">
+                                <div class="benefit-icon bg-rose-500/20">🔔</div>
+                                <div class="text-xs text-slate-300">Get notified of important votes</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="loginForm" class="space-y-4">
+                    <div id="authError" class="auth-error hidden"></div>
+                    <div id="authSuccess" class="auth-success hidden"></div>
+                    
+                    <!-- Google OAuth -->
+                    <div class="text-center">
+                        <div id="googleSignIn" class="auth-button auth-button-google w-full flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            </svg>
+                            <span id="googleSignInText">Continue with Google</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-600"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-slate-800 text-slate-400">or</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <input type="email" id="loginEmail" placeholder="Email address" class="auth-input" autocomplete="email">
+                        <div class="relative">
+                            <input type="password" id="loginPassword" placeholder="Password" class="auth-input" autocomplete="current-password">
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button id="loginBtn" class="auth-button auth-button-primary flex-1">
+                            <span id="loginBtnText">Sign In</span>
+                        </button>
+                        <button id="showRegisterBtn" class="auth-button auth-button-secondary flex-1">Create Account</button>
+                    </div>
+                </div>
+                
+                <!-- Register Form (hidden by default) -->
+                <div id="registerForm" class="space-y-4 hidden">
+                    <div id="regError" class="auth-error hidden"></div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex gap-2">
+                            <input type="text" id="regFirstName" placeholder="First name" class="auth-input" autocomplete="given-name">
+                            <input type="text" id="regLastName" placeholder="Last name" class="auth-input" autocomplete="family-name">
+                        </div>
+                        <input type="email" id="regEmail" placeholder="Email address" class="auth-input" autocomplete="email">
+                        <input type="password" id="regPassword" placeholder="Create password" class="auth-input" autocomplete="new-password">
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button id="registerBtn" class="auth-button auth-button-primary flex-1">
+                            <span id="registerBtnText">Create Account</span>
+                        </button>
+                        <button id="showLoginBtn" class="auth-button auth-button-secondary flex-1">Sign In</button>
+                    </div>
+                </div>
+                
+                <!-- Logged In State -->
+                <div id="loggedInState" class="hidden text-center">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div>
+                            <div class="text-white font-semibold" id="userName">User Name</div>
+                            <div class="text-xs text-slate-400" id="userEmail">user@example.com</div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <button id="viewPreferencesBtn" class="auth-button auth-button-secondary w-full text-sm">⚙️ Preferences</button>
+                        <button id="logoutBtn" class="auth-button auth-button-secondary w-full text-sm">Sign Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode Controls -->
+        <div class="ui-panel mode-controls">
+            <div id="modeTitle" class="text-lg font-semibold mb-4">Initializing...</div>
+            <div id="modeControls">
+                <!-- Dynamic content will be populated here -->
+            </div>
+        </div>
+
+        <!-- Bottom Information Panel -->
+        <div class="ui-panel bottom-info">
+            <div id="infoContent">
+                <div class="text-sm text-slate-300">
+                    <strong>Union Civic Platform v3.2.1</strong> - Enhanced Authentication
+                    <br>Explore congressional data, voting patterns, and civic engagement with seamless user experience.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Google Sign-In
+        window.onload = function () {
+            if (typeof google !== 'undefined') {
+                google.accounts.id.initialize({
+                    client_id: 'your-google-client-id.apps.googleusercontent.com', // Replace with actual client ID
+                    callback: handleGoogleSignIn,
+                    auto_select: false,
+                });
+            }
+        };
+
+        function handleGoogleSignIn(response) {
+            // Handle Google Sign-In response
+            console.log('Google Sign-In response:', response);
+            // Implement Google OAuth integration
+            platform.handleGoogleAuth(response);
+        }
+
+        class UnionCivicPlatform {
+            constructor() {
+                // Enhanced authentication properties
+                this.isGuest = true;
+                this.guestId = this.generateGuestId();
+                this.userPreferences = this.loadGuestPreferences();
+                this.authToken = localStorage.getItem('authToken');
+                this.currentUser = null;
+                
+                // API Configuration
+                this.API_BASE_URL = 'http://localhost:3001/api';
+                this.apiCache = new Map();
+                
+                // Initialize the platform
+                this.init();
+            }
+
+            generateGuestId() {
+                let guestId = localStorage.getItem('guestId');
+                if (!guestId) {
+                    guestId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('guestId', guestId);
+                }
+                return guestId;
+            }
+
+            loadGuestPreferences() {
+                const stored = localStorage.getItem('guestPreferences');
+                return stored ? JSON.parse(stored) : {
+                    favoriteEntities: [],
+                    recentSearches: [],
+                    viewingHistory: [],
+                    savedFilters: {},
+                    lastVisit: new Date().toISOString()
+                };
+            }
+
+            saveGuestPreferences() {
+                this.userPreferences.lastSaved = new Date().toISOString();
+                localStorage.setItem('guestPreferences', JSON.stringify(this.userPreferences));
+            }
+
+            async init() {
+                console.log('🚀 Initializing Union Civic Platform v3.2.1 with Enhanced Authentication');
+                
+                // Initialize authentication state
+                await this.initAuthState();
+                
+                // Initialize UI components
+                this.initAuthUI();
+                
+                // Initialize Three.js scene
+                this.initScene();
+                
+                // Load data (works for both guest and authenticated users)
+                await this.loadPlatformData();
+                
+                // Initialize event listeners
+                this.initEventListeners();
+                
+                console.log(`✅ Platform initialized - Mode: ${this.isGuest ? 'Guest' : 'Authenticated'}`);
+            }
+
+            async initAuthState() {
+                if (this.authToken) {
+                    try {
+                        // Validate existing token
+                        const userResponse = await this.makeApiRequest('/auth/user');
+                        if (userResponse.success) {
+                            this.currentUser = userResponse.data.user;
+                            this.isGuest = false;
+                            console.log(`✅ Authenticated as: ${this.currentUser.firstName} ${this.currentUser.lastName}`);
+                        } else {
+                            // Token invalid, clear it
+                            this.clearAuthState();
+                        }
+                    } catch (error) {
+                        console.warn('Token validation failed, continuing as guest:', error);
+                        this.clearAuthState();
+                    }
+                } else {
+                    console.log('✅ Starting in guest mode with full platform access');
+                }
+                
+                this.updateAuthUI();
+            }
+
+            clearAuthState() {
+                this.authToken = null;
+                this.currentUser = null;
+                this.isGuest = true;
+                localStorage.removeItem('authToken');
+            }
+
+            initAuthUI() {
+                this.updateAuthUI();
+                this.initAuthEventListeners();
+                
+                // Initialize progressive disclosure
+                this.initProgressiveDisclosure();
+                
+                console.log('✅ Authentication UI initialized');
+            }
+
+            updateAuthUI() {
+                const loginStatus = document.getElementById('loginStatus');
+                const guestIndicator = document.getElementById('guestIndicator');
+                const guestInfo = document.getElementById('guestInfo');
+                const loginForm = document.getElementById('loginForm');
+                const loggedInState = document.getElementById('loggedInState');
+
+                if (this.isGuest) {
+                    loginStatus.innerHTML = '👤 Continue as Guest';
+                    guestIndicator.style.display = 'inline-flex';
+                    guestInfo.classList.remove('hidden');
+                    loginForm.classList.remove('hidden');
+                    loggedInState.classList.add('hidden');
+                } else if (this.currentUser) {
+                    const initials = this.getInitials(this.currentUser.firstName, this.currentUser.lastName);
+                    loginStatus.innerHTML = `<div class="user-avatar">${initials}</div>${this.currentUser.firstName}`;
+                    guestIndicator.style.display = 'none';
+                    guestInfo.classList.add('hidden');
+                    loginForm.classList.add('hidden');
+                    loggedInState.classList.remove('hidden');
+                    
+                    // Update logged in state
+                    document.getElementById('userAvatar').textContent = initials;
+                    document.getElementById('userName').textContent = `${this.currentUser.firstName} ${this.currentUser.lastName}`;
+                    document.getElementById('userEmail').textContent = this.currentUser.email;
+                }
+            }
+
+            getInitials(firstName, lastName) {
+                return (firstName?.charAt(0) || '') + (lastName?.charAt(0) || '');
+            }
+
+            initAuthEventListeners() {
+                // Login/Register form switching
+                document.getElementById('showRegisterBtn')?.addEventListener('click', () => {
+                    document.getElementById('loginForm').classList.add('hidden');
+                    document.getElementById('registerForm').classList.remove('hidden');
+                });
+
+                document.getElementById('showLoginBtn')?.addEventListener('click', () => {
+                    document.getElementById('registerForm').classList.add('hidden');
+                    document.getElementById('loginForm').classList.remove('hidden');
+                });
+
+                // Form submissions
+                document.getElementById('loginBtn')?.addEventListener('click', () => this.handleLogin());
+                document.getElementById('registerBtn')?.addEventListener('click', () => this.handleRegister());
+                document.getElementById('logoutBtn')?.addEventListener('click', () => this.handleLogout());
+
+                // Google Sign-In
+                document.getElementById('googleSignIn')?.addEventListener('click', () => this.handleGoogleSignInClick());
+
+                // Enter key support
+                ['loginEmail', 'loginPassword'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.handleLogin();
+                    });
+                });
+
+                ['regFirstName', 'regLastName', 'regEmail', 'regPassword'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.handleRegister();
+                    });
+                });
+            }
+
+            initProgressiveDisclosure() {
+                const whyAccountBtn = document.getElementById('whyAccountBtn');
+                const whyAccountContent = document.getElementById('whyAccountContent');
+
+                whyAccountBtn?.addEventListener('click', () => {
+                    const isOpen = whyAccountContent.classList.contains('open');
+                    
+                    if (isOpen) {
+                        whyAccountContent.classList.remove('open');
+                        whyAccountBtn.classList.remove('open');
+                    } else {
+                        whyAccountContent.classList.add('open');
+                        whyAccountBtn.classList.add('open');
+                    }
+                });
+            }
+
+            async handleGoogleSignInClick() {
+                if (typeof google !== 'undefined') {
+                    google.accounts.id.prompt();
+                } else {
+                    this.showAuthError('Google Sign-In not available');
+                }
+            }
+
+            async handleGoogleAuth(response) {
+                try {
+                    this.setButtonLoading('googleSignIn', true);
+                    
+                    // Send Google token to backend for verification
+                    const authResponse = await this.makeApiRequest('/auth/google', {
+                        method: 'POST',
+                        body: JSON.stringify({ idToken: response.credential })
+                    });
+
+                    if (authResponse.success) {
+                        this.authToken = authResponse.data.token;
+                        this.currentUser = authResponse.data.user;
+                        localStorage.setItem('authToken', this.authToken);
+                        this.isGuest = false;
+                        this.updateAuthUI();
+                        this.showAuthSuccess('Successfully signed in with Google!');
+                        
+                        // Merge guest preferences if any
+                        await this.mergeGuestPreferences();
+                        
+                        console.log('✅ Google authentication successful');
+                    } else {
+                        this.showAuthError(authResponse.message || 'Google sign-in failed');
+                    }
+                } catch (error) {
+                    console.error('Google auth error:', error);
+                    this.showAuthError('Google sign-in failed. Please try again.');
+                } finally {
+                    this.setButtonLoading('googleSignIn', false);
+                }
+            }
+
+            async handleLogin() {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                if (!email || !password) {
+                    this.showAuthError('Please enter both email and password');
+                    return;
+                }
+
+                try {
+                    this.setButtonLoading('loginBtn', true);
+                    this.clearAuthMessages();
+
+                    const response = await this.makeApiRequest('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    if (response.success) {
+                        this.authToken = response.data.token;
+                        this.currentUser = response.data.user;
+                        localStorage.setItem('authToken', this.authToken);
+                        this.isGuest = false;
+                        this.updateAuthUI();
+                        this.showAuthSuccess('Successfully signed in!');
+                        
+                        // Merge guest preferences
+                        await this.mergeGuestPreferences();
+                        
+                        console.log('✅ Login successful');
+                    } else {
+                        this.showAuthError(response.message || 'Invalid email or password');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    this.showAuthError('Login failed. Please try again.');
+                } finally {
+                    this.setButtonLoading('loginBtn', false);
+                }
+            }
+
+            async handleRegister() {
+                const firstName = document.getElementById('regFirstName').value;
+                const lastName = document.getElementById('regLastName').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+
+                if (!firstName || !lastName || !email || !password) {
+                    this.showAuthError('Please fill in all fields', true);
+                    return;
+                }
+
+                if (password.length < 6) {
+                    this.showAuthError('Password must be at least 6 characters', true);
+                    return;
+                }
+
+                try {
+                    this.setButtonLoading('registerBtn', true);
+                    this.clearAuthMessages();
+
+                    const response = await this.makeApiRequest('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ firstName, lastName, email, password })
+                    });
+
+                    if (response.success) {
+                        this.authToken = response.data.token;
+                        this.currentUser = response.data.user;
+                        localStorage.setItem('authToken', this.authToken);
+                        this.isGuest = false;
+                        this.updateAuthUI();
+                        this.showAuthSuccess('Account created successfully!');
+                        
+                        // Merge guest preferences
+                        await this.mergeGuestPreferences();
+                        
+                        console.log('✅ Registration successful');
+                    } else {
+                        this.showAuthError(response.message || 'Registration failed', true);
+                    }
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    this.showAuthError('Registration failed. Please try again.', true);
+                } finally {
+                    this.setButtonLoading('registerBtn', false);
+                }
+            }
+
+            async handleLogout() {
+                try {
+                    if (this.authToken) {
+                        await this.makeApiRequest('/auth/logout', { method: 'POST' });
+                    }
+                } catch (error) {
+                    console.warn('Logout API call failed:', error);
+                }
+
+                this.clearAuthState();
+                this.updateAuthUI();
+                
+                // Show logout success message briefly
+                this.showAuthSuccess('Signed out successfully. You still have full platform access!');
+                setTimeout(() => this.clearAuthMessages(), 3000);
+                
+                console.log('✅ Logout successful - continuing as guest');
+            }
+
+            async mergeGuestPreferences() {
+                if (!this.isGuest && this.userPreferences.favoriteEntities?.length > 0) {
+                    try {
+                        // Send guest preferences to server for merging
+                        await this.makeApiRequest('/user/merge-guest-preferences', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                guestId: this.guestId,
+                                preferences: this.userPreferences
+                            })
+                        });
+                        
+                        console.log('✅ Guest preferences merged successfully');
+                    } catch (error) {
+                        console.warn('Failed to merge guest preferences:', error);
+                    }
+                }
+            }
+
+            setButtonLoading(buttonId, loading) {
+                const button = document.getElementById(buttonId);
+                if (!button) return;
+
+                if (loading) {
+                    button.disabled = true;
+                    const originalText = button.textContent;
+                    button.dataset.originalText = originalText;
+                    
+                    if (buttonId === 'googleSignIn') {
+                        document.getElementById('googleSignInText').innerHTML = '<div class="loading-spinner"></div> Signing in...';
+                    } else {
+                        const textElement = button.querySelector('span');
+                        if (textElement) {
+                            textElement.innerHTML = '<div class="loading-spinner"></div> Loading...';
+                        }
+                    }
+                } else {
+                    button.disabled = false;
+                    const originalText = button.dataset.originalText;
+                    
+                    if (buttonId === 'googleSignIn') {
+                        document.getElementById('googleSignInText').textContent = 'Continue with Google';
+                    } else {
+                        const textElement = button.querySelector('span');
+                        if (textElement && originalText) {
+                            textElement.textContent = originalText;
+                        }
+                    }
+                }
+            }
+
+            showAuthError(message, isRegistration = false) {
+                const errorElement = document.getElementById(isRegistration ? 'regError' : 'authError');
+                if (errorElement) {
+                    errorElement.textContent = message;
+                    errorElement.classList.remove('hidden');
+                    errorElement.classList.add('fade-in');
+                }
+            }
+
+            showAuthSuccess(message) {
+                const successElement = document.getElementById('authSuccess');
+                if (successElement) {
+                    successElement.textContent = message;
+                    successElement.classList.remove('hidden');
+                    successElement.classList.add('fade-in');
+                }
+            }
+
+            clearAuthMessages() {
+                ['authError', 'regError', 'authSuccess'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.classList.add('hidden');
+                    }
+                });
+            }
+
+            async makeApiRequest(endpoint, options = {}) {
+                const url = `${this.API_BASE_URL}${endpoint}`;
+                
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(this.authToken && { 'Authorization': `Bearer ${this.authToken}` }),
+                        // Include guest ID for analytics even when not authenticated
+                        'X-Guest-ID': this.guestId
+                    }
+                };
+
+                const finalOptions = { ...defaultOptions, ...options };
+                if (finalOptions.body && typeof finalOptions.body === 'string') {
+                    // Body is already stringified
+                } else if (finalOptions.body) {
+                    finalOptions.body = JSON.stringify(finalOptions.body);
+                }
+
+                try {
+                    const response = await fetch(url, finalOptions);
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.message || `HTTP ${response.status}`);
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error(`API Request failed: ${endpoint}`, error);
+                    throw error;
+                }
+            }
+
+            // Initialize Three.js scene (placeholder - use existing implementation)
+            initScene() {
+                console.log('🎯 Initializing 3D scene...');
+                // Existing Three.js initialization code would go here
+            }
+
+            // Load platform data (works for both guest and authenticated users)
+            async loadPlatformData() {
+                console.log('📊 Loading platform data...');
+                // Existing data loading code would go here
+                // Works the same for both guest and authenticated users
+            }
+
+            // Initialize event listeners
+            initEventListeners() {
+                console.log('🎪 Initializing event listeners...');
+                // Existing event listener code would go here
+            }
+        }
+
+        // Initialize the platform
+        const platform = new UnionCivicPlatform();
+    </script>
+</body>
+</html>

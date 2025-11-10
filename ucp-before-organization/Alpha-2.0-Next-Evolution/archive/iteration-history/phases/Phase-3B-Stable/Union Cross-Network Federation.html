@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Cross-Network Federation</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --federation-color: #673ab7;
+            --network-color: #2196f3;
+            --bridge-color: #00bcd4;
+            --alliance-color: #ff5722;
+            --cooperation-color: #8bc34a;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --critical-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .federation-system {
+            max-width: 1900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .federation-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--federation-color), var(--bridge-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .federation-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--federation-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .federation-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .federation-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--federation-color);
+            background: rgba(103, 58, 183, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--federation-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .network-map {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .network-visualization {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            border-radius: 10px;
+            background: radial-gradient(circle at center, rgba(103, 58, 183, 0.1) 0%, transparent 70%);
+        }
+
+        .network-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .network-node:hover {
+            transform: scale(1.1);
+            z-index: 20;
+        }
+
+        .federation-node {
+            background: var(--federation-color);
+            border-color: var(--federation-color);
+            color: white;
+        }
+
+        .community-node {
+            background: var(--network-color);
+            border-color: var(--network-color);
+            color: white;
+        }
+
+        .alliance-node {
+            background: var(--alliance-color);
+            border-color: var(--alliance-color);
+            color: white;
+        }
+
+        .bridge-connection {
+            position: absolute;
+            background: linear-gradient(90deg, var(--bridge-color), transparent, var(--bridge-color));
+            height: 2px;
+            border-radius: 1px;
+            z-index: 1;
+            animation: pulse-connection 3s ease-in-out infinite;
+        }
+
+        .federation-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .federation-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .federation-active {
+            border-color: var(--federation-color);
+            background: rgba(103, 58, 183, 0.05);
+        }
+
+        .alliance-proposed {
+            border-color: var(--alliance-color);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        .cooperation-emerging {
+            border-color: var(--cooperation-color);
+            background: rgba(139, 195, 74, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .card-type {
+            background: var(--federation-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-type.alliance { background: var(--alliance-color); }
+        .card-type.cooperation { background: var(--cooperation-color); }
+        .card-type.bridge { background: var(--bridge-color); }
+
+        .card-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-active { color: var(--success-color); }
+        .status-proposed { color: var(--warning-color); }
+        .status-emerging { color: var(--cooperation-color); }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .member-community {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .community-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .community-members {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .community-role {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 10px;
+            color: var(--federation-color);
+        }
+
+        .cooperation-metrics {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .metrics-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--federation-color);
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--federation-color), var(--bridge-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(103, 58, 183, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--federation-color);
+            color: var(--federation-color);
+        }
+
+        .btn-alliance {
+            background: var(--alliance-color);
+            color: white;
+        }
+
+        .btn-alliance:hover {
+            background: #e64a19;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--federation-color);
+        }
+
+        .federation-health {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .health-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--federation-color), var(--bridge-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .health-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .health-indicators {
+            display: grid;
+            gap: 10px;
+        }
+
+        .health-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .indicator-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .indicator-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--federation-color);
+        }
+
+        .recent-activity {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--federation-color);
+        }
+
+        .activity-item.bridge {
+            border-left-color: var(--bridge-color);
+        }
+
+        .activity-item.alliance {
+            border-left-color: var(--alliance-color);
+        }
+
+        .activity-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .discovery-engine {
+            display: grid;
+            gap: 10px;
+        }
+
+        .discovery-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .discovery-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--cooperation-color);
+        }
+
+        .discovery-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .discovery-potential {
+            font-size: 0.8rem;
+            color: var(--cooperation-color);
+            background: rgba(139, 195, 74, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .federation-system {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .federation-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .federation-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .federation-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes pulse-connection {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .glow {
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(103, 58, 183, 0.5); }
+            to { box-shadow: 0 0 20px rgba(103, 58, 183, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="federation-system">
+        <!-- Main Federation Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="federation-header">
+                <h1 class="header-title">🌐 Cross-Network Federation</h1>
+                <p class="header-subtitle">Inter-community alliances and democratic cooperation networks</p>
+                
+                <div class="federation-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-federations">4</span>
+                        <span class="stat-label">Active Federations</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="bridge-connections">23</span>
+                        <span class="stat-label">Bridge Connections</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="cooperation-projects">18</span>
+                        <span class="stat-label">Cooperation Projects</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="member-communities">15</span>
+                        <span class="stat-label">Member Communities</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="network-reach">2,847</span>
+                        <span class="stat-label">Network Reach</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Federation Content -->
+            <div class="federation-container">
+                <!-- Federation Tabs -->
+                <div class="federation-tabs">
+                    <button class="tab-button active" data-tab="network">🌐 Network Map</button>
+                    <button class="tab-button" data-tab="federations">🤝 Active Federations</button>
+                    <button class="tab-button" data-tab="alliances">🔗 Strategic Alliances</button>
+                    <button class="tab-button" data-tab="cooperation">🌱 Emerging Cooperation</button>
+                </div>
+
+                <!-- Network Map Tab -->
+                <div class="tab-content active" id="network-tab">
+                    <div class="network-map">
+                        <div class="network-visualization" id="network-visualization">
+                            <!-- Network nodes and connections will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    <div id="federation-overview">
+                        <!-- Federation overview cards will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Active Federations Tab -->
+                <div class="tab-content" id="federations-tab">
+                    <div id="active-federations">
+                        <!-- Active federations will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Strategic Alliances Tab -->
+                <div class="tab-content" id="alliances-tab">
+                    <div id="strategic-alliances">
+                        <!-- Strategic alliances will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Emerging Cooperation Tab -->
+                <div class="tab-content" id="cooperation-tab">
+                    <div id="emerging-cooperation">
+                        <!-- Emerging cooperation will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Federation Health -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Federation Health</h3>
+                
+                <div class="federation-health">
+                    <span class="health-score">94</span>
+                    <span class="health-label">Network Cooperation Score</span>
+                </div>
+
+                <div class="health-indicators">
+                    <div class="health-indicator">
+                        <span class="indicator-name">Bridge Activity</span>
+                        <span class="indicator-value">87%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Cooperation Projects</span>
+                        <span class="indicator-value">18 active</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Resource Sharing</span>
+                        <span class="indicator-value">73%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Cross-Network Consensus</span>
+                        <span class="indicator-value">81%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Recent Federation Activity</h3>
+                
+                <ul class="recent-activity" id="recent-activity">
+                    <!-- Activity items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Discovery Engine -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Bridge Discovery Engine</h3>
+                
+                <div class="discovery-engine" id="discovery-engine">
+                    <!-- Discovery items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cross-Network Federation - Democratic Alliance Builder
+        const CrossNetworkFederation = {
+            // Sample federation data
+            federationData: {
+                activeFederations: [
+                    {
+                        id: 'knowledge-wisdom-alliance',
+                        type: 'federation',
+                        title: 'Knowledge & Wisdom Federation',
+                        status: 'active',
+                        description: 'A formal federation between Truth Seekers (160 members), Wisdom Council (120 members), and Learning Circle (95 members) focused on collective knowledge creation, wisdom preservation, and educational resource sharing.',
+                        members: [
+                            { name: 'Truth Seekers', count: 160, role: 'Research Lead' },
+                            { name: 'Wisdom Council', count: 120, role: 'Philosophical Guidance' },
+                            { name: 'Learning Circle', count: 95, role: 'Educational Design' }
+                        ],
+                        totalMembers: 375,
+                        established: '3 months ago',
+                        cooperationMetrics: {
+                            'Shared Projects': 12,
+                            'Resource Exchange': '89%',
+                            'Cross-Participation': '67%',
+                            'Consensus Rate': '94%'
+                        },
+                        currentProjects: [
+                            'Democratic Education Curriculum Development',
+                            'Community Wisdom Archive Creation',
+                            'Truth-Seeking Methodology Handbook',
+                            'Inter-generational Knowledge Transfer Protocols'
+                        ],
+                        governance: 'Rotating council with representatives from each community',
+                        nextMeeting: 'Next Council Session: Tomorrow 3:00 PM'
+                    },
+                    {
+                        id: 'creative-security-alliance',
+                        type: 'federation',
+                        title: 'Creative Security Federation',
+                        status: 'active',
+                        description: 'Strategic alliance between Creative Collective (380 members) and Security Network (250 members) combining creative innovation with security expertise for community protection and digital rights advocacy.',
+                        members: [
+                            { name: 'Creative Collective', count: 380, role: 'Innovation & Design' },
+                            { name: 'Security Network', count: 250, role: 'Protection & Privacy' }
+                        ],
+                        totalMembers: 630,
+                        established: '6 weeks ago',
+                        cooperationMetrics: {
+                            'Joint Initiatives': 8,
+                            'Skill Cross-Training': '45%',
+                            'Security Coverage': '92%',
+                            'Innovation Index': '87%'
+                        },
+                        currentProjects: [
+                            'Secure Creative Collaboration Platform',
+                            'Digital Rights Awareness Campaign',
+                            'Community Privacy Toolkit Development',
+                            'Encrypted Art Distribution Network'
+                        ],
+                        governance: 'Dual leadership model with creative and security co-chairs',
+                        nextMeeting: 'Joint Planning Session: Friday 7:00 PM'
+                    }
+                ],
+
+                strategicAlliances: [
+                    {
+                        id: 'action-connection-mutual-aid',
+                        title: 'Action-Connection Mutual Aid Alliance',
+                        communities: ['Action Alliance', 'Connection Circle'],
+                        type: 'mutual-aid',
+                        status: 'proposed',
+                        compatibility: 89,
+                        description: 'Proposed strategic alliance leveraging Action Alliance\'s organizing expertise (165 members) with Connection Circle\'s community-building strengths (285 members) for enhanced mutual aid and crisis response capabilities.',
+                        benefits: [
+                            'Rapid crisis response coordination',
+                            'Enhanced community resilience networks',
+                            'Resource mobilization efficiency',
+                            'Cross-community support systems',
+                            'Organizing skill transfer programs'
+                        ],
+                        challenges: [
+                            'Different pace of decision-making processes',
+                            'Resource allocation priority differences',
+                            'Geographic coordination complexities'
+                        ],
+                        proposedStructure: 'Flexible partnership with joint task forces for specific initiatives',
+                        timeline: '2 months negotiation and pilot project phase'
+                    },
+                    {
+                        id: 'wellness-purpose-spiritual-alliance',
+                        title: 'Wellness-Purpose Spiritual Alliance',
+                        communities: ['Wellness Collective', 'Purpose Coalition'],
+                        type: 'spiritual-wellness',
+                        status: 'emerging',
+                        compatibility: 94,
+                        description: 'Natural alliance forming between Wellness Collective\'s holistic health approach (140 members) and Purpose Coalition\'s spiritual guidance focus (140 members) for integrated well-being programs.',
+                        benefits: [
+                            'Holistic approach to community well-being',
+                            'Spiritual and physical health integration',
+                            'Shared healing and growth programs',
+                            'Mentor-apprentice relationship development',
+                            'Crisis support system enhancement'
+                        ],
+                        challenges: [
+                            'Different wellness philosophies integration',
+                            'Balancing spiritual and secular approaches',
+                            'Resource and space sharing logistics'
+                        ],
+                        proposedStructure: 'Co-created programs with shared facilitation',
+                        timeline: '4-6 weeks informal collaboration, then formal alliance consideration'
+                    }
+                ],
+
+                emergingCooperation: [
+                    {
+                        id: 'tech-innovation-cluster',
+                        title: 'Technology Innovation Cluster',
+                        participants: ['Creative Collective (Digital Arts)', 'Security Network (Digital)', 'Learning Circle', 'Truth Seekers'],
+                        type: 'informal',
+                        description: 'Spontaneous collaboration emerging around technology innovation, digital rights, and educational technology development across multiple communities.',
+                        activities: [
+                            'Weekly open-source development sessions',
+                            'Digital privacy workshops',
+                            'Educational technology prototyping',
+                            'Community software needs assessment'
+                        ],
+                        potential: 'High - Could evolve into formal Technology Federation',
+                        participants_count: 127,
+                        growth_rate: '+23% this month'
+                    },
+                    {
+                        id: 'regenerative-practices-network',
+                        title: 'Regenerative Practices Network',
+                        participants: ['Wellness Collective', 'Creative Collective (Traditional Crafts)', 'Action Alliance', 'Connection Circle'],
+                        type: 'thematic',
+                        description: 'Cross-community interest in regenerative practices, sustainable living, and ecological community design drawing members from multiple communities.',
+                        activities: [
+                            'Permaculture design workshops',
+                            'Sustainable craft material sourcing',
+                            'Community garden coordination',
+                            'Regenerative economic model experiments'
+                        ],
+                        potential: 'Medium - Strong interest but needs formal structure',
+                        participants_count: 89,
+                        growth_rate: '+15% this month'
+                    },
+                    {
+                        id: 'democratic-innovation-lab',
+                        title: 'Democratic Innovation Laboratory',
+                        participants: ['All communities contributing different expertise'],
+                        type: 'experimental',
+                        description: 'Experimental space for developing and testing new democratic processes, decision-making tools, and governance innovations with input from across the entire network.',
+                        activities: [
+                            'Consensus mechanism experimentation',
+                            'Digital democracy tool development',
+                            'Conflict resolution protocol testing',
+                            'Participatory budgeting pilots'
+                        ],
+                        potential: 'Very High - Could transform entire network governance',
+                        participants_count: 203,
+                        growth_rate: '+31% this month'
+                    }
+                ],
+
+                networkNodes: [
+                    { id: 'federation-hub', type: 'federation', name: 'Fed Hub', x: 50, y: 30, connections: ['creative', 'security', 'truth', 'wisdom', 'learning'] },
+                    { id: 'creative', type: 'community', name: 'Creative', x: 20, y: 20, connections: ['security', 'connection', 'learning'] },
+                    { id: 'security', type: 'community', name: 'Security', x: 80, y: 15, connections: ['creative', 'truth', 'action'] },
+                    { id: 'truth', type: 'community', name: 'Truth', x: 75, y: 60, connections: ['wisdom', 'learning', 'security'] },
+                    { id: 'wisdom', type: 'community', name: 'Wisdom', x: 25, y: 65, connections: ['purpose', 'truth', 'learning'] },
+                    { id: 'learning', type: 'community', name: 'Learning', x: 50, y: 80, connections: ['truth', 'wisdom', 'creative'] },
+                    { id: 'action', type: 'alliance', name: 'Action', x: 10, y: 50, connections: ['connection', 'security'] },
+                    { id: 'connection', type: 'alliance', name: 'Connect', x: 15, y: 85, connections: ['action', 'wellness', 'creative'] },
+                    { id: 'wellness', type: 'community', name: 'Wellness', x: 40, y: 95, connections: ['purpose', 'connection'] },
+                    { id: 'purpose', type: 'community', name: 'Purpose', x: 65, y: 90, connections: ['wellness', 'wisdom'] }
+                ]
+            },
+
+            // Recent activity items
+            recentActivity: [
+                { title: 'Knowledge Federation Council Meeting', time: '2 hours ago', type: 'federation' },
+                { title: 'Creative-Security Joint Project Launch', time: '5 hours ago', type: 'alliance' },
+                { title: 'New bridge connection: Wellness ↔ Purpose', time: '1 day ago', type: 'bridge' },
+                { title: 'Democratic Innovation Lab session', time: '2 days ago', type: 'cooperation' },
+                { title: 'Mutual Aid Alliance proposal submitted', time: '3 days ago', type: 'alliance' },
+                { title: 'Technology Cluster weekly meetup', time: '4 days ago', type: 'cooperation' }
+            ],
+
+            // Discovery engine items
+            discoveryItems: [
+                { text: 'Security ↔ Learning Circle bridge opportunity', potential: '87%' },
+                { text: 'Action Alliance federation readiness', potential: '73%' },
+                { text: 'Purpose-Wellness formal alliance timing optimal', potential: '94%' },
+                { text: 'Technology cluster formalization window', potential: '81%' },
+                { text: 'Cross-network resource sharing opportunity', potential: '69%' }
+            ],
+
+            currentTab: 'network',
+
+            // Initialize the federation system
+            init: function() {
+                console.log('🌐 Cross-Network Federation Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startFederationMonitoring();
+                
+                console.log('✅ Cross-Network Federation loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'network':
+                        this.loadNetworkMap();
+                        break;
+                    case 'federations':
+                        this.loadActiveFederations();
+                        break;
+                    case 'alliances':
+                        this.loadStrategicAlliances();
+                        break;
+                    case 'cooperation':
+                        this.loadEmergingCooperation();
+                        break;
+                }
+            },
+
+            // Load network map
+            loadNetworkMap: function() {
+                this.createNetworkVisualization();
+                this.loadFederationOverview();
+            },
+
+            // Create network visualization
+            createNetworkVisualization: function() {
+                const container = document.getElementById('network-visualization');
+                container.innerHTML = '';
+
+                // Create connections first (so they appear behind nodes)
+                this.federationData.networkNodes.forEach(node => {
+                    node.connections?.forEach(connectionId => {
+                        const connectedNode = this.federationData.networkNodes.find(n => n.id === connectionId);
+                        if (connectedNode && node.id < connectionId) { // Avoid duplicate connections
+                            this.createConnection(container, node, connectedNode);
+                        }
+                    });
+                });
+
+                // Create nodes
+                this.federationData.networkNodes.forEach(node => {
+                    this.createNetworkNode(container, node);
+                });
+            },
+
+            // Create network node
+            createNetworkNode: function(container, node) {
+                const nodeElement = document.createElement('div');
+                nodeElement.className = `network-node ${node.type}-node`;
+                nodeElement.style.left = node.x + '%';
+                nodeElement.style.top = node.y + '%';
+                nodeElement.textContent = node.name;
+                nodeElement.title = `${node.name} (${node.type})`;
+                
+                nodeElement.addEventListener('click', () => {
+                    this.showNodeDetails(node);
+                });
+
+                container.appendChild(nodeElement);
+            },
+
+            // Create connection between nodes
+            createConnection: function(container, node1, node2) {
+                const connection = document.createElement('div');
+                connection.className = 'bridge-connection';
+                
+                // Calculate position and angle
+                const x1 = node1.x;
+                const y1 = node1.y;
+                const x2 = node2.x;
+                const y2 = node2.y;
+                
+                const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                
+                connection.style.width = `${length}%`;
+                connection.style.left = `${x1}%`;
+                connection.style.top = `${y1}%`;
+                connection.style.transformOrigin = '0 50%';
+                connection.style.transform = `rotate(${angle}deg)`;
+                
+                container.appendChild(connection);
+            },
+
+            // Show node details
+            showNodeDetails: function(node) {
+                const details = this.getNodeDetails(node);
+                alert(`Network Node: ${node.name}\n\nType: ${node.type}\nConnections: ${node.connections?.length || 0}\n\n${details}`);
+            },
+
+            // Get node details
+            getNodeDetails: function(node) {
+                const typeDetails = {
+                    'federation': 'Central federation hub coordinating multiple communities',
+                    'community': 'Independent community with specialized focus and democratic governance',
+                    'alliance': 'Strategic alliance between multiple communities for specific purposes'
+                };
+                return typeDetails[node.type] || 'Network participant';
+            },
+
+            // Load federation overview
+            loadFederationOverview: function() {
+                const container = document.getElementById('federation-overview');
+                container.innerHTML = '<h3 style="margin-bottom: 20px; color: var(--federation-color);">Active Federation Overview</h3>';
+
+                this.federationData.activeFederations.slice(0, 2).forEach(federation => {
+                    const overviewCard = this.createOverviewCard(federation);
+                    container.appendChild(overviewCard);
+                });
+            },
+
+            // Create overview card
+            createOverviewCard: function(federation) {
+                const card = document.createElement('div');
+                card.className = 'federation-card federation-active';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type federation">Federation</div>
+                        <div class="card-status status-active">${federation.status}</div>
+                    </div>
+                    <div class="card-title">${federation.title}</div>
+                    <div class="card-description">${federation.description.substring(0, 200)}...</div>
+                    <div class="members-grid">
+                        ${federation.members.map(member => `
+                            <div class="member-community">
+                                <div class="community-name">${member.name}</div>
+                                <div class="community-members">${member.count} members</div>
+                                <div class="community-role">${member.role}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                return card;
+            },
+
+            // Load active federations
+            loadActiveFederations: function() {
+                const container = document.getElementById('active-federations');
+                container.innerHTML = '';
+
+                this.federationData.activeFederations.forEach(federation => {
+                    const federationElement = this.createFederationElement(federation);
+                    container.appendChild(federationElement);
+                });
+            },
+
+            // Create federation element
+            createFederationElement: function(federation) {
+                const div = document.createElement('div');
+                div.className = 'federation-card federation-active glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type federation">Federation</div>
+                        <div class="card-status status-active">${federation.status}</div>
+                    </div>
+                    
+                    <div class="card-title">${federation.title}</div>
+                    <div class="card-description">${federation.description}</div>
+                    
+                    <div class="members-grid">
+                        ${federation.members.map(member => `
+                            <div class="member-community">
+                                <div class="community-name">${member.name}</div>
+                                <div class="community-members">${member.count} members</div>
+                                <div class="community-role">${member.role}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="cooperation-metrics">
+                        <div class="metrics-title">Federation Metrics</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(federation.cooperationMetrics).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--federation-color); margin-bottom: 10px;">Current Projects:</h4>
+                        ${federation.currentProjects.map(project => `<div style="margin: 5px 0;">• ${project}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(103,58,183,0.05); border-radius: 8px; border: 1px solid var(--federation-color);">
+                        <strong>Governance:</strong> ${federation.governance}<br>
+                        <strong>Established:</strong> ${federation.established}<br>
+                        <strong>Total Members:</strong> ${federation.totalMembers}<br>
+                        <strong>Next Event:</strong> ${federation.nextMeeting}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="CrossNetworkFederation.joinFederation('${federation.id}')">
+                            🌐 Join Federation Council
+                        </button>
+                        <button class="btn btn-secondary" onclick="CrossNetworkFederation.analyzeFederation('${federation.id}')">
+                            📊 Federation Analysis
+                        </button>
+                        <button class="btn btn-secondary" onclick="CrossNetworkFederation.viewProjects('${federation.id}')">
+                            🔍 View Projects
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load strategic alliances
+            loadStrategicAlliances: function() {
+                const container = document.getElementById('strategic-alliances');
+                container.innerHTML = '';
+
+                this.federationData.strategicAlliances.forEach(alliance => {
+                    const allianceElement = this.createAllianceElement(alliance);
+                    container.appendChild(allianceElement);
+                });
+            },
+
+            // Create alliance element
+            createAllianceElement: function(alliance) {
+                const div = document.createElement('div');
+                div.className = `federation-card alliance-${alliance.status}`;
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type alliance">Strategic Alliance</div>
+                        <div class="card-status status-${alliance.status}">${alliance.status} - ${alliance.compatibility}% compatible</div>
+                    </div>
+                    
+                    <div class="card-title">${alliance.title}</div>
+                    <div class="card-description">
+                        <strong>Communities:</strong> ${alliance.communities.join(' × ')}<br>
+                        <strong>Focus:</strong> ${alliance.description}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <div style="margin-bottom: 15px;">
+                            <h4 style="color: var(--success-color); margin-bottom: 8px;">Alliance Benefits:</h4>
+                            ${alliance.benefits.map(benefit => `<div style="margin: 5px 0;">• ${benefit}</div>`).join('')}
+                        </div>
+                        <div>
+                            <h4 style="color: var(--warning-color); margin-bottom: 8px;">Implementation Challenges:</h4>
+                            ${alliance.challenges.map(challenge => `<div style="margin: 5px 0;">• ${challenge}</div>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(255,87,34,0.05); border-radius: 8px; border: 1px solid var(--alliance-color);">
+                        <strong>Proposed Structure:</strong> ${alliance.proposedStructure}<br>
+                        <strong>Timeline:</strong> ${alliance.timeline}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-alliance" onclick="CrossNetworkFederation.proposeAlliance('${alliance.id}')">
+                            🤝 Advance Alliance
+                        </button>
+                        <button class="btn btn-secondary" onclick="CrossNetworkFederation.analyzeAlliance('${alliance.id}')">
+                            📊 Compatibility Analysis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load emerging cooperation
+            loadEmergingCooperation: function() {
+                const container = document.getElementById('emerging-cooperation');
+                container.innerHTML = '';
+
+                this.federationData.emergingCooperation.forEach(cooperation => {
+                    const cooperationElement = this.createCooperationElement(cooperation);
+                    container.appendChild(cooperationElement);
+                });
+            },
+
+            // Create cooperation element
+            createCooperationElement: function(cooperation) {
+                const div = document.createElement('div');
+                div.className = 'federation-card cooperation-emerging';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type cooperation">Emerging Cooperation</div>
+                        <div class="card-status status-emerging">${cooperation.type} - ${cooperation.participants_count} participants</div>
+                    </div>
+                    
+                    <div class="card-title">${cooperation.title}</div>
+                    <div class="card-description">
+                        <strong>Participants:</strong> ${cooperation.participants.join(', ')}<br>
+                        <strong>Description:</strong> ${cooperation.description}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--cooperation-color); margin-bottom: 10px;">Current Activities:</h4>
+                        ${cooperation.activities.map(activity => `<div style="margin: 5px 0;">• ${activity}</div>`).join('')}
+                    </div>
+                    
+                    <div class="cooperation-metrics">
+                        <div class="metrics-title">Cooperation Health</div>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-value">${cooperation.participants_count}</span>
+                                <span class="metric-label">Participants</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${cooperation.growth_rate}</span>
+                                <span class="metric-label">Growth Rate</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${cooperation.potential.split(' - ')[0]}</span>
+                                <span class="metric-label">Federation Potential</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${cooperation.activities.length}</span>
+                                <span class="metric-label">Active Projects</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(139,195,74,0.05); border-radius: 8px; border: 1px solid var(--cooperation-color);">
+                        <strong>Formalization Potential:</strong> ${cooperation.potential}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="CrossNetworkFederation.nurureCooperation('${cooperation.id}')">
+                            🌱 Nurture Cooperation
+                        </button>
+                        <button class="btn btn-secondary" onclick="CrossNetworkFederation.formalizeCooperation('${cooperation.id}')">
+                            📋 Explore Formalization
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load recent activity
+                const activityContainer = document.getElementById('recent-activity');
+                activityContainer.innerHTML = '';
+
+                this.recentActivity.forEach(activity => {
+                    const li = document.createElement('li');
+                    li.className = `activity-item ${activity.type}`;
+                    li.innerHTML = `
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    `;
+                    activityContainer.appendChild(li);
+                });
+
+                // Load discovery engine
+                const discoveryContainer = document.getElementById('discovery-engine');
+                discoveryContainer.innerHTML = '';
+
+                this.discoveryItems.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'discovery-item';
+                    div.innerHTML = `
+                        <div class="discovery-icon"></div>
+                        <div class="discovery-text">${item.text}</div>
+                        <div class="discovery-potential">${item.potential}</div>
+                    `;
+                    discoveryContainer.appendChild(div);
+                });
+            },
+
+            // Start federation monitoring
+            startFederationMonitoring: function() {
+                // Simulate real-time federation updates
+                setInterval(() => {
+                    this.simulateFederationUpdate();
+                }, 60000); // Every 60 seconds
+            },
+
+            // Simulate federation updates
+            simulateFederationUpdate: function() {
+                const updates = [
+                    "🌐 New bridge connection established: Wellness ↔ Creative Collective",
+                    "🤝 Knowledge Federation council approved 3 new joint initiatives",
+                    "🔗 Action-Connection alliance negotiation progressing - 91% compatibility",
+                    "🌱 Technology Innovation Cluster gained 12 new participants this week",
+                    "🎯 Democratic Innovation Lab testing new consensus mechanism"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('🌐 Federation Update:', randomUpdate);
+            },
+
+            // Federation interaction methods
+            joinFederation: function(federationId) {
+                console.log('🌐 Joining federation:', federationId);
+                
+                const federation = this.federationData.activeFederations.find(f => f.id === federationId);
+                if (federation) {
+                    alert(`🌐 Joining Federation Council\n\n"${federation.title}"\n\nFederation Access Granted:\n• Council meeting participation rights\n• Cross-community project collaboration\n• Resource sharing privileges\n• Governance proposal submission\n• Inter-community bridge facilitation\n\nFederation Benefits:\n✓ ${federation.totalMembers} member network access\n✓ ${Object.values(federation.cooperationMetrics)[0]} active projects\n✓ Shared knowledge and resource pools\n✓ Democratic decision-making participation\n\nNext Council Session: ${federation.nextMeeting}`);
+                }
+            },
+
+            proposeAlliance: function(allianceId) {
+                alert(`🤝 Advancing Strategic Alliance\n\nAlliance development support:\n\n• Compatibility optimization analysis\n• Negotiation facilitation services\n• Governance structure design assistance\n• Pilot project coordination\n• Resource sharing agreement templates\n• Success metrics establishment\n\nAlliance formation follows democratic consensus principles while maximizing mutual benefit.`);
+            },
+
+            nurureCooperation: function(cooperationId) {
+                alert(`🌱 Nurturing Emerging Cooperation\n\nCooperation development toolkit:\n\n• Organic growth facilitation\n• Communication channel establishment\n• Resource sharing coordination\n• Activity amplification support\n• Community interest assessment\n• Formalization readiness evaluation\n\nSupporting natural collaboration evolution while maintaining democratic authenticity.`);
+            },
+
+            analyzeFederation: function(federationId) {
+                alert(`📊 Federation Analysis Dashboard\n\nComprehensive federation metrics:\n\n• Cooperation effectiveness scoring\n• Resource utilization optimization\n• Member satisfaction indicators\n• Project success rate analysis\n• Democratic health monitoring\n• Growth trajectory modeling\n\nAnalysis supports evidence-based federation enhancement and expansion planning.`);
+            },
+
+            formalizeCooperation: function(cooperationId) {
+                alert(`📋 Cooperation Formalization Support\n\nFormalization pathway guidance:\n\n• Readiness assessment protocols\n• Governance structure options\n• Democratic charter development\n• Resource sharing agreements\n• Formal recognition processes\n• Integration with existing federations\n\nEnsuring organic cooperation can evolve into sustainable formal structures.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Cross-Network Federation');
+            CrossNetworkFederation.init();
+        });
+
+        // Make CrossNetworkFederation globally available
+        window.CrossNetworkFederation = CrossNetworkFederation;
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "Real-Time Civic Monitoring",
+  "description": "Continuous monitoring of civic data sources for immediate updates",
+  "monitoring_targets": [
+    {
+      "name": "government_websites",
+      "server": "fetch",
+      "frequency": "every_hour",
+      "change_detection": true
+    },
+    {
+      "name": "social_media_mentions",
+      "server": "apify",
+      "frequency": "every_15_minutes",
+      "sentiment_analysis": true
+    },
+    {
+      "name": "news_sources",
+      "server": "apify",
+      "frequency": "every_30_minutes",
+      "keyword_filtering": true
+    }
+  ],
+  "alert_conditions": [
+    "emergency_meeting_scheduled",
+    "budget_changes_announced",
+    "policy_updates_published",
+    "negative_sentiment_spike"
+  ],
+  "response_actions": [
+    {
+      "condition": "any_alert",
+      "server": "pipedream",
+      "action": "immediate_notification",
+      "recipients": [
+        "platform_admins",
+        "affected_citizens"
+      ]
+    }
+  ]
+}

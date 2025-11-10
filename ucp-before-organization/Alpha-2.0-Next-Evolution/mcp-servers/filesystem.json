@@ -1,0 +1,17 @@
+{
+  "name": "filesystem",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    "/path/to/allowed/files"
+  ],
+  "env": {},
+  "description": "Secure file operations with configurable access controls",
+  "capabilities": [
+    "File operations",
+    "Directory access",
+    "Secure file management"
+  ],
+  "examples": {}
+}

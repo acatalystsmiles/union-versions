@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Union v2.8 Phase 4A - Federal Representatives with Real-time Service Monitoring">
+    <meta name="theme-color" content="#2B4C7E">
+
+    <title>Union v2.8 - Federal Representatives</title>
+
+    <!-- Performance Optimizations -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+
+    <!-- Progressive Web App Manifest -->
+    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Union Federal Representatives&quot;,&quot;short_name&quot;:&quot;Union&quot;,&quot;description&quot;:&quot;Find your federal representatives with real-time service monitoring&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;theme_color&quot;:&quot;#2B4C7E&quot;,&quot;background_color&quot;:&quot;#FEFEFE&quot;}">
+
+    <!-- Optimized font loading -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===================================================================
+           UNION V2.8 PHASE 4A - MONITORING INTEGRATION
+           Enhanced with real-time error handling and service status indicators
+           =================================================================== */
+
+        /* CSS Variables - Enhanced with monitoring colors */
+        :root {
+            /* Typography */
+            --font-serif: 'Lora', Georgia, serif;
+            --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --font-mono: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
+
+            /* Colors */
+            --color-civic-blue: #2b4c7e;
+            --color-text-primary: #111827;
+            --color-text-secondary: #374151;
+            --color-text-tertiary: #6b7280;
+            --color-text-muted: #9ca3af;
+            --color-background: #fefefe;
+            --color-success: #10b981;
+            --color-error: #dc2626;
+            --color-warning: #f59e0b;
+
+            /* Monitoring Status Colors */
+            --color-status-healthy: #10b981;
+            --color-status-degraded: #f59e0b;
+            --color-status-error: #dc2626;
+            --color-status-unknown: #6b7280;
+            --color-circuit-closed: #10b981;
+            --color-circuit-half-open: #f59e0b;
+            --color-circuit-open: #dc2626;
+
+            /* Federal-specific colors */
+            --color-senate: #1e40af;
+            --color-house: #0f766e;
+            --color-democrat: #3b82f6;
+            --color-republican: #dc2626;
+            --color-independent: #6b7280;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-base: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Typography Scale */
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 1.875rem;
+
+            /* Font Weights */
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+
+            /* Border Radius */
+            --radius-sm: 0.125rem;
+            --radius-base: 0.375rem;
+            --radius-lg: 0.5rem;
+            --radius-xl: 0.75rem;
+        }
+
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background: var(--color-background);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+        }
+
+        /* ===================================================================
+           SERVICE MONITORING DASHBOARD
+           Real-time status indicators and health monitoring
+           =================================================================== */
+
+        .service-monitor {
+            position: fixed;
+            top: var(--space-base);
+            right: var(--space-base);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-lg);
+            padding: var(--space-base);
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--color-text-secondary);
+            z-index: 1000;
+            min-width: 280px;
+            max-width: 320px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .service-monitor.collapsed {
+            transform: translateY(-85%);
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-sm);
+            cursor: pointer;
+        }
+
+        .monitor-title {
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+        }
+
+        .monitor-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: var(--text-base);
+            color: var(--color-text-tertiary);
+            transition: transform 0.2s ease;
+        }
+
+        .service-monitor.collapsed .monitor-toggle {
+            transform: rotate(180deg);
+        }
+
+        .monitor-content {
+            transition: all 0.3s ease;
+        }
+
+        .service-monitor.collapsed .monitor-content {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .service-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+            padding: var(--space-xs) var(--space-sm);
+            background: #f9fafb;
+            border-radius: var(--radius-base);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.healthy {
+            background-color: var(--color-status-healthy);
+        }
+
+        .status-indicator.degraded {
+            background-color: var(--color-status-degraded);
+        }
+
+        .status-indicator.error {
+            background-color: var(--color-status-error);
+        }
+
+        .status-indicator.unknown {
+            background-color: var(--color-status-unknown);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .service-name {
+            font-weight: var(--weight-medium);
+            flex: 1;
+        }
+
+        .service-details {
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+        }
+
+        .circuit-breaker-status {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-xs);
+        }
+
+        .circuit-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .circuit-indicator.closed {
+            background-color: var(--color-circuit-closed);
+        }
+
+        .circuit-indicator.half-open {
+            background-color: var(--color-circuit-half-open);
+        }
+
+        .circuit-indicator.open {
+            background-color: var(--color-circuit-open);
+        }
+
+        .performance-metrics {
+            margin-top: var(--space-sm);
+            padding-top: var(--space-sm);
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-xs);
+        }
+
+        .last-updated {
+            margin-top: var(--space-sm);
+            padding-top: var(--space-sm);
+            border-top: 1px solid #e5e7eb;
+            color: var(--color-text-muted);
+            text-align: center;
+        }
+
+        /* ===================================================================
+           ENHANCED REPRESENTATIVE CARDS WITH STATUS INDICATORS
+           =================================================================== */
+
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl) var(--space-base);
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+
+        .union-logo {
+            font-family: var(--font-serif);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: var(--weight-semibold);
+            color: var(--color-civic-blue);
+            margin-bottom: var(--space-xl);
+            text-align: center;
+        }
+
+        .tagline {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-2xl);
+            text-align: center;
+            max-width: 32rem;
+        }
+
+        .zipcode-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-base);
+            width: 100%;
+            max-width: 24rem;
+        }
+
+        .zipcode-input {
+            width: 100%;
+            padding: var(--space-base) var(--space-lg);
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            color: var(--color-text-primary);
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            letter-spacing: 0.1em;
+            transition: all 0.2s ease;
+        }
+
+        .zipcode-input:focus {
+            outline: none;
+            border-color: var(--color-civic-blue);
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.1);
+        }
+
+        .zipcode-submit {
+            width: 100%;
+            padding: var(--space-base) var(--space-xl);
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-medium);
+            color: #ffffff;
+            background: var(--color-civic-blue);
+            border: none;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .zipcode-submit:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+        }
+
+        .zipcode-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Loading and Error States */
+        .loading-state, .error-state {
+            display: none;
+            text-align: center;
+            padding: var(--space-2xl);
+            max-width: 32rem;
+            margin: 0 auto;
+        }
+
+        .loading-state.show, .error-state.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--color-civic-blue);
+            border-radius: 50%;
+            margin: 0 auto var(--space-lg);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Federal Representatives Section */
+        .federal-representatives {
+            display: none;
+            min-height: 100vh;
+            padding: var(--space-2xl) var(--space-base);
+            max-width: 64rem;
+            margin: 0 auto;
+        }
+
+        .federal-representatives.show {
+            display: block;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-3xl);
+            font-weight: var(--weight-normal);
+            color: var(--color-civic-blue);
+            text-align: center;
+            margin-bottom: var(--space-base);
+        }
+
+        .section-subtitle {
+            font-family: var(--font-sans);
+            font-size: var(--text-lg);
+            color: var(--color-text-secondary);
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+            max-width: 42rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Data Quality Notice */
+        .data-quality-notice {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #7dd3fc;
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            text-align: center;
+            display: none;
+        }
+
+        .data-quality-notice.show {
+            display: block;
+        }
+
+        .data-quality-notice.degraded {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #fbbf24;
+        }
+
+        .data-quality-notice.error {
+            background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+            border-color: #f87171;
+        }
+
+        .notice-title {
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .notice-description {
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        /* Representative Cards Container */
+        .representatives-container {
+            position: relative;
+            max-width: 48rem;
+            margin: 0 auto var(--space-xl);
+        }
+
+        .representatives-stack {
+            position: relative;
+            height: 600px;
+            perspective: 1000px;
+        }
+
+        .representative-card {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: var(--space-2xl);
+            text-align: center;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center bottom;
+            backface-visibility: hidden;
+        }
+
+        /* Card Status Indicator */
+        .card-status-indicator {
+            position: absolute;
+            top: var(--space-base);
+            right: var(--space-base);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-sm);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-base);
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+        }
+
+        .card-data-source {
+            position: absolute;
+            top: var(--space-base);
+            left: var(--space-base);
+            padding: var(--space-xs) var(--space-sm);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+            border-radius: var(--radius-base);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-medium);
+        }
+
+        .card-data-source.mock {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+        }
+
+        .card-data-source.stale {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--color-error);
+        }
+
+        /* Card positioning states */
+        .representative-card.active {
+            transform: translateX(-50%) translateZ(0) scale(1);
+            opacity: 1;
+            z-index: 3;
+        }
+
+        .representative-card.prev {
+            transform: translateX(-50%) translateX(-120px) translateZ(-100px) rotateY(15deg) scale(0.9);
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .representative-card.next {
+            transform: translateX(-50%) translateX(120px) translateZ(-100px) rotateY(-15deg) scale(0.9);
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .representative-card.hidden {
+            transform: translateX(-50%) scale(0.8) translateZ(-200px);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Representative Content */
+        .rep-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            margin: var(--space-lg) auto var(--space-lg);
+            object-fit: cover;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .rep-photo.senate {
+            border-color: var(--color-senate);
+        }
+
+        .rep-photo.house {
+            border-color: var(--color-house);
+        }
+
+        .rep-name {
+            font-family: var(--font-serif);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .rep-role {
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-medium);
+            margin-bottom: var(--space-sm);
+        }
+
+        .rep-role.senate {
+            color: var(--color-senate);
+        }
+
+        .rep-role.house {
+            color: var(--color-house);
+        }
+
+        .rep-party {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            padding: var(--space-xs) var(--space-base);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-lg);
+            font-weight: var(--weight-medium);
+            display: inline-block;
+        }
+
+        .rep-party.democrat {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--color-democrat);
+        }
+
+        .rep-party.republican {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--color-republican);
+        }
+
+        .rep-party.independent {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--color-independent);
+        }
+
+        .rep-contact {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .contact-item {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-base);
+            background: #f9fafb;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .contact-item:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border: 2px solid var(--color-civic-blue);
+            background: #ffffff;
+            color: var(--color-civic-blue);
+            border-radius: 50%;
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--color-civic-blue);
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-btn:disabled:hover {
+            background: #ffffff;
+            color: var(--color-civic-blue);
+        }
+
+        /* Position Indicators */
+        .position-indicators {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+
+        .position-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .position-dot.active {
+            background: var(--color-civic-blue);
+            transform: scale(1.2);
+        }
+
+        .position-dot:hover {
+            background: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .service-monitor {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: var(--space-base);
+                width: auto;
+                max-width: none;
+            }
+
+            .representatives-stack {
+                height: 500px;
+            }
+
+            .representative-card {
+                max-width: 320px;
+                padding: var(--space-lg);
+            }
+
+            .representative-card.prev,
+            .representative-card.next {
+                transform: translateX(-50%) scale(0.85);
+                opacity: 0.3;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Service Monitoring Dashboard -->
+    <div class="service-monitor" id="service-monitor">
+        <div class="monitor-header" onclick="toggleMonitor()">
+            <div class="monitor-title">Service Status</div>
+            <button class="monitor-toggle" id="monitor-toggle">▼</button>
+        </div>
+        <div class="monitor-content" id="monitor-content">
+            <div id="service-statuses">
+                <!-- Service status indicators will be inserted here -->
+            </div>
+            <div class="performance-metrics" id="performance-metrics">
+                <!-- Performance metrics will be inserted here -->
+            </div>
+            <div class="last-updated" id="last-updated">
+                Checking status...
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="welcome-container" id="welcome-section">
+        <h1 class="union-logo">Union</h1>
+        <p class="tagline">
+            Find your federal representatives and see how they vote, so you can meaningfully participate in civic life.
+        </p>
+
+        <form class="zipcode-form" id="zipcode-form">
+            <input
+                type="text"
+                class="zipcode-input"
+                id="zipcode"
+                placeholder="Enter ZIP code"
+                maxlength="5"
+                required
+                autocomplete="postal-code"
+            >
+            <button type="submit" class="zipcode-submit">
+                Find My Representatives
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" id="loading-state">
+        <div class="loading-spinner"></div>
+        <h2>Finding your representatives...</h2>
+        <p>Connecting to congressional database</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="error-state">
+        <h2>Unable to find representatives</h2>
+        <p>Please check your ZIP code and try again</p>
+        <button onclick="resetToWelcome()" class="zipcode-submit" style="margin-top: var(--space-lg);">
+            Try Again
+        </button>
+    </div>
+
+    <!-- Federal Representatives Section -->
+    <div class="federal-representatives" id="representatives-section">
+        <!-- Data Quality Notice -->
+        <div class="data-quality-notice" id="data-quality-notice">
+            <div class="notice-title" id="notice-title">Service Status</div>
+            <div class="notice-description" id="notice-description">All systems operational</div>
+        </div>
+
+        <h2 class="section-title">Your Federal Representatives</h2>
+        <p class="section-subtitle">
+            Your 2 Senators represent your entire state, while your House Representative represents your specific district.
+        </p>
+
+        <div class="representatives-container">
+            <div class="representatives-stack" id="representatives-stack">
+                <!-- Representative cards will be inserted here -->
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="nav-btn" id="prev-btn" onclick="navigateCards(-1)" aria-label="Previous representative">
+                ‹
+            </button>
+            <button class="nav-btn" id="next-btn" onclick="navigateCards(1)" aria-label="Next representative">
+                ›
+            </button>
+        </div>
+
+        <div class="position-indicators" id="position-indicators">
+            <!-- Dots will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // ===================================================================
+        // UNION V2.8 PHASE 4A - FRONTEND MONITORING INTEGRATION
+        // Real-time service monitoring and error handling dashboard
+        // ===================================================================
+
+        // Global state
+        let currentRepresentatives = [];
+        let currentIndex = 0;
+        let serviceMonitorCollapsed = false;
+        let monitoringInterval = null;
+
+        // API Configuration
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Service Monitoring System
+        class ServiceMonitor {
+            constructor() {
+                this.lastUpdate = null;
+                this.serviceStatus = {};
+                this.isConnected = false;
+            }
+
+            async fetchServiceHealth() {
+                try {
+                    const response = await fetch(`${API_BASE}/monitoring/health`);
+                    const data = await response.json();
+                    this.lastUpdate = new Date();
+                    this.isConnected = true;
+                    return data;
+                } catch (error) {
+                    console.warn('Service monitoring unavailable:', error);
+                    this.isConnected = false;
+                    return null;
+                }
+            }
+
+            async fetchCircuitBreakerStatus() {
+                try {
+                    const response = await fetch(`${API_BASE}/monitoring/circuit-breakers`);
+                    return await response.json();
+                } catch (error) {
+                    console.warn('Circuit breaker status unavailable:', error);
+                    return null;
+                }
+            }
+
+            async fetchRateLimitStatus() {
+                try {
+                    const response = await fetch(`${API_BASE}/monitoring/rate-limits`);
+                    return await response.json();
+                } catch (error) {
+                    console.warn('Rate limit status unavailable:', error);
+                    return null;
+                }
+            }
+
+            updateMonitorDisplay(healthData, circuitData, rateLimitData) {
+                const statusContainer = document.getElementById('service-statuses');
+                const metricsContainer = document.getElementById('performance-metrics');
+                const lastUpdatedEl = document.getElementById('last-updated');
+
+                if (!healthData) {
+                    statusContainer.innerHTML = '<div class="service-status"><span class="status-indicator unknown"></span><span class="service-name">Monitoring unavailable</span></div>';
+                    lastUpdatedEl.textContent = 'Unable to connect';
+                    return;
+                }
+
+                // Update service statuses
+                const services = {
+                    'Congress.gov API': circuitData?.services?.congressGov,
+                    'Google Civic API': circuitData?.services?.googleCivic,
+                    'ProPublica API': circuitData?.services?.propublica
+                };
+
+                statusContainer.innerHTML = Object.entries(services).map(([name, service]) => {
+                    const status = service?.isHealthy ? 'healthy' : (service?.state === 'OPEN' ? 'error' : 'degraded');
+                    const stateText = service?.state || 'Unknown';
+                    return `
+                        <div class="service-status">
+                            <span class="status-indicator ${status}"></span>
+                            <span class="service-name">${name}</span>
+                            <span class="service-details">${stateText}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                // Update performance metrics
+                const metrics = healthData.services;
+                metricsContainer.innerHTML = `
+                    <div class="metric-item">
+                        <span>Cache Hit Rate:</span>
+                        <span>${metrics?.cache?.hitRate || 'N/A'}</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Total API Calls:</span>
+                        <span>${metrics?.api?.totalCalls || '0'}</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Error Rate:</span>
+                        <span>${metrics?.api?.errorRate || '0%'}</span>
+                    </div>
+                `;
+
+                // Update last updated time
+                lastUpdatedEl.textContent = `Updated ${this.lastUpdate.toLocaleTimeString()}`;
+
+                // Update data quality notice
+                this.updateDataQualityNotice(healthData);
+            }
+
+            updateDataQualityNotice(healthData) {
+                const noticeEl = document.getElementById('data-quality-notice');
+                const titleEl = document.getElementById('notice-title');
+                const descEl = document.getElementById('notice-description');
+
+                if (!healthData || healthData.status === 'healthy') {
+                    noticeEl.classList.remove('show', 'degraded', 'error');
+                    return;
+                }
+
+                noticeEl.classList.add('show');
+                noticeEl.classList.toggle('degraded', healthData.status === 'degraded');
+                noticeEl.classList.toggle('error', healthData.degradations?.length > 0);
+
+                titleEl.textContent = healthData.status === 'degraded' ? 'Service Degradation Detected' : 'All Systems Operational';
+
+                if (healthData.degradations?.length > 0) {
+                    descEl.textContent = `Some external services are experiencing issues. Data may be limited or cached.`;
+                } else if (healthData.recommendations?.length > 0) {
+                    descEl.textContent = healthData.recommendations[0].message;
+                } else {
+                    descEl.textContent = 'All services are operating normally with real-time data.';
+                }
+            }
+
+            async startMonitoring() {
+                // Initial fetch
+                await this.updateStatus();
+
+                // Set up periodic updates every 10 seconds
+                monitoringInterval = setInterval(async () => {
+                    await this.updateStatus();
+                }, 10000);
+            }
+
+            async updateStatus() {
+                const [healthData, circuitData, rateLimitData] = await Promise.all([
+                    this.fetchServiceHealth(),
+                    this.fetchCircuitBreakerStatus(),
+                    this.fetchRateLimitStatus()
+                ]);
+
+                this.updateMonitorDisplay(healthData, circuitData, rateLimitData);
+            }
+
+            stopMonitoring() {
+                if (monitoringInterval) {
+                    clearInterval(monitoringInterval);
+                    monitoringInterval = null;
+                }
+            }
+        }
+
+        // Initialize service monitor
+        const serviceMonitor = new ServiceMonitor();
+
+        // Enhanced Representatives API with monitoring integration
+        class RepresentativesAPI {
+            static async fetchRepresentatives(zipCode) {
+                const startTime = Date.now();
+
+                try {
+                    const response = await fetch(`${API_BASE}/representatives?zip=${zipCode}`);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    const duration = Date.now() - startTime;
+
+                    console.log(`API call completed in ${duration}ms`);
+
+                    return data;
+                } catch (error) {
+                    console.error('API call failed:', error);
+                    throw error;
+                }
+            }
+        }
+
+        // Enhanced card creation with status indicators
+        function createRepresentativeCard(rep, index) {
+            const card = document.createElement('div');
+            card.className = `representative-card ${index === 0 ? 'active' : 'hidden'}`;
+            card.setAttribute('data-index', index);
+
+            // Determine data source status
+            let dataSourceClass = 'live';
+            let dataSourceText = 'Live Data';
+
+            if (rep.stale) {
+                dataSourceClass = 'stale';
+                dataSourceText = 'Cached Data';
+            } else if (rep.data_source?.includes('Mock')) {
+                dataSourceClass = 'mock';
+                dataSourceText = 'Demo Data';
+            } else if (rep.cached) {
+                dataSourceClass = 'cached';
+                dataSourceText = 'Cached Data';
+            }
+
+            // Determine photo source
+            const hasRealPhoto = rep.photo_url && rep.photo_url.includes('govtrack.us');
+            const photoSourceText = hasRealPhoto ? 'Real Photo' : 'Stock Photo';
+
+            const roleClass = rep.role === 'Senator' ? 'senate' : 'house';
+            const partyClass = rep.party.toLowerCase();
+
+            const roleEducation = getRoleEducation(rep.role);
+
+            card.innerHTML = `
+                <div class="card-data-source ${dataSourceClass}">${dataSourceText}</div>
+                <div class="card-status-indicator">
+                    <span class="status-indicator ${hasRealPhoto ? 'healthy' : 'degraded'}"></span>
+                    <span>${photoSourceText}</span>
+                </div>
+
+                <img
+                    class="rep-photo ${roleClass}"
+                    src="${rep.photo_url}"
+                    alt="${rep.name}"
+                    loading="lazy"
+                    onerror="this.src='data:image/svg+xml,<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"120\\" height=\\"120\\" viewBox=\\"0 0 120 120\\"><rect width=\\"120\\" height=\\"120\\" fill=\\"%23e5e7eb\\"/><text x=\\"60\\" y=\\"65\\" text-anchor=\\"middle\\" font-family=\\"system-ui\\" font-size=\\"14\\" fill=\\"%236b7280\\">${rep.name.split(' ').map(n => n[0]).join('')}</text></svg>'"
+                >
+
+                <h3 class="rep-name">${rep.name}</h3>
+                <div class="rep-role ${roleClass}">${rep.role}</div>
+                <div class="rep-party ${partyClass}">${rep.party}</div>
+
+                ${rep.district ? `<div class="rep-district">District ${rep.district}</div>` : ''}
+
+                <div class="rep-contact">
+                    ${rep.contact.phone ? `
+                        <div class="contact-item" onclick="handleContactAction('phone', '${rep.contact.phone}', '${rep.name}')">
+                            <span>📞</span>
+                            <span>${rep.contact.phone}</span>
+                        </div>
+                    ` : ''}
+                    ${rep.contact.email ? `
+                        <div class="contact-item" onclick="handleContactAction('email', '${rep.contact.email}', '${rep.name}')">
+                            <span>✉️</span>
+                            <span>${rep.contact.email}</span>
+                        </div>
+                    ` : ''}
+                    ${rep.contact.office ? `
+                        <div class="contact-item" onclick="handleContactAction('office', '${rep.contact.office}', '${rep.name}')">
+                            <span>🏛️</span>
+                            <span>${rep.contact.office}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                ${rep.degradation_notice ? `
+                    <div style="margin-top: var(--space-lg); padding: var(--space-sm); background: rgba(245, 158, 11, 0.1); border-radius: var(--radius-base); font-size: var(--text-xs); color: var(--color-warning);">
+                        <strong>Note:</strong> ${rep.degradation_notice}
+                    </div>
+                ` : ''}
+            `;
+
+            return card;
+        }
+
+        // Main application logic
+        document.getElementById('zipcode-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const zipcode = document.getElementById('zipcode').value.trim();
+
+            if (!/^\d{5}$/.test(zipcode)) {
+                showError('Please enter a valid 5-digit ZIP code');
+                return;
+            }
+
+            await findRepresentatives(zipcode);
+        });
+
+        async function findRepresentatives(zipcode) {
+            showLoading();
+
+            try {
+                const data = await RepresentativesAPI.fetchRepresentatives(zipcode);
+
+                if (data.success && data.representatives && data.representatives.length > 0) {
+                    currentRepresentatives = data.representatives;
+                    showRepresentatives();
+                } else {
+                    showError('No representatives found for this ZIP code');
+                }
+            } catch (error) {
+                console.error('Error fetching representatives:', error);
+                showError('Unable to connect to congressional database. Please try again.');
+            }
+        }
+
+        function showRepresentatives() {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.add('show');
+
+            const container = document.getElementById('representatives-stack');
+            const indicators = document.getElementById('position-indicators');
+
+            // Clear existing content
+            container.innerHTML = '';
+            indicators.innerHTML = '';
+
+            // Create cards and indicators
+            currentRepresentatives.forEach((rep, index) => {
+                const card = createRepresentativeCard(rep, index);
+                container.appendChild(card);
+
+                const dot = document.createElement('div');
+                dot.className = `position-dot ${index === 0 ? 'active' : ''}`;
+                dot.onclick = () => navigateToCard(index);
+                indicators.appendChild(dot);
+            });
+
+            // Reset to first card
+            currentIndex = 0;
+            updateCardPositions();
+        }
+
+        function showWelcome() {
+            document.getElementById('welcome-section').style.display = 'flex';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.remove('show');
+        }
+
+        function showLoading() {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.add('show');
+            document.getElementById('error-state').classList.remove('show');
+            document.getElementById('representatives-section').classList.remove('show');
+        }
+
+        function showError(message) {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('loading-state').classList.remove('show');
+            document.getElementById('error-state').classList.add('show');
+            document.getElementById('representatives-section').classList.remove('show');
+
+            // Update error message if provided
+            if (message) {
+                document.querySelector('#error-state p').textContent = message;
+            }
+        }
+
+        function resetToWelcome() {
+            showWelcome();
+        }
+
+        // Navigation functions
+        function navigateCards(direction) {
+            const newIndex = currentIndex + direction;
+
+            if (newIndex >= 0 && newIndex < currentRepresentatives.length) {
+                navigateToCard(newIndex);
+            }
+        }
+
+        function navigateToCard(index) {
+            currentIndex = index;
+            updateCardPositions();
+            updatePositionIndicators();
+        }
+
+        function updateCardPositions() {
+            const cards = document.querySelectorAll('.representative-card');
+
+            cards.forEach((card, index) => {
+                const cardIndex = parseInt(card.getAttribute('data-index'));
+
+                if (cardIndex === currentIndex) {
+                    card.className = 'representative-card active';
+                } else if (cardIndex === currentIndex - 1) {
+                    card.className = 'representative-card prev';
+                } else if (cardIndex === currentIndex + 1) {
+                    card.className = 'representative-card next';
+                } else {
+                    card.className = 'representative-card hidden';
+                }
+            });
+
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === currentRepresentatives.length - 1;
+        }
+
+        function updatePositionIndicators() {
+            const dots = document.querySelectorAll('.position-dot');
+            dots.forEach((dot, index) => {
+                dot.className = `position-dot ${index === currentIndex ? 'active' : ''}`;
+            });
+        }
+
+        // Contact actions
+        function handleContactAction(type, value, repName) {
+            switch (type) {
+                case 'phone':
+                    if (confirm(`Call ${repName} at ${value}?`)) {
+                        window.open(`tel:${value}`);
+                    }
+                    break;
+                case 'email':
+                    if (confirm(`Email ${repName} at ${value}?`)) {
+                        window.open(`mailto:${value}`);
+                    }
+                    break;
+                case 'office':
+                    alert(`${repName}'s office is located at: ${value}`);
+                    break;
+            }
+        }
+
+        // Monitor controls
+        function toggleMonitor() {
+            serviceMonitorCollapsed = !serviceMonitorCollapsed;
+            const monitor = document.getElementById('service-monitor');
+            monitor.classList.toggle('collapsed', serviceMonitorCollapsed);
+        }
+
+        // Utility functions
+        function getRoleEducation(role) {
+            return role === 'Senator'
+                ? { powers: 'Confirms appointments, tries impeachment', elections: 'Every 6 years' }
+                : { powers: 'Originates revenue bills, impeaches officials', elections: 'Every 2 years' };
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', async () => {
+            showWelcome();
+
+            // Start service monitoring
+            await serviceMonitor.startMonitoring();
+
+            // Add keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('representatives-section').classList.contains('show')) {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        navigateCards(-1);
+                    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        navigateCards(1);
+                    }
+                }
+            });
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            serviceMonitor.stopMonitoring();
+        });
+    </script>
+</body>
+</html>

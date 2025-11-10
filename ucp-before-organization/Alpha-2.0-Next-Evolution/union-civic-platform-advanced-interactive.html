@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Advanced Interactive Edition</title>
+    <!-- Working CDN paths - Three.js 0.140.0 -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for historical visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+        
+        #container { position: relative; height: 100vh; overflow: hidden; }
+        #canvasContainer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .ui-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .main-nav {
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+        }
+        
+        .advanced-controls {
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .timeline-panel {
+            bottom: 20px;
+            left: 340px;
+            right: 420px;
+            height: 200px;
+        }
+        
+        .collaboration-panel {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            max-height: calc(100vh - 40px);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .export-panel {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            max-height: 600px;
+            z-index: 1001;
+            display: none;
+        }
+
+        .nav-button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            text-align: left;
+            position: relative;
+        }
+
+        .nav-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .nav-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .feature-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .feature-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .feature-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #a855f7;
+            font-weight: 600;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .control-input, .control-select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(30, 27, 75, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .control-input:focus, .control-select:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.8);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .control-range {
+            width: 100%;
+            margin: 10px 0;
+            background: transparent;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            outline: none;
+        }
+
+        .control-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .checkbox-item.active {
+            background: rgba(99, 102, 241, 0.4);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .prediction-high { background: rgba(34, 197, 94, 0.3); color: #10b981; }
+        .prediction-medium { background: rgba(251, 191, 36, 0.3); color: #f59e0b; }
+        .prediction-low { background: rgba(239, 68, 68, 0.3); color: #ef4444; }
+
+        .annotation-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(251, 191, 36, 0.8);
+            border: 2px solid #fbbf24;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 12px;
+            max-width: 250px;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .timeline-chart {
+            width: 100%;
+            height: 160px;
+            background: rgba(30, 27, 75, 0.3);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .export-button, .share-button, .collab-button {
+            padding: 8px 16px;
+            margin: 0 4px 8px 0;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+
+        .export-button:hover, .share-button:hover, .collab-button:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+        }
+
+        .visualization-builder {
+            background: rgba(30, 27, 75, 0.4);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .builder-step {
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid #6366f1;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .annotation-form {
+            background: rgba(30, 27, 75, 0.8);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .annotation-form textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .collaboration-user {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .embed-code {
+            background: rgba(15, 23, 42, 0.8);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            word-break: break-all;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-online { background: #10b981; }
+        .status-busy { background: #f59e0b; }
+        .status-offline { background: #6b7280; }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .main-nav { width: 280px; }
+            .advanced-controls { width: 320px; }
+            .timeline-panel { left: 300px; right: 340px; }
+        }
+
+        @media (max-width: 768px) {
+            .main-nav, .advanced-controls {
+                position: relative;
+                width: 100%;
+                max-height: none;
+                margin-bottom: 20px;
+            }
+            
+            .timeline-panel {
+                position: relative;
+                left: 0;
+                right: 0;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            #container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- 3D Visualization Canvas -->
+        <div id="canvasContainer"></div>
+        
+        <!-- Main Navigation -->
+        <div class="ui-panel main-nav">
+            <h2 style="margin: 0 0 20px 0; font-size: 18px; color: #a855f7;">🏛️ Union Civic Platform</h2>
+            
+            <!-- Core Visualization Modes -->
+            <div class="feature-section">
+                <h3>📊 Core Views</h3>
+                <button class="nav-button active" data-mode="congress">
+                    🏛️ All Members (295)
+                    <span class="prediction-badge prediction-high">Live</span>
+                </button>
+                <button class="nav-button" data-mode="senate">🏛️ Senate (93)</button>
+                <button class="nav-button" data-mode="house">🏛️ House (202)</button>
+                <button class="nav-button" data-mode="bills">
+                    📋 Recent Bills (20)
+                    <span class="prediction-badge prediction-medium">↗ 15% ↑</span>
+                </button>
+            </div>
+            
+            <!-- Advanced Visualization Modes -->
+            <div class="feature-section">
+                <h3>🔬 Advanced Analysis</h3>
+                <button class="nav-button" data-mode="network">🕸️ Relationship Networks</button>
+                <button class="nav-button" data-mode="geographic">🗺️ Geographic View</button>
+                <button class="nav-button" data-mode="voting">🗳️ Voting Patterns</button>
+                <button class="nav-button" data-mode="influence">💰 Campaign Finance</button>
+                <button class="nav-button" data-mode="historical">
+                    📈 Historical Trends
+                    <span class="prediction-badge prediction-high">New!</span>
+                </button>
+                <button class="nav-button" data-mode="predictions">
+                    🔮 Bill Predictions
+                    <span class="prediction-badge prediction-medium">AI</span>
+                </button>
+            </div>
+            
+            <!-- Interactive Features -->
+            <div class="feature-section">
+                <h3>🛠️ Tools</h3>
+                <button class="nav-button" data-mode="search">🔍 Search Members</button>
+                <button class="nav-button" data-mode="trending">📈 Trending Topics</button>
+                <button class="nav-button" data-mode="custom">🎨 Custom Builder</button>
+                <button class="collab-button" onclick="toggleCollaboration()">👥 Collaborate</button>
+                <button class="export-button" onclick="openExportPanel()">📤 Export</button>
+                <button class="share-button" onclick="openSharePanel()">🔗 Share</button>
+            </div>
+        </div>
+        
+        <!-- Advanced Controls Panel -->
+        <div class="ui-panel advanced-controls">
+            <h3 style="margin: 0 0 20px 0; font-size: 16px;">⚙️ Advanced Controls</h3>
+            
+            <!-- Historical Data Controls -->
+            <div class="control-group">
+                <label class="control-label">📅 Time Range Analysis</label>
+                <select class="control-select" id="timeRangeSelect">
+                    <option value="1">Last Month</option>
+                    <option value="3">Last 3 Months</option>
+                    <option value="6" selected>Last 6 Months</option>
+                    <option value="12">Last Year</option>
+                    <option value="24">Last 2 Years</option>
+                    <option value="all">All Available Data</option>
+                </select>
+                <input type="range" class="control-range" id="timelineSlider" min="0" max="100" value="50">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8;">
+                    <span>2020</span>
+                    <span>2022</span>
+                    <span>2024</span>
+                </div>
+            </div>
+            
+            <!-- Prediction Analytics -->
+            <div class="control-group">
+                <label class="control-label">🔮 Predictive Analytics</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item active" data-prediction="passage">Bill Passage</div>
+                    <div class="checkbox-item" data-prediction="voting">Vote Alignment</div>
+                    <div class="checkbox-item" data-prediction="influence">Influence Scores</div>
+                    <div class="checkbox-item" data-prediction="trends">Trend Analysis</div>
+                </div>
+                <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
+                    AI Confidence: <span id="aiConfidence">87%</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 87%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Advanced Filtering -->
+            <div class="control-group">
+                <label class="control-label">🔍 Advanced Filters</label>
+                <input type="text" class="control-input" placeholder="Search by name, state, or issue..." id="advancedSearch">
+                
+                <div style="margin-top: 12px;">
+                    <label class="control-label" style="font-size: 13px;">Party Affiliation</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item active" data-party="democrat">Democratic</div>
+                        <div class="checkbox-item active" data-party="republican">Republican</div>
+                        <div class="checkbox-item active" data-party="independent">Independent</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 12px;">
+                    <label class="control-label" style="font-size: 13px;">Committee Focus</label>
+                    <select class="control-select" id="committeeFilter">
+                        <option value="all">All Committees</option>
+                        <option value="judiciary">Judiciary</option>
+                        <option value="finance">Finance & Banking</option>
+                        <option value="foreign">Foreign Relations</option>
+                        <option value="defense">Armed Services</option>
+                        <option value="health">Health & Education</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Custom Visualization Builder -->
+            <div class="visualization-builder">
+                <label class="control-label">🎨 Custom Visualization Builder</label>
+                <div class="builder-step">
+                    <strong>1. Data Source:</strong>
+                    <select class="control-select" style="margin-top: 6px;">
+                        <option>Congressional Votes</option>
+                        <option>Bill Sponsorships</option>
+                        <option>Campaign Finance</option>
+                        <option>Committee Assignments</option>
+                    </select>
+                </div>
+                <div class="builder-step">
+                    <strong>2. Visualization Type:</strong>
+                    <div class="checkbox-group" style="margin-top: 6px;">
+                        <div class="checkbox-item active">3D Network</div>
+                        <div class="checkbox-item">Timeline</div>
+                        <div class="checkbox-item">Heatmap</div>
+                        <div class="checkbox-item">Flow Diagram</div>
+                    </div>
+                </div>
+                <div class="builder-step">
+                    <strong>3. Metrics:</strong>
+                    <input type="text" class="control-input" placeholder="e.g., voting similarity, influence score..." style="margin-top: 6px;">
+                </div>
+                <button class="export-button" style="margin-top: 8px; width: 100%;">Generate Custom View</button>
+            </div>
+        </div>
+        
+        <!-- Timeline Panel -->
+        <div class="ui-panel timeline-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 14px;">📈 Legislative Activity Timeline</h3>
+                <div style="font-size: 12px; color: #94a3b8;">
+                    <span class="status-indicator status-online"></span>
+                    Live Data Active
+                </div>
+            </div>
+            <canvas id="timelineChart" class="timeline-chart"></canvas>
+        </div>
+        
+        <!-- Collaboration Panel (Hidden by default) -->
+        <div class="ui-panel collaboration-panel" id="collaborationPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0; font-size: 16px;">👥 Live Collaboration</h3>
+                <button onclick="toggleCollaboration()" style="background: none; border: none; color: #94a3b8; cursor: pointer;">✕</button>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+                <label class="control-label">Active Collaborators (3)</label>
+                <div class="collaboration-user">
+                    <div class="user-avatar">JS</div>
+                    <div>
+                        <div>Jane Smith</div>
+                        <div style="font-size: 11px; color: #94a3b8;">Policy Researcher</div>
+                    </div>
+                    <span class="status-indicator status-online" style="margin-left: auto;"></span>
+                </div>
+                <div class="collaboration-user">
+                    <div class="user-avatar">MD</div>
+                    <div>
+                        <div>Mike Davis</div>
+                        <div style="font-size: 11px; color: #94a3b8;">Data Analyst</div>
+                    </div>
+                    <span class="status-indicator status-busy" style="margin-left: auto;"></span>
+                </div>
+                <div class="collaboration-user">
+                    <div class="user-avatar">AL</div>
+                    <div>
+                        <div>Alex Lee</div>
+                        <div style="font-size: 11px; color: #94a3b8;">Student</div>
+                    </div>
+                    <span class="status-indicator status-online" style="margin-left: auto;"></span>
+                </div>
+            </div>
+            
+            <div class="annotation-form">
+                <label class="control-label">📝 Add Annotation</label>
+                <textarea placeholder="Add your research notes or insights about this visualization..." id="annotationText"></textarea>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <button class="export-button" onclick="addAnnotation()">Add Note</button>
+                    <select class="control-select" style="width: auto;">
+                        <option>Public</option>
+                        <option>Team Only</option>
+                        <option>Private</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 16px;">
+                <label class="control-label">Recent Annotations (5)</label>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <div style="padding: 8px; background: rgba(99, 102, 241, 0.1); border-radius: 6px; margin: 4px 0; font-size: 12px;">
+                        <strong>Jane Smith:</strong> Interesting correlation between voting patterns and campaign finance data.
+                        <div style="color: #94a3b8; margin-top: 4px;">2 hours ago</div>
+                    </div>
+                    <div style="padding: 8px; background: rgba(99, 102, 241, 0.1); border-radius: 6px; margin: 4px 0; font-size: 12px;">
+                        <strong>Mike Davis:</strong> The healthcare bills show clear partisan division in Q3.
+                        <div style="color: #94a3b8; margin-top: 4px;">4 hours ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Export Panel (Hidden by default) -->
+        <div class="modal-overlay" id="exportOverlay" onclick="closeExportPanel()"></div>
+        <div class="ui-panel export-panel" id="exportPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0; font-size: 16px;">📤 Export Visualization</h3>
+                <button onclick="closeExportPanel()" style="background: none; border: none; color: #94a3b8; cursor: pointer;">✕</button>
+            </div>
+            
+            <div class="control-group">
+                <label class="control-label">Export Format</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item active" data-format="png">PNG Image</div>
+                    <div class="checkbox-item" data-format="pdf">PDF Report</div>
+                    <div class="checkbox-item" data-format="csv">CSV Data</div>
+                    <div class="checkbox-item" data-format="json">JSON Data</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label class="control-label">Resolution</label>
+                <select class="control-select">
+                    <option>1920x1080 (Full HD)</option>
+                    <option>2560x1440 (2K)</option>
+                    <option>3840x2160 (4K)</option>
+                    <option>Custom</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label class="control-label">Include Elements</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item active">Visualization</div>
+                    <div class="checkbox-item active">Legend</div>
+                    <div class="checkbox-item">Timeline</div>
+                    <div class="checkbox-item">Annotations</div>
+                    <div class="checkbox-item">Watermark</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button class="export-button" style="flex: 1;" onclick="generateExport()">📥 Download</button>
+                <button class="share-button" style="flex: 1;" onclick="generateShareLink()">🔗 Get Link</button>
+            </div>
+            
+            <div style="margin-top: 16px;">
+                <label class="control-label">Embed Code</label>
+                <div class="embed-code" id="embedCode">
+                    &lt;iframe src="https://unioncivic.org/embed/abc123" width="800" height="600"&gt;&lt;/iframe&gt;
+                </div>
+                <button class="export-button" onclick="copyEmbedCode()">📋 Copy Code</button>
+            </div>
+        </div>
+        
+        <!-- Dynamic Tooltip -->
+        <div id="tooltip" class="tooltip"></div>
+        
+        <!-- Annotation Markers (dynamically generated) -->
+        <div id="annotationMarkers"></div>
+    </div>
+
+    <script>
+        class AdvancedUnionCivicPlatform {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.memberNodes = [];
+                this.currentMode = 'congress';
+                this.historicalData = [];
+                this.predictions = new Map();
+                this.annotations = [];
+                this.collaborators = [];
+                this.timelineChart = null;
+                
+                // Advanced features
+                this.customFilters = {
+                    party: ['democrat', 'republican', 'independent'],
+                    committee: 'all',
+                    timeRange: 6,
+                    predictions: ['passage']
+                };
+                
+                // Mock data with historical trends
+                this.mockData = {
+                    representatives: [
+                        { 
+                            id: 'S000148', name: 'Chuck Schumer', party: 'Democratic', state: 'New York', chamber: 'Senate',
+                            votingTrend: [0.8, 0.75, 0.82, 0.79, 0.85, 0.83],
+                            influenceScore: 0.92,
+                            billsPassed: 23,
+                            predictedAlignment: 0.87
+                        },
+                        { 
+                            id: 'M000355', name: 'Mitch McConnell', party: 'Republican', state: 'Kentucky', chamber: 'Senate',
+                            votingTrend: [0.72, 0.78, 0.75, 0.73, 0.77, 0.74],
+                            influenceScore: 0.89,
+                            billsPassed: 18,
+                            predictedAlignment: 0.82
+                        },
+                        { 
+                            id: 'P000197', name: 'Nancy Pelosi', party: 'Democratic', state: 'California', chamber: 'House',
+                            votingTrend: [0.85, 0.88, 0.83, 0.86, 0.89, 0.87],
+                            influenceScore: 0.95,
+                            billsPassed: 31,
+                            predictedAlignment: 0.91
+                        }
+                    ],
+                    bills: [
+                        { 
+                            id: 'S5319', 
+                            title: 'Infrastructure Investment and Jobs Act', 
+                            type: 'Senate',
+                            passageProbability: 0.73,
+                            historicalSupport: [0.45, 0.52, 0.61, 0.68, 0.73],
+                            predictedOutcome: 'likely_pass',
+                            keyInfluencers: ['S000148', 'M000355']
+                        },
+                        { 
+                            id: 'HR2021', 
+                            title: 'Climate Action and Innovation Act', 
+                            type: 'House',
+                            passageProbability: 0.58,
+                            historicalSupport: [0.32, 0.41, 0.48, 0.55, 0.58],
+                            predictedOutcome: 'uncertain',
+                            keyInfluencers: ['P000197']
+                        }
+                    ],
+                    historicalTrends: {
+                        billsIntroduced: [145, 167, 189, 201, 156, 178],
+                        billsPassed: [23, 31, 28, 35, 22, 29],
+                        bipartisanSupport: [0.23, 0.31, 0.27, 0.34, 0.29, 0.32],
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+                    }
+                };
+                
+                this.init();
+            }
+            
+            async init() {
+                try {
+                    this.setupEventListeners();
+                    await this.initializeVisualization();
+                    this.initializeHistoricalChart();
+                    this.initializePredictiveAnalytics();
+                    this.setupAdvancedFiltering();
+                    this.loadAnnotations();
+                    this.initializeCollaboration();
+                    
+                    console.log('🚀 Advanced Union Civic Platform initialized successfully');
+                } catch (error) {
+                    console.error('❌ Platform initialization failed:', error);
+                }
+            }
+            
+            setupEventListeners() {
+                // Navigation buttons
+                document.querySelectorAll('.nav-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const mode = e.target.dataset.mode;
+                        if (mode) this.setVisualizationMode(mode);
+                    });
+                });
+                
+                // Advanced controls
+                document.getElementById('timeRangeSelect')?.addEventListener('change', (e) => {
+                    this.updateTimeRange(parseInt(e.target.value));
+                });
+                
+                document.getElementById('timelineSlider')?.addEventListener('input', (e) => {
+                    this.updateTimelinePosition(e.target.value);
+                });
+                
+                document.getElementById('advancedSearch')?.addEventListener('input', (e) => {
+                    this.applyAdvancedSearch(e.target.value);
+                });
+                
+                // Filter checkboxes
+                document.querySelectorAll('.checkbox-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.target.classList.toggle('active');
+                        this.updateFilters();
+                    });
+                });
+                
+                // Window resize
+                window.addEventListener('resize', () => this.handleResize());
+            }
+            
+            async initializeVisualization() {
+                const container = document.getElementById('canvasContainer');
+                if (!container) throw new Error('Canvas container not found');
+                
+                // Scene setup
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1a1a2e);
+                
+                // Camera setup
+                const aspect = container.clientWidth / container.clientHeight;
+                this.camera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+                this.camera.position.set(0, 0, 5);
+                
+                // Renderer setup
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setSize(container.clientWidth, container.clientHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.appendChild(this.renderer.domElement);
+                
+                // Controls
+                if (typeof THREE.OrbitControls !== 'undefined') {
+                    this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                    this.controls.enableDamping = true;
+                    this.controls.dampingFactor = 0.1;
+                }
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+                
+                // Create initial visualization
+                this.createMemberNodes();
+                this.animate();
+                
+                // Setup mouse interaction
+                this.setupInteractions();
+            }
+            
+            createMemberNodes() {
+                // Clear existing nodes
+                this.memberNodes.forEach(node => this.scene.remove(node));
+                this.memberNodes = [];
+                
+                this.mockData.representatives.forEach((member, index) => {
+                    // Create node geometry based on chamber
+                    const geometry = member.chamber === 'Senate' 
+                        ? new THREE.SphereGeometry(0.15, 16, 16)
+                        : new THREE.BoxGeometry(0.25, 0.25, 0.25);
+                    
+                    // Color based on party and influence score
+                    let color = 0x888888;
+                    if (member.party === 'Democratic') color = 0x4f46e5;
+                    else if (member.party === 'Republican') color = 0xdc2626;
+                    else color = 0x059669;
+                    
+                    const material = new THREE.MeshPhongMaterial({ 
+                        color: color,
+                        transparent: true,
+                        opacity: 0.8 + member.influenceScore * 0.2 // More influential = more opaque
+                    });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    
+                    // Position based on historical voting trends
+                    const angle = (index / this.mockData.representatives.length) * Math.PI * 2;
+                    const radius = 2 + member.influenceScore * 1.5;
+                    mesh.position.set(
+                        Math.cos(angle) * radius,
+                        (member.chamber === 'Senate' ? 1 : -1) + Math.sin(index) * 0.3,
+                        Math.sin(angle) * radius
+                    );
+                    
+                    // Store member data
+                    mesh.userData = member;
+                    
+                    // Add glow effect for high influence
+                    if (member.influenceScore > 0.9) {
+                        const glowGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+                        const glowMaterial = new THREE.MeshBasicMaterial({
+                            color: color,
+                            transparent: true,
+                            opacity: 0.3
+                        });
+                        const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                        mesh.add(glow);
+                    }
+                    
+                    this.scene.add(mesh);
+                    this.memberNodes.push(mesh);
+                });
+            }
+            
+            initializeHistoricalChart() {
+                const canvas = document.getElementById('timelineChart');
+                const ctx = canvas.getContext('2d');
+                
+                this.timelineChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: this.mockData.historicalTrends.labels,
+                        datasets: [{
+                            label: 'Bills Introduced',
+                            data: this.mockData.historicalTrends.billsIntroduced,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'Bills Passed',
+                            data: this.mockData.historicalTrends.billsPassed,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#e2e8f0',
+                                    font: { size: 11 }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: '#94a3b8', font: { size: 10 } },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            },
+                            y: {
+                                ticks: { color: '#94a3b8', font: { size: 10 } },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeInOutQuart'
+                        }
+                    }
+                });
+            }
+            
+            initializePredictiveAnalytics() {
+                // Initialize prediction models for bills
+                this.mockData.bills.forEach(bill => {
+                    this.predictions.set(bill.id, {
+                        passageProbability: bill.passageProbability,
+                        confidence: 0.8 + Math.random() * 0.2,
+                        keyFactors: ['party_alignment', 'committee_support', 'public_opinion'],
+                        historicalPattern: bill.historicalSupport,
+                        lastUpdated: new Date()
+                    });
+                });
+                
+                // Update AI confidence display
+                document.getElementById('aiConfidence').textContent = '87%';
+                document.querySelector('.progress-fill').style.width = '87%';
+            }
+            
+            setupAdvancedFiltering() {
+                // Initialize filter state
+                this.updateFilters();
+            }
+            
+            setupInteractions() {
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                const tooltip = document.getElementById('tooltip');
+                
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const intersects = raycaster.intersectObjects(this.memberNodes);
+                    
+                    if (intersects.length > 0) {
+                        const member = intersects[0].object.userData;
+                        const prediction = this.predictions.get(member.id);
+                        
+                        tooltip.innerHTML = `
+                            <strong>${member.name}</strong><br>
+                            ${member.party} • ${member.state}<br>
+                            Influence Score: ${(member.influenceScore * 100).toFixed(0)}%<br>
+                            Bills Passed: ${member.billsPassed}<br>
+                            ${prediction ? `Predicted Alignment: ${(prediction.confidence * 100).toFixed(0)}%` : ''}
+                        `;
+                        
+                        tooltip.style.left = (event.clientX + 10) + 'px';
+                        tooltip.style.top = (event.clientY - 10) + 'px';
+                        tooltip.style.opacity = '1';
+                        
+                        // Highlight hovered node
+                        intersects[0].object.material.emissive.setHex(0x333333);
+                    } else {
+                        tooltip.style.opacity = '0';
+                        // Remove highlight
+                        this.memberNodes.forEach(node => {
+                            node.material.emissive.setHex(0x000000);
+                        });
+                    }
+                });
+                
+                // Click interaction
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    const rect = this.renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const intersects = raycaster.intersectObjects(this.memberNodes);
+                    
+                    if (intersects.length > 0) {
+                        this.selectMember(intersects[0].object.userData);
+                    }
+                });
+            }
+            
+            setVisualizationMode(mode) {
+                console.log(`📊 Switching to visualization mode: ${mode}`);
+                
+                // Update active button
+                document.querySelectorAll('.nav-button').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.mode === mode) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                this.currentMode = mode;
+                this.updateVisualization(mode);
+            }
+            
+            updateVisualization(mode) {
+                console.log(`🔄 Updating visualization for mode: ${mode}`);
+                
+                switch (mode) {
+                    case 'historical':
+                        this.showHistoricalTrends();
+                        break;
+                    case 'predictions':
+                        this.showPredictiveAnalytics();
+                        break;
+                    case 'custom':
+                        this.showCustomBuilder();
+                        break;
+                    case 'network':
+                        this.showNetworkVisualization();
+                        break;
+                    case 'geographic':
+                        this.showGeographicVisualization();
+                        break;
+                    default:
+                        this.showDefaultVisualization(mode);
+                }
+                
+                // Update timeline chart based on mode
+                this.updateTimelineChart(mode);
+            }
+            
+            showHistoricalTrends() {
+                // Animate nodes based on historical voting trends
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    if (member.votingTrend) {
+                        // Create trend line visualization
+                        const trendValue = member.votingTrend[member.votingTrend.length - 1];
+                        const targetScale = 0.8 + trendValue * 0.8;
+                        
+                        // Animate scale based on recent trend
+                        this.animateNode(node, { scale: targetScale });
+                        
+                        // Color based on trend direction
+                        const trendDirection = member.votingTrend[member.votingTrend.length - 1] - 
+                                             member.votingTrend[member.votingTrend.length - 2];
+                        
+                        if (trendDirection > 0) {
+                            node.material.emissive.setHex(0x003300); // Green tint for upward trend
+                        } else if (trendDirection < 0) {
+                            node.material.emissive.setHex(0x330000); // Red tint for downward trend
+                        }
+                    }
+                });
+                
+                console.log('📈 Historical trends visualization activated');
+            }
+            
+            showPredictiveAnalytics() {
+                // Display prediction confidence as node size and glow
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    if (member.predictedAlignment) {
+                        const confidence = member.predictedAlignment;
+                        const targetScale = 0.7 + confidence * 0.6;
+                        
+                        this.animateNode(node, { scale: targetScale });
+                        
+                        // Add prediction glow
+                        const glowIntensity = confidence * 0.1;
+                        node.material.emissive.setHex(parseInt('0x' + Math.floor(glowIntensity * 255).toString(16).repeat(3)));
+                    }
+                });
+                
+                console.log('🔮 Predictive analytics visualization activated');
+            }
+            
+            showCustomBuilder() {
+                console.log('🎨 Custom visualization builder activated');
+                // Custom builder logic would be implemented here
+                // For now, show a default enhanced view
+                this.showDefaultVisualization('custom');
+            }
+            
+            showNetworkVisualization() {
+                // Create connections between related members
+                this.memberNodes.forEach((node1, i) => {
+                    this.memberNodes.forEach((node2, j) => {
+                        if (i < j) {
+                            const member1 = node1.userData;
+                            const member2 = node2.userData;
+                            
+                            // Create connection based on party or state similarity
+                            if (member1.party === member2.party || member1.state === member2.state) {
+                                this.createConnection(node1, node2);
+                            }
+                        }
+                    });
+                });
+                
+                console.log('🕸️ Network visualization activated');
+            }
+            
+            showGeographicVisualization() {
+                // Arrange nodes by geographic regions
+                const regions = {
+                    'Northeast': { x: 2, z: 2, states: ['New York', 'Massachusetts', 'Connecticut'] },
+                    'Southeast': { x: 1, z: -2, states: ['Florida', 'Georgia', 'Kentucky'] },
+                    'Midwest': { x: -1, z: 0, states: ['Illinois', 'Ohio', 'Michigan'] },
+                    'West': { x: -2, z: 1, states: ['California', 'Oregon', 'Washington'] }
+                };
+                
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    for (const [region, data] of Object.entries(regions)) {
+                        if (data.states.includes(member.state)) {
+                            this.animateNode(node, {
+                                position: {
+                                    x: data.x + (Math.random() - 0.5) * 0.5,
+                                    y: node.position.y,
+                                    z: data.z + (Math.random() - 0.5) * 0.5
+                                }
+                            });
+                            break;
+                        }
+                    }
+                });
+                
+                console.log('🗺️ Geographic visualization activated');
+            }
+            
+            showDefaultVisualization(mode) {
+                // Filter nodes based on mode
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    let visible = true;
+                    
+                    if (mode === 'senate' && member.chamber !== 'Senate') visible = false;
+                    if (mode === 'house' && member.chamber !== 'House') visible = false;
+                    
+                    node.material.opacity = visible ? 0.8 + member.influenceScore * 0.2 : 0.3;
+                });
+            }
+            
+            animateNode(node, target) {
+                // Simple animation helper
+                if (target.scale) {
+                    const currentScale = node.scale.x;
+                    const targetScale = target.scale;
+                    const animate = () => {
+                        const newScale = currentScale + (targetScale - currentScale) * 0.1;
+                        node.scale.set(newScale, newScale, newScale);
+                        if (Math.abs(newScale - targetScale) > 0.01) {
+                            requestAnimationFrame(animate);
+                        }
+                    };
+                    animate();
+                }
+                
+                if (target.position) {
+                    // Animate position
+                    const startPos = node.position.clone();
+                    const targetPos = new THREE.Vector3(target.position.x, target.position.y, target.position.z);
+                    let progress = 0;
+                    
+                    const animate = () => {
+                        progress += 0.02;
+                        if (progress <= 1) {
+                            node.position.lerpVectors(startPos, targetPos, progress);
+                            requestAnimationFrame(animate);
+                        }
+                    };
+                    animate();
+                }
+            }
+            
+            createConnection(node1, node2) {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    node1.position,
+                    node2.position
+                ]);
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: 0x6366f1,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                
+                const line = new THREE.Line(geometry, material);
+                this.scene.add(line);
+                
+                // Store reference for cleanup
+                if (!this.connections) this.connections = [];
+                this.connections.push(line);
+            }
+            
+            updateTimeRange(months) {
+                this.customFilters.timeRange = months;
+                console.log(`📅 Time range updated to: ${months} months`);
+                this.applyFilters();
+            }
+            
+            updateTimelinePosition(value) {
+                const position = parseInt(value);
+                console.log(`⏰ Timeline position: ${position}%`);
+                // Update visualization based on timeline position
+            }
+            
+            applyAdvancedSearch(query) {
+                console.log(`🔍 Advanced search: ${query}`);
+                // Implement search logic
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    const matches = member.name.toLowerCase().includes(query.toLowerCase()) ||
+                                  member.state.toLowerCase().includes(query.toLowerCase()) ||
+                                  member.party.toLowerCase().includes(query.toLowerCase());
+                    
+                    node.material.opacity = matches ? 1.0 : 0.2;
+                });
+            }
+            
+            updateFilters() {
+                // Update filter state based on active checkboxes
+                this.customFilters.party = [];
+                document.querySelectorAll('[data-party].active').forEach(item => {
+                    this.customFilters.party.push(item.dataset.party);
+                });
+                
+                this.customFilters.predictions = [];
+                document.querySelectorAll('[data-prediction].active').forEach(item => {
+                    this.customFilters.predictions.push(item.dataset.prediction);
+                });
+                
+                this.applyFilters();
+            }
+            
+            applyFilters() {
+                console.log('🔧 Applying filters:', this.customFilters);
+                
+                this.memberNodes.forEach(node => {
+                    const member = node.userData;
+                    let visible = true;
+                    
+                    // Party filter
+                    if (this.customFilters.party.length > 0) {
+                        visible = visible && this.customFilters.party.includes(member.party.toLowerCase());
+                    }
+                    
+                    node.material.opacity = visible ? 0.8 + member.influenceScore * 0.2 : 0.1;
+                });
+            }
+            
+            updateTimelineChart(mode) {
+                if (this.timelineChart) {
+                    // Update chart data based on current mode
+                    const newData = mode === 'historical' ? 
+                        this.mockData.historicalTrends.billsIntroduced :
+                        this.mockData.historicalTrends.billsPassed;
+                    
+                    this.timelineChart.data.datasets[0].data = newData;
+                    this.timelineChart.update('active');
+                }
+            }
+            
+            selectMember(member) {
+                console.log('👤 Selected member:', member);
+                
+                // Create detailed info panel or modal
+                // This would show comprehensive member information
+                // including historical data, predictions, and related bills
+            }
+            
+            loadAnnotations() {
+                // Load existing annotations
+                this.annotations = [
+                    {
+                        id: 1,
+                        author: 'Jane Smith',
+                        text: 'Interesting correlation between voting patterns and campaign finance data.',
+                        position: { x: 100, y: 150 },
+                        timestamp: Date.now() - 7200000,
+                        visibility: 'public'
+                    }
+                ];
+                
+                this.renderAnnotations();
+            }
+            
+            renderAnnotations() {
+                const container = document.getElementById('annotationMarkers');
+                container.innerHTML = '';
+                
+                this.annotations.forEach(annotation => {
+                    const marker = document.createElement('div');
+                    marker.className = 'annotation-marker';
+                    marker.style.left = annotation.position.x + 'px';
+                    marker.style.top = annotation.position.y + 'px';
+                    marker.onclick = () => this.showAnnotation(annotation);
+                    container.appendChild(marker);
+                });
+            }
+            
+            showAnnotation(annotation) {
+                console.log('📝 Showing annotation:', annotation);
+                // Show annotation details in tooltip or modal
+            }
+            
+            initializeCollaboration() {
+                // Initialize collaborative features
+                this.collaborators = [
+                    { id: 1, name: 'Jane Smith', role: 'Policy Researcher', status: 'online' },
+                    { id: 2, name: 'Mike Davis', role: 'Data Analyst', status: 'busy' },
+                    { id: 3, name: 'Alex Lee', role: 'Student', status: 'online' }
+                ];
+                
+                console.log('👥 Collaboration initialized');
+            }
+            
+            animate = () => {
+                requestAnimationFrame(this.animate);
+                
+                if (this.controls) {
+                    this.controls.update();
+                }
+                
+                // Animate member nodes with subtle movement
+                this.memberNodes.forEach((node, index) => {
+                    const time = Date.now() * 0.001;
+                    node.rotation.y = Math.sin(time + index) * 0.1;
+                    node.position.y += Math.sin(time * 2 + index) * 0.002;
+                });
+                
+                if (this.renderer && this.scene && this.camera) {
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+            
+            handleResize() {
+                const container = document.getElementById('canvasContainer');
+                if (container && this.camera && this.renderer) {
+                    this.camera.aspect = container.clientWidth / container.clientHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            }
+        }
+        
+        // Global functions for UI interaction
+        function toggleCollaboration() {
+            const panel = document.getElementById('collaborationPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function openExportPanel() {
+            document.getElementById('exportOverlay').style.display = 'block';
+            document.getElementById('exportPanel').style.display = 'block';
+        }
+        
+        function closeExportPanel() {
+            document.getElementById('exportOverlay').style.display = 'none';
+            document.getElementById('exportPanel').style.display = 'none';
+        }
+        
+        function openSharePanel() {
+            // Share panel would be implemented here
+            console.log('🔗 Opening share panel');
+        }
+        
+        function generateExport() {
+            console.log('📥 Generating export...');
+            // Export functionality would be implemented here
+            alert('Export functionality would generate the selected format and resolution.');
+        }
+        
+        function generateShareLink() {
+            const shareLink = `https://unioncivic.org/share/${Math.random().toString(36).substr(2, 9)}`;
+            console.log('🔗 Generated share link:', shareLink);
+            navigator.clipboard.writeText(shareLink);
+            alert('Share link copied to clipboard!');
+        }
+        
+        function copyEmbedCode() {
+            const embedCode = document.getElementById('embedCode').textContent;
+            navigator.clipboard.writeText(embedCode);
+            alert('Embed code copied to clipboard!');
+        }
+        
+        function addAnnotation() {
+            const text = document.getElementById('annotationText').value;
+            if (text.trim()) {
+                console.log('📝 Adding annotation:', text);
+                document.getElementById('annotationText').value = '';
+                alert('Annotation added successfully!');
+            }
+        }
+        
+        // Initialize the platform when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                window.unionPlatform = new AdvancedUnionCivicPlatform();
+                console.log('🚀 Advanced Union Civic Platform loaded successfully');
+            } catch (error) {
+                console.error('❌ Failed to initialize platform:', error);
+            }
+        });
+    </script>
+</body>
+</html>

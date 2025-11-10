@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - User Empowerment Strategies</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --civic-blue: #2B4C7E;
+            --civic-blue-light: #4A6FA5;
+            --civic-blue-dark: #1E3A5F;
+            --earth-warm: #8B7355;
+            --earth-cool: #6B7C7C;
+            --neutral-warm: #F5F4F0;
+            --neutral-cool: #F8F9FA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --accent: #E67E22;
+            --border-light: #E8ECEF;
+            --shadow-subtle: 0 2px 8px rgba(43, 76, 126, 0.08);
+            --shadow-medium: 0 4px 16px rgba(43, 76, 126, 0.12);
+            --shadow-strong: 0 8px 32px rgba(43, 76, 126, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--neutral-cool);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue-dark);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Knowledge Building Pathway */
+        .knowledge-pathway {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .pathway-progress {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-stat {
+            background: white;
+            border-radius: 6px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--civic-blue);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .learning-path {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .learning-module {
+            background: var(--neutral-warm);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .learning-module:hover {
+            border-color: var(--civic-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .learning-module.completed {
+            background: linear-gradient(135deg, var(--success) 0%, rgba(39, 174, 96, 0.1) 100%);
+            border-color: var(--success);
+        }
+
+        .learning-module.in-progress {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, rgba(43, 76, 126, 0.1) 100%);
+            border-color: var(--civic-blue);
+        }
+
+        .module-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .module-status.completed {
+            background: var(--success);
+        }
+
+        .module-status.in-progress {
+            background: var(--civic-blue);
+        }
+
+        .module-status.locked {
+            background: var(--text-secondary);
+        }
+
+        .module-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .module-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .module-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .module-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--border-light);
+            border-radius: 2px;
+            margin: 0 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--civic-blue);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Skill Development Tracker */
+        .skill-tracker {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .skill-card {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .skill-name {
+            font-weight: 600;
+            color: var(--civic-blue);
+        }
+
+        .skill-level {
+            background: var(--civic-blue);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .skill-level.beginner {
+            background: var(--warning);
+        }
+
+        .skill-level.intermediate {
+            background: var(--civic-blue);
+        }
+
+        .skill-level.advanced {
+            background: var(--success);
+        }
+
+        .skill-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .skill-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .skill-action {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skill-action:hover {
+            border-color: var(--civic-blue);
+            background: rgba(43, 76, 126, 0.05);
+        }
+
+        /* Confidence Building System */
+        .confidence-builder {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .confidence-assessment {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .assessment-question {
+            margin: 1.5rem 0;
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 1rem;
+        }
+
+        .confidence-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0;
+        }
+
+        .scale-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .scale-option:hover {
+            background: rgba(43, 76, 126, 0.1);
+        }
+
+        .scale-option.selected {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        .scale-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .scale-label {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .confidence-feedback {
+            background: white;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--civic-blue);
+            display: none;
+        }
+
+        .confidence-feedback.visible {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Action Pathway */
+        .action-pathway {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .action-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .action-step {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .action-step:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .action-step.completed {
+            background: rgba(39, 174, 96, 0.1);
+            border: 2px solid var(--success);
+        }
+
+        .step-number {
+            background: var(--civic-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-button {
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .step-button:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .step-button:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Community Connection */
+        .community-connection {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .community-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .community-card {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .community-card:hover {
+            border-color: var(--civic-blue);
+            transform: translateY(-2px);
+        }
+
+        .community-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .community-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .community-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .community-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .community-stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--civic-blue);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .learning-path,
+            .skill-grid,
+            .action-steps,
+            .community-options {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-overview {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .confidence-scale {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .scale-option {
+                min-width: 60px;
+            }
+        }
+
+        /* Animation Classes */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Empowerment Strategies</h1>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+            Building civic knowledge, confidence, and agency through personalized learning pathways
+        </p>
+
+        <!-- Knowledge Building Pathway -->
+        <div class="knowledge-pathway">
+            <h2>Your Civic Learning Journey</h2>
+
+            <div class="pathway-progress">
+                <h3>Your Progress Overview</h3>
+                <div class="progress-overview">
+                    <div class="progress-stat">
+                        <span class="stat-number">7</span>
+                        <span class="stat-label">Modules Completed</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="stat-number">67%</span>
+                        <span class="stat-label">Overall Progress</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="stat-number">23</span>
+                        <span class="stat-label">Days Learning</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="stat-number">Advanced</span>
+                        <span class="stat-label">Current Level</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="learning-path">
+                <div class="learning-module completed" onclick="openModule('basics')">
+                    <div class="module-status completed">✓</div>
+                    <div class="module-icon">🏛️</div>
+                    <div class="module-title">Civic Basics</div>
+                    <div class="module-description">Understanding how government works, who represents you, and basic political processes.</div>
+                    <div class="module-progress">
+                        <span>Complete</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%;"></div>
+                        </div>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <div class="learning-module completed" onclick="openModule('voting-records')">
+                    <div class="module-status completed">✓</div>
+                    <div class="module-icon">📊</div>
+                    <div class="module-title">Reading Voting Records</div>
+                    <div class="module-description">How to interpret votes, understand procedural decisions, and evaluate representative performance.</div>
+                    <div class="module-progress">
+                        <span>Complete</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%;"></div>
+                        </div>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <div class="learning-module in-progress" onclick="openModule('campaign-finance')">
+                    <div class="module-status in-progress">3</div>
+                    <div class="module-icon">💰</div>
+                    <div class="module-title">Campaign Finance Analysis</div>
+                    <div class="module-description">Understanding funding sources, PACs vs Super PACs, and how money influences politics.</div>
+                    <div class="module-progress">
+                        <span>In Progress</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%;"></div>
+                        </div>
+                        <span>75%</span>
+                    </div>
+                </div>
+
+                <div class="learning-module" onclick="openModule('legislative-process')">
+                    <div class="module-status locked">🔒</div>
+                    <div class="module-icon">⚖️</div>
+                    <div class="module-title">Legislative Process Deep Dive</div>
+                    <div class="module-description">Advanced understanding of how bills become laws, amendment processes, and committee dynamics.</div>
+                    <div class="module-progress">
+                        <span>Locked</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <span>0%</span>
+                    </div>
+                </div>
+
+                <div class="learning-module" onclick="openModule('advocacy')">
+                    <div class="module-status locked">🔒</div>
+                    <div class="module-icon">📢</div>
+                    <div class="module-title">Effective Advocacy</div>
+                    <div class="module-description">How to contact representatives, organize community action, and make your voice heard effectively.</div>
+                    <div class="module-progress">
+                        <span>Locked</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <span>0%</span>
+                    </div>
+                </div>
+
+                <div class="learning-module" onclick="openModule('advanced-analysis')">
+                    <div class="module-status locked">🔒</div>
+                    <div class="module-icon">🔬</div>
+                    <div class="module-title">Advanced Political Analysis</div>
+                    <div class="module-description">Using AI predictions, cross-referencing data, and understanding complex political networks.</div>
+                    <div class="module-progress">
+                        <span>Locked</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <span>0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Development Tracker -->
+        <div class="skill-tracker">
+            <h2>Political Data Literacy Skills</h2>
+            <p>Track your growing expertise in understanding political information:</p>
+
+            <div class="skill-grid">
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Chart Reading</div>
+                        <div class="skill-level advanced">Advanced</div>
+                    </div>
+                    <div class="skill-description">
+                        You can interpret complex campaign finance charts, voting pattern visualizations, and comparative data displays.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Practice Quiz</div>
+                        <div class="skill-action">Real Examples</div>
+                        <div class="skill-action">Share Knowledge</div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Source Evaluation</div>
+                        <div class="skill-level intermediate">Intermediate</div>
+                    </div>
+                    <div class="skill-description">
+                        You can identify reliable political information sources and understand potential biases in political reporting.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Bias Detection</div>
+                        <div class="skill-action">Fact Checking</div>
+                        <div class="skill-action">Level Up</div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Representative Analysis</div>
+                        <div class="skill-level advanced">Advanced</div>
+                    </div>
+                    <div class="skill-description">
+                        You can comprehensively evaluate representatives using voting records, funding sources, and peer comparisons.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Peer Teaching</div>
+                        <div class="skill-action">Analysis Tools</div>
+                        <div class="skill-action">Expert Mode</div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Political Process Understanding</div>
+                        <div class="skill-level beginner">Beginner</div>
+                    </div>
+                    <div class="skill-description">
+                        You're learning how bills become laws, understanding committee processes, and grasping procedural votes.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Study Guide</div>
+                        <div class="skill-action">Interactive Simulation</div>
+                        <div class="skill-action">Ask Questions</div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Civic Engagement</div>
+                        <div class="skill-level intermediate">Intermediate</div>
+                    </div>
+                    <div class="skill-description">
+                        You know how to contact representatives effectively and understand various ways to participate in democracy.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Action Templates</div>
+                        <div class="skill-action">Community Groups</div>
+                        <div class="skill-action">Leadership Track</div>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <div class="skill-header">
+                        <div class="skill-name">Critical Thinking</div>
+                        <div class="skill-level intermediate">Intermediate</div>
+                    </div>
+                    <div class="skill-description">
+                        You can analyze political claims, identify logical fallacies, and think critically about policy proposals.
+                    </div>
+                    <div class="skill-actions">
+                        <div class="skill-action">Logic Puzzles</div>
+                        <div class="skill-action">Debate Practice</div>
+                        <div class="skill-action">Mentor Others</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confidence Building System -->
+        <div class="confidence-builder">
+            <h2>Building Your Civic Confidence</h2>
+            <p>How confident do you feel about these political engagement activities?</p>
+
+            <div class="confidence-assessment">
+                <div class="assessment-question">
+                    <div class="question-text">Contacting your representative about an issue you care about</div>
+                    <div class="confidence-scale">
+                        <div class="scale-option" onclick="selectConfidence(this, 1, 'contact')">
+                            <div class="scale-number">1</div>
+                            <div class="scale-label">Very Uncomfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 2, 'contact')">
+                            <div class="scale-number">2</div>
+                            <div class="scale-label">Uncomfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 3, 'contact')">
+                            <div class="scale-number">3</div>
+                            <div class="scale-label">Neutral</div>
+                        </div>
+                        <div class="scale-option selected" onclick="selectConfidence(this, 4, 'contact')">
+                            <div class="scale-number">4</div>
+                            <div class="scale-label">Comfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 5, 'contact')">
+                            <div class="scale-number">5</div>
+                            <div class="scale-label">Very Comfortable</div>
+                        </div>
+                    </div>
+                    <div class="confidence-feedback visible" id="contact-feedback">
+                        <strong>Great progress!</strong> You're comfortable reaching out to representatives. Consider leading by example and helping others in your community learn how to do this effectively.
+                    </div>
+                </div>
+
+                <div class="assessment-question">
+                    <div class="question-text">Explaining a representative's voting record to a friend</div>
+                    <div class="confidence-scale">
+                        <div class="scale-option" onclick="selectConfidence(this, 1, 'explain')">
+                            <div class="scale-number">1</div>
+                            <div class="scale-label">Very Uncomfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 2, 'explain')">
+                            <div class="scale-number">2</div>
+                            <div class="scale-label">Uncomfortable</div>
+                        </div>
+                        <div class="scale-option selected" onclick="selectConfidence(this, 3, 'explain')">
+                            <div class="scale-number">3</div>
+                            <div class="scale-label">Neutral</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 4, 'explain')">
+                            <div class="scale-number">4</div>
+                            <div class="scale-label">Comfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 5, 'explain')">
+                            <div class="scale-number">5</div>
+                            <div class="scale-label">Very Comfortable</div>
+                        </div>
+                    </div>
+                    <div class="confidence-feedback" id="explain-feedback">
+                        <strong>Room to grow!</strong> Practice with our interactive examples. Start with simple voting record explanations and work your way up to more complex analysis.
+                    </div>
+                </div>
+
+                <div class="assessment-question">
+                    <div class="question-text">Understanding campaign finance data and its implications</div>
+                    <div class="confidence-scale">
+                        <div class="scale-option" onclick="selectConfidence(this, 1, 'finance')">
+                            <div class="scale-number">1</div>
+                            <div class="scale-label">Very Uncomfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 2, 'finance')">
+                            <div class="scale-number">2</div>
+                            <div class="scale-label">Uncomfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 3, 'finance')">
+                            <div class="scale-label">Neutral</div>
+                        </div>
+                        <div class="scale-option selected" onclick="selectConfidence(this, 4, 'finance')">
+                            <div class="scale-number">4</div>
+                            <div class="scale-label">Comfortable</div>
+                        </div>
+                        <div class="scale-option" onclick="selectConfidence(this, 5, 'finance')">
+                            <div class="scale-number">5</div>
+                            <div class="scale-label">Very Comfortable</div>
+                        </div>
+                    </div>
+                    <div class="confidence-feedback" id="finance-feedback">
+                        <strong>Strong skills!</strong> You understand campaign finance well. Consider helping others learn these concepts through our peer mentoring program.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Pathway -->
+        <div class="action-pathway">
+            <h2>From Knowledge to Action</h2>
+            <p>Your personalized pathway from learning to civic engagement:</p>
+
+            <div class="action-steps">
+                <div class="action-step completed" onclick="completeStep(this, 1)">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Find Your Voice</div>
+                    <div class="step-description">You've learned how to evaluate representatives and understand political data. You're ready to form informed opinions.</div>
+                    <button class="step-button" disabled>✓ Completed</button>
+                </div>
+
+                <div class="action-step" onclick="completeStep(this, 2)">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Practice Engagement</div>
+                    <div class="step-description">Contact your representative about one issue you care about. Use our templates and tips for effective communication.</div>
+                    <button class="step-button">Start This Step</button>
+                </div>
+
+                <div class="action-step" onclick="completeStep(this, 3)">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Share Knowledge</div>
+                    <div class="step-description">Help one friend or family member understand their representative's voting record using what you've learned.</div>
+                    <button class="step-button" disabled>Locked</button>
+                </div>
+
+                <div class="action-step" onclick="completeStep(this, 4)">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Join Community</div>
+                    <div class="step-description">Connect with local civic groups or online communities focused on issues you care about.</div>
+                    <button class="step-button" disabled>Locked</button>
+                </div>
+
+                <div class="action-step" onclick="completeStep(this, 5)">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Lead Change</div>
+                    <div class="step-description">Organize a community event, start a voter registration drive, or become a civic mentor for others.</div>
+                    <button class="step-button" disabled>Locked</button>
+                </div>
+
+                <div class="action-step" onclick="completeStep(this, 6)">
+                    <div class="step-number">6</div>
+                    <div class="step-title">Sustained Engagement</div>
+                    <div class="step-description">Maintain regular civic participation and continue growing your political knowledge and influence.</div>
+                    <button class="step-button" disabled>Locked</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Connection -->
+        <div class="community-connection">
+            <h2>Connect with Your Civic Community</h2>
+            <p>Find others who share your interests and commitment to informed democracy:</p>
+
+            <div class="community-options">
+                <div class="community-card" onclick="joinCommunity('local')">
+                    <div class="community-icon">🏘️</div>
+                    <div class="community-title">Local Civic Groups</div>
+                    <div class="community-description">Connect with neighbors working on local issues and municipal governance in your area.</div>
+                    <div class="community-stats">
+                        <div class="community-stat">
+                            <span class="stat-value">23</span>
+                            <span class="stat-label">Groups Near You</span>
+                        </div>
+                        <div class="community-stat">
+                            <span class="stat-value">347</span>
+                            <span class="stat-label">Local Members</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="community-card" onclick="joinCommunity('issue')">
+                    <div class="community-icon">🎯</div>
+                    <div class="community-title">Issue-Based Networks</div>
+                    <div class="community-description">Join groups focused on specific policy areas like healthcare, education, or climate change.</div>
+                    <div class="community-stats">
+                        <div class="community-stat">
+                            <span class="stat-value">15</span>
+                            <span class="stat-label">Issue Areas</span>
+                        </div>
+                        <div class="community-stat">
+                            <span class="stat-value">1,203</span>
+                            <span class="stat-label">Active Members</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="community-card" onclick="joinCommunity('learning')">
+                    <div class="community-icon">🎓</div>
+                    <div class="community-title">Learning Circles</div>
+                    <div class="community-description">Study groups for civic education, political analysis skills, and democratic participation.</div>
+                    <div class="community-stats">
+                        <div class="community-stat">
+                            <span class="stat-value">8</span>
+                            <span class="stat-label">Active Circles</span>
+                        </div>
+                        <div class="community-stat">
+                            <span class="stat-value">156</span>
+                            <span class="stat-label">Learners</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="community-card" onclick="joinCommunity('mentorship')">
+                    <div class="community-icon">🤝</div>
+                    <div class="community-title">Peer Mentorship</div>
+                    <div class="community-description">Share your knowledge with newcomers or learn from more experienced civic participants.</div>
+                    <div class="community-stats">
+                        <div class="community-stat">
+                            <span class="stat-value">67</span>
+                            <span class="stat-label">Mentor Pairs</span>
+                        </div>
+                        <div class="community-stat">
+                            <span class="stat-value">89%</span>
+                            <span class="stat-label">Success Rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Module Management
+        function openModule(moduleId) {
+            const moduleData = {
+                'basics': 'Civic Basics module covers government structure, electoral systems, and representative roles.',
+                'voting-records': 'Voting Records module teaches interpretation of legislative votes and representative evaluation.',
+                'campaign-finance': 'Campaign Finance module explains funding sources, PACs, and influence analysis.',
+                'legislative-process': 'Legislative Process module covers advanced bill tracking and procedural understanding.',
+                'advocacy': 'Advocacy module teaches effective communication and organizing strategies.',
+                'advanced-analysis': 'Advanced Analysis module covers AI predictions and complex political networks.'
+            };
+
+            alert(`Opening ${moduleData[moduleId] || 'Unknown module'}. In a full implementation, this would open an interactive learning experience.`);
+        }
+
+        // Confidence Assessment
+        function selectConfidence(element, level, category) {
+            // Clear previous selections in this category
+            element.parentElement.querySelectorAll('.scale-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+
+            // Select current option
+            element.classList.add('selected');
+
+            // Show appropriate feedback
+            const feedback = document.getElementById(category + '-feedback');
+            feedback.classList.add('visible');
+
+            // Customize feedback based on level
+            const feedbackMessages = {
+                1: {
+                    title: "Let's start building!",
+                    message: "This is completely normal. We'll provide extra support and step-by-step guidance to help you feel more comfortable."
+                },
+                2: {
+                    title: "You're making progress!",
+                    message: "You're developing these skills. Practice with our guided exercises and interactive examples."
+                },
+                3: {
+                    title: "Room to grow!",
+                    message: "You're in a good position to develop confidence. Try our practice exercises and connect with mentors."
+                },
+                4: {
+                    title: "Strong foundation!",
+                    message: "You're doing well! Consider helping others learn these skills through our peer mentoring program."
+                },
+                5: {
+                    title: "Expert level!",
+                    message: "Your confidence is excellent. Consider becoming a community leader or mentor for others."
+                }
+            };
+
+            const message = feedbackMessages[level];
+            feedback.innerHTML = `<strong>${message.title}</strong> ${message.message}`;
+        }
+
+        // Action Step Management
+        function completeStep(element, stepNumber) {
+            if (element.classList.contains('completed')) {
+                return; // Already completed
+            }
+
+            // Check if this is the next available step
+            if (stepNumber === 2) { // Step 2 is currently available
+                element.classList.add('completed');
+                element.querySelector('.step-button').textContent = '✓ Completed';
+                element.querySelector('.step-button').disabled = true;
+
+                // Unlock next step
+                const nextStep = document.querySelector('.action-step:nth-child(3)');
+                nextStep.querySelector('.step-button').textContent = 'Start This Step';
+                nextStep.querySelector('.step-button').disabled = false;
+
+                alert('Congratulations! You\'ve completed this step. The next step is now available.');
+            } else {
+                alert('Complete the previous steps first to unlock this one.');
+            }
+        }
+
+        // Community Connection
+        function joinCommunity(type) {
+            const communityTypes = {
+                'local': 'Local Civic Groups in your area',
+                'issue': 'Issue-Based Networks',
+                'learning': 'Learning Circles and Study Groups',
+                'mentorship': 'Peer Mentorship Program'
+            };
+
+            alert(`Connecting you to ${communityTypes[type]}. In a full implementation, this would show nearby groups and connection options.`);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.width = bar.style.width; // Trigger animation
+                    }, index * 200);
+                });
+            }, 500);
+
+            // Show initial confidence feedback
+            setTimeout(() => {
+                document.getElementById('contact-feedback').classList.add('visible');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

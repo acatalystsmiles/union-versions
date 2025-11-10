@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Mobile Campaign Finance Interface</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-v2.8-components.css">
+    <link rel="stylesheet" href="union-v2.8-campaign-finance.css">
+    <style>
+        /* Mobile-specific optimizations for demonstration */
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--color-bg-primary);
+            font-family: var(--font-sans);
+        }
+
+        .mobile-demo-container {
+            max-width: 375px;
+            margin: 0 auto;
+            background: var(--color-bg-primary);
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-header {
+            background: linear-gradient(135deg, var(--color-civic-blue) 0%, var(--color-state-tier) 100%);
+            color: white;
+            padding: 1.5rem 1rem 2rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .mobile-header h1 {
+            font-family: var(--font-serif);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            margin: 0 0 0.5rem;
+        }
+
+        .mobile-header p {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+            margin: 0;
+            line-height: var(--leading-relaxed);
+        }
+
+        .mobile-content {
+            padding: 1rem;
+        }
+
+        /* Mobile-specific card styles */
+        .mobile-finance-card {
+            background: var(--color-bg-elevated);
+            border-radius: var(--card-border-radius-large);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--color-bg-tertiary);
+            box-shadow: 0 2px 8px rgba(43, 76, 126, 0.08);
+        }
+
+        .mobile-rep-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-bg-tertiary);
+        }
+
+        .mobile-rep-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--color-civic-blue);
+        }
+
+        .mobile-rep-info h2 {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin: 0 0 0.25rem;
+            line-height: var(--leading-tight);
+        }
+
+        .mobile-rep-info p {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: var(--weight-medium);
+        }
+
+        /* Mobile quick stats */
+        .mobile-quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--color-bg-secondary);
+            border-radius: var(--card-border-radius);
+        }
+
+        .mobile-stat-value {
+            font-family: var(--font-mono);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            color: var(--color-civic-blue);
+            display: block;
+            line-height: 1;
+        }
+
+        .mobile-stat-label {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        /* Mobile insights carousel */
+        .mobile-insights {
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-insights h3 {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin: 0 0 1rem;
+        }
+
+        .insights-carousel {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scroll-snap-type: x mandatory;
+        }
+
+        .insight-card {
+            min-width: 280px;
+            background: var(--color-bg-secondary);
+            border-radius: var(--card-border-radius);
+            padding: 1.25rem;
+            scroll-snap-align: start;
+            border-left: 4px solid var(--color-civic-blue);
+        }
+
+        .insight-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .insight-title {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-description {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            line-height: var(--leading-relaxed);
+        }
+
+        /* Mobile donut chart */
+        .mobile-chart-container {
+            background: var(--color-bg-elevated);
+            border-radius: var(--card-border-radius-large);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .mobile-chart-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-donut {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .mobile-legend {
+            text-align: left;
+        }
+
+        .mobile-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: background-color var(--timing-fast) ease;
+        }
+
+        .mobile-legend-item:active {
+            background: var(--color-surface-hover);
+        }
+
+        .mobile-legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .mobile-legend-content {
+            flex: 1;
+        }
+
+        .mobile-legend-text {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-text-primary);
+            display: block;
+        }
+
+        .mobile-legend-amount {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--color-text-secondary);
+        }
+
+        /* Mobile action buttons */
+        .mobile-actions {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .mobile-btn-primary {
+            background: var(--color-civic-blue);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: var(--card-border-radius);
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-semibold);
+            cursor: pointer;
+            transition: all var(--timing-fast) ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mobile-btn-primary:active {
+            background: #245A94;
+            transform: translateY(1px);
+        }
+
+        .mobile-btn-secondary {
+            background: transparent;
+            color: var(--color-civic-blue);
+            border: 2px solid var(--color-civic-blue);
+            padding: 0.875rem 1.5rem;
+            border-radius: var(--card-border-radius);
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: var(--weight-semibold);
+            cursor: pointer;
+            transition: all var(--timing-fast) ease;
+        }
+
+        .mobile-btn-secondary:active {
+            background: var(--color-civic-blue);
+            color: white;
+        }
+
+        /* Mobile prediction meters */
+        .mobile-predictions {
+            background: var(--color-bg-elevated);
+            border-radius: var(--card-border-radius-large);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .mobile-predictions h3 {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin: 0 0 1.5rem;
+            text-align: center;
+        }
+
+        .mobile-prediction-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--color-bg-secondary);
+            border-radius: var(--card-border-radius);
+        }
+
+        .mobile-prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .mobile-prediction-label {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-text-secondary);
+        }
+
+        .mobile-prediction-value {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+        }
+
+        .mobile-prediction-bar {
+            height: 8px;
+            background: var(--color-bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .mobile-prediction-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width var(--timing-medium) ease;
+        }
+
+        /* Mobile confidence indicator */
+        .mobile-confidence {
+            background: var(--color-bg-secondary);
+            border-radius: var(--card-border-radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--color-civic-blue);
+        }
+
+        .mobile-confidence h4 {
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-semibold);
+            color: var(--color-text-primary);
+            margin: 0 0 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .confidence-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .confidence-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-confidence-unknown);
+        }
+
+        .confidence-dot.filled {
+            background: var(--color-confidence-high);
+        }
+
+        .confidence-dot.partial {
+            background: var(--color-confidence-medium);
+        }
+
+        .mobile-confidence p {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+            margin: 0;
+            line-height: var(--leading-relaxed);
+        }
+
+        /* Mobile help button */
+        .mobile-help-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 1rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--color-civic-blue);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: var(--weight-semibold);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(43, 76, 126, 0.3);
+            transition: all var(--timing-fast) ease;
+            z-index: 1000;
+        }
+
+        .mobile-help-trigger:active {
+            transform: scale(0.95);
+        }
+
+        /* Scroll indicators */
+        .scroll-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .scroll-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-bg-tertiary);
+            transition: background-color var(--timing-fast) ease;
+        }
+
+        .scroll-dot.active {
+            background: var(--color-civic-blue);
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-demo-container">
+        <header class="mobile-header">
+            <h1>Campaign Finance</h1>
+            <p>AI-powered analysis for informed civic engagement</p>
+        </header>
+
+        <main class="mobile-content">
+            <!-- Representative Summary Card -->
+            <div class="mobile-finance-card">
+                <div class="mobile-rep-header">
+                    <img src="https://via.placeholder.com/60x60/2B4C7E/FFFFFF?text=JS"
+                         alt="Senator John Smith" class="mobile-rep-photo">
+                    <div class="mobile-rep-info">
+                        <h2>John Smith</h2>
+                        <p>U.S. Senator - California</p>
+                    </div>
+                </div>
+
+                <div class="mobile-quick-stats">
+                    <div class="mobile-stat">
+                        <span class="mobile-stat-value">$3.2M</span>
+                        <span class="mobile-stat-label">Total Raised</span>
+                    </div>
+                    <div class="mobile-stat">
+                        <span class="mobile-stat-value">32%</span>
+                        <span class="mobile-stat-label">From Tech</span>
+                    </div>
+                </div>
+
+                <div class="mobile-confidence">
+                    <h4>
+                        AI Analysis Confidence
+                        <div class="confidence-dots">
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot filled"></div>
+                            <div class="confidence-dot partial"></div>
+                            <div class="confidence-dot"></div>
+                        </div>
+                    </h4>
+                    <p>High confidence data based on 87% complete FEC filings</p>
+                </div>
+            </div>
+
+            <!-- Key Insights Carousel -->
+            <div class="mobile-insights">
+                <h3>Key Insights</h3>
+                <div class="insights-carousel">
+                    <div class="insight-card">
+                        <span class="insight-icon">🏢</span>
+                        <div class="insight-title">Top Industry: Technology</div>
+                        <div class="insight-description">
+                            32% of contributions come from tech companies, indicating strong industry support
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <span class="insight-icon">📊</span>
+                        <div class="insight-title">Voting Prediction</div>
+                        <div class="insight-description">
+                            85% likely to support pro-technology legislation based on funding patterns
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <span class="insight-icon">📍</span>
+                        <div class="insight-title">Geographic Focus</div>
+                        <div class="insight-description">
+                            67% of contributions from California, showing strong home state support
+                        </div>
+                    </div>
+                </div>
+                <div class="scroll-indicator">
+                    <div class="scroll-dot active"></div>
+                    <div class="scroll-dot"></div>
+                    <div class="scroll-dot"></div>
+                </div>
+            </div>
+
+            <!-- Mobile Donut Chart -->
+            <div class="mobile-chart-container">
+                <h3 class="mobile-chart-title">Industry Breakdown</h3>
+                <div class="mobile-donut">
+                    <svg width="200" height="200" viewBox="0 0 200 200">
+                        <!-- Technology: 32% -->
+                        <circle cx="100" cy="100" r="70"
+                                stroke="#2B4C7E" stroke-width="30"
+                                stroke-dasharray="141 440"
+                                stroke-dashoffset="0"
+                                fill="none">
+                        </circle>
+                        <!-- Healthcare: 22% -->
+                        <circle cx="100" cy="100" r="70"
+                                stroke="#5D7C5A" stroke-width="30"
+                                stroke-dasharray="97 440"
+                                stroke-dashoffset="-141"
+                                fill="none">
+                        </circle>
+                        <!-- Finance: 18% -->
+                        <circle cx="100" cy="100" r="70"
+                                stroke="#C4946A" stroke-width="30"
+                                stroke-dasharray="79 440"
+                                stroke-dashoffset="-238"
+                                fill="none">
+                        </circle>
+                        <!-- Energy: 12% -->
+                        <circle cx="100" cy="100" r="70"
+                                stroke="#A67B3A" stroke-width="30"
+                                stroke-dasharray="53 440"
+                                stroke-dashoffset="-317"
+                                fill="none">
+                        </circle>
+                        <!-- Other: 16% -->
+                        <circle cx="100" cy="100" r="70"
+                                stroke="#8B7B6B" stroke-width="30"
+                                stroke-dasharray="70 440"
+                                stroke-dashoffset="-370"
+                                fill="none">
+                        </circle>
+                    </svg>
+                </div>
+
+                <div class="mobile-legend">
+                    <div class="mobile-legend-item">
+                        <div class="mobile-legend-color" style="background: #2B4C7E;"></div>
+                        <div class="mobile-legend-content">
+                            <span class="mobile-legend-text">Technology</span>
+                            <span class="mobile-legend-amount">$1.02M (32%)</span>
+                        </div>
+                    </div>
+                    <div class="mobile-legend-item">
+                        <div class="mobile-legend-color" style="background: #5D7C5A;"></div>
+                        <div class="mobile-legend-content">
+                            <span class="mobile-legend-text">Healthcare</span>
+                            <span class="mobile-legend-amount">$704K (22%)</span>
+                        </div>
+                    </div>
+                    <div class="mobile-legend-item">
+                        <div class="mobile-legend-color" style="background: #C4946A;"></div>
+                        <div class="mobile-legend-content">
+                            <span class="mobile-legend-text">Finance</span>
+                            <span class="mobile-legend-amount">$576K (18%)</span>
+                        </div>
+                    </div>
+                    <div class="mobile-legend-item">
+                        <div class="mobile-legend-color" style="background: #A67B3A;"></div>
+                        <div class="mobile-legend-content">
+                            <span class="mobile-legend-text">Energy</span>
+                            <span class="mobile-legend-amount">$384K (12%)</span>
+                        </div>
+                    </div>
+                    <div class="mobile-legend-item">
+                        <div class="mobile-legend-color" style="background: #8B7B6B;"></div>
+                        <div class="mobile-legend-content">
+                            <span class="mobile-legend-text">Other</span>
+                            <span class="mobile-legend-amount">$512K (16%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Voting Predictions -->
+            <div class="mobile-predictions">
+                <h3>Voting Predictions</h3>
+
+                <div class="mobile-prediction-item">
+                    <div class="mobile-prediction-header">
+                        <span class="mobile-prediction-label">Pro-Business Policy</span>
+                        <span class="mobile-prediction-value">78%</span>
+                    </div>
+                    <div class="mobile-prediction-bar">
+                        <div class="mobile-prediction-fill" style="width: 78%; background: linear-gradient(90deg, #C4946A, #D4A87A);"></div>
+                    </div>
+                </div>
+
+                <div class="mobile-prediction-item">
+                    <div class="mobile-prediction-header">
+                        <span class="mobile-prediction-label">Environmental Protection</span>
+                        <span class="mobile-prediction-value">65%</span>
+                    </div>
+                    <div class="mobile-prediction-bar">
+                        <div class="mobile-prediction-fill" style="width: 65%; background: linear-gradient(90deg, #5D7C5A, #7A9E77);"></div>
+                    </div>
+                </div>
+
+                <div class="mobile-prediction-item">
+                    <div class="mobile-prediction-header">
+                        <span class="mobile-prediction-label">Progressive Social Issues</span>
+                        <span class="mobile-prediction-value">82%</span>
+                    </div>
+                    <div class="mobile-prediction-bar">
+                        <div class="mobile-prediction-fill" style="width: 82%; background: linear-gradient(90deg, #2B4C7E, #3A5F9E);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Actions -->
+            <div class="mobile-actions">
+                <button class="mobile-btn-primary" onclick="showDetailedAnalysis()">
+                    View Full Analysis
+                </button>
+                <button class="mobile-btn-secondary" onclick="compareToSimilar()">
+                    Compare to Similar Reps
+                </button>
+            </div>
+
+            <!-- Educational Section -->
+            <div class="mobile-finance-card" style="margin-top: 2rem;">
+                <h3 style="font-family: var(--font-serif); color: var(--color-text-primary); margin-bottom: 1rem;">
+                    Understanding Campaign Finance
+                </h3>
+                <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed); margin-bottom: 1rem;">
+                    Campaign finance transparency helps you understand potential influences on your representative's decision-making.
+                </p>
+                <p style="font-size: var(--text-sm); color: var(--color-text-secondary); line-height: var(--leading-relaxed); margin: 0;">
+                    Our AI analyzes patterns across thousands of representatives to predict policy positions while maintaining strict political neutrality.
+                </p>
+            </div>
+        </main>
+
+        <!-- Mobile Help Button -->
+        <button class="mobile-help-trigger" onclick="showMobileHelp()" aria-label="Get help understanding this data">
+            ?
+        </button>
+    </div>
+
+    <script>
+        // Mobile-specific interactions
+        function showDetailedAnalysis() {
+            alert('In a full implementation, this would navigate to the detailed analysis view with progressive disclosure.');
+        }
+
+        function compareToSimilar() {
+            alert('This would show a comparison view optimized for mobile screens.');
+        }
+
+        function showMobileHelp() {
+            alert('Mobile help system would provide contextual explanations of campaign finance data.');
+        }
+
+        // Carousel scroll indicators
+        document.addEventListener('DOMContentLoaded', function() {
+            const carousel = document.querySelector('.insights-carousel');
+            const dots = document.querySelectorAll('.scroll-dot');
+
+            if (carousel && dots.length > 0) {
+                carousel.addEventListener('scroll', function() {
+                    const scrollPercentage = carousel.scrollLeft / (carousel.scrollWidth - carousel.clientWidth);
+                    const activeIndex = Math.round(scrollPercentage * (dots.length - 1));
+
+                    dots.forEach((dot, index) => {
+                        if (index === activeIndex) {
+                            dot.classList.add('active');
+                        } else {
+                            dot.classList.remove('active');
+                        }
+                    });
+                });
+            }
+
+            // Animate charts on load
+            setTimeout(() => {
+                const bars = document.querySelectorAll('.mobile-prediction-fill');
+                bars.forEach(bar => {
+                    const targetWidth = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = targetWidth;
+                    }, 100);
+                });
+            }, 500);
+        });
+
+        // Touch interactions for legend items
+        document.querySelectorAll('.mobile-legend-item').forEach(item => {
+            item.addEventListener('touchstart', function() {
+                this.style.background = 'var(--color-surface-hover)';
+            });
+
+            item.addEventListener('touchend', function() {
+                setTimeout(() => {
+                    this.style.background = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

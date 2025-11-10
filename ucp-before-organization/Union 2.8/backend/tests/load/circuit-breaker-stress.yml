@@ -1,0 +1,174 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    # Warm-up phase
+    - duration: 30
+      arrivalRate: 5
+      name: "Warm up"
+
+    # Gradual load increase to trigger circuit breaker
+    - duration: 60
+      arrivalRate: 10
+      name: "Normal load"
+
+    # Heavy load to force failures
+    - duration: 120
+      arrivalRate: 25
+      name: "High load - circuit breaker activation"
+
+    # Circuit breaker recovery test
+    - duration: 90
+      arrivalRate: 5
+      name: "Recovery phase"
+
+    # Final stress test
+    - duration: 60
+      arrivalRate: 35
+      name: "Final stress test"
+
+  processor: "./load-test-processor.js"
+
+  # Configure timeouts to force failures
+  http:
+    timeout: 5000
+    pool: 50
+
+  # Track detailed metrics
+  metrics:
+    - name: "circuit_breaker_states"
+      unit: "count"
+    - name: "error_rates"
+      unit: "percent"
+    - name: "response_times"
+      unit: "ms"
+
+scenarios:
+  - name: "Circuit Breaker Test - Representatives API"
+    weight: 40
+    flow:
+      - get:
+          url: "/api/representatives"
+          headers:
+            User-Agent: "Artillery Load Test"
+          capture:
+            - json: "$.data.representatives.length"
+              as: "rep_count"
+            - header: "x-circuit-breaker-state"
+              as: "cb_state"
+          expect:
+            - statusCode: [200, 429, 503]
+
+      - think: 1
+
+      # Test specific representative endpoint
+      - get:
+          url: "/api/representatives/A000001"
+          expect:
+            - statusCode: [200, 404, 429, 503]
+
+  - name: "Circuit Breaker Test - ZIP Code API"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/representatives/zip/{{ $randomInt(10001, 99999) }}"
+          headers:
+            User-Agent: "Artillery Load Test"
+          capture:
+            - header: "x-circuit-breaker-state"
+              as: "cb_state"
+          expect:
+            - statusCode: [200, 400, 404, 429, 503]
+
+      - think: 2
+
+      # Valid ZIP codes
+      - get:
+          url: "/api/representatives/zip/90210"
+          expect:
+            - statusCode: [200, 429, 503]
+
+  - name: "Circuit Breaker Test - Campaign Finance API"
+    weight: 20
+    flow:
+      - get:
+          url: "/api/campaign-finance"
+          qs:
+            name: "{{ $randomString() }}"
+            party: "{{ $pick(['Democrat', 'Republican', 'Independent']) }}"
+          expect:
+            - statusCode: [200, 400, 429, 503]
+
+  - name: "Health Check Monitoring"
+    weight: 10
+    flow:
+      - get:
+          url: "/health"
+          capture:
+            - json: "$.status"
+              as: "health_status"
+          expect:
+            - statusCode: 200
+            - contentType: json
+
+      - get:
+          url: "/api/monitoring/health"
+          capture:
+            - json: "$.services.circuitBreakers.totalServices"
+              as: "total_services"
+            - json: "$.services.circuitBreakers.healthyServices"
+              as: "healthy_services"
+          expect:
+            - statusCode: 200
+
+# Custom functions for dynamic data
+functions:
+  randomString:
+    - "Johnson"
+    - "Smith"
+    - "Williams"
+    - "Brown"
+    - "Davis"
+    - "Miller"
+    - "Wilson"
+    - "Moore"
+    - "Taylor"
+    - "Anderson"
+
+  pick:
+    - function: "pick"
+
+# Performance thresholds
+ensure:
+  # Health check should always be fast
+  - p95: 100
+    max: 200
+    url: "/health"
+
+  # Circuit breaker should activate under stress
+  - errorRate:
+      max: 60  # Allow high error rate during circuit breaker tests
+
+  # Response time should be reasonable when circuit is working
+  - p50: 1000
+    p95: 3000
+    max: 5000
+
+# Environment-specific settings
+environments:
+  local:
+    target: 'http://localhost:3000'
+    phases:
+      - duration: 30
+        arrivalRate: 5
+
+  staging:
+    target: 'https://staging.union.gov'
+    phases:
+      - duration: 60
+        arrivalRate: 10
+
+  production:
+    target: 'https://union.gov'
+    phases:
+      - duration: 30
+        arrivalRate: 2

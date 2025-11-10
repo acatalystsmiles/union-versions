@@ -1,0 +1,12 @@
+{
+  "moderate": true,
+  "high": true,
+  "critical": true,
+  "allowlist": [
+  ],
+  "report-type": "full",
+  "package-manager": "npm",
+  "path": ".",
+  "show-not-found": false,
+  "registry": "https://registry.npmjs.org/"
+}

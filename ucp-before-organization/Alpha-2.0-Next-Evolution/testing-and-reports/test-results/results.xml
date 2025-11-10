@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="4.365406">
+<testsuite name="union-core-system.spec.js" timestamp="2025-08-27T21:34:35.189Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.074" errors="0">
+<testcase name="Union Core System Tests › should load Union Core System successfully" classname="union-core-system.spec.js" time="3.074">
+</testcase>
+</testsuite>
+</testsuites>

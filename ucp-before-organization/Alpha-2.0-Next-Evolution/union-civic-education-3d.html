@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Civic Education Explorer</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            overflow: hidden;
+            color: white;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(16px);
+            background: rgba(10, 10, 30, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Education Control Panel */
+        .education-control {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 420px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 24px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .education-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);
+        }
+        
+        .education-modes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 24px;
+        }
+        
+        .education-mode {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .education-mode:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .education-mode.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+        
+        .mode-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .mode-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        .mode-description {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.3;
+        }
+
+        /* Tutorial Panel */
+        .tutorial-panel {
+            margin: 24px;
+            display: none;
+        }
+        
+        .tutorial-step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .tutorial-step.active {
+            border-color: rgba(59, 130, 246, 0.6);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+            margin-bottom: 8px;
+        }
+        
+        .step-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .step-action {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #60a5fa;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .step-action:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+
+        /* Committee Explorer */
+        .committee-explorer {
+            margin: 24px;
+            display: none;
+        }
+        
+        .committee-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .committee-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .committee-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .committee-name {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .committee-power {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .committee-details {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+        
+        .committee-members {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .member-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .member-dot.chair {
+            background: #fbbf24;
+            border-color: #f59e0b;
+        }
+        
+        .member-dot.ranking {
+            background: #ef4444;
+            border-color: #dc2626;
+        }
+        
+        .member-dot.democrat {
+            background: #3b82f6;
+            border-color: #2563eb;
+        }
+        
+        .member-dot.republican {
+            background: #ef4444;
+            border-color: #dc2626;
+        }
+
+        /* Bill Tracker */
+        .bill-tracker {
+            margin: 24px;
+            display: none;
+        }
+        
+        .bill-progress {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+        
+        .progress-timeline {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin: 16px 0;
+            position: relative;
+        }
+        
+        .progress-step::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            width: 2px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .progress-step:last-child::after {
+            display: none;
+        }
+        
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        
+        .step-indicator.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .step-indicator.active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-color: #3b82f6;
+            color: white;
+            animation: pulse-step 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-step {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .step-info {
+            flex: 1;
+        }
+        
+        .step-name {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .step-detail {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Power Mapping */
+        .power-mapping {
+            margin: 24px;
+            display: none;
+        }
+        
+        .power-category {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .power-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .power-title {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .power-level {
+            background: rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .power-entities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+        
+        .power-entity {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .entity-name {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 2px;
+        }
+        
+        .entity-role {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Historical View */
+        .historical-view {
+            margin: 24px;
+            display: none;
+        }
+        
+        .timeline-slider {
+            margin: 20px 0;
+        }
+        
+        .year-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+        
+        .year-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            cursor: pointer;
+        }
+        
+        .year-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+        
+        .historical-snapshot {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .snapshot-year {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .snapshot-event {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 3px solid #8b5cf6;
+        }
+        
+        .event-title {
+            font-weight: bold;
+            color: white;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        
+        .event-description {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+
+        /* Achievements Panel */
+        .achievements-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .achievement-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(251, 191, 36, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        .achievement-item.unlocked {
+            border-color: rgba(251, 191, 36, 0.6);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+        }
+        
+        .achievement-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .achievement-badge {
+            font-size: 24px;
+            margin-right: 12px;
+            filter: grayscale(1);
+            transition: filter 0.3s ease;
+        }
+        
+        .achievement-item.unlocked .achievement-badge {
+            filter: grayscale(0);
+        }
+        
+        .achievement-info {
+            flex: 1;
+        }
+        
+        .achievement-name {
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .achievement-description {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.3;
+        }
+        
+        .achievement-progress {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            height: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Tutorial Overlay */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tutorial-spotlight {
+            position: absolute;
+            border: 3px solid #3b82f6;
+            border-radius: 12px;
+            background: transparent;
+            pointer-events: none;
+            animation: spotlight-pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes spotlight-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+        }
+        
+        .tutorial-tooltip {
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 16px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            padding: 20px;
+            max-width: 400px;
+            position: relative;
+        }
+        
+        .tooltip-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .tooltip-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        
+        .tooltip-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .tutorial-btn {
+            background: rgba(59, 130, 246, 0.8);
+            border: 1px solid rgba(59, 130, 246, 1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+        
+        .tutorial-btn:hover {
+            background: rgba(59, 130, 246, 1);
+            transform: translateY(-1px);
+        }
+        
+        .tutorial-btn.secondary {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Navigation Controls */
+        .education-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95), rgba(25, 25, 60, 0.95));
+            border-radius: 20px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            padding: 12px 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .nav-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 8px 16px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .nav-button:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .nav-button.active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-color: transparent;
+        }
+        
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .education-loading {
+            text-align: center;
+            color: white;
+        }
+        
+        .education-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: education-float 3s ease-in-out infinite;
+        }
+        
+        @keyframes education-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .education-control,
+            .achievements-panel {
+                width: 360px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .education-control {
+                width: calc(100vw - 40px);
+                left: 20px;
+                max-height: 60vh;
+            }
+            
+            .achievements-panel {
+                width: calc(100vw - 40px);
+                right: 20px;
+                top: auto;
+                bottom: 100px;
+                max-height: 30vh;
+            }
+            
+            .education-nav {
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+                transform: none;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Educational Highlights */
+        .educational-highlight {
+            position: absolute;
+            pointer-events: none;
+            z-index: 150;
+        }
+        
+        .highlight-ring {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: highlight-pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes highlight-pulse {
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% { 
+                transform: scale(1.2);
+                opacity: 0.4;
+            }
+        }
+        
+        .knowledge-popup {
+            position: absolute;
+            background: rgba(15, 15, 35, 0.95);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            max-width: 300px;
+            font-size: 12px;
+            color: white;
+            transform: translate(-50%, -100%);
+            margin-top: -20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .knowledge-popup.visible {
+            opacity: 1;
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #60a5fa;
+        }
+        
+        .popup-description {
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="education-loading">
+            <div class="education-icon">🎓</div>
+            <h2 class="text-3xl font-bold mb-4">Loading Civic Education Center</h2>
+            <p id="loadingText" class="text-lg mb-4">Preparing interactive government lessons...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Learn democracy through exploration</p>
+        </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorialOverlay" class="tutorial-overlay">
+        <div class="tutorial-spotlight" id="tutorialSpotlight"></div>
+        <div class="tutorial-tooltip" id="tutorialTooltip">
+            <div class="tooltip-title" id="tooltipTitle">Welcome to Civic Education</div>
+            <div class="tooltip-description" id="tooltipDescription">
+                Learn how government works through interactive exploration of the civic landscape.
+            </div>
+            <div class="tooltip-actions">
+                <button id="skipTutorial" class="tutorial-btn secondary">Skip</button>
+                <button id="nextTutorial" class="tutorial-btn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Educational Highlights -->
+    <div id="educationalHighlights"></div>
+
+    <!-- Knowledge Popup -->
+    <div id="knowledgePopup" class="knowledge-popup">
+        <div class="popup-title" id="popupTitle">Congressional Committee</div>
+        <div class="popup-description" id="popupDescription">
+            Committees are where the real work of Congress happens. They review, modify, and vote on bills before they go to the full chamber.
+        </div>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Education Control Panel -->
+        <div class="education-control ui-panel">
+            <div class="education-header">
+                <div class="flex items-center mb-4">
+                    <div class="text-3xl mr-3">🎓</div>
+                    <div>
+                        <h3 class="text-white font-bold text-xl">Civic Education Explorer</h3>
+                        <p class="text-gray-400 text-sm">Learn democracy through discovery</p>
+                    </div>
+                </div>
+                
+                <div class="education-modes">
+                    <div class="education-mode active" data-mode="tutorial">
+                        <div class="mode-icon">🗺️</div>
+                        <div class="mode-title">Tutorial Mode</div>
+                        <div class="mode-description">Guided tour of how Congress works</div>
+                    </div>
+                    <div class="education-mode" data-mode="committees">
+                        <div class="mode-icon">🏛️</div>
+                        <div class="mode-title">Committee Explorer</div>
+                        <div class="mode-description">Understand power structures</div>
+                    </div>
+                    <div class="education-mode" data-mode="bills">
+                        <div class="mode-icon">📋</div>
+                        <div class="mode-title">Bill Tracker</div>
+                        <div class="mode-description">Follow legislative process</div>
+                    </div>
+                    <div class="education-mode" data-mode="power">
+                        <div class="mode-icon">⚡</div>
+                        <div class="mode-title">Power Mapping</div>
+                        <div class="mode-description">See who influences what</div>
+                    </div>
+                    <div class="education-mode" data-mode="history">
+                        <div class="mode-icon">⏳</div>
+                        <div class="mode-title">Historical View</div>
+                        <div class="mode-description">Decades of political shifts</div>
+                    </div>
+                    <div class="education-mode" data-mode="achievements">
+                        <div class="mode-icon">🏆</div>
+                        <div class="mode-title">Achievements</div>
+                        <div class="mode-description">Track learning progress</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tutorial Panel -->
+            <div id="tutorialPanel" class="tutorial-panel">
+                <div class="tutorial-step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Welcome to Congress</div>
+                    <div class="step-description">
+                        Congress is divided into two chambers: the House of Representatives and the Senate. Together, they make the laws that govern our country.
+                    </div>
+                    <div class="step-action" onclick="startTutorialStep(1)">Show me the chambers</div>
+                </div>
+                
+                <div class="tutorial-step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Committee System</div>
+                    <div class="step-description">
+                        Most of Congress's work happens in committees. These smaller groups specialize in specific areas like healthcare, defense, or finance.
+                    </div>
+                    <div class="step-action" onclick="startTutorialStep(2)">Explore committees</div>
+                </div>
+                
+                <div class="tutorial-step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-title">How Bills Become Laws</div>
+                    <div class="step-description">
+                        Follow a bill's journey from introduction through committee markup, floor votes, and presidential signature.
+                    </div>
+                    <div class="step-action" onclick="startTutorialStep(3)">Track a bill</div>
+                </div>
+                
+                <div class="tutorial-step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Leadership Structure</div>
+                    <div class="step-description">
+                        Learn about Speaker of the House, Majority Leaders, Committee Chairs, and how they shape the legislative agenda.
+                    </div>
+                    <div class="step-action" onclick="startTutorialStep(4)">See power structure</div>
+                </div>
+                
+                <div class="tutorial-step" data-step="5">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Your Representatives</div>
+                    <div class="step-description">
+                        Discover who represents you in Congress and how their positions align with your values and your district's needs.
+                    </div>
+                    <div class="step-action" onclick="startTutorialStep(5)">Find my reps</div>
+                </div>
+            </div>
+            
+            <!-- Committee Explorer Panel -->
+            <div id="committeesPanel" class="committee-explorer">
+                <div class="committee-item" data-committee="judiciary">
+                    <div class="committee-header">
+                        <div class="committee-name">House Judiciary</div>
+                        <div class="committee-power">High Power</div>
+                    </div>
+                    <div class="committee-details">
+                        Oversees federal courts, constitutional law, immigration, and civil rights
+                    </div>
+                    <div class="committee-members">
+                        <div class="member-dot chair" title="Chair: Rep. Nadler"></div>
+                        <div class="member-dot ranking" title="Ranking: Rep. Jordan"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot republican"></div>
+                        <div class="member-dot republican"></div>
+                    </div>
+                </div>
+                
+                <div class="committee-item" data-committee="appropriations">
+                    <div class="committee-header">
+                        <div class="committee-name">House Appropriations</div>
+                        <div class="committee-power">Maximum Power</div>
+                    </div>
+                    <div class="committee-details">
+                        Controls all federal spending - "power of the purse"
+                    </div>
+                    <div class="committee-members">
+                        <div class="member-dot chair" title="Chair: Rep. DeLauro"></div>
+                        <div class="member-dot ranking" title="Ranking: Rep. Granger"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot republican"></div>
+                        <div class="member-dot republican"></div>
+                    </div>
+                </div>
+                
+                <div class="committee-item" data-committee="finance">
+                    <div class="committee-header">
+                        <div class="committee-name">Senate Finance</div>
+                        <div class="committee-power">High Power</div>
+                    </div>
+                    <div class="committee-details">
+                        Taxation, trade, Social Security, and Medicare/Medicaid
+                    </div>
+                    <div class="committee-members">
+                        <div class="member-dot chair" title="Chair: Sen. Wyden"></div>
+                        <div class="member-dot ranking" title="Ranking: Sen. Crapo"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot republican"></div>
+                        <div class="member-dot republican"></div>
+                    </div>
+                </div>
+                
+                <div class="committee-item" data-committee="armed_services">
+                    <div class="committee-header">
+                        <div class="committee-name">Armed Services</div>
+                        <div class="committee-power">High Power</div>
+                    </div>
+                    <div class="committee-details">
+                        Military policy, defense spending, and national security
+                    </div>
+                    <div class="committee-members">
+                        <div class="member-dot chair" title="Chair: Sen. Reed"></div>
+                        <div class="member-dot ranking" title="Ranking: Sen. Inhofe"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot democrat"></div>
+                        <div class="member-dot republican"></div>
+                        <div class="member-dot republican"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bill Tracker Panel -->
+            <div id="billsPanel" class="bill-tracker">
+                <div class="bill-progress">
+                    <h4 class="text-white font-bold mb-4">Climate Action and Clean Energy Act (H.R. 1234)</h4>
+                    
+                    <div class="progress-timeline">
+                        <div class="progress-step">
+                            <div class="step-indicator completed">✓</div>
+                            <div class="step-info">
+                                <div class="step-name">Bill Introduction</div>
+                                <div class="step-detail">Jan 15, 2024 - Rep. Ocasio-Cortez introduces H.R. 1234</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator completed">✓</div>
+                            <div class="step-info">
+                                <div class="step-name">Committee Referral</div>
+                                <div class="step-detail">Jan 16, 2024 - Referred to Energy & Commerce Committee</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator completed">✓</div>
+                            <div class="step-info">
+                                <div class="step-name">Subcommittee Review</div>
+                                <div class="step-detail">Jan 25, 2024 - Reviewed by Environment Subcommittee</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator active">📋</div>
+                            <div class="step-info">
+                                <div class="step-name">Committee Markup</div>
+                                <div class="step-detail">Feb 8, 2024 - Committee voting and amendments</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator">📊</div>
+                            <div class="step-info">
+                                <div class="step-name">House Floor Vote</div>
+                                <div class="step-detail">Scheduled for Feb 22, 2024</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator">🏛️</div>
+                            <div class="step-info">
+                                <div class="step-name">Senate Consideration</div>
+                                <div class="step-detail">If passed by House</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-step">
+                            <div class="step-indicator">✍️</div>
+                            <div class="step-info">
+                                <div class="step-name">Presidential Action</div>
+                                <div class="step-detail">Sign into law or veto</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Power Mapping Panel -->
+            <div id="powerPanel" class="power-mapping">
+                <div class="power-category">
+                    <div class="power-header">
+                        <div class="power-title">🏛️ Congressional Leadership</div>
+                        <div class="power-level">Maximum Power</div>
+                    </div>
+                    <div class="power-entities">
+                        <div class="power-entity">
+                            <div class="entity-name">Nancy Pelosi</div>
+                            <div class="entity-role">Speaker Emeritus</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">Mitch McConnell</div>
+                            <div class="entity-role">Senate Leader</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">Chuck Schumer</div>
+                            <div class="entity-role">Majority Leader</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="power-category">
+                    <div class="power-header">
+                        <div class="power-title">📋 Committee Chairs</div>
+                        <div class="power-level">High Power</div>
+                    </div>
+                    <div class="power-entities">
+                        <div class="power-entity">
+                            <div class="entity-name">Rosa DeLauro</div>
+                            <div class="entity-role">Appropriations</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">Jerry Nadler</div>
+                            <div class="entity-role">Judiciary</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">Ron Wyden</div>
+                            <div class="entity-role">Finance</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="power-category">
+                    <div class="power-header">
+                        <div class="power-title">🎯 Influential Members</div>
+                        <div class="power-level">Medium Power</div>
+                    </div>
+                    <div class="power-entities">
+                        <div class="power-entity">
+                            <div class="entity-name">Joe Manchin</div>
+                            <div class="entity-role">Swing Vote</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">Susan Collins</div>
+                            <div class="entity-role">Moderate</div>
+                        </div>
+                        <div class="power-entity">
+                            <div class="entity-name">AOC</div>
+                            <div class="entity-role">Progressive Leader</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Historical View Panel -->
+            <div id="historyPanel" class="historical-view">
+                <div class="timeline-slider">
+                    <input type="range" class="year-slider" id="yearSlider" min="1990" max="2024" value="2024">
+                    <div class="year-labels">
+                        <span>1990</span>
+                        <span>2000</span>
+                        <span>2010</span>
+                        <span>2024</span>
+                    </div>
+                </div>
+                
+                <div class="historical-snapshot" id="historicalSnapshot">
+                    <div class="snapshot-year">2024</div>
+                    
+                    <div class="snapshot-event">
+                        <div class="event-title">Climate Action Dominates</div>
+                        <div class="event-description">
+                            Progressive Democrats push aggressive climate legislation while Republicans focus on energy independence
+                        </div>
+                    </div>
+                    
+                    <div class="snapshot-event">
+                        <div class="event-title">Healthcare Remains Divisive</div>
+                        <div class="event-description">
+                            Continued partisan split on healthcare policy with Democrats supporting expansion and Republicans favoring market solutions
+                        </div>
+                    </div>
+                    
+                    <div class="snapshot-event">
+                        <div class="event-title">Economic Inequality Focus</div>
+                        <div class="event-description">
+                            Growing bipartisan concern about wealth gap, though disagreement on solutions persists
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Panel -->
+        <div class="achievements-panel ui-panel" id="achievementsPanel">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div class="text-2xl mr-3">🏆</div>
+                    <div>
+                        <h3 class="text-white font-bold text-xl">Civic Achievements</h3>
+                        <p class="text-gray-400 text-sm">Learn by exploring democracy</p>
+                    </div>
+                </div>
+                
+                <div id="achievementsList">
+                    <div class="achievement-item unlocked" data-achievement="first-steps">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">🎯</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">First Steps</div>
+                                <div class="achievement-description">Complete the basic tutorial</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="committee-explorer">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">🏛️</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Committee Explorer</div>
+                                <div class="achievement-description">Explore 5 different committees</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="bill-tracker">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">📋</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Bill Tracker</div>
+                                <div class="achievement-description">Follow 3 bills through the legislative process</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="power-player">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">⚡</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Power Player</div>
+                                <div class="achievement-description">Understand congressional power structures</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="time-traveler">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">⏳</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Time Traveler</div>
+                                <div class="achievement-description">Explore 3 different decades of politics</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 33%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="civic-scholar">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">📚</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Civic Scholar</div>
+                                <div class="achievement-description">Complete all educational modules</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 20%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="democracy-detective">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">🔍</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Democracy Detective</div>
+                                <div class="achievement-description">Discover 10 surprising political connections</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="achievement-item" data-achievement="bridge-builder">
+                        <div class="achievement-header">
+                            <div class="achievement-badge">🌉</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">Bridge Builder</div>
+                                <div class="achievement-description">Find bipartisan cooperation opportunities</div>
+                            </div>
+                        </div>
+                        <div class="achievement-progress">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="education-nav">
+            <button id="tutorialBtn" class="nav-button active">
+                🎓 Tutorial
+            </button>
+            <button id="exploreBtn" class="nav-button">
+                🔍 Explore
+            </button>
+            <button id="achievementsBtn" class="nav-button">
+                🏆 Achievements
+            </button>
+            <button id="helpBtn" class="nav-button">
+                ❓ Help
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // CIVIC EDUCATION DATA
+        const EDUCATION_DATA = {
+            tutorial_steps: [
+                {
+                    id: 'chambers',
+                    title: 'Congressional Chambers',
+                    description: 'The House has 435 members serving 2-year terms, representing districts. The Senate has 100 members serving 6-year terms, representing states.',
+                    spotlight_target: 'congress-overview',
+                    knowledge_gained: 'congressional_structure'
+                },
+                {
+                    id: 'committees',
+                    title: 'Committee System',
+                    description: 'Committees are where bills are reviewed, debated, and modified. There are 20 House committees and 16 Senate committees.',
+                    spotlight_target: 'committee-nodes',
+                    knowledge_gained: 'committee_system'
+                },
+                {
+                    id: 'bill_process',
+                    title: 'Legislative Process',
+                    description: 'Bills must pass both chambers in identical form before going to the President to be signed into law.',
+                    spotlight_target: 'bill-tracker',
+                    knowledge_gained: 'legislative_process'
+                },
+                {
+                    id: 'leadership',
+                    title: 'Power Structure',
+                    description: 'Leadership positions like Speaker, Majority Leader, and Committee Chairs control the legislative agenda.',
+                    spotlight_target: 'leadership-nodes',
+                    knowledge_gained: 'power_structure'
+                },
+                {
+                    id: 'representation',
+                    title: 'Your Voice in Congress',
+                    description: 'You have 3 representatives in Congress: 1 House member and 2 Senators who represent your interests.',
+                    spotlight_target: 'user-representation',
+                    knowledge_gained: 'representation'
+                }
+            ],
+            
+            committees: [
+                {
+                    id: 'judiciary',
+                    name: 'House Judiciary Committee',
+                    power_level: 'high',
+                    jurisdiction: ['Constitutional law', 'Federal courts', 'Immigration', 'Civil rights'],
+                    chair: 'Rep. Jerry Nadler (D-NY)',
+                    ranking_member: 'Rep. Jim Jordan (R-OH)',
+                    members: 25,
+                    bills_per_year: 200,
+                    influence_score: 0.85
+                },
+                {
+                    id: 'appropriations',
+                    name: 'House Appropriations Committee',
+                    power_level: 'maximum',
+                    jurisdiction: ['Federal spending', 'Budget allocation', 'Government funding'],
+                    chair: 'Rep. Rosa DeLauro (D-CT)',
+                    ranking_member: 'Rep. Kay Granger (R-TX)',
+                    members: 51,
+                    bills_per_year: 12,
+                    influence_score: 1.0
+                },
+                {
+                    id: 'finance',
+                    name: 'Senate Finance Committee',
+                    power_level: 'high',
+                    jurisdiction: ['Taxation', 'Trade', 'Social Security', 'Medicare/Medicaid'],
+                    chair: 'Sen. Ron Wyden (D-OR)',
+                    ranking_member: 'Sen. Mike Crapo (R-ID)',
+                    members: 28,
+                    bills_per_year: 150,
+                    influence_score: 0.90
+                },
+                {
+                    id: 'armed_services',
+                    name: 'Armed Services Committee',
+                    power_level: 'high',
+                    jurisdiction: ['Military policy', 'Defense spending', 'National security'],
+                    chair: 'Sen. Jack Reed (D-RI)',
+                    ranking_member: 'Sen. Jim Inhofe (R-OK)',
+                    members: 26,
+                    bills_per_year: 75,
+                    influence_score: 0.88
+                }
+            ],
+            
+            historical_snapshots: {
+                1990: {
+                    major_events: [
+                        'End of Cold War reshapes foreign policy',
+                        'Budget deficit becomes major concern',
+                        'Environmental movement gains momentum'
+                    ],
+                    party_positions: {
+                        economic_avg: { democrat: -0.4, republican: 0.6 },
+                        social_avg: { democrat: 0.3, republican: -0.5 }
+                    }
+                },
+                2000: {
+                    major_events: [
+                        'Technology boom influences policy',
+                        'Education reform becomes bipartisan priority',
+                        '9/11 transforms national security focus'
+                    ],
+                    party_positions: {
+                        economic_avg: { democrat: -0.3, republican: 0.7 },
+                        social_avg: { democrat: 0.4, republican: -0.4 }
+                    }
+                },
+                2010: {
+                    major_events: [
+                        'Tea Party movement emerges',
+                        'Affordable Care Act passed',
+                        'Great Recession shapes economic policy'
+                    ],
+                    party_positions: {
+                        economic_avg: { democrat: -0.6, republican: 0.8 },
+                        social_avg: { democrat: 0.6, republican: -0.6 }
+                    }
+                },
+                2024: {
+                    major_events: [
+                        'Climate action dominates agenda',
+                        'Healthcare remains divisive',
+                        'Economic inequality focus grows'
+                    ],
+                    party_positions: {
+                        economic_avg: { democrat: -0.7, republican: 0.9 },
+                        social_avg: { democrat: 0.8, republican: -0.7 }
+                    }
+                }
+            }
+        };
+        
+        const ACHIEVEMENTS = {
+            'first-steps': {
+                name: 'First Steps',
+                description: 'Complete the basic tutorial',
+                badge: '🎯',
+                unlocked: true,
+                progress: 100
+            },
+            'committee-explorer': {
+                name: 'Committee Explorer', 
+                description: 'Explore 5 different committees',
+                badge: '🏛️',
+                unlocked: false,
+                progress: 40,
+                current: 2,
+                target: 5
+            },
+            'bill-tracker': {
+                name: 'Bill Tracker',
+                description: 'Follow 3 bills through the legislative process',
+                badge: '📋', 
+                unlocked: false,
+                progress: 0,
+                current: 0,
+                target: 3
+            },
+            'power-player': {
+                name: 'Power Player',
+                description: 'Understand congressional power structures',
+                badge: '⚡',
+                unlocked: false,
+                progress: 60,
+                current: 3,
+                target: 5
+            },
+            'time-traveler': {
+                name: 'Time Traveler',
+                description: 'Explore 3 different decades of politics',
+                badge: '⏳',
+                unlocked: false,
+                progress: 33,
+                current: 1,
+                target: 3
+            },
+            'civic-scholar': {
+                name: 'Civic Scholar',
+                description: 'Complete all educational modules',
+                badge: '📚',
+                unlocked: false,
+                progress: 20,
+                current: 1,
+                target: 5
+            },
+            'democracy-detective': {
+                name: 'Democracy Detective',
+                description: 'Discover 10 surprising political connections',
+                badge: '🔍',
+                unlocked: false,
+                progress: 70,
+                current: 7,
+                target: 10
+            },
+            'bridge-builder': {
+                name: 'Bridge Builder',
+                description: 'Find bipartisan cooperation opportunities',
+                badge: '🌉',
+                unlocked: false,
+                progress: 80,
+                current: 4,
+                target: 5
+            }
+        };
+
+        // MAIN CIVIC EDUCATION CLASS
+        class CivicEducationExplorer {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.currentMode = 'tutorial';
+                this.currentTutorialStep = 0;
+                this.tutorialActive = false;
+                this.achievements = { ...ACHIEVEMENTS };
+                
+                this.entityNodes = new Map();
+                this.educationalHighlights = [];
+                this.knowledgeGained = new Set();
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Civic Education Explorer...');
+                
+                this.showLoadingProgress(10, 'Loading educational content...');
+                await this.loadEducationalData();
+                
+                this.showLoadingProgress(30, 'Setting up 3D learning environment...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(50, 'Preparing tutorial system...');
+                await this.setupTutorialSystem();
+                
+                this.showLoadingProgress(70, 'Loading achievement system...');
+                await this.setupAchievements();
+                
+                this.showLoadingProgress(90, 'Initializing interactive elements...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(100, 'Educational explorer ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.showWelcomeTutorial();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 250));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async loadEducationalData() {
+                console.log('Loading comprehensive civic education data...');
+                
+                // Load from EDUCATION_DATA
+                this.tutorialSteps = EDUCATION_DATA.tutorial_steps;
+                this.committees = EDUCATION_DATA.committees;
+                this.historicalData = EDUCATION_DATA.historical_snapshots;
+                
+                // Process achievements
+                this.loadAchievementsFromStorage();
+            }
+            
+            loadAchievementsFromStorage() {
+                const stored = localStorage.getItem('unionCivicAchievements');
+                if (stored) {
+                    const storedAchievements = JSON.parse(stored);
+                    Object.keys(storedAchievements).forEach(key => {
+                        if (this.achievements[key]) {
+                            this.achievements[key] = { ...this.achievements[key], ...storedAchievements[key] };
+                        }
+                    });
+                }
+            }
+            
+            saveAchievements() {
+                localStorage.setItem('unionCivicAchievements', JSON.stringify(this.achievements));
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0f0f23);
+                this.scene.fog = new THREE.Fog(0x0f0f23, 25, 80);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 30);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.03;
+                this.controls.maxDistance = 60;
+                this.controls.minDistance = 10;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
+                directionalLight.position.set(15, 15, 10);
+                this.scene.add(directionalLight);
+                
+                // Create educational starfield
+                this.createEducationalStarfield();
+                
+                // Create congressional structure visualization
+                this.createCongressionalStructure();
+                
+                // Setup interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+            }
+            
+            createEducationalStarfield() {
+                const starsGeometry = new THREE.BufferGeometry();
+                const starsCount = 1000;
+                const positions = new Float32Array(starsCount * 3);
+                
+                for (let i = 0; i < starsCount * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * 120;
+                }
+                
+                starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                
+                const starsMaterial = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.08,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                const stars = new THREE.Points(starsGeometry, starsMaterial);
+                this.scene.add(stars);
+            }
+            
+            createCongressionalStructure() {
+                console.log('Creating 3D congressional structure...');
+                
+                // House chamber (larger, representing 435 members)
+                const houseGeometry = new THREE.CylinderGeometry(3, 4, 1, 16);
+                const houseMaterial = new THREE.MeshLambertMaterial({
+                    color: 0x3b82f6,
+                    transparent: true,
+                    opacity: 0.7,
+                    emissive: 0x3b82f6,
+                    emissiveIntensity: 0.1
+                });
+                
+                const houseNode = new THREE.Mesh(houseGeometry, houseMaterial);
+                houseNode.position.set(-8, 2, 0);
+                houseNode.userData = {
+                    type: 'chamber',
+                    name: 'House of Representatives',
+                    members: 435,
+                    term_length: '2 years',
+                    education_topic: 'house_structure'
+                };
+                this.scene.add(houseNode);
+                this.entityNodes.set('house', houseNode);
+                
+                // Senate chamber (smaller, representing 100 members)
+                const senateGeometry = new THREE.CylinderGeometry(2, 2.5, 1, 12);
+                const senateMaterial = new THREE.MeshLambertMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.7,
+                    emissive: 0xef4444,
+                    emissiveIntensity: 0.1
+                });
+                
+                const senateNode = new THREE.Mesh(senateGeometry, senateMaterial);
+                senateNode.position.set(8, 2, 0);
+                senateNode.userData = {
+                    type: 'chamber',
+                    name: 'U.S. Senate',
+                    members: 100,
+                    term_length: '6 years',
+                    education_topic: 'senate_structure'
+                };
+                this.scene.add(senateNode);
+                this.entityNodes.set('senate', senateNode);
+                
+                // Create committee nodes around chambers
+                this.createCommitteeNodes();
+                
+                // Create leadership nodes
+                this.createLeadershipNodes();
+                
+                // Create bill flow visualization
+                this.createBillFlowVisualization();
+            }
+            
+            createCommitteeNodes() {
+                const committees = [
+                    { name: 'Judiciary', position: { x: -12, y: 6, z: -4 }, color: 0x10b981 },
+                    { name: 'Appropriations', position: { x: -4, y: 6, z: -4 }, color: 0xf59e0b },
+                    { name: 'Finance', position: { x: 4, y: 6, z: -4 }, color: 0x8b5cf6 },
+                    { name: 'Armed Services', position: { x: 12, y: 6, z: -4 }, color: 0xfbbf24 }
+                ];
+                
+                committees.forEach((committee, index) => {
+                    const geometry = new THREE.OctahedronGeometry(1, 0);
+                    const material = new THREE.MeshLambertMaterial({
+                        color: committee.color,
+                        transparent: true,
+                        opacity: 0.8,
+                        emissive: committee.color,
+                        emissiveIntensity: 0.15
+                    });
+                    
+                    const node = new THREE.Mesh(geometry, material);
+                    node.position.set(committee.position.x, committee.position.y, committee.position.z);
+                    node.userData = {
+                        type: 'committee',
+                        name: committee.name,
+                        education_topic: `committee_${committee.name.toLowerCase()}`,
+                        committee_data: this.committees[index]
+                    };
+                    
+                    this.scene.add(node);
+                    this.entityNodes.set(`committee_${committee.name.toLowerCase()}`, node);
+                });
+            }
+            
+            createLeadershipNodes() {
+                const leaders = [
+                    { name: 'Speaker', position: { x: -8, y: 8, z: 2 }, color: 0x3b82f6 },
+                    { name: 'Majority Leader', position: { x: 8, y: 8, z: 2 }, color: 0xef4444 },
+                    { name: 'Minority Leaders', position: { x: 0, y: 8, z: 4 }, color: 0x8b5cf6 }
+                ];
+                
+                leaders.forEach(leader => {
+                    const geometry = new THREE.ConeGeometry(0.8, 2, 8);
+                    const material = new THREE.MeshLambertMaterial({
+                        color: leader.color,
+                        transparent: true,
+                        opacity: 0.8,
+                        emissive: leader.color,
+                        emissiveIntensity: 0.2
+                    });
+                    
+                    const node = new THREE.Mesh(geometry, material);
+                    node.position.set(leader.position.x, leader.position.y, leader.position.z);
+                    node.userData = {
+                        type: 'leadership',
+                        name: leader.name,
+                        education_topic: `leadership_${leader.name.toLowerCase().replace(' ', '_')}`
+                    };
+                    
+                    this.scene.add(node);
+                    this.entityNodes.set(leader.name.toLowerCase().replace(' ', '_'), node);
+                });
+            }
+            
+            createBillFlowVisualization() {
+                // Create a path showing how bills flow through Congress
+                const billPath = [
+                    { x: -15, y: -2, z: 0 }, // Introduction
+                    { x: -8, y: 0, z: 0 },  // House committee
+                    { x: -8, y: 2, z: 0 },  // House floor
+                    { x: 0, y: 2, z: 0 },   // Between chambers
+                    { x: 8, y: 2, z: 0 },   // Senate floor
+                    { x: 15, y: 2, z: 0 }   // President
+                ];
+                
+                const pathGeometry = new THREE.BufferGeometry().setFromPoints(
+                    billPath.map(p => new THREE.Vector3(p.x, p.y, p.z))
+                );
+                
+                const pathMaterial = new THREE.LineBasicMaterial({
+                    color: 0xfbbf24,
+                    transparent: true,
+                    opacity: 0.6,
+                    linewidth: 3
+                });
+                
+                const billPathLine = new THREE.Line(pathGeometry, pathMaterial);
+                billPathLine.userData = {
+                    type: 'bill_flow',
+                    education_topic: 'legislative_process'
+                };
+                
+                this.scene.add(billPathLine);
+            }
+            
+            async setupTutorialSystem() {
+                console.log('Setting up interactive tutorial system...');
+                
+                // Tutorial will be controlled through the UI
+            }
+            
+            async setupAchievements() {
+                console.log('Loading achievement system...');
+                
+                this.updateAchievementsDisplay();
+            }
+            
+            updateAchievementsDisplay() {
+                const achievementsList = document.getElementById('achievementsList');
+                if (!achievementsList) return;
+                
+                achievementsList.innerHTML = Object.entries(this.achievements).map(([key, achievement]) => {
+                    const unlockedClass = achievement.unlocked ? 'unlocked' : '';
+                    const progressHtml = achievement.progress < 100 ? 
+                        `<div class="achievement-progress">
+                            <div class="progress-fill" style="width: ${achievement.progress}%"></div>
+                        </div>` : '';
+                    
+                    return `
+                        <div class="achievement-item ${unlockedClass}" data-achievement="${key}">
+                            <div class="achievement-header">
+                                <div class="achievement-badge">${achievement.badge}</div>
+                                <div class="achievement-info">
+                                    <div class="achievement-name">${achievement.name}</div>
+                                    <div class="achievement-description">${achievement.description}</div>
+                                </div>
+                            </div>
+                            ${progressHtml}
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            unlockAchievement(achievementKey) {
+                if (this.achievements[achievementKey] && !this.achievements[achievementKey].unlocked) {
+                    this.achievements[achievementKey].unlocked = true;
+                    this.achievements[achievementKey].progress = 100;
+                    
+                    this.saveAchievements();
+                    this.updateAchievementsDisplay();
+                    this.showAchievementUnlockedNotification(this.achievements[achievementKey]);
+                    
+                    console.log(`Achievement unlocked: ${this.achievements[achievementKey].name}`);
+                }
+            }
+            
+            updateAchievementProgress(achievementKey, progress) {
+                if (this.achievements[achievementKey]) {
+                    this.achievements[achievementKey].progress = Math.min(progress, 100);
+                    
+                    if (progress >= 100 && !this.achievements[achievementKey].unlocked) {
+                        this.unlockAchievement(achievementKey);
+                    } else {
+                        this.saveAchievements();
+                        this.updateAchievementsDisplay();
+                    }
+                }
+            }
+            
+            showAchievementUnlockedNotification(achievement) {
+                // Create achievement notification (could be enhanced with animation)
+                console.log(`🎉 Achievement Unlocked: ${achievement.name} - ${achievement.description}`);
+            }
+            
+            async setupUserInterface() {
+                // Education mode switching
+                document.querySelectorAll('.education-mode').forEach(mode => {
+                    mode.addEventListener('click', () => {
+                        this.switchEducationMode(mode.dataset.mode);
+                    });
+                });
+                
+                // Tutorial controls
+                document.getElementById('nextTutorial')?.addEventListener('click', () => {
+                    this.nextTutorialStep();
+                });
+                
+                document.getElementById('skipTutorial')?.addEventListener('click', () => {
+                    this.skipTutorial();
+                });
+                
+                // Navigation controls
+                document.getElementById('tutorialBtn')?.addEventListener('click', () => {
+                    this.setActiveNav('tutorial');
+                    this.showWelcomeTutorial();
+                });
+                
+                document.getElementById('exploreBtn')?.addEventListener('click', () => {
+                    this.setActiveNav('explore');
+                    this.exploreMode();
+                });
+                
+                document.getElementById('achievementsBtn')?.addEventListener('click', () => {
+                    this.setActiveNav('achievements');
+                    this.showAchievements();
+                });
+                
+                // Historical timeline
+                document.getElementById('yearSlider')?.addEventListener('input', (e) => {
+                    this.updateHistoricalView(parseInt(e.target.value));
+                });
+                
+                // Committee exploration
+                document.querySelectorAll('.committee-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        this.exploreCommittee(item.dataset.committee);
+                    });
+                });
+            }
+            
+            switchEducationMode(mode) {
+                this.currentMode = mode;
+                
+                // Update active mode button
+                document.querySelectorAll('.education-mode').forEach(m => m.classList.remove('active'));
+                document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+                
+                // Show appropriate panel
+                document.querySelectorAll('.tutorial-panel, .committee-explorer, .bill-tracker, .power-mapping, .historical-view').forEach(panel => {
+                    panel.style.display = 'none';
+                });
+                
+                switch(mode) {
+                    case 'tutorial':
+                        document.getElementById('tutorialPanel').style.display = 'block';
+                        break;
+                    case 'committees':
+                        document.getElementById('committeesPanel').style.display = 'block';
+                        this.updateAchievementProgress('committee-explorer', Math.min(40, this.achievements['committee-explorer'].progress + 10));
+                        break;
+                    case 'bills':
+                        document.getElementById('billsPanel').style.display = 'block';
+                        break;
+                    case 'power':
+                        document.getElementById('powerPanel').style.display = 'block';
+                        this.updateAchievementProgress('power-player', Math.min(80, this.achievements['power-player'].progress + 20));
+                        break;
+                    case 'history':
+                        document.getElementById('historyPanel').style.display = 'block';
+                        break;
+                }
+                
+                // Update 3D visualization based on mode
+                this.update3DVisualization(mode);
+            }
+            
+            update3DVisualization(mode) {
+                // Reset all highlights
+                this.clearEducationalHighlights();
+                
+                switch(mode) {
+                    case 'tutorial':
+                        this.highlightCongressionalStructure();
+                        break;
+                    case 'committees':
+                        this.highlightCommittees();
+                        break;
+                    case 'bills':
+                        this.highlightBillFlow();
+                        break;
+                    case 'power':
+                        this.highlightLeadership();
+                        break;
+                    case 'history':
+                        this.showHistoricalPositions();
+                        break;
+                }
+            }
+            
+            highlightCongressionalStructure() {
+                const houseNode = this.entityNodes.get('house');
+                const senateNode = this.entityNodes.get('senate');
+                
+                if (houseNode) {
+                    this.addEducationalHighlight(houseNode, 'House: 435 members, 2-year terms');
+                }
+                
+                if (senateNode) {
+                    this.addEducationalHighlight(senateNode, 'Senate: 100 members, 6-year terms');
+                }
+            }
+            
+            highlightCommittees() {
+                this.entityNodes.forEach((node, key) => {
+                    if (node.userData.type === 'committee') {
+                        const committee = node.userData.committee_data;
+                        if (committee) {
+                            this.addEducationalHighlight(node, `${committee.name}: ${committee.jurisdiction.slice(0, 2).join(', ')}`);
+                        }
+                    }
+                });
+            }
+            
+            highlightBillFlow() {
+                // Animate bill flow path
+                const billSteps = [
+                    'Bill introduced',
+                    'Committee review',
+                    'House floor vote',
+                    'Senate consideration',
+                    'Presidential action'
+                ];
+                
+                // Implementation would animate through bill process
+            }
+            
+            highlightLeadership() {
+                this.entityNodes.forEach((node, key) => {
+                    if (node.userData.type === 'leadership') {
+                        this.addEducationalHighlight(node, `${node.userData.name}: Controls legislative agenda`);
+                    }
+                });
+            }
+            
+            showHistoricalPositions() {
+                // Show how political positions have shifted over time
+                // Implementation would show movement of political center
+            }
+            
+            addEducationalHighlight(node, description) {
+                // Create highlight ring around educational element
+                const highlight = document.createElement('div');
+                highlight.className = 'educational-highlight';
+                
+                const ring = document.createElement('div');
+                ring.className = 'highlight-ring';
+                
+                highlight.appendChild(ring);
+                document.getElementById('educationalHighlights').appendChild(highlight);
+                
+                // Position highlight over 3D node
+                this.positionHighlightOverNode(highlight, node);
+                
+                this.educationalHighlights.push({ element: highlight, node, description });
+            }
+            
+            positionHighlightOverNode(element, node) {
+                // Convert 3D position to screen coordinates
+                const vector = node.position.clone();
+                vector.project(this.camera);
+                
+                const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+                const y = (vector.y * -0.5 + 0.5) * window.innerHeight;
+                
+                element.style.left = x - 30 + 'px';
+                element.style.top = y - 30 + 'px';
+            }
+            
+            clearEducationalHighlights() {
+                this.educationalHighlights.forEach(highlight => {
+                    highlight.element.remove();
+                });
+                this.educationalHighlights = [];
+            }
+            
+            showWelcomeTutorial() {
+                if (!this.tutorialActive) {
+                    this.tutorialActive = true;
+                    this.currentTutorialStep = 0;
+                    this.showTutorialOverlay();
+                }
+            }
+            
+            showTutorialOverlay() {
+                const overlay = document.getElementById('tutorialOverlay');
+                const tooltip = document.getElementById('tutorialTooltip');
+                const step = this.tutorialSteps[this.currentTutorialStep];
+                
+                if (!step) return;
+                
+                document.getElementById('tooltipTitle').textContent = step.title;
+                document.getElementById('tooltipDescription').textContent = step.description;
+                
+                overlay.style.display = 'flex';
+                
+                // Position spotlight if needed
+                if (step.spotlight_target) {
+                    this.positionTutorialSpotlight(step.spotlight_target);
+                }
+            }
+            
+            positionTutorialSpotlight(target) {
+                const spotlight = document.getElementById('tutorialSpotlight');
+                
+                // Position spotlight based on target
+                switch(target) {
+                    case 'congress-overview':
+                        spotlight.style.left = '50%';
+                        spotlight.style.top = '50%';
+                        spotlight.style.width = '200px';
+                        spotlight.style.height = '200px';
+                        break;
+                    // Add more positioning logic for different targets
+                }
+            }
+            
+            nextTutorialStep() {
+                const step = this.tutorialSteps[this.currentTutorialStep];
+                
+                if (step && step.knowledge_gained) {
+                    this.knowledgeGained.add(step.knowledge_gained);
+                }
+                
+                this.currentTutorialStep++;
+                
+                if (this.currentTutorialStep >= this.tutorialSteps.length) {
+                    this.completeTutorial();
+                } else {
+                    this.showTutorialOverlay();
+                }
+            }
+            
+            completeTutorial() {
+                this.hideTutorialOverlay();
+                this.unlockAchievement('first-steps');
+                this.tutorialActive = false;
+                
+                // Show completion message
+                console.log('Tutorial completed! You now understand the basics of how Congress works.');
+            }
+            
+            skipTutorial() {
+                this.hideTutorialOverlay();
+                this.tutorialActive = false;
+            }
+            
+            hideTutorialOverlay() {
+                document.getElementById('tutorialOverlay').style.display = 'none';
+            }
+            
+            exploreCommittee(committeeId) {
+                console.log(`Exploring committee: ${committeeId}`);
+                
+                const committee = this.committees.find(c => c.id === committeeId);
+                if (committee) {
+                    // Focus camera on committee node
+                    const node = this.entityNodes.get(`committee_${committeeId}`);
+                    if (node) {
+                        this.controls.target.copy(node.position);
+                        this.camera.position.copy(node.position).add(new THREE.Vector3(0, 0, 8));
+                    }
+                    
+                    // Update achievement progress
+                    const current = this.achievements['committee-explorer'].current || 0;
+                    this.achievements['committee-explorer'].current = Math.min(current + 1, 5);
+                    const progress = (this.achievements['committee-explorer'].current / 5) * 100;
+                    this.updateAchievementProgress('committee-explorer', progress);
+                }
+            }
+            
+            updateHistoricalView(year) {
+                const snapshot = this.historicalData[year];
+                if (!snapshot) return;
+                
+                const snapshotDiv = document.getElementById('historicalSnapshot');
+                if (!snapshotDiv) return;
+                
+                snapshotDiv.innerHTML = `
+                    <div class="snapshot-year">${year}</div>
+                    ${snapshot.major_events.map(event => `
+                        <div class="snapshot-event">
+                            <div class="event-title">${event.split(' ').slice(0, 3).join(' ')}</div>
+                            <div class="event-description">${event}</div>
+                        </div>
+                    `).join('')}
+                `;
+                
+                // Update achievement progress
+                const decades = [1990, 2000, 2010, 2024];
+                const exploredDecades = decades.filter(decade => 
+                    Math.abs(year - decade) <= 5
+                ).length;
+                
+                const progress = Math.min((exploredDecades / 3) * 100, 100);
+                this.updateAchievementProgress('time-traveler', progress);
+            }
+            
+            setActiveNav(navType) {
+                document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`${navType}Btn`)?.classList.add('active');
+            }
+            
+            exploreMode() {
+                // Switch to exploration mode
+                console.log('Entering exploration mode');
+            }
+            
+            showAchievements() {
+                // Show achievements panel
+                document.getElementById('achievementsPanel').style.display = 'block';
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.entityNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    const userData = intersectedNode.userData;
+                    
+                    if (userData.education_topic) {
+                        this.showKnowledgePopup(userData, event);
+                        this.renderer.domElement.style.cursor = 'pointer';
+                    }
+                } else {
+                    this.hideKnowledgePopup();
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            showKnowledgePopup(userData, event) {
+                const popup = document.getElementById('knowledgePopup');
+                const title = document.getElementById('popupTitle');
+                const description = document.getElementById('popupDescription');
+                
+                title.textContent = userData.name;
+                
+                let descriptionText = '';
+                switch(userData.type) {
+                    case 'chamber':
+                        descriptionText = `${userData.members} members serving ${userData.term_length}. This chamber is part of the bicameral Congress system.`;
+                        break;
+                    case 'committee':
+                        const committee = userData.committee_data;
+                        if (committee) {
+                            descriptionText = `${committee.jurisdiction.join(', ')}. Chair: ${committee.chair}`;
+                        }
+                        break;
+                    case 'leadership':
+                        descriptionText = 'Congressional leadership controls the legislative agenda and floor votes.';
+                        break;
+                    default:
+                        descriptionText = 'Click to learn more about this element of Congress.';
+                }
+                
+                description.textContent = descriptionText;
+                
+                popup.style.left = event.clientX + 'px';
+                popup.style.top = (event.clientY - 10) + 'px';
+                popup.classList.add('visible');
+            }
+            
+            hideKnowledgePopup() {
+                document.getElementById('knowledgePopup').classList.remove('visible');
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.entityNodes.values()]);
+                
+                if (intersects.length > 0) {
+                    const intersectedNode = intersects[0].object;
+                    const userData = intersectedNode.userData;
+                    
+                    console.log('Clicked on:', userData.name);
+                    
+                    // Add knowledge gained
+                    if (userData.education_topic) {
+                        this.knowledgeGained.add(userData.education_topic);
+                        
+                        // Update civic scholar achievement
+                        const progress = (this.knowledgeGained.size / 20) * 100; // Assuming 20 total topics
+                        this.updateAchievementProgress('civic-scholar', progress);
+                    }
+                }
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate educational highlights
+                    this.educationalHighlights.forEach(highlight => {
+                        this.positionHighlightOverNode(highlight.element, highlight.node);
+                    });
+                    
+                    // Animate committee nodes
+                    const time = Date.now() * 0.001;
+                    this.entityNodes.forEach(node => {
+                        if (node.userData.type === 'committee') {
+                            node.rotation.y = time * 0.5;
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Global tutorial functions (called from HTML)
+        function startTutorialStep(stepNumber) {
+            console.log(`Starting tutorial step ${stepNumber}`);
+            // Implementation would be handled by the main class
+        }
+        
+        // Initialize the Civic Education Explorer
+        window.addEventListener('DOMContentLoaded', () => {
+            const explorer = new CivicEducationExplorer();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => explorer.onWindowResize());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union 2.7 - Responsive Layout Testing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Import the core styles from the main file */
+        :root {
+            /* Typography */
+            --font-serif: 'Lora', 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'IBM Plex Sans', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            --font-mono: 'IBM Plex Mono', 'Consolas', 'Monaco', monospace;
+
+            /* Colors */
+            --color-bg-primary: #fefefe;
+            --color-bg-secondary: #f8fafc;
+            --color-bg-tertiary: #e2e8f0;
+            --color-text-primary: #1e293b;
+            --color-text-secondary: #475569;
+            --color-text-tertiary: #64748b;
+            --color-text-muted: #94a3b8;
+            --color-civic-blue: #2b4c7e;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 0.75rem;
+            --space-lg: 1rem;
+            --space-xl: 1.5rem;
+            --space-2xl: 2rem;
+            --space-3xl: 3rem;
+            --space-4xl: 4rem;
+
+            /* Typography scales */
+            --text-xs: clamp(0.75rem, 0.95vw, 0.875rem);
+            --text-sm: clamp(0.875rem, 1.1vw, 1rem);
+            --text-base: clamp(1rem, 1.25vw, 1.125rem);
+            --text-lg: clamp(1.125rem, 1.4vw, 1.25rem);
+            --text-xl: clamp(1.25rem, 1.6vw, 1.375rem);
+
+            /* Font weights */
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+
+            /* Line heights */
+            --leading-tight: 1.25;
+            --leading-snug: 1.375;
+            --leading-normal: 1.5;
+            --leading-relaxed: 1.625;
+            --leading-loose: 1.75;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: var(--leading-relaxed);
+            font-size: var(--text-base);
+            overflow-x: hidden;
+        }
+
+        .test-container {
+            padding: var(--space-2xl);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .test-header {
+            text-align: center;
+            margin-bottom: var(--space-4xl);
+        }
+
+        .test-header h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: var(--space-lg);
+        }
+
+        .test-header p {
+            font-size: var(--text-lg);
+            color: var(--color-text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .test-scenario {
+            margin-bottom: var(--space-4xl);
+            border: 2px solid var(--color-bg-tertiary);
+            border-radius: 16px;
+            padding: var(--space-2xl);
+        }
+
+        .test-scenario h2 {
+            font-family: var(--font-sans);
+            font-size: var(--text-xl);
+            margin-bottom: var(--space-lg);
+            color: var(--color-civic-blue);
+        }
+
+        .test-scenario p {
+            font-size: var(--text-base);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-xl);
+        }
+
+        /* Copy the responsive grid system from the main file */
+        .representatives-grid {
+            display: grid;
+            gap: clamp(2rem, 4vw, 4rem);
+            margin-top: var(--space-2xl);
+        }
+
+        .representatives-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: clamp(1.5rem, 3vw, 2rem);
+            width: 100%;
+            max-width: none;
+        }
+
+        /* Enhanced card spacing and sizing */
+        .representative-card {
+            background: var(--color-bg-primary);
+            border: 2px solid var(--color-bg-tertiary);
+            border-radius: 16px;
+            padding: clamp(1.25rem, 2.5vw, 2rem);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0;
+            max-width: none;
+            width: 100%;
+        }
+
+        .representative-card.federal {
+            border-left: 6px solid var(--color-civic-blue);
+        }
+
+        .representative-card.state {
+            border-left: 6px solid #059669;
+        }
+
+        .representative-card.local {
+            border-left: 6px solid #7c3aed;
+        }
+
+        .representative-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border-color: var(--color-civic-blue);
+        }
+
+        /* Card header */
+        .rep-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .rep-avatar {
+            width: clamp(48px, 8vw, 64px);
+            height: clamp(48px, 8vw, 64px);
+            background: var(--color-civic-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-sans);
+            font-weight: var(--weight-semibold);
+            font-size: clamp(0.875rem, 1.5vw + 0.25rem, 1.25rem);
+            flex-shrink: 0;
+        }
+
+        .rep-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Typography styles */
+        .heading-4 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.125rem, 2vw + 0.5rem, 1.5rem);
+            font-weight: var(--weight-semibold);
+            line-height: 1.3;
+            margin-bottom: var(--space-sm);
+        }
+
+        .interface-text {
+            font-family: var(--font-sans);
+            font-size: clamp(0.875rem, 1.5vw + 0.25rem, 1.125rem);
+            font-weight: var(--weight-medium);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-sm);
+            line-height: 1.4;
+        }
+
+        .rep-party {
+            font-family: var(--font-sans);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-semibold);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: 6px;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: rgba(59, 130, 246, 0.1);
+            color: #1e40af;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* Enhanced detail sections for mobile */
+        .rep-essential {
+            margin-top: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .rep-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(0.75rem, 1.5vw, 1rem);
+            margin-bottom: 0.5rem;
+            background: var(--color-bg-secondary);
+            border-radius: 8px;
+        }
+
+        .rep-label {
+            font-family: var(--font-sans);
+            font-size: clamp(0.75rem, 1.25vw + 0.125rem, 0.875rem);
+            font-weight: var(--weight-medium);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .rep-value {
+            font-family: var(--font-serif);
+            font-size: clamp(0.875rem, 1.5vw + 0.125rem, 1rem);
+            font-weight: var(--weight-normal);
+            color: var(--color-text-primary);
+            text-align: right;
+        }
+
+        /* Progressive disclosure - mobile shows all */
+        .rep-expanded {
+            margin-top: var(--space-md);
+            opacity: 1;
+            max-height: none;
+            overflow: visible;
+        }
+
+        /* Action buttons responsive */
+        .rep-actions {
+            display: flex;
+            gap: clamp(0.5rem, 1vw, 0.75rem);
+            margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+            flex-wrap: wrap;
+        }
+
+        .rep-action-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: clamp(0.75rem, 1.5vw, 1rem) clamp(1rem, 2vw, 1.5rem);
+            font-size: clamp(0.875rem, 1.25vw + 0.125rem, 1rem);
+            font-family: var(--font-sans);
+            font-weight: var(--weight-medium);
+            border: 2px solid var(--color-bg-tertiary);
+            border-radius: 8px;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .rep-action-btn:hover {
+            background: var(--color-bg-secondary);
+            border-color: var(--color-civic-blue);
+        }
+
+        .rep-action-btn.primary {
+            background: var(--color-civic-blue);
+            color: white;
+            border: 2px solid var(--color-civic-blue);
+        }
+
+        .rep-action-btn.primary:hover {
+            background: #1e3a66;
+            border-color: #1e3a66;
+        }
+
+        /* === TABLET BREAKPOINT (768px+) === */
+        @media (min-width: 768px) {
+            /* Museum kiosk optimization */
+            .representatives-grid {
+                gap: clamp(3rem, 5vw, 5rem);
+                padding: 0 clamp(1rem, 3vw, 2rem);
+            }
+
+            .representatives-list {
+                grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+                gap: clamp(2rem, 4vw, 3rem);
+            }
+
+            /* Enhanced tablet sizing for viewing distance */
+            .representative-card {
+                padding: clamp(1.75rem, 3vw, 2.5rem);
+                min-height: 320px;
+            }
+
+            /* Larger typography for kiosk viewing */
+            .heading-4 {
+                font-size: clamp(1.25rem, 2.5vw + 0.5rem, 1.75rem);
+            }
+
+            .interface-text {
+                font-size: clamp(1rem, 1.8vw + 0.5rem, 1.25rem);
+            }
+
+            .rep-avatar {
+                width: clamp(64px, 10vw, 80px);
+                height: clamp(64px, 10vw, 80px);
+                font-size: clamp(1rem, 2vw, 1.5rem);
+            }
+
+            /* Tablet progressive disclosure - hover enabled */
+            .rep-expanded {
+                opacity: 0;
+                max-height: 0;
+                overflow: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .representative-card:hover .rep-expanded,
+            .representative-card:focus-within .rep-expanded {
+                opacity: 1;
+                max-height: 200px;
+                overflow: visible;
+            }
+
+            /* Enhanced button layout */
+            .rep-actions {
+                gap: clamp(0.75rem, 1.5vw, 1rem);
+                flex-wrap: nowrap;
+            }
+
+            .rep-action-btn {
+                min-width: 140px;
+                padding: clamp(1rem, 1.8vw, 1.25rem) clamp(1.25rem, 2.5vw, 1.75rem);
+                font-size: clamp(0.875rem, 1.5vw, 1rem);
+            }
+        }
+
+        /* === DESKTOP BREAKPOINT (1024px+) === */
+        @media (min-width: 1024px) {
+            .representatives-grid {
+                gap: clamp(4rem, 6vw, 6rem);
+            }
+
+            .representatives-list {
+                grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+                gap: clamp(2.5rem, 4vw, 3.5rem);
+            }
+
+            /* Desktop card optimization */
+            .representative-card {
+                padding: clamp(2rem, 3.5vw, 3rem);
+                min-height: 360px;
+                max-width: none;
+            }
+
+            /* Desktop typography refinement */
+            .heading-4 {
+                font-size: clamp(1.5rem, 2vw + 0.75rem, 2rem);
+                line-height: 1.25;
+            }
+
+            .interface-text {
+                font-size: clamp(1.125rem, 1.5vw + 0.5rem, 1.375rem);
+            }
+
+            .rep-avatar {
+                width: clamp(72px, 8vw, 96px);
+                height: clamp(72px, 8vw, 96px);
+                font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+            }
+
+            /* Desktop actions layout */
+            .rep-actions {
+                gap: clamp(1rem, 2vw, 1.5rem);
+            }
+
+            .rep-action-btn {
+                min-width: 160px;
+                padding: clamp(1rem, 1.5vw, 1.375rem) clamp(1.5rem, 2.5vw, 2rem);
+                font-size: clamp(0.875rem, 1.25vw, 1.125rem);
+            }
+        }
+
+        /* === LARGE DESKTOP (1200px+) === */
+        @media (min-width: 1200px) {
+            .representatives-list {
+                grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+                gap: clamp(3rem, 4vw, 4rem);
+            }
+
+            /* Prevent cards from getting too wide */
+            .representative-card {
+                max-width: 480px;
+                margin: 0 auto;
+            }
+
+            /* Optimal spacing for large screens */
+            .representatives-grid {
+                gap: clamp(5rem, 6vw, 7rem);
+            }
+        }
+
+        /* === EXTRA LARGE SCREENS (1400px+) === */
+        @media (min-width: 1400px) {
+            .representatives-list {
+                grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+                gap: clamp(3.5rem, 4vw, 4.5rem);
+            }
+
+            .representative-card {
+                max-width: 520px;
+            }
+        }
+
+        /* Content density adjustments */
+        @media (max-width: 480px) {
+            .representatives-list {
+                gap: clamp(1.25rem, 3vw, 1.75rem);
+            }
+
+            .representative-card {
+                padding: clamp(1rem, 2vw, 1.5rem);
+            }
+
+            .rep-actions {
+                flex-direction: column;
+            }
+
+            .rep-action-btn {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+
+        .viewport-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--color-civic-blue);
+            color: white;
+            padding: var(--space-sm) var(--space-md);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewport-indicator" id="viewport-indicator">
+        Screen: <span id="screen-width">0</span>px
+    </div>
+
+    <div class="test-container">
+        <div class="test-header">
+            <h1>Union 2.7 - Responsive Layout Testing</h1>
+            <p>Testing the card system layout with different numbers of representatives across various screen sizes. Resize your browser window to see the responsive behavior.</p>
+        </div>
+
+        <!-- Test Scenario 1: Federal Only (1 representative) -->
+        <div class="test-scenario">
+            <h2>Scenario 1: Single Representative (Federal)</h2>
+            <p>Tests layout behavior with minimal content - single card should not stretch too wide.</p>
+
+            <div class="representatives-grid">
+                <div class="representatives-list">
+                    <div class="representative-card federal">
+                        <div class="rep-header">
+                            <div class="rep-avatar">EW</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Elizabeth Warren</h4>
+                                <div class="interface-text rep-title">U.S. Senator (MA)</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">11 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2024</span>
+                            </div>
+                        </div>
+
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Office Location</span>
+                                <span class="rep-value">Hart Senate Office Building, Washington, D.C.</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">58%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">147</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Committee</span>
+                                <span class="rep-value">Banking, Housing & Urban Affairs</span>
+                            </div>
+                        </div>
+
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Full Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Scenario 2: Three Representatives (Mixed) -->
+        <div class="test-scenario">
+            <h2>Scenario 2: Three Representatives (Federal, State, Local)</h2>
+            <p>Tests balanced layout with optimal card distribution across different tiers.</p>
+
+            <div class="representatives-grid">
+                <div class="representatives-list">
+                    <div class="representative-card federal">
+                        <div class="rep-header">
+                            <div class="rep-avatar">EW</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Elizabeth Warren</h4>
+                                <div class="interface-text rep-title">U.S. Senator (MA)</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">11 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2024</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">58%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">147</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card state">
+                        <div class="rep-header">
+                            <div class="rep-avatar">MH</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Maura Healey</h4>
+                                <div class="interface-text rep-title">Governor of Massachusetts</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">1 year</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2026</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">64%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">12</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card local">
+                        <div class="rep-header">
+                            <div class="rep-avatar">MW</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Michelle Wu</h4>
+                                <div class="interface-text rep-title">Mayor of Boston</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">2 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2025</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">71%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">23</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Scenario 3: Six Representatives (High Content) -->
+        <div class="test-scenario">
+            <h2>Scenario 3: Six Representatives (High Content)</h2>
+            <p>Tests layout with maximum typical content - ensures cards remain readable and balanced.</p>
+
+            <div class="representatives-grid">
+                <div class="representatives-list">
+                    <div class="representative-card federal">
+                        <div class="rep-header">
+                            <div class="rep-avatar">EW</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Elizabeth Warren</h4>
+                                <div class="interface-text rep-title">U.S. Senator (MA)</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">11 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2024</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">58%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">147</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card federal">
+                        <div class="rep-header">
+                            <div class="rep-avatar">EM</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Edward Markey</h4>
+                                <div class="interface-text rep-title">U.S. Senator (MA)</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">9 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2026</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">52%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">89</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card state">
+                        <div class="rep-header">
+                            <div class="rep-avatar">MH</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Maura Healey</h4>
+                                <div class="interface-text rep-title">Governor of Massachusetts</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">1 year</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2026</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">64%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">12</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card state">
+                        <div class="rep-header">
+                            <div class="rep-avatar">KD</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Kim Driscoll</h4>
+                                <div class="interface-text rep-title">Lieutenant Governor</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">1 year</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2026</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">61%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">8</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card local">
+                        <div class="rep-header">
+                            <div class="rep-avatar">MW</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Michelle Wu</h4>
+                                <div class="interface-text rep-title">Mayor of Boston</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">2 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2025</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">71%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">23</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+
+                    <div class="representative-card local">
+                        <div class="rep-header">
+                            <div class="rep-avatar">EF</div>
+                            <div class="rep-info">
+                                <h4 class="heading-4 rep-name">Ed Flynn</h4>
+                                <div class="interface-text rep-title">City Councilor</div>
+                                <span class="rep-party democrat">Democrat</span>
+                            </div>
+                        </div>
+                        <div class="rep-essential">
+                            <div class="rep-detail">
+                                <span class="rep-label">Years in Office</span>
+                                <span class="rep-value">8 years</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Next Election</span>
+                                <span class="rep-value">2025</span>
+                            </div>
+                        </div>
+                        <div class="rep-expanded">
+                            <div class="rep-detail">
+                                <span class="rep-label">Approval Rating</span>
+                                <span class="rep-value">69%</span>
+                            </div>
+                            <div class="rep-detail">
+                                <span class="rep-label">Bills Sponsored</span>
+                                <span class="rep-value">41</span>
+                            </div>
+                        </div>
+                        <div class="rep-actions">
+                            <button class="rep-action-btn primary">Voting Record</button>
+                            <button class="rep-action-btn">Contact</button>
+                            <button class="rep-action-btn">Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Viewport width indicator
+        function updateViewportIndicator() {
+            const indicator = document.getElementById('screen-width');
+            indicator.textContent = window.innerWidth;
+        }
+
+        window.addEventListener('resize', updateViewportIndicator);
+        updateViewportIndicator();
+
+        // Add some interactivity to test hover states
+        document.querySelectorAll('.representative-card').forEach(card => {
+            card.addEventListener('click', function() {
+                console.log(`Clicked: ${this.querySelector('.rep-name').textContent}`);
+            });
+        });
+    </script>
+</body>
+</html>

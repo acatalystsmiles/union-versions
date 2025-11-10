@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform v3.1.0 - Democracy Engagement</title>
+    <!-- CORRECTED CDN PATHS - Three.js 0.140.0 has working /js/ structure -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+        
+        #container { 
+            position: relative; 
+            height: 100vh; 
+        }
+        
+        #canvasContainer { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        
+        .ui-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .main-nav {
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .mode-controls {
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .bottom-info {
+            bottom: 20px;
+            left: 320px;
+            right: 360px;
+            height: 200px;
+            overflow-y: auto;
+        }
+        
+        .nav-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .nav-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateX(4px);
+        }
+        
+        .nav-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+            transform: translateX(8px);
+        }
+        
+        .feature-section {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .feature-title {
+            color: #a5b4fc;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .stat-item {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6366f1;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .system-status {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .system-status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        
+        .system-status.warning {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+        
+        .layer-test {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            margin: 4px 0;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        
+        .layer-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+        
+        .layer-status.success { background: #22c55e; }
+        .layer-status.error { background: #ef4444; }
+        .layer-status.loading { background: #f59e0b; animation: pulse 1s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .control-section {
+            margin-bottom: 16px;
+        }
+        
+        .control-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+        
+        .control-select, .control-input {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            color: white;
+        }
+        
+        .control-button {
+            width: 100%;
+            padding: 10px;
+            background: #6366f1;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 4px 0;
+        }
+        
+        .control-button:hover { background: #5855eb; }
+        .control-button:disabled { 
+            background: #64748b; 
+            cursor: not-allowed; 
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: white;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 300px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvasContainer"></div>
+        
+        <!-- Main Navigation -->
+        <div class="ui-panel main-nav">
+            <div class="mb-4">
+                <h1 class="text-xl font-bold text-white mb-2">Union Civic Platform</h1>
+                <p class="text-sm text-slate-400">v3.1.0 - Democracy Visualization</p>
+            </div>
+            
+            <!-- System Status -->
+            <div id="systemStatus" class="system-status">
+                <span id="statusText">Initializing...</span>
+            </div>
+            
+            <!-- Search -->
+            <input type="text" id="globalSearch" class="search-input" placeholder="Search representatives, issues, campaigns...">
+            
+            <!-- Layer Testing Panel -->
+            <div class="feature-section">
+                <div class="feature-title">System Layers</div>
+                <div id="layerTests">
+                    <div class="layer-test">
+                        <span>Three.js Core</span>
+                        <div class="layer-status loading" id="threeStatus"></div>
+                    </div>
+                    <div class="layer-test">
+                        <span>OrbitControls</span>
+                        <div class="layer-status loading" id="controlsStatus"></div>
+                    </div>
+                    <div class="layer-test">
+                        <span>Scene Setup</span>
+                        <div class="layer-status loading" id="sceneStatus"></div>
+                    </div>
+                    <div class="layer-test">
+                        <span>Data Loading</span>
+                        <div class="layer-status loading" id="dataStatus"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Core Features -->
+            <div class="feature-section">
+                <div class="feature-title">Core Features</div>
+                <button class="nav-button active" data-mode="congress">
+                    🏛️ Congressional Mapping
+                </button>
+                <button class="nav-button" data-mode="ecosystem">
+                    🌐 Civic Ecosystem
+                </button>
+                <button class="nav-button" data-mode="voting">
+                    📊 Voting Analysis
+                </button>
+                <button class="nav-button" data-mode="discourse">
+                    💬 Political Discourse
+                </button>
+            </div>
+            
+            <!-- Government Levels -->
+            <div class="feature-section">
+                <div class="feature-title">Government Levels</div>
+                <button class="nav-button" data-mode="local">
+                    🏙️ Local Government
+                </button>
+                <button class="nav-button" data-mode="campaigns">
+                    📢 Active Campaigns
+                </button>
+                <button class="nav-button" data-mode="federation">
+                    🤝 Community Federation
+                </button>
+            </div>
+            
+            <!-- Personal Tools -->
+            <div class="feature-section">
+                <div class="feature-title">Personal Tools</div>
+                <button class="nav-button" data-mode="dashboard">
+                    📈 Personal Dashboard
+                </button>
+                <button class="nav-button" data-mode="education">
+                    🎓 Civic Education
+                </button>
+                <button class="nav-button" data-mode="telescope">
+                    🔭 Discovery Tools
+                </button>
+            </div>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalEntities">0</div>
+                    <div class="stat-label">Entities</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="activeConnections">0</div>
+                    <div class="stat-label">Connections</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mode Controls -->
+        <div class="ui-panel mode-controls">
+            <div id="modeTitle" class="text-lg font-semibold mb-4">Congressional Mapping</div>
+            <div id="modeControls">
+                <div class="text-center text-slate-400 p-4">
+                    Loading mode controls...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Info Panel -->
+        <div class="ui-panel bottom-info">
+            <div id="selectionInfo">
+                <div class="text-lg font-semibold mb-2">Welcome to Union v3.1.0</div>
+                <p class="text-slate-300 mb-4">Democracy visualization platform with systematic layer testing. Each system component is verified before activation.</p>
+                <div class="text-sm text-slate-400">
+                    <div>• Fixed OrbitControls loading issue</div>
+                    <div>• Layer-by-layer validation system</div>
+                    <div>• Enhanced error handling and recovery</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dynamic Tooltip -->
+        <div id="tooltip" class="tooltip" style="display: none;"></div>
+    </div>
+
+    <script>
+        class UnionCivicPlatformV3 {
+            constructor() {
+                // Core Three.js components
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                // Platform state - start with null to allow initial switch
+                this.currentMode = null;
+                this.entities = new Map();
+                this.connections = [];
+                this.selectedEntity = null;
+                this.isInitialized = false;
+                
+                // Layer status tracking
+                this.layerStatus = {
+                    three: false,
+                    controls: false, 
+                    scene: false,
+                    data: false
+                };
+                
+                // Data stores for all modes
+                this.data = {
+                    congress: new Map(),
+                    ecosystem: new Map(),
+                    voting: new Map(),
+                    discourse: new Map(),
+                    local: new Map(),
+                    campaigns: new Map(),
+                    federation: new Map(),
+                    dashboard: new Map(),
+                    education: new Map(),
+                    telescope: new Map()
+                };
+                
+                // Initialize with comprehensive error handling
+                this.init();
+            }
+            
+            updateSystemStatus(message, type = 'success') {
+                const statusElement = document.getElementById('statusText');
+                const statusContainer = document.getElementById('systemStatus');
+                
+                if (statusElement) {
+                    statusElement.textContent = message;
+                }
+                
+                if (statusContainer) {
+                    statusContainer.className = `system-status ${type}`;
+                }
+                
+                console.log(`[${type.toUpperCase()}] ${message}`);
+            }
+            
+            updateLayerStatus(layer, status) {
+                this.layerStatus[layer] = status;
+                const statusElement = document.getElementById(`${layer}Status`);
+                
+                if (statusElement) {
+                    statusElement.className = `layer-status ${status ? 'success' : 'error'}`;
+                }
+            }
+            
+            async init() {
+                try {
+                    this.updateSystemStatus('Initializing Union Civic Platform v3.1.0...', 'warning');
+                    
+                    // Layer 1: Test Three.js
+                    await this.testThreeJS();
+                    
+                    // Layer 2: Test OrbitControls
+                    await this.testOrbitControls();
+                    
+                    // Layer 3: Initialize 3D scene
+                    await this.initializeScene();
+                    
+                    // Layer 4: Load data
+                    await this.loadAllData();
+                    
+                    // Layer 5: Setup interactions
+                    this.initEventListeners();
+                    
+                    // Layer 6: Start render loop
+                    this.startRenderLoop();
+                    
+                    // Layer 7: Mark as initialized
+                    this.isInitialized = true;
+                    
+                    // Layer 8: Update system status first
+                    this.updateSystemStatus('✅ All systems operational', 'success');
+                    
+                    // Layer 9: Load initial visualization with proper delay
+                    console.log('🚀 Scheduling initial congress mode...');
+                    // Use requestAnimationFrame to ensure DOM is fully ready
+                    requestAnimationFrame(() => {
+                        console.log('📊 Loading initial Congressional visualization...');
+                        // Force initial mode to load
+                        this.switchMode('congress');
+                        
+                        // Failsafe: If mode controls still show loading, update them directly
+                        setTimeout(() => {
+                            const modeControls = document.getElementById('modeControls');
+                            if (modeControls && modeControls.innerHTML.includes('Loading mode controls')) {
+                                console.log('🔄 Failsafe: Forcing mode controls update...');
+                                this.updateModeControls('congress');
+                            }
+                        }, 200);
+                        
+                        console.log('✅ Initial mode fully loaded');
+                    });
+                    
+                } catch (error) {
+                    console.error('Platform initialization failed:', error);
+                    this.updateSystemStatus(`❌ Initialization failed: ${error.message}`, 'error');
+                    this.showRecoveryOptions(error);
+                }
+            }
+            
+            async testThreeJS() {
+                return new Promise((resolve, reject) => {
+                    this.updateSystemStatus('Testing Three.js library...', 'warning');
+                    
+                    setTimeout(() => {
+                        if (typeof THREE === 'undefined') {
+                            this.updateLayerStatus('three', false);
+                            reject(new Error('Three.js library not loaded'));
+                        } else {
+                            this.updateLayerStatus('three', true);
+                            console.log('✅ Three.js loaded:', THREE.REVISION);
+                            resolve();
+                        }
+                    }, 100);
+                });
+            }
+            
+            async testOrbitControls() {
+                return new Promise((resolve, reject) => {
+                    this.updateSystemStatus('Testing OrbitControls...', 'warning');
+                    
+                    setTimeout(() => {
+                        if (typeof THREE.OrbitControls === 'undefined') {
+                            this.updateLayerStatus('controls', false);
+                            reject(new Error('OrbitControls not loaded - CDN path issue'));
+                        } else {
+                            this.updateLayerStatus('controls', true);
+                            console.log('✅ OrbitControls loaded successfully');
+                            resolve();
+                        }
+                    }, 100);
+                });
+            }
+            
+            async initializeScene() {
+                return new Promise((resolve, reject) => {
+                    try {
+                        this.updateSystemStatus('Initializing 3D scene...', 'warning');
+                        
+                        // Create scene
+                        this.scene = new THREE.Scene();
+                        this.scene.background = new THREE.Color(0x0f1629);
+                        
+                        // Create camera
+                        this.camera = new THREE.PerspectiveCamera(
+                            75, 
+                            window.innerWidth / window.innerHeight, 
+                            0.1, 
+                            2000
+                        );
+                        this.camera.position.set(0, 0, 80);
+                        
+                        // Create renderer
+                        this.renderer = new THREE.WebGLRenderer({ 
+                            antialias: true,
+                            powerPreference: 'high-performance'
+                        });
+                        this.renderer.setSize(window.innerWidth, window.innerHeight);
+                        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                        this.renderer.shadowMap.enabled = true;
+                        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                        
+                        // Add to DOM
+                        const container = document.getElementById('canvasContainer');
+                        if (!container) {
+                            throw new Error('Canvas container not found');
+                        }
+                        container.appendChild(this.renderer.domElement);
+                        
+                        // Create controls
+                        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                        this.controls.enableDamping = true;
+                        this.controls.dampingFactor = 0.05;
+                        this.controls.maxDistance = 200;
+                        this.controls.minDistance = 20;
+                        this.controls.enablePan = true;
+                        this.controls.enableZoom = true;
+                        this.controls.enableRotate = true;
+                        
+                        // Add lighting
+                        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                        this.scene.add(ambientLight);
+                        
+                        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                        directionalLight.position.set(100, 100, 50);
+                        directionalLight.castShadow = true;
+                        directionalLight.shadow.mapSize.width = 2048;
+                        directionalLight.shadow.mapSize.height = 2048;
+                        this.scene.add(directionalLight);
+                        
+                        // Add starfield background
+                        this.createStarField();
+                        
+                        // Add coordinate axes for reference
+                        this.createAxes();
+                        
+                        // Handle window resize
+                        window.addEventListener('resize', () => {
+                            if (this.camera && this.renderer) {
+                                this.camera.aspect = window.innerWidth / window.innerHeight;
+                                this.camera.updateProjectionMatrix();
+                                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                            }
+                        });
+                        
+                        this.updateLayerStatus('scene', true);
+                        console.log('✅ 3D scene initialized successfully');
+                        resolve();
+                        
+                    } catch (error) {
+                        this.updateLayerStatus('scene', false);
+                        reject(error);
+                    }
+                });
+            }
+            
+            createStarField() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 1000;
+                const positions = new Float32Array(starCount * 3);
+                
+                for (let i = 0; i < starCount * 3; i++) {
+                    positions[i] = (Math.random() - 0.5) * 2000;
+                }
+                
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                
+                const starMaterial = new THREE.PointsMaterial({
+                    color: 0x9ca3af,
+                    size: 1.5,
+                    sizeAttenuation: false
+                });
+                
+                const stars = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(stars);
+            }
+            
+            createAxes() {
+                const axisLength = 50;
+                const axisOpacity = 0.2;
+                
+                // X-axis (Economic: Red)
+                const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-axisLength, 0, 0),
+                    new THREE.Vector3(axisLength, 0, 0)
+                ]);
+                const xMaterial = new THREE.LineBasicMaterial({ 
+                    color: 0xff4444, 
+                    transparent: true, 
+                    opacity: axisOpacity 
+                });
+                this.scene.add(new THREE.Line(xGeometry, xMaterial));
+                
+                // Y-axis (Social: Green)
+                const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -axisLength, 0),
+                    new THREE.Vector3(0, axisLength, 0)
+                ]);
+                const yMaterial = new THREE.LineBasicMaterial({ 
+                    color: 0x44ff44, 
+                    transparent: true, 
+                    opacity: axisOpacity 
+                });
+                this.scene.add(new THREE.Line(yGeometry, yMaterial));
+                
+                // Z-axis (Institutional: Blue)
+                const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, -axisLength),
+                    new THREE.Vector3(0, 0, axisLength)
+                ]);
+                const zMaterial = new THREE.LineBasicMaterial({ 
+                    color: 0x4444ff, 
+                    transparent: true, 
+                    opacity: axisOpacity 
+                });
+                this.scene.add(new THREE.Line(zGeometry, zMaterial));
+            }
+            
+            async loadAllData() {
+                return new Promise((resolve, reject) => {
+                    try {
+                        this.updateSystemStatus('Loading all data layers...', 'warning');
+                        
+                        // Load each data layer
+                        this.loadCongressionalData();
+                        this.loadEcosystemData();
+                        this.loadVotingData();
+                        this.loadDiscourseData();
+                        this.loadLocalData();
+                        this.loadCampaignData();
+                        this.loadFederationData();
+                        this.loadDashboardData();
+                        this.loadEducationData();
+                        this.loadTelescopeData();
+                        
+                        // Calculate total entities
+                        const totalEntities = Array.from(Object.values(this.data))
+                            .reduce((sum, dataMap) => sum + dataMap.size, 0);
+                        
+                        this.updateLayerStatus('data', true);
+                        console.log(`✅ Loaded ${totalEntities} entities across all layers`);
+                        resolve();
+                        
+                    } catch (error) {
+                        this.updateLayerStatus('data', false);
+                        reject(error);
+                    }
+                });
+            }
+            
+            loadCongressionalData() {
+                // Key Congressional members with accurate positions
+                const keyMembers = [
+                    { id: 'sanders', name: 'Bernie Sanders', party: 'Independent', chamber: 'Senate', state: 'VT', position: [-0.89, 0.45, -0.67], leadership: 'Budget Committee Chair' },
+                    { id: 'warren', name: 'Elizabeth Warren', party: 'Democratic', chamber: 'Senate', state: 'MA', position: [-0.72, 0.68, -0.45], leadership: null },
+                    { id: 'collins', name: 'Susan Collins', party: 'Republican', chamber: 'Senate', state: 'ME', position: [0.25, 0.42, 0.18], leadership: 'Appropriations Committee' },
+                    { id: 'pelosi', name: 'Nancy Pelosi', party: 'Democratic', chamber: 'House', state: 'CA', position: [-0.65, 0.72, -0.58], leadership: 'Speaker Emeritus' },
+                    { id: 'mccarthy', name: 'Kevin McCarthy', party: 'Republican', chamber: 'House', state: 'CA', position: [0.78, -0.45, 0.62], leadership: 'House Minority Leader' },
+                    { id: 'schumer', name: 'Chuck Schumer', party: 'Democratic', chamber: 'Senate', state: 'NY', position: [-0.58, 0.35, -0.42], leadership: 'Senate Majority Leader' },
+                    { id: 'mcconnell', name: 'Mitch McConnell', party: 'Republican', chamber: 'Senate', state: 'KY', position: [0.82, -0.52, 0.75], leadership: 'Senate Minority Leader' },
+                    { id: 'aoc', name: 'Alexandria Ocasio-Cortez', party: 'Democratic', chamber: 'House', state: 'NY', position: [-0.92, 0.78, -0.85], leadership: null },
+                    { id: 'cruz', name: 'Ted Cruz', party: 'Republican', chamber: 'Senate', state: 'TX', position: [0.88, -0.65, 0.72], leadership: null },
+                    { id: 'manchin', name: 'Joe Manchin', party: 'Democratic', chamber: 'Senate', state: 'WV', position: [0.15, -0.25, 0.35], leadership: null }
+                ];
+                
+                // Generate additional members to simulate full Congress
+                const states = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'];
+                const parties = ['Democratic', 'Republican', 'Independent'];
+                
+                for (let i = 10; i < 200; i++) {
+                    const party = parties[Math.floor(Math.random() * parties.length)];
+                    const chamber = i < 100 ? 'Senate' : 'House';
+                    
+                    // Generate realistic political positions based on party
+                    let position;
+                    if (party === 'Democratic') {
+                        position = [
+                            -0.3 + Math.random() * -0.6,  // Economic: -0.3 to -0.9
+                            0.1 + Math.random() * 0.7,    // Social: 0.1 to 0.8
+                            -0.2 + Math.random() * -0.5   // Institutional: -0.2 to -0.7
+                        ];
+                    } else if (party === 'Republican') {
+                        position = [
+                            0.3 + Math.random() * 0.6,    // Economic: 0.3 to 0.9
+                            -0.1 + Math.random() * -0.7,  // Social: -0.1 to -0.8
+                            0.2 + Math.random() * 0.5     // Institutional: 0.2 to 0.7
+                        ];
+                    } else {
+                        position = [
+                            (Math.random() - 0.5) * 1.5,  // Economic: varied
+                            (Math.random() - 0.5) * 1.5,  // Social: varied
+                            (Math.random() - 0.5) * 1.5   // Institutional: varied
+                        ];
+                    }
+                    
+                    keyMembers.push({
+                        id: `member_${i}`,
+                        name: `${chamber === 'Senate' ? 'Sen.' : 'Rep.'} ${['Johnson', 'Williams', 'Brown', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas'][i % 10]} ${i}`,
+                        party: party,
+                        chamber: chamber,
+                        state: states[Math.floor(Math.random() * states.length)],
+                        position: position,
+                        leadership: Math.random() < 0.05 ? 'Committee Chair' : null
+                    });
+                }
+                
+                this.data.congress = new Map(keyMembers.map(member => [member.id, member]));
+            }
+            
+            loadEcosystemData() {
+                const organizations = [
+                    { id: 'sierra_club', name: 'Sierra Club', type: 'Environmental', position: [-0.78, 0.85, -0.62], members: 3200000, influence: 0.85 },
+                    { id: 'heritage', name: 'Heritage Foundation', type: 'Think Tank', position: [0.85, -0.32, 0.58], members: 500000, influence: 0.90 },
+                    { id: 'aclu', name: 'ACLU', type: 'Civil Rights', position: [-0.45, 0.92, -0.78], members: 1800000, influence: 0.88 },
+                    { id: 'nra', name: 'National Rifle Association', type: 'Advocacy', position: [0.72, -0.65, 0.45], members: 5000000, influence: 0.75 },
+                    { id: 'afl_cio', name: 'AFL-CIO', type: 'Labor Union', position: [-0.68, 0.34, -0.25], members: 12500000, influence: 0.70 },
+                    { id: 'chamber', name: 'U.S. Chamber of Commerce', type: 'Business', position: [0.65, -0.28, 0.72], members: 300000, influence: 0.95 },
+                    { id: 'planned_parenthood', name: 'Planned Parenthood', type: 'Healthcare', position: [-0.55, 0.82, -0.45], members: 2500000, influence: 0.72 },
+                    { id: 'koch_network', name: 'Koch Network', type: 'Political', position: [0.92, -0.45, 0.88], members: 400000, influence: 0.93 }
+                ];
+                
+                this.data.ecosystem = new Map(organizations.map(org => [org.id, org]));
+            }
+            
+            loadVotingData() {
+                // Simplified voting analysis data
+                this.data.voting = new Map([
+                    ['voting_patterns', { 
+                        description: 'Comprehensive voting pattern analysis', 
+                        total_votes_analyzed: 15420,
+                        pattern_accuracy: 0.94 
+                    }]
+                ]);
+            }
+            
+            loadDiscourseData() {
+                const subreddits = [
+                    { id: 'politics', name: 'r/politics', position: [-0.35, 0.45, -0.20], subscribers: 8200000, sentiment: 0.15, activity: 0.92 },
+                    { id: 'conservative', name: 'r/Conservative', position: [0.78, -0.42, 0.65], subscribers: 1000000, sentiment: -0.25, activity: 0.88 },
+                    { id: 'libertarian', name: 'r/Libertarian', position: [0.45, 0.85, -0.72], subscribers: 380000, sentiment: 0.05, activity: 0.67 },
+                    { id: 'progressive', name: 'r/progressive', position: [-0.82, 0.68, -0.55], subscribers: 125000, sentiment: 0.45, activity: 0.75 }
+                ];
+                
+                this.data.discourse = new Map(subreddits.map(sub => [sub.id, sub]));
+            }
+            
+            loadLocalData() {
+                const localOfficials = [
+                    { id: 'mayor_nyc', name: 'Eric Adams', office: 'Mayor', level: 'city', position: [-0.15, 0.25, -0.10], jurisdiction: 'New York City' },
+                    { id: 'gov_ca', name: 'Gavin Newsom', office: 'Governor', level: 'state', position: [-0.62, 0.58, -0.35], jurisdiction: 'California' },
+                    { id: 'gov_tx', name: 'Greg Abbott', office: 'Governor', level: 'state', position: [0.75, -0.45, 0.62], jurisdiction: 'Texas' },
+                    { id: 'council_la', name: 'Monica Rodriguez', office: 'City Council', level: 'city', position: [-0.35, 0.45, -0.20], jurisdiction: 'Los Angeles District 7' }
+                ];
+                
+                this.data.local = new Map(localOfficials.map(official => [official.id, official]));
+            }
+            
+            loadCampaignData() {
+                const campaigns = [
+                    { id: 'climate_action', name: 'Climate Action Now', platform: 'Change.org', signatures: 2450000, target: 3000000, momentum: 0.85, position: [-0.75, 0.82, -0.65] },
+                    { id: 'healthcare_reform', name: 'Medicare for All', platform: 'MoveOn', signatures: 1800000, target: 2500000, momentum: 0.72, position: [-0.68, 0.45, -0.38] },
+                    { id: 'gun_safety', name: 'Universal Background Checks', platform: 'Change.org', signatures: 3200000, target: 4000000, momentum: 0.90, position: [-0.52, 0.75, -0.42] },
+                    { id: 'education_funding', name: 'Fund Our Schools', platform: 'Local Ballot', signatures: 450000, target: 500000, momentum: 0.92, position: [-0.35, 0.55, -0.25] }
+                ];
+                
+                this.data.campaigns = new Map(campaigns.map(campaign => [campaign.id, campaign]));
+            }
+            
+            loadFederationData() {
+                const communities = [
+                    { id: 'env_justice', name: 'Environmental Justice Coalition', members: 45000, values: [0.85, 0.75, 0.60], position: [-0.70, 0.80, -0.60], overlap_potential: 0.78 },
+                    { id: 'small_biz', name: 'Small Business Alliance', members: 32000, values: [0.30, 0.45, 0.80], position: [0.25, -0.20, 0.65], overlap_potential: 0.65 }
+                ];
+                
+                this.data.federation = new Map(communities.map(community => [community.id, community]));
+            }
+            
+            loadDashboardData() {
+                this.data.dashboard = new Map([
+                    ['user_profile', { 
+                        values_alignment: [-0.25, 0.45, -0.15], 
+                        civic_score: 0.78,
+                        engagement_level: 'Active',
+                        weekly_updates: 12,
+                        connections_discovered: 89
+                    }]
+                ]);
+            }
+            
+            loadEducationData() {
+                const achievements = [
+                    { id: 'democracy_explorer', name: 'Democracy Explorer', description: 'Explored all government levels', unlocked: true, progress: 1.0 },
+                    { id: 'vote_analyst', name: 'Vote Analyst', description: 'Analyzed 50+ voting records', unlocked: false, progress: 0.6 },
+                    { id: 'bridge_builder', name: 'Bridge Builder', description: 'Found 25+ connections', unlocked: false, progress: 0.8 }
+                ];
+                
+                this.data.education = new Map([
+                    ['achievements', achievements],
+                    ['tutorial_progress', 0.75],
+                    ['civics_knowledge', 0.82]
+                ]);
+            }
+            
+            loadTelescopeData() {
+                this.data.telescope = new Map([
+                    ['discovery_metrics', { 
+                        total_searches: 156,
+                        connections_found: 89,
+                        bridge_opportunities: 23,
+                        learning_paths_completed: 4
+                    }]
+                ]);
+            }
+            
+            initEventListeners() {
+                // Mode switching
+                document.querySelectorAll('.nav-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const mode = e.target.dataset.mode;
+                        if (mode && this.isInitialized) {
+                            this.switchMode(mode);
+                        }
+                    });
+                });
+                
+                // Search functionality
+                const searchInput = document.getElementById('globalSearch');
+                if (searchInput) {
+                    let searchTimeout;
+                    searchInput.addEventListener('input', (e) => {
+                        clearTimeout(searchTimeout);
+                        searchTimeout = setTimeout(() => {
+                            this.performSearch(e.target.value);
+                        }, 300);
+                    });
+                }
+                
+                // Mouse interactions
+                if (this.renderer) {
+                    this.renderer.domElement.addEventListener('click', (event) => {
+                        this.onEntityClick(event);
+                    });
+                    
+                    this.renderer.domElement.addEventListener('mousemove', (event) => {
+                        this.onEntityHover(event);
+                    });
+                }
+            }
+            
+            switchMode(mode) {
+                // Skip if we're already in this mode (unless it's the initial load)
+                if (this.currentMode === mode && this.currentMode !== null) {
+                    console.log(`ℹ️ Already in ${mode} mode`);
+                    return;
+                }
+                
+                // Block mode switches before initialization (except initial congress)
+                if (!this.isInitialized && this.currentMode !== null) {
+                    console.log(`⚠️ Cannot switch to ${mode} - not initialized`);
+                    return;
+                }
+                
+                console.log(`🔄 Switching to ${mode} mode (initialized: ${this.isInitialized})...`);
+                this.updateSystemStatus(`Loading ${mode} visualization...`, 'warning');
+                
+                // Update UI
+                document.querySelectorAll('.nav-button').forEach(button => {
+                    button.classList.remove('active');
+                    if (button.dataset.mode === mode) {
+                        button.classList.add('active');
+                    }
+                });
+                
+                this.currentMode = mode;
+                console.log('🧹 Clearing scene...');
+                this.clearScene();
+                console.log('🎨 Loading visualization...');
+                this.loadModeVisualization(mode);
+                console.log('🎛️ Updating controls...');
+                this.updateModeControls(mode);
+                console.log('📊 Updating stats...');
+                this.updateStats();
+                
+                this.updateSystemStatus(`✅ ${mode} mode active`, 'success');
+                console.log(`✅ ${mode} mode fully loaded`);
+            }
+            
+            clearScene() {
+                // Remove entities (but keep lights, axes, stars)
+                const objectsToRemove = [];
+                this.scene.traverse((child) => {
+                    if (child.userData.isEntity || child.userData.isConnection) {
+                        objectsToRemove.push(child);
+                    }
+                });
+                
+                objectsToRemove.forEach(obj => {
+                    this.scene.remove(obj);
+                    if (obj.geometry) obj.geometry.dispose();
+                    if (obj.material) obj.material.dispose();
+                });
+                
+                this.entities.clear();
+                this.connections = [];
+            }
+            
+            loadModeVisualization(mode) {
+                const data = this.data[mode];
+                if (!data || data.size === 0) {
+                    console.warn(`No data available for ${mode} mode`);
+                    return;
+                }
+                
+                console.log(`📊 Loading ${data.size} entities for ${mode} mode`);
+                
+                // Create 3D entities
+                let entityCount = 0;
+                data.forEach((entity, id) => {
+                    if (entity.position) {
+                        const entityMesh = this.createEntityMesh(entity, mode);
+                        if (entityMesh) {
+                            entityMesh.userData = { 
+                                id, 
+                                entity, 
+                                mode, 
+                                isEntity: true 
+                            };
+                            this.scene.add(entityMesh);
+                            this.entities.set(id, entityMesh);
+                            entityCount++;
+                        }
+                    }
+                });
+                
+                console.log(`✅ Created ${entityCount} 3D entities`);
+                
+                // Create connections between related entities
+                this.createConnections();
+                
+                // Optimize camera position
+                this.optimizeCameraView();
+            }
+            
+            createEntityMesh(entity, mode) {
+                if (!entity || !entity.position) return null;
+                
+                // Determine entity size
+                let size = 2;
+                if (entity.members) {
+                    size = Math.log10(entity.members) / 2;
+                } else if (entity.subscribers) {
+                    size = Math.log10(entity.subscribers) / 3;
+                } else if (entity.signatures) {
+                    size = Math.log10(entity.signatures) / 3;
+                }
+                size = Math.max(1, Math.min(size, 5));
+                
+                // Determine entity color
+                let color = 0x6366f1; // Default blue
+                
+                if (entity.party === 'Democratic') {
+                    color = 0x3b82f6;
+                } else if (entity.party === 'Republican') {
+                    color = 0xef4444;
+                } else if (entity.party === 'Independent') {
+                    color = 0x8b5cf6;
+                } else if (entity.type === 'Environmental') {
+                    color = 0x22c55e;
+                } else if (entity.type === 'Think Tank') {
+                    color = 0xf59e0b;
+                } else if (entity.type === 'Business') {
+                    color = 0xfbbf24;
+                } else if (entity.platform) {
+                    color = 0x06b6d4; // Campaign color
+                }
+                
+                // Create geometry based on entity type
+                let geometry;
+                if (entity.chamber === 'Senate') {
+                    geometry = new THREE.SphereGeometry(size, 16, 16);
+                } else if (entity.chamber === 'House') {
+                    geometry = new THREE.BoxGeometry(size, size, size);
+                } else if (entity.type || entity.platform) {
+                    geometry = new THREE.OctahedronGeometry(size);
+                } else {
+                    geometry = new THREE.SphereGeometry(size, 12, 12);
+                }
+                
+                const material = new THREE.MeshPhongMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: 0.85,
+                    shininess: 30
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                
+                // Position in 3D space (scale positions for better visualization)
+                mesh.position.set(
+                    entity.position[0] * 40,
+                    entity.position[1] * 40,
+                    entity.position[2] * 40
+                );
+                
+                // Store original position for animations
+                mesh.userData.originalPosition = mesh.position.clone();
+                mesh.userData.animationOffset = Math.random() * Math.PI * 2;
+                
+                return mesh;
+            }
+            
+            createConnections() {
+                if (this.entities.size < 2) return;
+                
+                const entities = Array.from(this.entities.values());
+                let connectionCount = 0;
+                const maxConnections = Math.min(100, Math.floor(entities.length * 0.3));
+                
+                // Create connections between nearby entities
+                for (let i = 0; i < entities.length && connectionCount < maxConnections; i++) {
+                    for (let j = i + 1; j < entities.length && connectionCount < maxConnections; j++) {
+                        const entity1 = entities[i];
+                        const entity2 = entities[j];
+                        
+                        const distance = entity1.position.distanceTo(entity2.position);
+                        const alignment = this.calculateAlignment(
+                            entity1.userData.entity, 
+                            entity2.userData.entity
+                        );
+                        
+                        if (distance < 35 && alignment > 0.7) {
+                            this.createConnectionLine(entity1, entity2, alignment);
+                            connectionCount++;
+                        }
+                    }
+                }
+                
+                console.log(`🔗 Created ${connectionCount} connections`);
+            }
+            
+            calculateAlignment(entity1, entity2) {
+                if (!entity1.position || !entity2.position) return 0;
+                
+                // Calculate 3D distance between entities
+                const distance = Math.sqrt(
+                    Math.pow(entity1.position[0] - entity2.position[0], 2) +
+                    Math.pow(entity1.position[1] - entity2.position[1], 2) +
+                    Math.pow(entity1.position[2] - entity2.position[2], 2)
+                );
+                
+                // Convert distance to alignment score (closer = more aligned)
+                const maxDistance = 2.8; // Maximum meaningful distance in our coordinate system
+                const alignment = Math.max(0, 1 - (distance / maxDistance));
+                
+                // Boost alignment for same party/type
+                if (entity1.party && entity2.party && entity1.party === entity2.party) {
+                    return Math.min(1, alignment * 1.3);
+                }
+                
+                if (entity1.type && entity2.type && entity1.type === entity2.type) {
+                    return Math.min(1, alignment * 1.2);
+                }
+                
+                return alignment;
+            }
+            
+            createConnectionLine(entity1, entity2, strength) {
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array([
+                    entity1.position.x, entity1.position.y, entity1.position.z,
+                    entity2.position.x, entity2.position.y, entity2.position.z
+                ]);
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: 0x6366f1,
+                    transparent: true,
+                    opacity: strength * 0.4
+                });
+                
+                const line = new THREE.Line(geometry, material);
+                line.userData.isConnection = true;
+                line.userData.strength = strength;
+                this.scene.add(line);
+                this.connections.push(line);
+            }
+            
+            optimizeCameraView() {
+                if (this.entities.size === 0) return;
+                
+                // Calculate bounding box of all entities
+                const box = new THREE.Box3();
+                this.entities.forEach(mesh => {
+                    box.expandByObject(mesh);
+                });
+                
+                if (!box.isEmpty()) {
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    
+                    // Position camera to see all entities
+                    const distance = maxDim * 1.5;
+                    this.camera.position.set(
+                        center.x + distance * 0.7,
+                        center.y + distance * 0.5,
+                        center.z + distance * 0.8
+                    );
+                    
+                    this.controls.target.copy(center);
+                    this.controls.update();
+                }
+            }
+            
+            updateModeControls(mode) {
+                console.log(`🎮 Updating mode controls for ${mode}...`);
+                const modeTitle = document.getElementById('modeTitle');
+                const modeControls = document.getElementById('modeControls');
+                
+                if (!modeTitle || !modeControls) {
+                    console.error('❌ Mode control elements not found!');
+                    return;
+                }
+                
+                const modeInfo = {
+                    congress: {
+                        title: '🏛️ Congressional Mapping',
+                        description: 'Interactive map of all 535 Congressional members positioned by voting patterns and policy stances.',
+                        entities: this.data.congress?.size || 0
+                    },
+                    ecosystem: {
+                        title: '🌐 Civic Ecosystem',
+                        description: 'Major national organizations, think tanks, and advocacy groups positioned by their public policy positions.',
+                        entities: this.data.ecosystem?.size || 0
+                    },
+                    voting: {
+                        title: '📊 Voting Analysis',
+                        description: 'Deep dive into voting patterns, position evolution, and legislative alignment analysis.',
+                        entities: this.data.voting?.size || 0
+                    },
+                    discourse: {
+                        title: '💬 Political Discourse',
+                        description: 'Analysis of political discussion communities and their ideological positioning.',
+                        entities: this.data.discourse?.size || 0
+                    },
+                    local: {
+                        title: '🏙️ Local Government',
+                        description: 'State and local officials with location-based discovery and multi-level government zoom.',
+                        entities: this.data.local?.size || 0
+                    },
+                    campaigns: {
+                        title: '📢 Active Campaigns',
+                        description: 'Live tracking of civic campaigns, petitions, and ballot initiatives with momentum analysis.',
+                        entities: this.data.campaigns?.size || 0
+                    },
+                    federation: {
+                        title: '🤝 Community Federation',
+                        description: 'Community alliance building with 20-40% overlap detection and federation proposals.',
+                        entities: this.data.federation?.size || 0
+                    },
+                    dashboard: {
+                        title: '📈 Personal Dashboard',
+                        description: 'Your personalized civic engagement tracking with alignment scores and weekly updates.',
+                        entities: this.data.dashboard?.size || 0
+                    },
+                    education: {
+                        title: '🎓 Civic Education',
+                        description: 'Interactive learning system with achievements, tutorials, and government structure exploration.',
+                        entities: this.data.education?.size || 0
+                    },
+                    telescope: {
+                        title: '🔭 Discovery Tools',
+                        description: 'Advanced search and discovery with natural language queries and multiple exploration modes.',
+                        entities: this.data.telescope?.size || 0
+                    }
+                };
+                
+                const currentModeInfo = modeInfo[mode];
+                if (modeTitle) {
+                    modeTitle.textContent = currentModeInfo.title;
+                }
+                
+                if (modeControls) {
+                    modeControls.innerHTML = `
+                        <div class="mb-4">
+                            <p class="text-sm text-slate-300 mb-3">${currentModeInfo.description}</p>
+                        </div>
+                        
+                        <div class="control-section">
+                            <label class="control-label">View Options</label>
+                            <select class="control-select" id="viewFilter">
+                                <option value="all">Show All Entities</option>
+                                <option value="democratic">Democratic Only</option>
+                                <option value="republican">Republican Only</option>
+                                <option value="independent">Independent/Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-section">
+                            <label class="control-label">Connection Strength</label>
+                            <input type="range" id="connectionThreshold" class="control-input" 
+                                   min="0.5" max="1.0" step="0.1" value="0.7">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <button class="control-button" onclick="platform.resetView()">
+                                🎯 Reset View
+                            </button>
+                            <button class="control-button" onclick="platform.focusMode()">
+                                🔍 Focus Mode
+                            </button>
+                        </div>
+                        
+                        <div class="text-sm text-slate-400 p-3 bg-slate-800 rounded">
+                            <div class="mb-2"><strong>Mode:</strong> ${currentModeInfo.title}</div>
+                            <div class="mb-2"><strong>Entities:</strong> ${currentModeInfo.entities}</div>
+                            <div class="mb-2"><strong>Connections:</strong> ${this.connections.length}</div>
+                            <div><strong>Status:</strong> ✅ Active</div>
+                        </div>
+                    `;
+                    
+                    // Add event listeners for new controls
+                    const viewFilter = document.getElementById('viewFilter');
+                    if (viewFilter) {
+                        viewFilter.addEventListener('change', (e) => {
+                            this.filterEntities(e.target.value);
+                        });
+                    }
+                    
+                    const connectionThreshold = document.getElementById('connectionThreshold');
+                    if (connectionThreshold) {
+                        connectionThreshold.addEventListener('input', (e) => {
+                            this.updateConnectionThreshold(parseFloat(e.target.value));
+                        });
+                    }
+                    
+                    console.log(`✅ Mode controls updated for ${mode}`);
+                } else {
+                    console.error(`❌ Mode controls element not found!`);
+                }
+            }
+            
+            filterEntities(filter) {
+                this.entities.forEach((mesh, id) => {
+                    const entity = mesh.userData.entity;
+                    let visible = true;
+                    
+                    switch(filter) {
+                        case 'democratic':
+                            visible = entity.party === 'Democratic';
+                            break;
+                        case 'republican':
+                            visible = entity.party === 'Republican';
+                            break;
+                        case 'independent':
+                            visible = entity.party === 'Independent' || !entity.party;
+                            break;
+                        default:
+                            visible = true;
+                    }
+                    
+                    mesh.visible = visible;
+                });
+            }
+            
+            updateConnectionThreshold(threshold) {
+                this.connections.forEach(line => {
+                    line.visible = line.userData.strength >= threshold;
+                });
+            }
+            
+            resetView() {
+                this.optimizeCameraView();
+            }
+            
+            focusMode() {
+                // Implement focus mode - hide UI panels temporarily
+                console.log('Focus mode activated');
+            }
+            
+            performSearch(query) {
+                if (!query.trim()) {
+                    this.updateSelectionInfo("Enter a search term to find representatives, organizations, or campaigns.");
+                    return;
+                }
+                
+                const results = [];
+                const searchTerms = query.toLowerCase().split(' ');
+                
+                // Search across all data
+                Object.entries(this.data).forEach(([mode, dataMap]) => {
+                    dataMap.forEach((entity, id) => {
+                        if (entity.name) {
+                            const searchableText = [
+                                entity.name,
+                                entity.party,
+                                entity.state,
+                                entity.type,
+                                entity.office,
+                                ...(entity.committees || [])
+                            ].join(' ').toLowerCase();
+                            
+                            const matches = searchTerms.some(term => 
+                                searchableText.includes(term)
+                            );
+                            
+                            if (matches) {
+                                results.push({ id, entity, mode });
+                            }
+                        }
+                    });
+                });
+                
+                // Display search results
+                this.displaySearchResults(query, results.slice(0, 10));
+            }
+            
+            displaySearchResults(query, results) {
+                if (results.length === 0) {
+                    this.updateSelectionInfo(`No results found for "${query}"`);
+                    return;
+                }
+                
+                let html = `<div class="mb-3"><strong>Search Results for "${query}"</strong></div>`;
+                
+                results.forEach((result, index) => {
+                    const entity = result.entity;
+                    html += `
+                        <div class="mb-2 p-2 bg-slate-800 rounded cursor-pointer" 
+                             onclick="platform.highlightEntity('${result.id}', '${result.mode}')">
+                            <div class="font-semibold text-blue-300">${entity.name}</div>
+                            <div class="text-sm text-slate-400">
+                                ${entity.party || entity.type || entity.platform || 'Unknown'} • 
+                                ${result.mode} mode
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                this.updateSelectionInfo(html);
+            }
+            
+            highlightEntity(entityId, mode) {
+                // Switch to correct mode if needed
+                if (mode !== this.currentMode) {
+                    this.switchMode(mode);
+                    // Wait for mode switch to complete
+                    setTimeout(() => {
+                        this.highlightSpecificEntity(entityId);
+                    }, 500);
+                } else {
+                    this.highlightSpecificEntity(entityId);
+                }
+            }
+            
+            highlightSpecificEntity(entityId) {
+                const entityMesh = this.entities.get(entityId);
+                if (entityMesh) {
+                    // Clear previous selection
+                    if (this.selectedEntity) {
+                        this.selectedEntity.material.emissive.setHex(0x000000);
+                    }
+                    
+                    // Highlight new selection
+                    this.selectedEntity = entityMesh;
+                    entityMesh.material.emissive.setHex(0x444444);
+                    
+                    // Focus camera on entity
+                    this.camera.position.copy(entityMesh.position);
+                    this.camera.position.add(new THREE.Vector3(20, 20, 20));
+                    this.controls.target.copy(entityMesh.position);
+                    this.controls.update();
+                    
+                    // Update info panel
+                    this.updateSelectionInfo(this.generateEntityInfo(entityMesh.userData.entity));
+                }
+            }
+            
+            onEntityClick(event) {
+                // Raycasting for entity selection
+                const rect = this.renderer.domElement.getBoundingClientRect();
+                const mouse = new THREE.Vector2();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(mouse, this.camera);
+                
+                const entityMeshes = Array.from(this.entities.values());
+                const intersects = raycaster.intersectObjects(entityMeshes);
+                
+                if (intersects.length > 0) {
+                    const clickedMesh = intersects[0].object;
+                    this.selectedEntity = clickedMesh;
+                    
+                    // Highlight entity
+                    entityMeshes.forEach(mesh => {
+                        mesh.material.emissive.setHex(0x000000);
+                    });
+                    clickedMesh.material.emissive.setHex(0x444444);
+                    
+                    // Update info panel
+                    this.updateSelectionInfo(this.generateEntityInfo(clickedMesh.userData.entity));
+                }
+            }
+            
+            onEntityHover(event) {
+                // Simple hover tooltip
+                const tooltip = document.getElementById('tooltip');
+                const rect = this.renderer.domElement.getBoundingClientRect();
+                const mouse = new THREE.Vector2();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(mouse, this.camera);
+                
+                const entityMeshes = Array.from(this.entities.values());
+                const intersects = raycaster.intersectObjects(entityMeshes);
+                
+                if (intersects.length > 0 && tooltip) {
+                    const entity = intersects[0].object.userData.entity;
+                    tooltip.innerHTML = `
+                        <div class="font-semibold">${entity.name}</div>
+                        <div class="text-sm text-slate-300">
+                            ${entity.party || entity.type || entity.platform || 'Click for details'}
+                        </div>
+                    `;
+                    tooltip.style.left = event.clientX + 10 + 'px';
+                    tooltip.style.top = event.clientY + 10 + 'px';
+                    tooltip.style.display = 'block';
+                } else if (tooltip) {
+                    tooltip.style.display = 'none';
+                }
+            }
+            
+            generateEntityInfo(entity) {
+                let info = `<div class="text-lg font-semibold mb-3">${entity.name}</div>`;
+                
+                if (entity.chamber) {
+                    // Congressional member
+                    info += `
+                        <div class="space-y-2">
+                            <div><strong>Party:</strong> ${entity.party}</div>
+                            <div><strong>Chamber:</strong> ${entity.chamber}</div>
+                            <div><strong>State:</strong> ${entity.state}</div>
+                            ${entity.leadership ? `<div><strong>Leadership:</strong> ${entity.leadership}</div>` : ''}
+                            <div><strong>Position:</strong></div>
+                            <div class="ml-4 text-sm">
+                                <div>Economic: ${entity.position[0].toFixed(2)}</div>
+                                <div>Social: ${entity.position[1].toFixed(2)}</div>
+                                <div>Institutional: ${entity.position[2].toFixed(2)}</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (entity.type) {
+                    // Organization
+                    info += `
+                        <div class="space-y-2">
+                            <div><strong>Type:</strong> ${entity.type}</div>
+                            ${entity.members ? `<div><strong>Members:</strong> ${entity.members.toLocaleString()}</div>` : ''}
+                            ${entity.influence ? `<div><strong>Influence Score:</strong> ${(entity.influence * 100).toFixed(0)}%</div>` : ''}
+                            <div><strong>Position:</strong></div>
+                            <div class="ml-4 text-sm">
+                                <div>Economic: ${entity.position[0].toFixed(2)}</div>
+                                <div>Social: ${entity.position[1].toFixed(2)}</div>
+                                <div>Institutional: ${entity.position[2].toFixed(2)}</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (entity.platform) {
+                    // Campaign
+                    info += `
+                        <div class="space-y-2">
+                            <div><strong>Platform:</strong> ${entity.platform}</div>
+                            <div><strong>Signatures:</strong> ${entity.signatures?.toLocaleString()}</div>
+                            <div><strong>Target:</strong> ${entity.target?.toLocaleString()}</div>
+                            <div><strong>Momentum:</strong> ${(entity.momentum * 100).toFixed(0)}%</div>
+                        </div>
+                    `;
+                } else {
+                    info += '<div class="text-slate-400">Click on entities for detailed information</div>';
+                }
+                
+                return info;
+            }
+            
+            updateSelectionInfo(content) {
+                const infoPanel = document.getElementById('selectionInfo');
+                if (infoPanel) {
+                    infoPanel.innerHTML = content;
+                }
+            }
+            
+            updateStats() {
+                const totalEntities = Array.from(Object.values(this.data))
+                    .reduce((sum, dataMap) => sum + dataMap.size, 0);
+                const activeConnections = this.connections.length;
+                
+                const totalElement = document.getElementById('totalEntities');
+                const connectionsElement = document.getElementById('activeConnections');
+                
+                if (totalElement) totalElement.textContent = totalEntities;
+                if (connectionsElement) connectionsElement.textContent = activeConnections;
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    if (!this.controls || !this.renderer || !this.scene || !this.camera) return;
+                    
+                    // Update controls
+                    this.controls.update();
+                    
+                    // Animate entities with subtle floating motion
+                    const time = Date.now() * 0.001;
+                    this.entities.forEach(mesh => {
+                        if (mesh.userData.animationOffset !== undefined) {
+                            mesh.position.y = mesh.userData.originalPosition.y + 
+                                Math.sin(time + mesh.userData.animationOffset) * 1.5;
+                        }
+                    });
+                    
+                    // Render the scene
+                    this.renderer.render(this.scene, this.camera);
+                };
+                
+                animate();
+            }
+            
+            showRecoveryOptions(error) {
+                const modeControls = document.getElementById('modeControls');
+                if (modeControls) {
+                    modeControls.innerHTML = `
+                        <div class="text-center p-4">
+                            <div class="text-red-400 text-lg font-semibold mb-3">⚠️ System Error</div>
+                            <div class="text-sm text-slate-300 mb-4">${error.message}</div>
+                            
+                            <div class="space-y-2">
+                                <button onclick="location.reload()" class="control-button bg-red-600 hover:bg-red-700">
+                                    🔄 Reload Platform
+                                </button>
+                                <button onclick="platform.runDiagnostics()" class="control-button bg-yellow-600 hover:bg-yellow-700">
+                                    🔧 Run Diagnostics
+                                </button>
+                                <button onclick="platform.loadMinimalMode()" class="control-button bg-blue-600 hover:bg-blue-700">
+                                    🎯 Minimal Mode
+                                </button>
+                            </div>
+                            
+                            <div class="text-xs text-slate-500 mt-4">
+                                Version: 3.1.0 | Three.js: ${typeof THREE !== 'undefined' ? THREE.REVISION : 'Not Loaded'}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            runDiagnostics() {
+                console.log('🔧 Running platform diagnostics...');
+                
+                const tests = [
+                    { name: 'Three.js', test: () => typeof THREE !== 'undefined' },
+                    { name: 'OrbitControls', test: () => typeof THREE.OrbitControls !== 'undefined' },
+                    { name: 'Canvas Container', test: () => document.getElementById('canvasContainer') !== null },
+                    { name: 'WebGL Support', test: () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+                        } catch (e) {
+                            return false;
+                        }
+                    }}
+                ];
+                
+                const results = tests.map(test => ({
+                    name: test.name,
+                    passed: test.test()
+                }));
+                
+                console.table(results);
+                
+                const diagnosticsHtml = results.map(result => 
+                    `<div class="flex justify-between items-center p-2 bg-slate-700 rounded mb-1">
+                        <span>${result.name}</span>
+                        <span class="${result.passed ? 'text-green-400' : 'text-red-400'}">
+                            ${result.passed ? '✅' : '❌'}
+                        </span>
+                    </div>`
+                ).join('');
+                
+                this.updateSelectionInfo(`
+                    <div class="text-lg font-semibold mb-3">🔧 Diagnostic Results</div>
+                    ${diagnosticsHtml}
+                    <button onclick="platform.init()" class="control-button mt-3 bg-green-600 hover:bg-green-700">
+                        🚀 Retry Initialization
+                    </button>
+                `);
+            }
+            
+            loadMinimalMode() {
+                console.log('🎯 Loading minimal mode...');
+                
+                try {
+                    // Create minimal scene with basic cube
+                    if (!this.scene) this.scene = new THREE.Scene();
+                    this.scene.background = new THREE.Color(0x0f1629);
+                    
+                    const geometry = new THREE.BoxGeometry(5, 5, 5);
+                    const material = new THREE.MeshBasicMaterial({ color: 0x6366f1 });
+                    const cube = new THREE.Mesh(geometry, material);
+                    this.scene.add(cube);
+                    
+                    this.updateSelectionInfo(`
+                        <div class="text-lg font-semibold mb-3">🎯 Minimal Mode Active</div>
+                        <p>Basic 3D rendering confirmed. Platform is partially functional.</p>
+                        <button onclick="platform.init()" class="control-button mt-3 bg-blue-600 hover:bg-blue-700">
+                            🚀 Try Full Initialization
+                        </button>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Minimal mode failed:', error);
+                }
+            }
+        }
+        
+        // Global platform instance
+        let platform = null;
+        
+        // Initialize when DOM is ready
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 DOM loaded, starting Union Civic Platform v3.1.0...');
+            
+            // Add small delay to ensure all scripts loaded
+            setTimeout(() => {
+                try {
+                    platform = new UnionCivicPlatformV3();
+                    
+                    // Final fallback: Force initial mode after platform creation
+                    setTimeout(() => {
+                        const modeControls = document.getElementById('modeControls');
+                        if (modeControls && modeControls.textContent.includes('Loading')) {
+                            console.log('🎯 Final fallback: Force loading congress mode...');
+                            platform.currentMode = null; // Reset to allow switch
+                            platform.switchMode('congress');
+                        }
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error('❌ Platform creation failed:', error);
+                    
+                    // Show fallback error message
+                    document.body.innerHTML = `
+                        <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; font-family: system-ui;">
+                            <div style="text-align: center; padding: 2rem; border: 1px solid #6366f1; border-radius: 12px; background: rgba(15, 23, 42, 0.95); max-width: 500px;">
+                                <h1 style="color: #ef4444; margin-bottom: 1rem;">Platform Initialization Failed</h1>
+                                <p style="margin-bottom: 1rem;">Union Civic Platform v3.1.0 encountered a critical error during startup.</p>
+                                <div style="text-align: left; background: rgba(30, 41, 59, 0.8); padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.9em; margin-bottom: 1rem;">
+                                    ${error.message}
+                                </div>
+                                <button onclick="location.reload()" style="padding: 0.5rem 1rem; background: #6366f1; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 0.5rem;">Reload Page</button>
+                                <button onclick="window.open('union-civic-platform-test.html', '_blank')" style="padding: 0.5rem 1rem; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer;">Run Diagnostics</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>

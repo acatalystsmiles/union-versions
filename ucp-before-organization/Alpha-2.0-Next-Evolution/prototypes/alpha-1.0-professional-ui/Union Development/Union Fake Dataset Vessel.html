@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Dataset Vessel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #1a2332 50%, #0d1117 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .vessel-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .vessel-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .vessel-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1, #96CEB4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .vessel-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .vessel-status {
+            font-style: italic;
+            opacity: 0.6;
+            color: #4ECDC4;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .control-title {
+            font-weight: 600;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .control-button {
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid rgba(78, 205, 196, 0.4);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin: 5px 5px 5px 0;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .control-button:hover {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: rgba(78, 205, 196, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .control-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-input {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .control-input:focus {
+            outline: none;
+            border-color: #4ECDC4;
+            background: rgba(255,255,255,0.12);
+        }
+
+        /* Dataset Overview */
+        .dataset-overview {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #4ECDC4;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .stat-change.positive {
+            color: #2ED573;
+        }
+
+        .stat-change.negative {
+            color: #FF6B6B;
+        }
+
+        /* Data Structure Display */
+        .data-structure {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .structure-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4ECDC4;
+            margin-bottom: 20px;
+        }
+
+        .schema-display {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .schema-comment {
+            color: #96CEB4;
+            font-style: italic;
+        }
+
+        .schema-type {
+            color: #FFD700;
+        }
+
+        .schema-property {
+            color: #4ECDC4;
+        }
+
+        /* Dataset Browser */
+        .dataset-browser {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .browser-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .browser-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.9rem;
+            width: 200px;
+        }
+
+        .filter-select {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        .data-table td {
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4ECDC4, #45B7D1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+
+        .chakra-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .compatibility-bar {
+            width: 60px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .compatibility-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B6B, #FFD93D, #2ED573);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .overview-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-top: 2px solid #4ECDC4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-indicator {
+            color: #2ED573;
+            font-weight: 600;
+        }
+
+        .warning-indicator {
+            color: #FFC107;
+            font-weight: 600;
+        }
+
+        .error-indicator {
+            color: #FF6B6B;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="vessel-container">
+        <!-- Header -->
+        <div class="vessel-header">
+            <h1 class="vessel-title">Union Dataset Vessel</h1>
+            <p class="vessel-subtitle">Fake User Data Management System</p>
+            <p class="vessel-status">Ready to contain and organize diverse democratic profiles</p>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="panel-grid">
+                <div class="control-group">
+                    <div class="control-title">Dataset Generation</div>
+                    <input type="number" class="control-input" id="user-count" placeholder="Number of users" value="300" min="50" max="1000">
+                    <button class="control-button" onclick="generateDataset()">
+                        <span id="generate-status">Generate Dataset</span>
+                    </button>
+                    <button class="control-button" onclick="clearDataset()">Clear All</button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-title">Data Operations</div>
+                    <button class="control-button" onclick="exportDataset()">Export JSON</button>
+                    <button class="control-button" onclick="importDataset()">Import JSON</button>
+                    <button class="control-button" onclick="validateDataset()">Validate Schema</button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-title">Analysis Tools</div>
+                    <button class="control-button" onclick="analyzeDistribution()">Analyze Distribution</button>
+                    <button class="control-button" onclick="findClusters()">Find Clusters</button>
+                    <button class="control-button" onclick="calculateStats()">Update Stats</button>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-title">Quality Control</div>
+                    <button class="control-button" onclick="checkDuplicates()">Check Duplicates</button>
+                    <button class="control-button" onclick="validateProfiles()">Validate Profiles</button>
+                    <button class="control-button" onclick="repairData()">Repair Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Overview -->
+        <div class="dataset-overview">
+            <h2 style="color: #4ECDC4; margin-bottom: 20px;">Dataset Overview</h2>
+            
+            <div class="overview-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="total-users">0</span>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-change" id="users-change"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-value" id="total-communities">0</span>
+                    <div class="stat-label">Communities</div>
+                    <div class="stat-change" id="communities-change"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-value" id="total-connections">0</span>
+                    <div class="stat-label">Connections</div>
+                    <div class="stat-change" id="connections-change"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-value" id="bridge-builders">0</span>
+                    <div class="stat-label">Bridge Builders</div>
+                    <div class="stat-change" id="bridge-change"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-value" id="avg-compatibility">0%</span>
+                    <div class="stat-label">Avg Compatibility</div>
+                    <div class="stat-change" id="compatibility-change"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-value" id="data-quality">100%</span>
+                    <div class="stat-label">Data Quality</div>
+                    <div class="stat-change success-indicator" id="quality-change">+0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Structure Schema -->
+        <div class="data-structure">
+            <h2 class="structure-title">Data Schema</h2>
+            <div class="schema-display" id="schema-display">
+                <span class="schema-comment">// Union User Profile Schema</span><br>
+                <span class="schema-type">interface</span> <span class="schema-property">UnionUser</span> {<br>
+                &nbsp;&nbsp;<span class="schema-property">id</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;<span class="schema-property">name</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;<span class="schema-property">demographics</span>: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">age</span>: <span class="schema-type">number</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">location</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">lifeStage</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;};<br>
+                &nbsp;&nbsp;<span class="schema-property">assessment</span>: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">primaryEnergy</span>: <span class="schema-type">ChakraType</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">approach</span>: <span class="schema-type">ApproachStyle</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">valuesTension</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">decisionProcess</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">collaborationStyle</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">contextCapacity</span>: <span class="schema-type">string</span>;<br>
+                &nbsp;&nbsp;};<br>
+                &nbsp;&nbsp;<span class="schema-property">coordinates</span>: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">x</span>: <span class="schema-type">number</span>; <span class="schema-comment">// Values axis (0-100)</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">y</span>: <span class="schema-type">number</span>; <span class="schema-comment">// Implementation axis (0-100)</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">z</span>: <span class="schema-type">number</span>; <span class="schema-comment">// Context axis (0-100)</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">t</span>: <span class="schema-type">number</span>; <span class="schema-comment">// Reasoning axis (0-100)</span><br>
+                &nbsp;&nbsp;};<br>
+                &nbsp;&nbsp;<span class="schema-property">engagement</span>: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">activityLevel</span>: <span class="schema-type">number</span>; <span class="schema-comment">// 0-100</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">bridgePoints</span>: <span class="schema-type">number</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">communities</span>: <span class="schema-type">string[]</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">connections</span>: <span class="schema-type">UserConnection[]</span>;<br>
+                &nbsp;&nbsp;};<br>
+                &nbsp;&nbsp;<span class="schema-property">metadata</span>: {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">created</span>: <span class="schema-type">Date</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">lastActive</span>: <span class="schema-type">Date</span>;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="schema-property">isValid</span>: <span class="schema-type">boolean</span>;<br>
+                &nbsp;&nbsp;};<br>
+                }
+            </div>
+        </div>
+
+        <!-- Dataset Browser -->
+        <div class="dataset-browser">
+            <div class="browser-header">
+                <h2 class="browser-title">Dataset Browser</h2>
+                <div class="search-controls">
+                    <input type="text" class="search-input" id="search-input" placeholder="Search users...">
+                    <select class="filter-select" id="chakra-filter">
+                        <option value="">All Chakras</option>
+                        <option value="security">Security</option>
+                        <option value="creativity">Creativity</option>
+                        <option value="power">Power</option>
+                        <option value="connection">Connection</option>
+                        <option value="truth">Truth</option>
+                        <option value="wisdom">Wisdom</option>
+                        <option value="purpose">Purpose</option>
+                    </select>
+                    <select class="filter-select" id="approach-filter">
+                        <option value="">All Approaches</option>
+                        <option value="builder">Builder</option>
+                        <option value="connector">Connector</option>
+                        <option value="catalyst">Catalyst</option>
+                        <option value="nurturer">Nurturer</option>
+                    </select>
+                </div>
+            </div>
+            
+            <table class="data-table" id="users-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Primary Energy</th>
+                        <th>Approach</th>
+                        <th>Location</th>
+                        <th>Coordinates</th>
+                        <th>Communities</th>
+                        <th>Bridge Points</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body">
+                    <tr>
+                        <td colspan="8" style="text-align: center; opacity: 0.6; padding: 40px;">
+                            No dataset loaded. Generate or import data to begin.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Union Dataset Vessel - Data Management System
+        class DatasetVessel {
+            constructor() {
+                this.dataset = {
+                    users: [],
+                    communities: [],
+                    connections: [],
+                    metadata: {
+                        version: '1.0.0',
+                        created: null,
+                        lastModified: null,
+                        totalGenerations: 0
+                    }
+                };
+
+                this.filters = {
+                    search: '',
+                    chakra: '',
+                    approach: ''
+                };
+
+                this.statistics = {
+                    totalUsers: 0,
+                    totalCommunities: 0,
+                    totalConnections: 0,
+                    bridgeBuilders: 0,
+                    avgCompatibility: 0,
+                    dataQuality: 100
+                };
+
+                this.initializeEventListeners();
+                this.updateDisplay();
+            }
+
+            initializeEventListeners() {
+                // Search and filter controls
+                document.getElementById('search-input').addEventListener('input', (e) => {
+                    this.filters.search = e.target.value;
+                    this.updateTable();
+                });
+
+                document.getElementById('chakra-filter').addEventListener('change', (e) => {
+                    this.filters.chakra = e.target.value;
+                    this.updateTable();
+                });
+
+                document.getElementById('approach-filter').addEventListener('change', (e) => {
+                    this.filters.approach = e.target.value;
+                    this.updateTable();
+                });
+            }
+
+            // Dataset generation placeholder (will be populated later)
+            generateDataset() {
+                const userCount = parseInt(document.getElementById('user-count').value) || 300;
+                const generateBtn = document.getElementById('generate-status');
+                
+                generateBtn.innerHTML = '<span class="loading"></span>Generating...';
+                
+                // Simulate generation process
+                setTimeout(() => {
+                    // This is where we'll add the actual generation logic
+                    this.createEmptyDataset(userCount);
+                    generateBtn.textContent = 'Generate Dataset';
+                    this.showNotification('Dataset vessel prepared for ' + userCount + ' users', 'success');
+                }, 1500);
+            }
+
+            createEmptyDataset(userCount) {
+                // Initialize empty dataset structure
+                this.dataset = {
+                    users: [],
+                    communities: [],
+                    connections: [],
+                    metadata: {
+                        version: '1.0.0',
+                        created: new Date(),
+                        lastModified: new Date(),
+                        totalGenerations: this.dataset.metadata.totalGenerations + 1,
+                        plannedUserCount: userCount
+                    }
+                };
+
+                // Create placeholder statistics
+                this.statistics = {
+                    totalUsers: 0,
+                    totalCommunities: 0,
+                    totalConnections: 0,
+                    bridgeBuilders: 0,
+                    avgCompatibility: 0,
+                    dataQuality: 100
+                };
+
+                this.updateDisplay();
+            }
+
+            clearDataset() {
+                if (confirm('Are you sure you want to clear all dataset? This cannot be undone.')) {
+                    this.dataset = {
+                        users: [],
+                        communities: [],
+                        connections: [],
+                        metadata: {
+                            version: '1.0.0',
+                            created: null,
+                            lastModified: null,
+                            totalGenerations: 0
+                        }
+                    };
+
+                    this.statistics = {
+                        totalUsers: 0,
+                        totalCommunities: 0,
+                        totalConnections: 0,
+                        bridgeBuilders: 0,
+                        avgCompatibility: 0,
+                        dataQuality: 100
+                    };
+
+                    this.updateDisplay();
+                    this.showNotification('Dataset cleared', 'warning');
+                }
+            }
+
+            exportDataset() {
+                if (this.dataset.users.length === 0) {
+                    this.showNotification('No data to export', 'warning');
+                    return;
+                }
+
+                const dataStr = JSON.stringify(this.dataset, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `union-dataset-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+
+                this.showNotification('Dataset exported successfully', 'success');
+            }
+
+            importDataset() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            try {
+                                const importedData = JSON.parse(e.target.result);
+                                this.validateAndImportData(importedData);
+                            } catch (error) {
+                                this.showNotification('Invalid JSON file', 'error');
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                };
+                
+                input.click();
+            }
+
+            validateAndImportData(data) {
+                // Basic validation
+                if (!data.users || !Array.isArray(data.users)) {
+                    this.showNotification('Invalid dataset format', 'error');
+                    return;
+                }
+
+                this.dataset = data;
+                this.calculateStats();
+                this.updateDisplay();
+                this.showNotification(`Dataset imported: ${data.users.length} users`, 'success');
+            }
+
+            validateDataset() {
+                const issues = [];
+                
+                // Check for required fields
+                this.dataset.users.forEach((user, index) => {
+                    if (!user.id) issues.push(`User ${index}: Missing ID`);
+                    if (!user.name) issues.push(`User ${index}: Missing name`);
+                    if (!user.assessment) issues.push(`User ${index}: Missing assessment`);
+                    if (!user.coordinates) issues.push(`User ${index}: Missing coordinates`);
+                });
+
+                // Check for duplicates
+                const ids = this.dataset.users.map(u => u.id);
+                const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+                if (duplicateIds.length > 0) {
+                    issues.push(`Duplicate IDs found: ${duplicateIds.join(', ')}`);
+                }
+
+                // Update data quality
+                this.statistics.dataQuality = Math.max(0, 100 - (issues.length * 5));
+                
+                if (issues.length === 0) {
+                    this.showNotification('Dataset validation passed', 'success');
+                } else {
+                    this.showNotification(`Validation issues found: ${issues.length}`, 'warning');
+                    console.log('Validation issues:', issues);
+                }
+
+                this.updateDisplay();
+            }
+
+            analyzeDistribution() {
+                if (this.dataset.users.length === 0) {
+                    this.showNotification('No data to analyze', 'warning');
+                    return;
+                }
+
+                // Analyze chakra distribution
+                const chakraCounts = {};
+                this.dataset.users.forEach(user => {
+                    const chakra = user.assessment?.primaryEnergy || 'unknown';
+                    chakraCounts[chakra] = (chakraCounts[chakra] || 0) + 1;
+                });
+
+                console.log('Chakra Distribution:', chakraCounts);
+                this.showNotification('Distribution analysis complete (check console)', 'success');
+            }
+
+            findClusters() {
+                if (this.dataset.users.length === 0) {
+                    this.showNotification('No data to analyze', 'warning');
+                    return;
+                }
+
+                // Simple clustering based on coordinates
+                const clusters = this.identifyCoordinateClusters();
+                console.log(`Found ${clusters.length} potential clusters`);
+                this.showNotification(`Identified ${clusters.length} clusters`, 'success');
+            }
+
+            identifyCoordinateClusters() {
+                // Basic clustering algorithm (placeholder for now)
+                const clusters = [];
+                const clusterRadius = 20; // Coordinate distance threshold
+
+                this.dataset.users.forEach(user => {
+                    if (!user.coordinates) return;
+
+                    let assignedCluster = false;
+                    
+                    for (let cluster of clusters) {
+                        const distance = this.calculateDistance(user.coordinates, cluster.center);
+                        if (distance < clusterRadius) {
+                            cluster.members.push(user);
+                            // Update cluster center
+                            this.updateClusterCenter(cluster);
+                            assignedCluster = true;
+                            break;
+                        }
+                    }
+
+                    if (!assignedCluster) {
+                        // Create new cluster
+                        clusters.push({
+                            center: { ...user.coordinates },
+                            members: [user],
+                            id: clusters.length + 1
+                        });
+                    }
+                });
+
+                return clusters;
+            }
+
+            updateClusterCenter(cluster) {
+                const totalMembers = cluster.members.length;
+                const newCenter = { x: 0, y: 0, z: 0, t: 0 };
+
+                cluster.members.forEach(member => {
+                    newCenter.x += member.coordinates.x;
+                    newCenter.y += member.coordinates.y;
+                    newCenter.z += member.coordinates.z;
+                    newCenter.t += member.coordinates.t;
+                });
+
+                cluster.center.x = newCenter.x / totalMembers;
+                cluster.center.y = newCenter.y / totalMembers;
+                cluster.center.z = newCenter.z / totalMembers;
+                cluster.center.t = newCenter.t / totalMembers;
+            }
+
+            calculateDistance(coords1, coords2) {
+                const dx = coords1.x - coords2.x;
+                const dy = coords1.y - coords2.y;
+                const dz = coords1.z - coords2.z;
+                const dt = coords1.t - coords2.t;
+                return Math.sqrt(dx*dx + dy*dy + dz*dz + dt*dt);
+            }
+
+            calculateStats() {
+                this.statistics.totalUsers = this.dataset.users.length;
+                this.statistics.totalCommunities = this.dataset.communities.length;
+                this.statistics.totalConnections = this.dataset.connections.length;
+                
+                // Count bridge builders (users with high cross-community connections)
+                this.statistics.bridgeBuilders = this.dataset.users.filter(user => 
+                    user.engagement?.bridgePoints > 15
+                ).length;
+
+                // Calculate average compatibility (placeholder)
+                if (this.dataset.users.length > 0) {
+                    const totalCompatibility = this.dataset.users.reduce((sum, user) => 
+                        sum + (user.engagement?.averageCompatibility || 75), 0
+                    );
+                    this.statistics.avgCompatibility = Math.round(totalCompatibility / this.dataset.users.length);
+                }
+            }
+
+            checkDuplicates() {
+                const duplicates = [];
+                const seen = new Set();
+
+                this.dataset.users.forEach(user => {
+                    if (seen.has(user.id)) {
+                        duplicates.push(user.id);
+                    } else {
+                        seen.add(user.id);
+                    }
+                });
+
+                if (duplicates.length === 0) {
+                    this.showNotification('No duplicates found', 'success');
+                } else {
+                    this.showNotification(`Found ${duplicates.length} duplicate IDs`, 'warning');
+                }
+
+                return duplicates;
+            }
+
+            validateProfiles() {
+                let invalidCount = 0;
+                const requiredFields = ['id', 'name', 'assessment', 'coordinates'];
+
+                this.dataset.users.forEach(user => {
+                    const isValid = requiredFields.every(field => user[field] !== undefined);
+                    if (!isValid) {
+                        invalidCount++;
+                        if (user.metadata) {
+                            user.metadata.isValid = false;
+                        }
+                    }
+                });
+
+                if (invalidCount === 0) {
+                    this.showNotification('All profiles valid', 'success');
+                } else {
+                    this.showNotification(`${invalidCount} invalid profiles found`, 'warning');
+                }
+
+                this.updateDisplay();
+            }
+
+            repairData() {
+                let repairCount = 0;
+
+                this.dataset.users.forEach(user => {
+                    // Add missing metadata
+                    if (!user.metadata) {
+                        user.metadata = {
+                            created: new Date(),
+                            lastActive: new Date(),
+                            isValid: true
+                        };
+                        repairCount++;
+                    }
+
+                    // Add missing engagement data
+                    if (!user.engagement) {
+                        user.engagement = {
+                            activityLevel: Math.floor(Math.random() * 100),
+                            bridgePoints: Math.floor(Math.random() * 30),
+                            communities: [],
+                            connections: []
+                        };
+                        repairCount++;
+                    }
+
+                    // Validate coordinates
+                    if (user.coordinates) {
+                        ['x', 'y', 'z', 't'].forEach(axis => {
+                            if (user.coordinates[axis] < 0 || user.coordinates[axis] > 100) {
+                                user.coordinates[axis] = Math.max(0, Math.min(100, user.coordinates[axis]));
+                                repairCount++;
+                            }
+                        });
+                    }
+                });
+
+                this.showNotification(`Repaired ${repairCount} data issues`, 'success');
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                this.calculateStats();
+                this.updateStatistics();
+                this.updateTable();
+            }
+
+            updateStatistics() {
+                document.getElementById('total-users').textContent = this.statistics.totalUsers;
+                document.getElementById('total-communities').textContent = this.statistics.totalCommunities;
+                document.getElementById('total-connections').textContent = this.statistics.totalConnections;
+                document.getElementById('bridge-builders').textContent = this.statistics.bridgeBuilders;
+                document.getElementById('avg-compatibility').textContent = this.statistics.avgCompatibility + '%';
+                document.getElementById('data-quality').textContent = this.statistics.dataQuality + '%';
+
+                // Update change indicators (placeholder - would track changes over time)
+                document.getElementById('users-change').textContent = '';
+                document.getElementById('communities-change').textContent = '';
+                document.getElementById('connections-change').textContent = '';
+                document.getElementById('bridge-change').textContent = '';
+                document.getElementById('compatibility-change').textContent = '';
+                document.getElementById('quality-change').textContent = '+0%';
+            }
+
+            updateTable() {
+                const tableBody = document.getElementById('users-table-body');
+                
+                if (this.dataset.users.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; opacity: 0.6; padding: 40px;">
+                                No dataset loaded. Generate or import data to begin.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                // Filter users based on current filters
+                const filteredUsers = this.dataset.users.filter(user => {
+                    const matchesSearch = !this.filters.search || 
+                        user.name.toLowerCase().includes(this.filters.search.toLowerCase()) ||
+                        user.demographics?.location?.toLowerCase().includes(this.filters.search.toLowerCase());
+                    
+                    const matchesChakra = !this.filters.chakra || 
+                        user.assessment?.primaryEnergy === this.filters.chakra;
+                    
+                    const matchesApproach = !this.filters.approach || 
+                        user.assessment?.approach === this.filters.approach;
+
+                    return matchesSearch && matchesChakra && matchesApproach;
+                });
+
+                // Limit to first 50 for performance
+                const displayUsers = filteredUsers.slice(0, 50);
+                
+                tableBody.innerHTML = displayUsers.map(user => {
+                    const chakraColor = this.getChakraColor(user.assessment?.primaryEnergy);
+                    const coordinates = user.coordinates ? 
+                        `(${user.coordinates.x}, ${user.coordinates.y}, ${user.coordinates.z}, ${user.coordinates.t})` : 
+                        'N/A';
+                    
+                    return `
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center;">
+                                    <div class="user-avatar">${this.getInitials(user.name)}</div>
+                                    <div>
+                                        <div style="font-weight: 600;">${user.name}</div>
+                                        <div style="font-size: 0.8rem; opacity: 0.7;">ID: ${user.id}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center;">
+                                    <div class="chakra-indicator" style="background-color: ${chakraColor};"></div>
+                                    ${user.assessment?.primaryEnergy || 'N/A'}
+                                </div>
+                            </td>
+                            <td>${user.assessment?.approach || 'N/A'}</td>
+                            <td>${user.demographics?.location || 'N/A'}</td>
+                            <td style="font-family: monospace; font-size: 0.8rem;">${coordinates}</td>
+                            <td>${user.engagement?.communities?.length || 0}</td>
+                            <td>${user.engagement?.bridgePoints || 0}</td>
+                            <td>
+                                <span class="${user.metadata?.isValid !== false ? 'success-indicator' : 'error-indicator'}">
+                                    ${user.metadata?.isValid !== false ? '✓ Valid' : '✗ Invalid'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Show count info
+                if (filteredUsers.length > 50) {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td colspan="8" style="text-align: center; opacity: 0.6; padding: 20px; font-style: italic;">
+                                Showing first 50 of ${filteredUsers.length} filtered results
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            getChakraColor(chakra) {
+                const colors = {
+                    security: '#FF6B6B',
+                    creativity: '#FFD93D',
+                    power: '#6BCF7F',
+                    connection: '#4D96FF',
+                    truth: '#9B59B6',
+                    wisdom: '#E17055',
+                    purpose: '#A29BFE'
+                };
+                return colors[chakra] || '#4ECDC4';
+            }
+
+            getInitials(name) {
+                return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                const colors = {
+                    success: 'rgba(46, 213, 115, 0.9)',
+                    warning: 'rgba(255, 193, 7, 0.9)',
+                    error: 'rgba(255, 107, 107, 0.9)',
+                    info: 'rgba(78, 205, 196, 0.9)'
+                };
+
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${colors[type]};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    font-weight: 500;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    z-index: 10000;
+                    max-width: 300px;
+                    animation: slideIn 0.3s ease-out;
+                `;
+
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000);
+            }
+        }
+
+        // Global functions for UI controls
+        let datasetVessel;
+
+        function generateDataset() {
+            datasetVessel.generateDataset();
+        }
+
+        function clearDataset() {
+            datasetVessel.clearDataset();
+        }
+
+        function exportDataset() {
+            datasetVessel.exportDataset();
+        }
+
+        function importDataset() {
+            datasetVessel.importDataset();
+        }
+
+        function validateDataset() {
+            datasetVessel.validateDataset();
+        }
+
+        function analyzeDistribution() {
+            datasetVessel.analyzeDistribution();
+        }
+
+        function findClusters() {
+            datasetVessel.findClusters();
+        }
+
+        function calculateStats() {
+            datasetVessel.calculateStats();
+            datasetVessel.updateDisplay();
+        }
+
+        function checkDuplicates() {
+            datasetVessel.checkDuplicates();
+        }
+
+        function validateProfiles() {
+            datasetVessel.validateProfiles();
+        }
+
+        function repairData() {
+            datasetVessel.repairData();
+        }
+
+        // Initialize dataset vessel
+        document.addEventListener('DOMContentLoaded', function() {
+            datasetVessel = new DatasetVessel();
+        });
+
+        // Add CSS for slideIn animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

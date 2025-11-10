@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Time-lapse Democracy Visualization</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --timelapse-color: #9c27b0;
+            --consensus-color: #4caf50;
+            --debate-color: #ff9800;
+            --decision-color: #2196f3;
+            --evolution-color: #e91e63;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --timeline-color: #607d8b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .timelapse-democracy {
+            max-width: 1900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 20px;
+        }
+
+        .timelapse-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--timelapse-color), var(--consensus-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .democracy-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--timelapse-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .timeline-controls {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .playback-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: var(--timelapse-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: var(--consensus-color);
+            transform: scale(1.1);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .timeline-slider {
+            flex: 1;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .slider-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .slider-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--timelapse-color), var(--consensus-color));
+            border-radius: 4px;
+            width: 30%;
+            transition: width 0.3s ease;
+        }
+
+        .slider-handle {
+            position: absolute;
+            top: -4px;
+            left: 30%;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-handle:active {
+            cursor: grabbing;
+        }
+
+        .time-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 120px;
+            text-align: right;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .speed-btn:hover, .speed-btn.active {
+            background: var(--timelapse-color);
+            border-color: var(--timelapse-color);
+            color: white;
+        }
+
+        .visualization-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .consensus-canvas {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.05), rgba(76, 175, 80, 0.05));
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .consensus-wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.6;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                var(--consensus-color) 20%, 
+                var(--debate-color) 40%, 
+                var(--decision-color) 60%, 
+                var(--consensus-color) 80%, 
+                transparent 100%
+            );
+            animation: consensusFlow 8s infinite;
+            transform: translateX(-100%);
+        }
+
+        .decision-timeline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 2px solid var(--timeline-color);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .timeline-event {
+            min-width: 120px;
+            height: 60px;
+            background: var(--glass-bg);
+            border: 2px solid var(--timeline-color);
+            border-radius: 10px;
+            margin-right: 15px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-event:hover {
+            transform: translateY(-5px);
+            border-color: var(--consensus-color);
+        }
+
+        .timeline-event.active {
+            border-color: var(--timelapse-color);
+            background: rgba(156, 39, 176, 0.2);
+        }
+
+        .event-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .event-label {
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .consensus-visualization {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            right: 50px;
+            bottom: 100px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .community-consensus {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .consensus-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 10px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .consensus-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--consensus-color) 0deg,
+                var(--consensus-color) var(--consensus-angle, 270deg),
+                transparent var(--consensus-angle, 270deg),
+                transparent 360deg
+            );
+            transition: all 0.5s ease;
+        }
+
+        .consensus-percentage {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            z-index: 2;
+            position: relative;
+        }
+
+        .community-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .debate-indicators {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .debate-indicator {
+            background: var(--debate-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.8;
+            animation: debateFlash 3s infinite;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .current-moment {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(156, 39, 176, 0.1);
+            border: 2px solid var(--timelapse-color);
+            border-radius: 15px;
+        }
+
+        .moment-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--timelapse-color);
+            margin-bottom: 10px;
+        }
+
+        .moment-description {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .consensus-tracker {
+            margin-bottom: 15px;
+        }
+
+        .tracker-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .tracker-label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .tracker-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--consensus-color);
+        }
+
+        .decision-history {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--decision-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .history-item.consensus {
+            border-left-color: var(--consensus-color);
+        }
+
+        .history-item.debate {
+            border-left-color: var(--debate-color);
+        }
+
+        .history-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .history-consensus {
+            font-size: 0.8rem;
+            color: var(--consensus-color);
+            font-weight: 600;
+        }
+
+        .pattern-insights {
+            background: rgba(76, 175, 80, 0.1);
+            border: 2px solid var(--consensus-color);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .insight-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--consensus-color);
+            margin-bottom: 8px;
+        }
+
+        .insight-content {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        /* Animations */
+        @keyframes consensusFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes debateFlash {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes decisionPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .timelapse-democracy {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .democracy-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .consensus-visualization {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .timeline-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .democracy-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .consensus-visualization {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="timelapse-democracy">
+        <!-- Main Visualization Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="timelapse-header">
+                <h1 class="header-title">⏰ Time-lapse Democracy</h1>
+                <p class="header-subtitle">Watch democratic consensus evolve in real-time across communities</p>
+                
+                <div class="democracy-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="decisions-tracked">127</span>
+                        <span class="stat-label">Decisions Tracked</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="avg-consensus-time">5.2</span>
+                        <span class="stat-label">Avg Days to Consensus</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="consensus-rate">89</span>
+                        <span class="stat-label">Consensus Rate %</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-debates">8</span>
+                        <span class="stat-label">Active Debates</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="bridge-decisions">23</span>
+                        <span class="stat-label">Bridge Decisions</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Controls -->
+            <div class="timeline-controls">
+                <div class="playback-controls">
+                    <button class="control-btn" id="prev-btn" title="Previous Event">⏮</button>
+                    <button class="control-btn" id="play-pause-btn" title="Play/Pause">▶</button>
+                    <button class="control-btn" id="next-btn" title="Next Event">⏭</button>
+                </div>
+                
+                <div class="timeline-slider">
+                    <div class="slider-track" id="slider-track">
+                        <div class="slider-progress" id="slider-progress"></div>
+                        <div class="slider-handle" id="slider-handle"></div>
+                    </div>
+                </div>
+                
+                <div class="time-display" id="time-display">Week 3, Day 2</div>
+                
+                <div class="speed-control">
+                    <span style="font-size: 0.9rem; color: var(--text-secondary);">Speed:</span>
+                    <button class="speed-btn" data-speed="0.5">0.5x</button>
+                    <button class="speed-btn active" data-speed="1">1x</button>
+                    <button class="speed-btn" data-speed="2">2x</button>
+                    <button class="speed-btn" data-speed="4">4x</button>
+                </div>
+            </div>
+
+            <!-- Consensus Visualization -->
+            <div class="visualization-container">
+                <div class="consensus-canvas" id="consensus-canvas">
+                    <div class="consensus-wave"></div>
+                    
+                    <div class="debate-indicators" id="debate-indicators">
+                        <!-- Debate indicators will be populated dynamically -->
+                    </div>
+                    
+                    <div class="consensus-visualization" id="consensus-visualization">
+                        <!-- Community consensus circles will be populated dynamically -->
+                    </div>
+                    
+                    <div class="decision-timeline" id="decision-timeline">
+                        <!-- Timeline events will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Current Moment -->
+            <div class="sidebar-section">
+                <div class="current-moment">
+                    <div class="moment-title" id="moment-title">Bridge Project Consensus Building</div>
+                    <div class="moment-description" id="moment-description">
+                        Creative Collective and Security Network are forming consensus on the "Art as Safety Infrastructure" project. Initial skepticism is giving way to enthusiasm as community members see the potential for beautiful, protective public spaces.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consensus Tracking -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Live Consensus Tracking</h3>
+                
+                <div class="consensus-tracker" id="consensus-tracker">
+                    <!-- Consensus tracking items will be populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Decision History -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Recent Decisions</h3>
+                
+                <ul class="decision-history" id="decision-history">
+                    <!-- Decision history will be populated dynamically -->
+                </ul>
+            </div>
+
+            <!-- Pattern Insights -->
+            <div class="sidebar-section">
+                <div class="pattern-insights">
+                    <div class="insight-title">🔍 Pattern Insight</div>
+                    <div class="insight-content" id="pattern-insight">
+                        Communities with 85%+ compatibility reach consensus 3.2x faster than those with lower compatibility. Bridge projects show the highest consensus rates (94%) but take 40% longer due to cross-community coordination requirements.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Time-lapse Democracy Visualization - Democratic Evolution Patterns
+        const TimelapseDemo = {
+            // Democracy timeline data
+            timelineData: {
+                currentTime: 0, // 0-100 representing full timeline
+                totalDuration: 30, // 30 days
+                isPlaying: false,
+                playbackSpeed: 1,
+                
+                events: [
+                    {
+                        time: 5,
+                        title: 'Art Safety Proposal',
+                        description: 'Creative Collective proposes art installations for community safety',
+                        type: 'proposal',
+                        consensus: 45,
+                        communities: ['creative', 'security'],
+                        icon: '🎨'
+                    },
+                    {
+                        time: 8,
+                        title: 'Initial Skepticism',
+                        description: 'Security Network expresses concerns about effectiveness',
+                        type: 'debate',
+                        consensus: 38,
+                        communities: ['creative', 'security'],
+                        icon: '🤔'
+                    },
+                    {
+                        time: 12,
+                        title: 'Evidence Sharing',
+                        description: 'Creative Collective shares successful examples from other cities',
+                        type: 'information',
+                        consensus: 62,
+                        communities: ['creative', 'security'],
+                        icon: '📊'
+                    },
+                    {
+                        time: 15,
+                        title: 'Pilot Agreement',
+                        description: 'Both communities agree to small-scale pilot project',
+                        type: 'agreement',
+                        consensus: 78,
+                        communities: ['creative', 'security'],
+                        icon: '🤝'
+                    },
+                    {
+                        time: 18,
+                        title: 'Resource Planning',
+                        description: 'Joint working groups form to plan implementation',
+                        type: 'planning',
+                        consensus: 85,
+                        communities: ['creative', 'security'],
+                        icon: '📋'
+                    },
+                    {
+                        time: 22,
+                        title: 'Community Input',
+                        description: 'Broader community feedback overwhelmingly positive',
+                        type: 'feedback',
+                        consensus: 91,
+                        communities: ['creative', 'security', 'connection'],
+                        icon: '💬'
+                    },
+                    {
+                        time: 28,
+                        title: 'Full Consensus',
+                        description: 'Project approved with 94% community support',
+                        type: 'decision',
+                        consensus: 94,
+                        communities: ['creative', 'security', 'connection'],
+                        icon: '✅'
+                    }
+                ],
+
+                communities: {
+                    'creative': { name: 'Creative Collective', emoji: '🎨', color: '#ff8800' },
+                    'security': { name: 'Security Network', emoji: '🛡️', color: '#ff4444' },
+                    'connection': { name: 'Connection Circle', emoji: '🤝', color: '#44ff44' },
+                    'action': { name: 'Action Alliance', emoji: '⚡', color: '#ffff00' },
+                    'wisdom': { name: 'Wisdom Council', emoji: '📚', color: '#8844ff' },
+                    'truth': { name: 'Truth Seekers', emoji: '🔍', color: '#4488ff' },
+                    'purpose': { name: 'Purpose Coalition', emoji: '🎯', color: '#ff44ff' }
+                },
+
+                consensusHistory: [
+                    { title: 'Healing Circle Leadership Training', time: '2 days ago', consensus: '92%', type: 'consensus' },
+                    { title: 'Community Tool Library Setup', time: '5 days ago', consensus: '87%', type: 'consensus' },
+                    { title: 'Housing Justice Coalition Formation', time: '1 week ago', consensus: '89%', type: 'consensus' },
+                    { title: 'Digital Security Workshop Format', time: '10 days ago', consensus: '76%', type: 'debate' },
+                    { title: 'Cross-Community Resource Sharing', time: '2 weeks ago', consensus: '94%', type: 'consensus' },
+                    { title: 'Community Garden Location Debate', time: '3 weeks ago', consensus: '68%', type: 'debate' }
+                ],
+
+                consensusTrackers: [
+                    { label: 'Art Safety Infrastructure', value: '91%' },
+                    { label: 'Knowledge Alliance Merger', value: '76%' },
+                    { label: 'Community Kitchen Cooperative', value: '83%' },
+                    { label: 'Emergency Response Protocol', value: '69%' }
+                ]
+            },
+
+            animationState: {
+                animationFrame: null,
+                lastUpdate: 0
+            },
+
+            // Initialize the time-lapse system
+            init: function() {
+                console.log('⏰ Time-lapse Democracy Visualization Initializing...');
+                
+                this.setupVisualization();
+                this.setupControls();
+                this.loadSidebarContent();
+                this.startVisualizationLoop();
+                
+                console.log('✅ Time-lapse Democracy Visualization loaded successfully');
+            },
+
+            // Setup main visualization
+            setupVisualization: function() {
+                this.renderConsensusCircles();
+                this.renderTimelineEvents();
+                this.renderDebateIndicators();
+                this.updateVisualizationState();
+            },
+
+            // Render community consensus circles
+            renderConsensusCircles: function() {
+                const container = document.getElementById('consensus-visualization');
+                container.innerHTML = '';
+
+                // Get current event to determine active communities
+                const currentEvent = this.getCurrentEvent();
+                const activeCommunities = currentEvent ? currentEvent.communities : ['creative', 'security'];
+
+                activeCommunities.forEach(communityId => {
+                    const community = this.timelineData.communities[communityId];
+                    if (!community) return;
+
+                    const consensusDiv = document.createElement('div');
+                    consensusDiv.className = 'community-consensus';
+                    consensusDiv.innerHTML = `
+                        <div class="consensus-circle">
+                            <div class="consensus-fill" style="--consensus-angle: ${(currentEvent?.consensus || 50) * 3.6}deg"></div>
+                            <div class="consensus-percentage">${currentEvent?.consensus || 50}%</div>
+                        </div>
+                        <div class="community-label">${community.emoji} ${community.name.split(' ')[0]}</div>
+                    `;
+                    
+                    container.appendChild(consensusDiv);
+                });
+            },
+
+            // Render timeline events
+            renderTimelineEvents: function() {
+                const container = document.getElementById('decision-timeline');
+                container.innerHTML = '';
+
+                this.timelineData.events.forEach((event, index) => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = `timeline-event ${index === this.getCurrentEventIndex() ? 'active' : ''}`;
+                    eventDiv.innerHTML = `
+                        <div class="event-icon">${event.icon}</div>
+                        <div class="event-label">${event.title}</div>
+                    `;
+                    
+                    eventDiv.addEventListener('click', () => {
+                        this.jumpToEvent(index);
+                    });
+                    
+                    container.appendChild(eventDiv);
+                });
+            },
+
+            // Render debate indicators
+            renderDebateIndicators: function() {
+                const container = document.getElementById('debate-indicators');
+                const currentEvent = this.getCurrentEvent();
+                
+                container.innerHTML = '';
+                
+                if (currentEvent && currentEvent.type === 'debate') {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'debate-indicator';
+                    indicator.textContent = 'Active Debate';
+                    container.appendChild(indicator);
+                }
+                
+                if (currentEvent && currentEvent.consensus > 90) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'debate-indicator';
+                    indicator.style.background = 'var(--consensus-color)';
+                    indicator.textContent = 'Strong Consensus';
+                    container.appendChild(indicator);
+                }
+            },
+
+            // Get current event based on timeline position
+            getCurrentEvent: function() {
+                const timeInDays = (this.timelineData.currentTime / 100) * this.timelineData.totalDuration;
+                
+                // Find the most recent event at or before current time
+                let currentEvent = null;
+                for (let event of this.timelineData.events) {
+                    if (event.time <= timeInDays) {
+                        currentEvent = event;
+                    } else {
+                        break;
+                    }
+                }
+                
+                return currentEvent;
+            },
+
+            // Get current event index
+            getCurrentEventIndex: function() {
+                const currentEvent = this.getCurrentEvent();
+                if (!currentEvent) return -1;
+                
+                return this.timelineData.events.findIndex(event => event === currentEvent);
+            },
+
+            // Update visualization state based on current time
+            updateVisualizationState: function() {
+                const currentEvent = this.getCurrentEvent();
+                const timeInDays = (this.timelineData.currentTime / 100) * this.timelineData.totalDuration;
+                
+                // Update time display
+                const weeks = Math.floor(timeInDays / 7);
+                const days = Math.floor(timeInDays % 7) + 1;
+                document.getElementById('time-display').textContent = `Week ${weeks + 1}, Day ${days}`;
+                
+                // Update slider position
+                document.getElementById('slider-progress').style.width = `${this.timelineData.currentTime}%`;
+                document.getElementById('slider-handle').style.left = `${this.timelineData.currentTime}%`;
+                
+                // Update current moment description
+                if (currentEvent) {
+                    document.getElementById('moment-title').textContent = currentEvent.title;
+                    document.getElementById('moment-description').textContent = currentEvent.description;
+                }
+                
+                // Re-render dynamic elements
+                this.renderConsensusCircles();
+                this.renderTimelineEvents();
+                this.renderDebateIndicators();
+                
+                // Update pattern insight
+                this.updatePatternInsight();
+            },
+
+            // Setup timeline controls
+            setupControls: function() {
+                // Play/Pause button
+                document.getElementById('play-pause-btn').addEventListener('click', () => {
+                    this.togglePlayback();
+                });
+
+                // Previous/Next buttons
+                document.getElementById('prev-btn').addEventListener('click', () => {
+                    this.previousEvent();
+                });
+
+                document.getElementById('next-btn').addEventListener('click', () => {
+                    this.nextEvent();
+                });
+
+                // Speed control buttons
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.timelineData.playbackSpeed = parseFloat(e.target.dataset.speed);
+                    });
+                });
+
+                // Timeline slider interaction
+                this.setupSliderControls();
+            },
+
+            // Setup slider controls
+            setupSliderControls: function() {
+                const track = document.getElementById('slider-track');
+                const handle = document.getElementById('slider-handle');
+                
+                let isDragging = false;
+
+                // Click on track to jump to position
+                track.addEventListener('click', (e) => {
+                    if (e.target === handle) return;
+                    
+                    const rect = track.getBoundingClientRect();
+                    const position = (e.clientX - rect.left) / rect.width * 100;
+                    this.setTimelinePosition(Math.max(0, Math.min(100, position)));
+                });
+
+                // Handle dragging
+                handle.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    
+                    const rect = track.getBoundingClientRect();
+                    const position = (e.clientX - rect.left) / rect.width * 100;
+                    this.setTimelinePosition(Math.max(0, Math.min(100, position)));
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                });
+            },
+
+            // Set timeline position
+            setTimelinePosition: function(position) {
+                this.timelineData.currentTime = position;
+                this.updateVisualizationState();
+            },
+
+            // Toggle playback
+            togglePlayback: function() {
+                this.timelineData.isPlaying = !this.timelineData.isPlaying;
+                const btn = document.getElementById('play-pause-btn');
+                btn.textContent = this.timelineData.isPlaying ? '⏸' : '▶';
+            },
+
+            // Jump to previous event
+            previousEvent: function() {
+                const currentIndex = this.getCurrentEventIndex();
+                if (currentIndex > 0) {
+                    this.jumpToEvent(currentIndex - 1);
+                }
+            },
+
+            // Jump to next event
+            nextEvent: function() {
+                const currentIndex = this.getCurrentEventIndex();
+                if (currentIndex < this.timelineData.events.length - 1) {
+                    this.jumpToEvent(currentIndex + 1);
+                }
+            },
+
+            // Jump to specific event
+            jumpToEvent: function(eventIndex) {
+                if (eventIndex >= 0 && eventIndex < this.timelineData.events.length) {
+                    const event = this.timelineData.events[eventIndex];
+                    const position = (event.time / this.timelineData.totalDuration) * 100;
+                    this.setTimelinePosition(position);
+                }
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                this.loadConsensusTrackers();
+                this.loadDecisionHistory();
+            },
+
+            // Load consensus trackers
+            loadConsensusTrackers: function() {
+                const container = document.getElementById('consensus-tracker');
+                container.innerHTML = '';
+
+                this.timelineData.consensusTrackers.forEach(tracker => {
+                    const div = document.createElement('div');
+                    div.className = 'tracker-item';
+                    div.innerHTML = `
+                        <div class="tracker-label">${tracker.label}</div>
+                        <div class="tracker-value">${tracker.value}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            // Load decision history
+            loadDecisionHistory: function() {
+                const container = document.getElementById('decision-history');
+                container.innerHTML = '';
+
+                this.timelineData.consensusHistory.forEach(decision => {
+                    const li = document.createElement('li');
+                    li.className = `history-item ${decision.type}`;
+                    li.innerHTML = `
+                        <div class="history-title">${decision.title}</div>
+                        <div class="history-time">${decision.time}</div>
+                        <div class="history-consensus">${decision.consensus} consensus</div>
+                    `;
+                    container.appendChild(li);
+                });
+            },
+
+            // Update pattern insight
+            updatePatternInsight: function() {
+                const insights = [
+                    "Communities with 85%+ compatibility reach consensus 3.2x faster than those with lower compatibility. Bridge projects show the highest consensus rates (94%) but take 40% longer due to cross-community coordination requirements.",
+                    "Art-based proposals initially face 35% skepticism but achieve 91% final consensus when supported with evidence. Creative solutions to traditional problems follow a predictable adoption curve.",
+                    "Cross-community debates lasting longer than 10 days typically result in stronger final consensus (88% average) compared to quick decisions (76% average). Democratic patience yields better outcomes.",
+                    "Communities that share resources during decision-making achieve 23% higher consensus rates. Collaborative planning processes strengthen democratic buy-in across all participants.",
+                    "Bridge projects initiated by high-influence communities (90%+ influence score) have 84% success rate, while those from lower-influence communities achieve 67% success. Network positioning affects democratic outcomes."
+                ];
+
+                const currentEvent = this.getCurrentEvent();
+                let selectedInsight = insights[0];
+
+                if (currentEvent) {
+                    if (currentEvent.type === 'debate') selectedInsight = insights[2];
+                    else if (currentEvent.type === 'information') selectedInsight = insights[1];
+                    else if (currentEvent.communities.length > 2) selectedInsight = insights[3];
+                    else if (currentEvent.consensus > 90) selectedInsight = insights[4];
+                }
+
+                document.getElementById('pattern-insight').textContent = selectedInsight;
+            },
+
+            // Start visualization loop
+            startVisualizationLoop: function() {
+                const animate = (currentTime) => {
+                    if (this.timelineData.isPlaying) {
+                        const deltaTime = currentTime - this.animationState.lastUpdate;
+                        
+                        if (deltaTime > 100 / this.timelineData.playbackSpeed) { // Adjust speed
+                            this.timelineData.currentTime += 0.5 * this.timelineData.playbackSpeed;
+                            
+                            // Loop back to start when reaching end
+                            if (this.timelineData.currentTime >= 100) {
+                                this.timelineData.currentTime = 0;
+                            }
+                            
+                            this.updateVisualizationState();
+                            this.animationState.lastUpdate = currentTime;
+                        }
+                    } else {
+                        this.animationState.lastUpdate = currentTime;
+                    }
+                    
+                    this.animationState.animationFrame = requestAnimationFrame(animate);
+                };
+                
+                animate(0);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Time-lapse Democracy Visualization');
+            TimelapseDemo.init();
+        });
+
+        // Make TimelapseDemo globally available
+        window.TimelapseDemo = TimelapseDemo;
+    </script>
+</body>
+</html>

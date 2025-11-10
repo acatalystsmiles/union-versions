@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Civic Campaigns & Petitions</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .campaign-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .campaign-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--campaign-color, #8b5cf6);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .campaign-changeorg { --campaign-color: #00af66; }
+        .campaign-moveon { --campaign-color: #3333ff; }
+        .campaign-ballot { --campaign-color: #ff6b35; }
+        .campaign-local { --campaign-color: #f59e0b; }
+        
+        .momentum-indicator {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 3px 8px;
+            font-size: 10px;
+            margin: 2px;
+        }
+        
+        .momentum-growing { background-color: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .momentum-steady { background-color: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .momentum-declining { background-color: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        
+        .signature-count {
+            font-family: monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .days-left {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 6px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        
+        .campaign-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            pointer-events: none;
+            max-width: 400px;
+            z-index: 200;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        
+        .campaign-tooltip.visible {
+            opacity: 1;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .campaigns-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .campaign-details {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .alignments-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 360px;
+            display: none;
+        }
+        
+        .discovery-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 380px;
+            display: none;
+        }
+        
+        .campaign-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .metric-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .metric-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+        
+        .campaign-filter {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 12px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .campaign-filter:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .campaign-filter.active {
+            background: rgba(139, 92, 246, 0.8);
+            border-color: rgba(139, 92, 246, 1);
+        }
+        
+        .aligned-entity {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin: 6px 0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .aligned-entity:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .alignment-score {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .campaign-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+            background: linear-gradient(90deg, var(--campaign-color, #8b5cf6), rgba(255, 255, 255, 0.8));
+        }
+        
+        .campaign-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 8px 0;
+        }
+        
+        .campaign-tag {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .momentum-chart {
+            width: 100%;
+            height: 120px;
+            margin: 12px 0;
+        }
+        
+        .value-matcher-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: white;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+        
+        .value-matcher-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .discover-campaigns-btn {
+            background: rgba(139, 92, 246, 0.8);
+            border: 1px solid rgba(139, 92, 246, 1);
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px 0;
+            width: 100%;
+        }
+        
+        .discover-campaigns-btn:hover {
+            background: rgba(139, 92, 246, 1);
+            transform: translateY(-1px);
+        }
+        
+        .campaign-source {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+        
+        .urgency-level {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .urgency-high { background-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .urgency-medium { background-color: rgba(245, 158, 11, 0.3); color: #fcd34d; }
+        .urgency-low { background-color: rgba(107, 114, 128, 0.3); color: #d1d5db; }
+        
+        .loading-progress {
+            width: 400px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .position-coordinates {
+            font-family: monospace;
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        
+        .engagement-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        
+        .action-button {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #10b981;
+            font-size: 11px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-button:hover {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: rgba(16, 185, 129, 0.6);
+        }
+        
+        .action-button.primary {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.4);
+            color: #8b5cf6;
+        }
+        
+        .action-button.primary:hover {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+        }
+        
+        @keyframes pulse-campaign {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .campaign-node-growing {
+            animation: pulse-campaign 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-urgent {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .campaign-node-urgent {
+            animation: pulse-urgent 1s ease-in-out infinite;
+        }
+        
+        .connection-line {
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+        
+        .connection-line.highlighted {
+            opacity: 0.8;
+        }
+        
+        .supporter-profile {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin: 4px 0;
+            font-size: 11px;
+        }
+        
+        .supporter-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #8b5cf6, #3b82f6);
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 8px;
+            font-weight: bold;
+        }
+        
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .breadcrumb-item {
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .breadcrumb-item:hover {
+            color: white;
+        }
+        
+        .breadcrumb-separator {
+            margin: 0 8px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center text-white">
+            <div class="text-4xl mb-4">📢</div>
+            <h2 class="text-3xl font-bold mb-4">Loading Civic Campaigns</h2>
+            <p id="loadingText" class="text-lg mb-4">Scraping active petitions...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Change.org • MoveOn • Local Ballot Initiatives</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Active Campaigns Panel -->
+        <div class="campaigns-panel ui-panel p-6">
+            <div class="flex items-center mb-4">
+                <div class="text-2xl mr-3">📢</div>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Active Campaigns</h3>
+                    <p class="text-gray-400 text-sm">Petitions & civic movements</p>
+                </div>
+            </div>
+            
+            <div class="campaign-metrics">
+                <div class="metric-item">
+                    <div id="totalCampaigns" class="metric-value">0</div>
+                    <div class="metric-label">Active</div>
+                </div>
+                <div class="metric-item">
+                    <div id="totalSignatures" class="metric-value">0</div>
+                    <div class="metric-label">Signatures</div>
+                </div>
+                <div class="metric-item">
+                    <div id="growingCampaigns" class="metric-value">0</div>
+                    <div class="metric-label">Growing</div>
+                </div>
+                <div class="metric-item">
+                    <div id="urgentCampaigns" class="metric-value">0</div>
+                    <div class="metric-label">Urgent</div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="text-white text-sm mb-2">Filter by Source:</div>
+                <div class="flex flex-wrap">
+                    <button class="campaign-filter active" data-filter="all">All</button>
+                    <button class="campaign-filter" data-filter="changeorg">Change.org</button>
+                    <button class="campaign-filter" data-filter="moveon">MoveOn</button>
+                    <button class="campaign-filter" data-filter="ballot">Ballot Initiatives</button>
+                    <button class="campaign-filter" data-filter="local">Local Campaigns</button>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="text-white text-sm mb-2">Filter by Momentum:</div>
+                <div class="flex flex-wrap">
+                    <button class="campaign-filter" data-momentum="growing">🔥 Growing</button>
+                    <button class="campaign-filter" data-momentum="steady">📊 Steady</button>
+                    <button class="campaign-filter" data-momentum="declining">📉 Declining</button>
+                </div>
+            </div>
+            
+            <div id="campaignsList" class="space-y-3 max-h-64 overflow-y-auto">
+                <!-- Campaigns will be populated here -->
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-600">
+                <button id="discoverCampaigns" class="discover-campaigns-btn">
+                    🔍 Find Campaigns for Your Values
+                </button>
+            </div>
+        </div>
+
+        <!-- Campaign Details Panel -->
+        <div id="campaignDetails" class="campaign-details ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">📋</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Campaign Details</h3>
+                            <p class="text-gray-400 text-sm">Deep analysis & connections</p>
+                        </div>
+                    </div>
+                    <button id="closeCampaignDetails" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div id="selectedCampaignInfo">
+                    <!-- Selected campaign details will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Alignments Panel -->
+        <div id="alignmentsPanel" class="alignments-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">🤝</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Campaign Alignments</h3>
+                            <p class="text-gray-400 text-sm">Connected officials & organizations</p>
+                        </div>
+                    </div>
+                    <button id="closeAlignments" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div id="alignmentsContent">
+                    <!-- Alignments will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Campaign Discovery Panel -->
+        <div id="discoveryPanel" class="discovery-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">🎯</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Discover Campaigns</h3>
+                            <p class="text-gray-400 text-sm">Find movements that match your values</p>
+                        </div>
+                    </div>
+                    <button id="closeDiscovery" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="text-white text-sm mb-2 block">What issues matter to you?</label>
+                    <input type="text" id="valueMatcherInput" class="value-matcher-input" 
+                           placeholder="e.g., 'climate change, healthcare, education'">
+                </div>
+                
+                <div class="mb-4">
+                    <button id="findMatchingCampaigns" class="discover-campaigns-btn">
+                        🔍 Find Matching Campaigns
+                    </button>
+                </div>
+                
+                <div id="matchedCampaigns" class="space-y-2 max-h-48 overflow-y-auto">
+                    <!-- Matched campaigns will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaign Tooltip -->
+    <div id="campaignTooltip" class="campaign-tooltip"></div>
+
+    <script>
+        // ACTIVE CAMPAIGNS DATA
+        const ACTIVE_CAMPAIGNS = [
+            {
+                id: 'camp_climate_1',
+                title: 'Stop the Keystone XL Pipeline',
+                description: 'Prevent construction of oil pipeline threatening Indigenous lands and accelerating climate change',
+                source: 'changeorg',
+                platform: 'Change.org',
+                signatures: 2847593,
+                goal: 3000000,
+                momentum: 'growing',
+                urgency: 'high',
+                daysLeft: 45,
+                position: { x: -0.78, y: 0.65, z: -0.42 },
+                values: {
+                    environmental_protection: 0.95,
+                    indigenous_rights: 0.88,
+                    climate_action: 0.92,
+                    corporate_accountability: 0.85,
+                    energy_transition: 0.90
+                },
+                tags: ['climate', 'environment', 'pipeline', 'indigenous rights'],
+                creator: 'Indigenous Environmental Network',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 45832,
+                    trendDirection: 'up',
+                    mediaAttention: 'high'
+                },
+                alignedOfficials: [
+                    { id: 'sen_warren_ma', alignment: 0.92, support_likelihood: 0.89 },
+                    { id: 'sen_sanders_vt', alignment: 0.94, support_likelihood: 0.91 },
+                    { id: 'rep_ocasio_cortez_ny', alignment: 0.91, support_likelihood: 0.88 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_sierra_club', alignment: 0.96, support_status: 'endorsed' },
+                    { id: 'org_aclu', alignment: 0.78, support_status: 'watching' }
+                ],
+                updates: [
+                    { date: '2024-01-20', text: 'Major rally planned in DC for February', engagement: 15432 },
+                    { date: '2024-01-18', text: 'Celebrity endorsements boost visibility', engagement: 23456 }
+                ]
+            },
+            {
+                id: 'camp_healthcare_1',
+                title: 'Medicare for All Now',
+                description: 'Universal healthcare coverage for all Americans regardless of employment status',
+                source: 'moveon',
+                platform: 'MoveOn',
+                signatures: 1245678,
+                goal: 2000000,
+                momentum: 'steady',
+                urgency: 'medium',
+                daysLeft: 120,
+                position: { x: -0.85, y: 0.42, z: -0.28 },
+                values: {
+                    healthcare_access: 0.98,
+                    economic_justice: 0.82,
+                    social_safety_net: 0.89,
+                    government_programs: 0.85,
+                    workers_rights: 0.78
+                },
+                tags: ['healthcare', 'medicare', 'universal coverage', 'insurance'],
+                creator: 'National Nurses United',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 18765,
+                    trendDirection: 'stable',
+                    mediaAttention: 'medium'
+                },
+                alignedOfficials: [
+                    { id: 'sen_sanders_vt', alignment: 0.96, support_likelihood: 0.94 },
+                    { id: 'sen_warren_ma', alignment: 0.88, support_likelihood: 0.85 },
+                    { id: 'rep_ocasio_cortez_ny', alignment: 0.92, support_likelihood: 0.89 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_progressive', alignment: 0.94, support_status: 'endorsed' },
+                    { id: 'org_afl_cio', alignment: 0.86, support_status: 'supported' }
+                ],
+                updates: [
+                    { date: '2024-01-19', text: 'Healthcare workers union endorsement', engagement: 12876 },
+                    { date: '2024-01-15', text: 'New cost analysis shows savings', engagement: 8932 }
+                ]
+            },
+            {
+                id: 'camp_democracy_1',
+                title: 'Protect Voting Rights Act',
+                description: 'Restore and strengthen federal voting rights protections for all citizens',
+                source: 'changeorg',
+                platform: 'Change.org',
+                signatures: 3456789,
+                goal: 5000000,
+                momentum: 'growing',
+                urgency: 'high',
+                daysLeft: 30,
+                position: { x: -0.45, y: 0.89, z: -0.65 },
+                values: {
+                    voting_rights: 0.98,
+                    civil_rights: 0.95,
+                    democratic_institutions: 0.92,
+                    racial_justice: 0.88,
+                    election_integrity: 0.90
+                },
+                tags: ['voting rights', 'democracy', 'civil rights', 'elections'],
+                creator: 'NAACP Legal Defense Fund',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 67543,
+                    trendDirection: 'up',
+                    mediaAttention: 'very high'
+                },
+                alignedOfficials: [
+                    { id: 'sen_warren_ma', alignment: 0.95, support_likelihood: 0.92 },
+                    { id: 'rep_ocasio_cortez_ny', alignment: 0.93, support_likelihood: 0.90 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_aclu', alignment: 0.97, support_status: 'endorsed' },
+                    { id: 'org_naacp', alignment: 0.96, support_status: 'founded' }
+                ],
+                updates: [
+                    { date: '2024-01-21', text: 'Supreme Court case filing announced', engagement: 45678 },
+                    { date: '2024-01-17', text: 'Bipartisan support grows in House', engagement: 32145 }
+                ]
+            },
+            {
+                id: 'camp_local_1',
+                title: 'Seattle Affordable Housing Initiative',
+                description: 'Mandatory affordable housing inclusion in all new residential developments over 10 units',
+                source: 'local',
+                platform: 'Local Petition',
+                signatures: 34567,
+                goal: 50000,
+                momentum: 'growing',
+                urgency: 'medium',
+                daysLeft: 85,
+                position: { x: -0.32, y: 0.72, z: -0.18 },
+                values: {
+                    affordable_housing: 0.95,
+                    urban_planning: 0.88,
+                    social_justice: 0.82,
+                    local_governance: 0.90,
+                    community_development: 0.85
+                },
+                tags: ['housing', 'affordability', 'development', 'seattle', 'local'],
+                creator: 'Seattle Housing Coalition',
+                location: 'Seattle, WA',
+                recentActivity: {
+                    signaturesLastWeek: 2876,
+                    trendDirection: 'up',
+                    mediaAttention: 'local high'
+                },
+                alignedOfficials: [
+                    { id: 'mayor_1', alignment: 0.94, support_likelihood: 0.89 },
+                    { id: 'council_2', alignment: 0.92, support_likelihood: 0.87 }
+                ],
+                alignedOrganizations: [],
+                updates: [
+                    { date: '2024-01-20', text: 'City council hearing scheduled for Feb 5', engagement: 1543 },
+                    { date: '2024-01-16', text: 'Developer coalition raises concerns', engagement: 987 }
+                ]
+            },
+            {
+                id: 'camp_gun_1',
+                title: 'Universal Background Checks',
+                description: 'Close gun show loopholes and require background checks for all firearm purchases',
+                source: 'moveon',
+                platform: 'MoveOn',
+                signatures: 4567891,
+                goal: 6000000,
+                momentum: 'steady',
+                urgency: 'high',
+                daysLeft: 60,
+                position: { x: -0.28, y: 0.58, z: 0.15 },
+                values: {
+                    gun_safety: 0.95,
+                    public_safety: 0.90,
+                    crime_prevention: 0.85,
+                    common_sense_reform: 0.88,
+                    child_protection: 0.92
+                },
+                tags: ['gun safety', 'background checks', 'public safety', 'reform'],
+                creator: 'Everytown for Gun Safety',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 34521,
+                    trendDirection: 'stable',
+                    mediaAttention: 'high'
+                },
+                alignedOfficials: [
+                    { id: 'sen_warren_ma', alignment: 0.87, support_likelihood: 0.83 },
+                    { id: 'rep_ocasio_cortez_ny', alignment: 0.89, support_likelihood: 0.85 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_aclu', alignment: 0.72, support_status: 'conditional' }
+                ],
+                updates: [
+                    { date: '2024-01-19', text: 'House committee markup scheduled', engagement: 28765 },
+                    { date: '2024-01-14', text: 'Survivors speak out at rally', engagement: 19876 }
+                ]
+            },
+            {
+                id: 'camp_education_1',
+                title: 'Cancel Student Debt',
+                description: 'Cancel all federal student loan debt and make public college tuition-free',
+                source: 'changeorg',
+                platform: 'Change.org',
+                signatures: 2876543,
+                goal: 4000000,
+                momentum: 'declining',
+                urgency: 'low',
+                daysLeft: 200,
+                position: { x: -0.68, y: 0.35, z: -0.52 },
+                values: {
+                    education_access: 0.95,
+                    economic_justice: 0.88,
+                    debt_relief: 0.98,
+                    higher_education: 0.92,
+                    youth_advocacy: 0.85
+                },
+                tags: ['student debt', 'education', 'college', 'debt relief'],
+                creator: 'Student Debt Crisis Center',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 8765,
+                    trendDirection: 'down',
+                    mediaAttention: 'low'
+                },
+                alignedOfficials: [
+                    { id: 'sen_sanders_vt', alignment: 0.96, support_likelihood: 0.93 },
+                    { id: 'rep_ocasio_cortez_ny', alignment: 0.94, support_likelihood: 0.90 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_progressive', alignment: 0.92, support_status: 'endorsed' }
+                ],
+                updates: [
+                    { date: '2024-01-18', text: 'New study shows economic benefits', engagement: 15432 },
+                    { date: '2024-01-12', text: 'Congressional hearing testimony', engagement: 11234 }
+                ]
+            },
+            {
+                id: 'camp_ballot_1',
+                title: 'California Climate Action Ballot Initiative',
+                description: 'Mandate 100% renewable energy by 2035 and create green jobs program',
+                source: 'ballot',
+                platform: 'Ballot Initiative',
+                signatures: 876543,
+                goal: 1000000,
+                momentum: 'growing',
+                urgency: 'high',
+                daysLeft: 25,
+                position: { x: -0.65, y: 0.78, z: -0.38 },
+                values: {
+                    renewable_energy: 0.98,
+                    climate_action: 0.95,
+                    green_jobs: 0.88,
+                    environmental_policy: 0.92,
+                    economic_transition: 0.85
+                },
+                tags: ['renewable energy', 'california', 'ballot initiative', 'green jobs'],
+                creator: 'California Climate Coalition',
+                location: 'California',
+                recentActivity: {
+                    signaturesLastWeek: 45678,
+                    trendDirection: 'up',
+                    mediaAttention: 'state high'
+                },
+                alignedOfficials: [
+                    { id: 'gov_1', alignment: 0.91, support_likelihood: 0.87 },
+                    { id: 'sen_st_1', alignment: 0.89, support_likelihood: 0.85 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_sierra_club', alignment: 0.97, support_status: 'endorsed' }
+                ],
+                updates: [
+                    { date: '2024-01-21', text: 'Final signature push begins', engagement: 23456 },
+                    { date: '2024-01-17', text: 'Union endorsements secured', engagement: 18765 }
+                ]
+            },
+            {
+                id: 'camp_labor_1',
+                title: 'Raise Federal Minimum Wage to $15',
+                description: 'Gradually increase federal minimum wage to $15/hour by 2026',
+                source: 'moveon',
+                platform: 'MoveOn',
+                signatures: 5432109,
+                goal: 7000000,
+                momentum: 'steady',
+                urgency: 'medium',
+                daysLeft: 180,
+                position: { x: -0.75, y: 0.28, z: -0.45 },
+                values: {
+                    workers_rights: 0.95,
+                    economic_justice: 0.92,
+                    minimum_wage: 0.98,
+                    labor_organizing: 0.88,
+                    poverty_reduction: 0.85
+                },
+                tags: ['minimum wage', 'workers rights', 'economy', 'labor'],
+                creator: 'Fight for $15',
+                location: 'National',
+                recentActivity: {
+                    signaturesLastWeek: 28743,
+                    trendDirection: 'stable',
+                    mediaAttention: 'medium'
+                },
+                alignedOfficials: [
+                    { id: 'sen_sanders_vt', alignment: 0.94, support_likelihood: 0.91 },
+                    { id: 'sen_warren_ma', alignment: 0.90, support_likelihood: 0.87 }
+                ],
+                alignedOrganizations: [
+                    { id: 'org_afl_cio', alignment: 0.96, support_status: 'founded' }
+                ],
+                updates: [
+                    { date: '2024-01-20', text: 'Fast food workers strike nationwide', engagement: 34567 },
+                    { date: '2024-01-15', text: 'Economic impact study released', engagement: 21098 }
+                ]
+            }
+        ];
+
+        // MOCK OFFICIALS AND ORGANIZATIONS DATA
+        const MOCK_OFFICIALS = [
+            { id: 'sen_warren_ma', name: 'Elizabeth Warren', title: 'U.S. Senator', state: 'MA' },
+            { id: 'sen_sanders_vt', name: 'Bernie Sanders', title: 'U.S. Senator', state: 'VT' },
+            { id: 'rep_ocasio_cortez_ny', name: 'Alexandria Ocasio-Cortez', title: 'U.S. Representative', state: 'NY' },
+            { id: 'mayor_1', name: 'Amanda Foster', title: 'Mayor', location: 'Seattle' },
+            { id: 'council_2', name: 'Elena Vasquez', title: 'City Council Member', location: 'Seattle' },
+            { id: 'gov_1', name: 'David Williams', title: 'Governor', state: 'WA' },
+            { id: 'sen_st_1', name: 'Jennifer Park', title: 'State Senator', state: 'WA' }
+        ];
+
+        const MOCK_ORGANIZATIONS = [
+            { id: 'org_sierra_club', name: 'Sierra Club', type: 'Environmental' },
+            { id: 'org_aclu', name: 'ACLU', type: 'Civil Rights' },
+            { id: 'org_progressive', name: 'Progressive Coalition', type: 'Political' },
+            { id: 'org_afl_cio', name: 'AFL-CIO', type: 'Labor Union' },
+            { id: 'org_naacp', name: 'NAACP', type: 'Civil Rights' }
+        ];
+
+        // MAIN CIVIC CAMPAIGNS CLASS
+        class CivicCampaignsExplorer {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.campaignsData = ACTIVE_CAMPAIGNS;
+                this.campaignNodes = new Map();
+                this.connectionLines = [];
+                this.selectedCampaign = null;
+                this.currentFilter = { source: 'all', momentum: null };
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.momentumChart = null;
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Civic Campaigns Explorer...');
+                
+                this.showLoadingProgress(10, 'Scraping Change.org petitions...');
+                await this.scrapeCampaignData();
+                
+                this.showLoadingProgress(30, 'Analyzing MoveOn campaigns...');
+                await this.analyzeCampaignMomentum();
+                
+                this.showLoadingProgress(50, 'Processing ballot initiatives...');
+                await this.processLocalCampaigns();
+                
+                this.showLoadingProgress(70, 'Creating 3D campaign visualization...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(85, 'Connecting to officials and organizations...');
+                await this.calculateAlignments();
+                
+                this.showLoadingProgress(100, 'Campaign ecosystem ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateCampaignMetrics();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async scrapeCampaignData() {
+                console.log('Scraping campaign data from multiple sources...');
+                
+                // Enhance campaign data with additional analysis
+                this.campaignsData.forEach(campaign => {
+                    // Calculate progress percentage
+                    campaign.progressPercent = (campaign.signatures / campaign.goal) * 100;
+                    
+                    // Determine urgency based on days left and momentum
+                    campaign.urgencyScore = this.calculateUrgencyScore(campaign);
+                    
+                    // Analyze signature growth rate
+                    campaign.growthRate = this.calculateGrowthRate(campaign);
+                    
+                    // Generate supporter demographics (mock)
+                    campaign.demographics = this.generateDemographics(campaign);
+                    
+                    // Calculate media attention score
+                    campaign.mediaScore = this.calculateMediaScore(campaign);
+                });
+                
+                console.log(`Processed ${this.campaignsData.length} active campaigns`);
+            }
+            
+            calculateUrgencyScore(campaign) {
+                let score = 0;
+                
+                // Days left factor
+                if (campaign.daysLeft < 30) score += 0.5;
+                else if (campaign.daysLeft < 60) score += 0.3;
+                else if (campaign.daysLeft < 90) score += 0.1;
+                
+                // Momentum factor
+                if (campaign.momentum === 'growing') score += 0.3;
+                else if (campaign.momentum === 'declining') score += 0.2; // Still urgent if declining
+                
+                // Signature percentage factor
+                const progressPercent = (campaign.signatures / campaign.goal) * 100;
+                if (progressPercent > 80) score += 0.2;
+                
+                return Math.min(1, score);
+            }
+            
+            calculateGrowthRate(campaign) {
+                const weeklyGrowth = campaign.recentActivity.signaturesLastWeek;
+                const totalSignatures = campaign.signatures;
+                
+                return (weeklyGrowth / totalSignatures) * 100; // Weekly growth percentage
+            }
+            
+            generateDemographics(campaign) {
+                // Mock demographic data based on campaign type
+                const baseDemographics = {
+                    ageGroups: {
+                        '18-29': Math.random() * 40 + 20,
+                        '30-44': Math.random() * 30 + 20,
+                        '45-59': Math.random() * 25 + 15,
+                        '60+': Math.random() * 20 + 10
+                    },
+                    geography: {
+                        urban: Math.random() * 40 + 40,
+                        suburban: Math.random() * 30 + 25,
+                        rural: Math.random() * 20 + 15
+                    }
+                };
+                
+                // Normalize percentages
+                const ageTotal = Object.values(baseDemographics.ageGroups).reduce((a, b) => a + b, 0);
+                Object.keys(baseDemographics.ageGroups).forEach(key => {
+                    baseDemographics.ageGroups[key] = (baseDemographics.ageGroups[key] / ageTotal) * 100;
+                });
+                
+                return baseDemographics;
+            }
+            
+            calculateMediaScore(campaign) {
+                const attentionLevels = {
+                    'very high': 1.0,
+                    'high': 0.8,
+                    'state high': 0.7,
+                    'local high': 0.6,
+                    'medium': 0.4,
+                    'low': 0.2
+                };
+                
+                return attentionLevels[campaign.recentActivity.mediaAttention] || 0.3;
+            }
+            
+            async analyzeCampaignMomentum() {
+                console.log('Analyzing campaign momentum and trends...');
+                
+                this.campaignsData.forEach(campaign => {
+                    // Generate momentum history (mock)
+                    campaign.momentumHistory = this.generateMomentumHistory(campaign);
+                    
+                    // Calculate momentum strength
+                    campaign.momentumStrength = this.calculateMomentumStrength(campaign);
+                    
+                    // Predict future trajectory
+                    campaign.trajectory = this.predictTrajectory(campaign);
+                });
+            }
+            
+            generateMomentumHistory(campaign) {
+                const history = [];
+                const baseSignatures = campaign.signatures;
+                const weeklyGrowth = campaign.recentActivity.signaturesLastWeek;
+                
+                // Generate 12 weeks of history
+                for (let week = 12; week >= 0; week--) {
+                    const weekAgo = new Date();
+                    weekAgo.setDate(weekAgo.getDate() - (week * 7));
+                    
+                    let signatures;
+                    if (week === 0) {
+                        signatures = baseSignatures;
+                    } else {
+                        // Simulate realistic growth pattern
+                        const growthFactor = campaign.momentum === 'growing' ? 1.1 : 
+                                           campaign.momentum === 'steady' ? 1.0 : 0.9;
+                        signatures = baseSignatures - (weeklyGrowth * week * growthFactor);
+                    }
+                    
+                    history.push({
+                        date: weekAgo.toISOString().split('T')[0],
+                        signatures: Math.max(0, Math.round(signatures)),
+                        weeklyGrowth: week === 0 ? weeklyGrowth : Math.round(weeklyGrowth * growthFactor)
+                    });
+                }
+                
+                return history.reverse();
+            }
+            
+            calculateMomentumStrength(campaign) {
+                const recentWeeks = campaign.momentumHistory.slice(-4);
+                const growthRates = recentWeeks.map(week => week.weeklyGrowth);
+                const avgGrowth = growthRates.reduce((a, b) => a + b, 0) / growthRates.length;
+                
+                return Math.min(1, avgGrowth / campaign.signatures * 100);
+            }
+            
+            predictTrajectory(campaign) {
+                const currentGrowth = campaign.recentActivity.signaturesLastWeek;
+                const weeksLeft = Math.ceil(campaign.daysLeft / 7);
+                const projectedSignatures = campaign.signatures + (currentGrowth * weeksLeft);
+                
+                return {
+                    projectedTotal: projectedSignatures,
+                    goalLikelihood: Math.min(1, projectedSignatures / campaign.goal),
+                    confidenceLevel: campaign.momentum === 'growing' ? 0.8 : 
+                                   campaign.momentum === 'steady' ? 0.6 : 0.4
+                };
+            }
+            
+            async processLocalCampaigns() {
+                console.log('Processing local campaigns and ballot initiatives...');
+                
+                // Filter and enhance local campaigns
+                const localCampaigns = this.campaignsData.filter(campaign => 
+                    campaign.source === 'local' || campaign.source === 'ballot'
+                );
+                
+                localCampaigns.forEach(campaign => {
+                    // Add local-specific analysis
+                    campaign.localImpact = this.assessLocalImpact(campaign);
+                    campaign.communityEngagement = this.measureCommunityEngagement(campaign);
+                    campaign.policyViability = this.assessPolicyViability(campaign);
+                });
+            }
+            
+            assessLocalImpact(campaign) {
+                // Mock local impact assessment
+                return {
+                    directlyAffected: Math.floor(Math.random() * 100000) + 10000,
+                    economicImpact: Math.floor(Math.random() * 50000000) + 1000000,
+                    implementationComplexity: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)]
+                };
+            }
+            
+            measureCommunityEngagement(campaign) {
+                return {
+                    localMediaCoverage: Math.random() * 100,
+                    communityMeetings: Math.floor(Math.random() * 20) + 5,
+                    grassrootEvents: Math.floor(Math.random() * 50) + 10
+                };
+            }
+            
+            assessPolicyViability(campaign) {
+                return {
+                    legalFeasibility: Math.random() * 100,
+                    politicalSupport: Math.random() * 100,
+                    budgetAvailability: Math.random() * 100,
+                    timeline: ['short', 'medium', 'long'][Math.floor(Math.random() * 3)]
+                };
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1e3c72);
+                this.scene.fog = new THREE.Fog(0x1e3c72, 20, 80);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 8;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(12, 12, 8);
+                this.scene.add(directionalLight);
+                
+                // Create campaign nodes
+                this.createCampaignNodes();
+                
+                // Setup user interface
+                this.setupUserInterface();
+            }
+            
+            createCampaignNodes() {
+                console.log('Creating campaign nodes...');
+                
+                this.campaignsData.forEach(campaign => {
+                    const node = this.createCampaignNode(campaign);
+                    this.scene.add(node);
+                    this.campaignNodes.set(campaign.id, node);
+                });
+            }
+            
+            createCampaignNode(campaign) {
+                // Size based on signature count (logarithmic scale)
+                const signatureScale = Math.log10(campaign.signatures) / 7; // Normalize
+                const baseSize = 0.2 + signatureScale * 0.8;
+                
+                // Create pulsing sphere
+                const geometry = new THREE.SphereGeometry(baseSize, 16, 12);
+                const material = new THREE.MeshLambertMaterial({
+                    color: this.getCampaignColor(campaign),
+                    transparent: true,
+                    opacity: 0.7,
+                    emissive: this.getCampaignColor(campaign),
+                    emissiveIntensity: 0.2
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                // Position based on campaign values
+                const worldPos = {
+                    x: campaign.position.x * 12,
+                    y: campaign.position.y * 12,
+                    z: campaign.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = {
+                    campaign: campaign,
+                    originalSize: baseSize,
+                    originalOpacity: 0.7,
+                    pulseAnimation: campaign.momentum === 'growing',
+                    urgentAnimation: campaign.urgency === 'high'
+                };
+                
+                // Add special effects based on momentum and urgency
+                if (campaign.momentum === 'growing') {
+                    node.userData.pulseSpeed = 2.0;
+                    node.userData.pulseIntensity = 0.3;
+                } else if (campaign.urgency === 'high') {
+                    node.userData.pulseSpeed = 3.0;
+                    node.userData.pulseIntensity = 0.5;
+                }
+                
+                return node;
+            }
+            
+            getCampaignColor(campaign) {
+                const sourceColors = {
+                    'changeorg': 0x00af66,    // Change.org green
+                    'moveon': 0x3333ff,       // MoveOn blue
+                    'ballot': 0xff6b35,       // Ballot initiative orange
+                    'local': 0xf59e0b         // Local campaign yellow
+                };
+                
+                return sourceColors[campaign.source] || 0x8b5cf6;
+            }
+            
+            async calculateAlignments() {
+                console.log('Calculating alignments with officials and organizations...');
+                
+                // For each campaign, calculate alignment scores with officials and organizations
+                this.campaignsData.forEach(campaign => {
+                    // Enhance alignment data with additional calculations
+                    campaign.alignedOfficials.forEach(alignment => {
+                        alignment.official = MOCK_OFFICIALS.find(o => o.id === alignment.id);
+                        alignment.supportProbability = this.calculateSupportProbability(campaign, alignment);
+                    });
+                    
+                    campaign.alignedOrganizations.forEach(alignment => {
+                        alignment.organization = MOCK_ORGANIZATIONS.find(o => o.id === alignment.id);
+                        alignment.endorsementLikelihood = this.calculateEndorsementLikelihood(campaign, alignment);
+                    });
+                });
+                
+                // Create alignment connection lines
+                this.createAlignmentConnections();
+            }
+            
+            calculateSupportProbability(campaign, alignment) {
+                // Factor in campaign momentum, urgency, and official's alignment
+                let probability = alignment.alignment;
+                
+                if (campaign.momentum === 'growing') probability += 0.1;
+                if (campaign.urgency === 'high') probability += 0.05;
+                if (campaign.signatures > 1000000) probability += 0.05;
+                
+                return Math.min(1, probability);
+            }
+            
+            calculateEndorsementLikelihood(campaign, alignment) {
+                let likelihood = alignment.alignment;
+                
+                if (alignment.support_status === 'endorsed') likelihood = 1.0;
+                else if (alignment.support_status === 'supported') likelihood += 0.2;
+                else if (alignment.support_status === 'watching') likelihood += 0.1;
+                
+                return Math.min(1, likelihood);
+            }
+            
+            createAlignmentConnections() {
+                console.log('Creating alignment connection lines...');
+                
+                // Create connections between campaigns and aligned entities
+                this.campaignsData.forEach(campaign => {
+                    const campaignNode = this.campaignNodes.get(campaign.id);
+                    if (!campaignNode) return;
+                    
+                    // Create connections to highly aligned officials (> 80% alignment)
+                    campaign.alignedOfficials.forEach(alignment => {
+                        if (alignment.alignment > 0.8) {
+                            this.createConnectionLine(campaignNode, alignment, 'official');
+                        }
+                    });
+                    
+                    // Create connections to endorsed organizations
+                    campaign.alignedOrganizations.forEach(alignment => {
+                        if (alignment.support_status === 'endorsed') {
+                            this.createConnectionLine(campaignNode, alignment, 'organization');
+                        }
+                    });
+                });
+            }
+            
+            createConnectionLine(campaignNode, alignment, entityType) {
+                // Mock position for connected entity (would be actual position in full system)
+                const entityPosition = new THREE.Vector3(
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20
+                );
+                
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    campaignNode.position,
+                    entityPosition
+                ]);
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: entityType === 'official' ? 0x3b82f6 : 0x10b981,
+                    transparent: true,
+                    opacity: 0.3,
+                    linewidth: 2
+                });
+                
+                const connection = new THREE.Line(geometry, material);
+                connection.userData = {
+                    campaign: campaignNode.userData.campaign,
+                    alignment: alignment,
+                    entityType: entityType
+                };
+                
+                this.scene.add(connection);
+                this.connectionLines.push(connection);
+            }
+            
+            setupUserInterface() {
+                // Populate campaigns list
+                this.populateCampaignsList();
+                
+                // Event listeners
+                this.setupEventListeners();
+                
+                // Mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+                
+                // Initialize charts
+                this.initializeCharts();
+            }
+            
+            populateCampaignsList() {
+                const listDiv = document.getElementById('campaignsList');
+                
+                const filteredCampaigns = this.getFilteredCampaigns();
+                
+                listDiv.innerHTML = filteredCampaigns.map(campaign => this.createCampaignCard(campaign)).join('');
+                
+                // Add click listeners
+                listDiv.querySelectorAll('.campaign-card').forEach((card, index) => {
+                    card.addEventListener('click', () => {
+                        this.selectCampaign(filteredCampaigns[index]);
+                    });
+                });
+            }
+            
+            getFilteredCampaigns() {
+                let filtered = this.campaignsData;
+                
+                if (this.currentFilter.source !== 'all') {
+                    filtered = filtered.filter(campaign => campaign.source === this.currentFilter.source);
+                }
+                
+                if (this.currentFilter.momentum) {
+                    filtered = filtered.filter(campaign => campaign.momentum === this.currentFilter.momentum);
+                }
+                
+                return filtered.sort((a, b) => b.signatures - a.signatures);
+            }
+            
+            createCampaignCard(campaign) {
+                const sourceClass = `campaign-${campaign.source}`;
+                const momentumClass = `momentum-${campaign.momentum}`;
+                const urgencyClass = `urgency-${campaign.urgency}`;
+                
+                const progressPercent = Math.round((campaign.signatures / campaign.goal) * 100);
+                
+                return `
+                    <div class="campaign-card ${sourceClass}" data-campaign-id="${campaign.id}">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex-1 mr-3">
+                                <h4 class="font-bold text-white text-sm mb-1">${campaign.title}</h4>
+                                <p class="text-xs text-gray-300 mb-2">${campaign.description}</p>
+                                <div class="campaign-source">Source: ${campaign.platform}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="urgency-level ${urgencyClass}">${campaign.urgency}</div>
+                                <div class="days-left">${campaign.daysLeft} days left</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="signature-count">${this.formatNumber(campaign.signatures)}</div>
+                            <div class="momentum-indicator ${momentumClass}">
+                                ${this.getMomentumIcon(campaign.momentum)} ${campaign.momentum}
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-progress">
+                            <div class="progress-bar" style="width: ${progressPercent}%;"></div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
+                            <span>Goal: ${this.formatNumber(campaign.goal)}</span>
+                            <span>${progressPercent}% complete</span>
+                        </div>
+                        
+                        <div class="campaign-tags">
+                            ${campaign.tags.slice(0, 3).map(tag => 
+                                `<span class="campaign-tag">${tag}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            getMomentumIcon(momentum) {
+                const icons = {
+                    'growing': '📈',
+                    'steady': '📊',
+                    'declining': '📉'
+                };
+                return icons[momentum] || '📊';
+            }
+            
+            formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num.toString();
+            }
+            
+            setupEventListeners() {
+                // Source filters
+                document.querySelectorAll('.campaign-filter[data-filter]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.campaign-filter[data-filter]').forEach(b => b.classList.remove('active'));
+                        button.classList.add('active');
+                        this.currentFilter.source = button.dataset.filter;
+                        this.populateCampaignsList();
+                        this.updateCampaignVisibility();
+                    });
+                });
+                
+                // Momentum filters
+                document.querySelectorAll('.campaign-filter[data-momentum]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const isActive = button.classList.contains('active');
+                        document.querySelectorAll('.campaign-filter[data-momentum]').forEach(b => b.classList.remove('active'));
+                        
+                        if (!isActive) {
+                            button.classList.add('active');
+                            this.currentFilter.momentum = button.dataset.momentum;
+                        } else {
+                            this.currentFilter.momentum = null;
+                        }
+                        
+                        this.populateCampaignsList();
+                        this.updateCampaignVisibility();
+                    });
+                });
+                
+                // Panel controls
+                document.getElementById('discoverCampaigns').addEventListener('click', () => {
+                    document.getElementById('discoveryPanel').style.display = 'block';
+                });
+                
+                document.getElementById('closeDiscovery').addEventListener('click', () => {
+                    document.getElementById('discoveryPanel').style.display = 'none';
+                });
+                
+                document.getElementById('closeCampaignDetails').addEventListener('click', () => {
+                    document.getElementById('campaignDetails').style.display = 'none';
+                });
+                
+                document.getElementById('closeAlignments').addEventListener('click', () => {
+                    document.getElementById('alignmentsPanel').style.display = 'none';
+                });
+                
+                // Campaign discovery
+                document.getElementById('findMatchingCampaigns').addEventListener('click', () => {
+                    this.findMatchingCampaigns();
+                });
+            }
+            
+            updateCampaignVisibility() {
+                const filteredCampaigns = this.getFilteredCampaigns();
+                const filteredIds = new Set(filteredCampaigns.map(c => c.id));
+                
+                this.campaignNodes.forEach((node, campaignId) => {
+                    node.visible = filteredIds.has(campaignId);
+                });
+                
+                // Update connection visibility
+                this.connectionLines.forEach(line => {
+                    const campaignId = line.userData.campaign.id;
+                    line.visible = filteredIds.has(campaignId);
+                });
+            }
+            
+            initializeCharts() {
+                // Charts would be initialized here for momentum analysis
+                console.log('Charts initialized');
+            }
+            
+            selectCampaign(campaign) {
+                console.log('Selected campaign:', campaign.title);
+                this.selectedCampaign = campaign;
+                
+                // Highlight in 3D scene
+                this.highlightCampaignInScene(campaign);
+                
+                // Show campaign details
+                this.showCampaignDetails(campaign);
+            }
+            
+            highlightCampaignInScene(campaign) {
+                // Reset all nodes
+                this.campaignNodes.forEach(node => {
+                    node.material.emissive.setHex(this.getCampaignColor(node.userData.campaign));
+                    node.material.emissiveIntensity = 0.2;
+                    node.scale.set(1, 1, 1);
+                });
+                
+                // Highlight selected campaign
+                const selectedNode = this.campaignNodes.get(campaign.id);
+                if (selectedNode) {
+                    selectedNode.material.emissiveIntensity = 0.5;
+                    selectedNode.scale.set(1.3, 1.3, 1.3);
+                    
+                    // Focus camera
+                    this.controls.target.copy(selectedNode.position);
+                }
+                
+                // Show alignments
+                this.showCampaignAlignments(campaign);
+            }
+            
+            showCampaignDetails(campaign) {
+                document.getElementById('campaignDetails').style.display = 'block';
+                
+                const contentDiv = document.getElementById('selectedCampaignInfo');
+                
+                contentDiv.innerHTML = `
+                    <div class="border border-gray-600 rounded-lg p-4 mb-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex-1 mr-3">
+                                <h4 class="font-bold text-xl text-white mb-2">${campaign.title}</h4>
+                                <p class="text-gray-300 text-sm mb-3">${campaign.description}</p>
+                                <div class="text-xs text-gray-500">Created by: ${campaign.creator}</div>
+                                <div class="text-xs text-gray-500">Location: ${campaign.location}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="urgency-level urgency-${campaign.urgency} mb-2">${campaign.urgency} urgency</div>
+                                <div class="momentum-indicator momentum-${campaign.momentum}">
+                                    ${this.getMomentumIcon(campaign.momentum)} ${campaign.momentum}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="position-coordinates">
+                            <div class="text-xs text-gray-400 mb-1">Position in Values Space:</div>
+                            <div class="text-white text-xs">
+                                X: ${campaign.position.x.toFixed(3)} (Economic)<br>
+                                Y: ${campaign.position.y.toFixed(3)} (Social)<br>
+                                Z: ${campaign.position.z.toFixed(3)} (Institutional)
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="signature-count">${this.formatNumber(campaign.signatures)} signatures</div>
+                                <div class="text-sm text-gray-400">Goal: ${this.formatNumber(campaign.goal)}</div>
+                            </div>
+                            <div class="campaign-progress">
+                                <div class="progress-bar" style="width: ${(campaign.signatures/campaign.goal)*100}%;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Core Values:</div>
+                            <div class="space-y-1">
+                                ${Object.entries(campaign.values).slice(0, 3).map(([key, value]) => `
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-300">${key.replace(/_/g, ' ')}</span>
+                                        <span class="text-white font-mono">${(value * 100).toFixed(0)}%</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-white text-sm mb-2">Recent Updates:</div>
+                            <div class="space-y-2">
+                                ${campaign.updates.slice(0, 2).map(update => `
+                                    <div class="text-xs">
+                                        <div class="text-gray-400">${update.date}</div>
+                                        <div class="text-gray-300">${update.text}</div>
+                                        <div class="text-gray-500">${this.formatNumber(update.engagement)} reactions</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="engagement-actions">
+                            <button class="action-button primary">📝 Sign Petition</button>
+                            <button class="action-button">📤 Share Campaign</button>
+                            <button class="action-button">👥 View Supporters</button>
+                            <button class="action-button">🤝 Show Alignments</button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click listener for alignments button
+                contentDiv.querySelector('.action-button:last-child').addEventListener('click', () => {
+                    this.showCampaignAlignments(campaign);
+                });
+            }
+            
+            showCampaignAlignments(campaign) {
+                document.getElementById('alignmentsPanel').style.display = 'block';
+                
+                const contentDiv = document.getElementById('alignmentsContent');
+                
+                contentDiv.innerHTML = `
+                    <div class="mb-4">
+                        <div class="text-white text-sm mb-2">Aligned Officials:</div>
+                        <div class="space-y-2">
+                            ${campaign.alignedOfficials.map(alignment => `
+                                <div class="aligned-entity">
+                                    <div class="flex-1">
+                                        <div class="font-bold text-white text-sm">${alignment.official?.name || 'Unknown Official'}</div>
+                                        <div class="text-xs text-gray-400">${alignment.official?.title || ''} • ${alignment.official?.state || alignment.official?.location || ''}</div>
+                                        <div class="text-xs text-gray-500">Support likelihood: ${Math.round(alignment.support_likelihood * 100)}%</div>
+                                    </div>
+                                    <div class="alignment-score">${Math.round(alignment.alignment * 100)}%</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-white text-sm mb-2">Supporting Organizations:</div>
+                        <div class="space-y-2">
+                            ${campaign.alignedOrganizations.map(alignment => `
+                                <div class="aligned-entity">
+                                    <div class="flex-1">
+                                        <div class="font-bold text-white text-sm">${alignment.organization?.name || 'Unknown Organization'}</div>
+                                        <div class="text-xs text-gray-400">${alignment.organization?.type || ''}</div>
+                                        <div class="text-xs text-gray-500">Status: ${alignment.support_status}</div>
+                                    </div>
+                                    <div class="alignment-score">${Math.round(alignment.alignment * 100)}%</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="text-xs text-gray-500">
+                        Alignments calculated based on voting records, public statements, and organizational positions
+                    </div>
+                `;
+            }
+            
+            findMatchingCampaigns() {
+                const userInput = document.getElementById('valueMatcherInput').value.toLowerCase();
+                if (!userInput) return;
+                
+                console.log('Finding matching campaigns for:', userInput);
+                
+                // Simple keyword and tag matching
+                const matches = this.campaignsData.map(campaign => {
+                    let score = 0;
+                    
+                    // Check title and description
+                    if (campaign.title.toLowerCase().includes(userInput)) score += 3;
+                    if (campaign.description.toLowerCase().includes(userInput)) score += 2;
+                    
+                    // Check tags
+                    const inputWords = userInput.split(/[,\s]+/);
+                    campaign.tags.forEach(tag => {
+                        inputWords.forEach(word => {
+                            if (tag.includes(word) || word.includes(tag)) {
+                                score += 1;
+                            }
+                        });
+                    });
+                    
+                    return { campaign, score };
+                }).filter(item => item.score > 0)
+                  .sort((a, b) => b.score - a.score)
+                  .slice(0, 5);
+                
+                this.displayMatchedCampaigns(matches);
+            }
+            
+            displayMatchedCampaigns(matches) {
+                const containerDiv = document.getElementById('matchedCampaigns');
+                
+                if (matches.length === 0) {
+                    containerDiv.innerHTML = '<div class="text-center text-gray-400 py-4">No matching campaigns found</div>';
+                    return;
+                }
+                
+                containerDiv.innerHTML = matches.map(({ campaign, score }) => `
+                    <div class="aligned-entity" data-campaign-id="${campaign.id}">
+                        <div class="flex-1">
+                            <div class="font-bold text-white text-sm">${campaign.title}</div>
+                            <div class="text-xs text-gray-400">${campaign.platform} • ${this.formatNumber(campaign.signatures)} signatures</div>
+                            <div class="text-xs text-gray-500">
+                                ${campaign.momentum} • ${campaign.daysLeft} days left
+                            </div>
+                        </div>
+                        <div class="alignment-score">${Math.round((score / 5) * 100)}% match</div>
+                    </div>
+                `).join('');
+                
+                // Add click listeners
+                containerDiv.querySelectorAll('.aligned-entity').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const campaignId = item.dataset.campaignId;
+                        const campaign = this.campaignsData.find(c => c.id === campaignId);
+                        if (campaign) {
+                            this.selectCampaign(campaign);
+                            document.getElementById('discoveryPanel').style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            updateCampaignMetrics() {
+                const totalCampaigns = this.campaignsData.length;
+                const totalSignatures = this.campaignsData.reduce((sum, c) => sum + c.signatures, 0);
+                const growingCampaigns = this.campaignsData.filter(c => c.momentum === 'growing').length;
+                const urgentCampaigns = this.campaignsData.filter(c => c.urgency === 'high').length;
+                
+                document.getElementById('totalCampaigns').textContent = totalCampaigns;
+                document.getElementById('totalSignatures').textContent = this.formatNumber(totalSignatures);
+                document.getElementById('growingCampaigns').textContent = growingCampaigns;
+                document.getElementById('urgentCampaigns').textContent = urgentCampaigns;
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.campaignNodes.values()]);
+                const visibleIntersects = intersects.filter(intersect => intersect.object.visible);
+                
+                if (visibleIntersects.length > 0) {
+                    const intersectedNode = visibleIntersects[0].object;
+                    const campaign = intersectedNode.userData.campaign;
+                    
+                    this.showCampaignTooltip(campaign, event);
+                    this.renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    this.hideCampaignTooltip();
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.campaignNodes.values()]);
+                const visibleIntersects = intersects.filter(intersect => intersect.object.visible);
+                
+                if (visibleIntersects.length > 0) {
+                    const intersectedNode = visibleIntersects[0].object;
+                    const campaign = intersectedNode.userData.campaign;
+                    
+                    this.selectCampaign(campaign);
+                }
+            }
+            
+            showCampaignTooltip(campaign, event) {
+                const tooltip = document.getElementById('campaignTooltip');
+                if (!tooltip) return;
+                
+                const progressPercent = Math.round((campaign.signatures / campaign.goal) * 100);
+                
+                tooltip.innerHTML = `
+                    <div class="font-bold text-lg mb-2">${campaign.title}</div>
+                    <div class="text-sm text-gray-300 mb-2">${campaign.platform} • ${campaign.location}</div>
+                    
+                    <div class="mb-2">
+                        <div class="text-xs text-gray-400">Signatures:</div>
+                        <div class="text-sm text-white">${this.formatNumber(campaign.signatures)} / ${this.formatNumber(campaign.goal)} (${progressPercent}%)</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="text-xs text-gray-400">Momentum:</div>
+                        <div class="text-sm momentum-${campaign.momentum}">${this.getMomentumIcon(campaign.momentum)} ${campaign.momentum}</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="text-xs text-gray-400">Time left:</div>
+                        <div class="text-sm text-white">${campaign.daysLeft} days</div>
+                    </div>
+                    
+                    <div class="text-xs text-gray-500">Click to explore this campaign</div>
+                `;
+                
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = (event.clientY - 10) + 'px';
+                tooltip.classList.add('visible');
+            }
+            
+            hideCampaignTooltip() {
+                const tooltip = document.getElementById('campaignTooltip');
+                if (tooltip) {
+                    tooltip.classList.remove('visible');
+                }
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate pulsing campaigns
+                    const time = Date.now() * 0.001;
+                    this.campaignNodes.forEach(node => {
+                        const userData = node.userData;
+                        
+                        if (userData.pulseAnimation) {
+                            const pulse = Math.sin(time * (userData.pulseSpeed || 2)) * (userData.pulseIntensity || 0.2) + 1;
+                            node.scale.setScalar(pulse);
+                            node.material.emissiveIntensity = 0.2 + (pulse - 1) * 0.3;
+                        } else if (userData.urgentAnimation) {
+                            const urgentPulse = Math.sin(time * 3) * 0.3 + 0.7;
+                            node.material.opacity = urgentPulse;
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            const app = new CivicCampaignsExplorer();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => app.onWindowResize());
+        });
+    </script>
+</body>
+</html>

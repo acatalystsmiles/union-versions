@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Progressive Access System</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --progression-color: #9c27b0;
+            --skill-color: #ffa726;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4ecdc4;
+            --warning-color: #ffa726;
+            --master-color: #e91e63;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .progressive-access {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .access-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--progression-color), var(--skill-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .current-level-display {
+            background: linear-gradient(45deg, var(--progression-color), var(--skill-color));
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .level-info {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .level-badge {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--progression-color);
+        }
+
+        .level-details {
+            text-align: left;
+        }
+
+        .level-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .level-description {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .level-progress {
+            text-align: center;
+            color: white;
+        }
+
+        .progress-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .progress-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .progression-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .progression-pathway {
+            display: grid;
+            gap: 30px;
+        }
+
+        .access-level {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .access-level:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .access-level.current {
+            border-color: var(--progression-color);
+            background: rgba(156, 39, 176, 0.1);
+            box-shadow: 0 0 20px rgba(156, 39, 176, 0.2);
+        }
+
+        .access-level.completed {
+            border-color: var(--success-color);
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .access-level.locked {
+            opacity: 0.6;
+            border-style: dashed;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .level-number {
+            background: var(--progression-color);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .level-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .level-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .requirements-section {
+            margin: 20px 0;
+        }
+
+        .requirements-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--skill-color);
+            margin-bottom: 10px;
+        }
+
+        .requirements-list {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+
+        .requirement-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .requirement-status.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .requirement-status.in-progress {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .requirement-status.pending {
+            background: var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .skills-developed {
+            margin-top: 15px;
+        }
+
+        .skills-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: var(--accent-color);
+            color: var(--bg-primary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .level-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--progression-color), var(--skill-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .skill-progress-item {
+            margin-bottom: 15px;
+        }
+
+        .skill-name {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .skill-level {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .skill-percentage {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .skill-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--skill-color));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .achievement-badge {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-badge:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .achievement-badge.earned {
+            border-color: var(--success-color);
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .achievement-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .voice-weight-display {
+            background: linear-gradient(45deg, var(--success-color), var(--accent-color));
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .weight-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            display: block;
+        }
+
+        .weight-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .next-milestone {
+            background: rgba(156, 39, 176, 0.1);
+            border: 1px solid var(--progression-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .milestone-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--progression-color);
+            margin-bottom: 8px;
+        }
+
+        .milestone-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .progressive-access {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+        }
+
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(156, 39, 176, 0.5); }
+            to { box-shadow: 0 0 20px rgba(156, 39, 176, 0.8), 0 0 30px rgba(156, 39, 176, 0.4); }
+        }
+    </style>
+</head>
+<body>
+    <div class="progressive-access">
+        <!-- Main Progression Panel -->
+        <div class="main-panel">
+            <!-- Header with Current Level -->
+            <div class="access-header">
+                <h1 class="header-title">🎯 Democratic Progression Path</h1>
+                <p class="header-subtitle">Your journey from observer to community leader</p>
+                
+                <div class="current-level-display">
+                    <div class="level-info">
+                        <div class="level-badge">3</div>
+                        <div class="level-details">
+                            <div class="level-title">Participant</div>
+                            <div class="level-description">Actively contributing to community discussions</div>
+                        </div>
+                        <div class="level-progress">
+                            <div class="progress-number">65%</div>
+                            <div class="progress-label">to next level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progression Pathway -->
+            <div class="progression-container">
+                <div class="progression-pathway" id="progression-pathway">
+                    <!-- Levels will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Democratic Voice Weight -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Your Democratic Voice</h3>
+                
+                <div class="voice-weight-display">
+                    <span class="weight-value">2.3x</span>
+                    <span class="weight-label">Voice Weight</span>
+                </div>
+                
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">
+                    Your voice carries 2.3x weight in community decisions based on your bridge-building and participation history.
+                </p>
+
+                <div class="next-milestone">
+                    <div class="milestone-title">Next Milestone: Voting Member</div>
+                    <div class="milestone-description">
+                        Complete 3 more bridge conversations and facilitate 1 community discussion to unlock voting rights.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skill Development -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Democratic Skills</h3>
+                
+                <div class="skill-progress-item">
+                    <div class="skill-name">
+                        <span class="skill-level">Active Listening</span>
+                        <span class="skill-percentage">85%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <div class="skill-progress-item">
+                    <div class="skill-name">
+                        <span class="skill-level">Bridge Building</span>
+                        <span class="skill-percentage">72%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width: 72%"></div>
+                    </div>
+                </div>
+
+                <div class="skill-progress-item">
+                    <div class="skill-name">
+                        <span class="skill-level">Consensus Facilitation</span>
+                        <span class="skill-percentage">45%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width: 45%"></div>
+                    </div>
+                </div>
+
+                <div class="skill-progress-item">
+                    <div class="skill-name">
+                        <span class="skill-level">Conflict Resolution</span>
+                        <span class="skill-percentage">58%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width: 58%"></div>
+                    </div>
+                </div>
+
+                <div class="skill-progress-item">
+                    <div class="skill-name">
+                        <span class="skill-level">Resource Coordination</span>
+                        <span class="skill-percentage">33%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width: 33%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievement Badges -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Achievements</h3>
+                
+                <div class="achievements-grid" id="achievements-grid">
+                    <!-- Achievements will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Progressive Access System - Democratic Skill Development
+        const ProgressiveAccess = {
+            // User's current progression state
+            userProgress: {
+                currentLevel: 3,
+                experience: 650, // Out of 1000 for current level
+                voiceWeight: 2.3,
+                bridgePoints: 45,
+                completedRequirements: {
+                    1: ['join-community', 'complete-assessment'],
+                    2: ['first-discussion', 'profile-setup', 'community-guidelines'],
+                    3: ['discussion-participation', 'cross-community-exploration']
+                },
+                skills: {
+                    'active-listening': 85,
+                    'bridge-building': 72,
+                    'consensus-facilitation': 45,
+                    'conflict-resolution': 58,
+                    'resource-coordination': 33
+                },
+                achievements: ['first-bridge', 'discussion-starter', 'cross-community-explorer']
+            },
+
+            // Access level definitions
+            accessLevels: [
+                {
+                    level: 1,
+                    name: "Visitor",
+                    subtitle: "Exploring the community landscape",
+                    description: "Welcome! You can observe discussions and explore communities to understand different perspectives.",
+                    requirements: [
+                        { id: 'join-community', name: 'Join Union platform', status: 'completed' },
+                        { id: 'complete-assessment', name: 'Complete democratic alignment assessment', status: 'completed' }
+                    ],
+                    skills: ['Digital Citizenship', 'Community Awareness'],
+                    permissions: ['View discussions', 'Explore communities', 'Read resources'],
+                    voiceWeight: 0.1,
+                    experienceRequired: 0
+                },
+                {
+                    level: 2,
+                    name: "Observer",
+                    subtitle: "Learning community norms and values", 
+                    description: "You can engage in limited discussions and start building relationships with community members.",
+                    requirements: [
+                        { id: 'first-discussion', name: 'Participate in first discussion', status: 'completed' },
+                        { id: 'profile-setup', name: 'Complete detailed profile setup', status: 'completed' },
+                        { id: 'community-guidelines', name: 'Review community guidelines', status: 'completed' }
+                    ],
+                    skills: ['Active Listening', 'Respectful Dialogue', 'Community Norms'],
+                    permissions: ['Comment on discussions', 'Ask questions', 'Express reactions'],
+                    voiceWeight: 0.5,
+                    experienceRequired: 100
+                },
+                {
+                    level: 3,
+                    name: "Participant", 
+                    subtitle: "Actively contributing to community discussions",
+                    description: "You're an engaged community member who contributes thoughtfully to discussions and explores connections with other communities.",
+                    requirements: [
+                        { id: 'discussion-participation', name: '5 meaningful discussion contributions', status: 'completed' },
+                        { id: 'cross-community-exploration', name: 'Visit 3+ different communities', status: 'completed' },
+                        { id: 'bridge-conversation', name: '3 bridge-building conversations', status: 'in-progress' }
+                    ],
+                    skills: ['Bridge Building', 'Perspective Taking', 'Community Connection'],
+                    permissions: ['Start discussions', 'Suggest topics', 'Organize informal meetups'],
+                    voiceWeight: 1.0,
+                    experienceRequired: 300
+                },
+                {
+                    level: 4,
+                    name: "Voting Member",
+                    subtitle: "Trusted voice in community decisions",
+                    description: "Your voice carries weight in formal community decisions. You can vote on proposals and help shape community direction.",
+                    requirements: [
+                        { id: 'facilitation-training', name: 'Complete facilitation workshop', status: 'pending' },
+                        { id: 'consensus-participation', name: 'Participate in 3 consensus decisions', status: 'pending' },
+                        { id: 'community-mentoring', name: 'Mentor 2 newer members', status: 'pending' }
+                    ],
+                    skills: ['Consensus Building', 'Decision Making', 'Community Stewardship'],
+                    permissions: ['Vote on proposals', 'Create formal proposals', 'Moderate discussions'],
+                    voiceWeight: 2.0,
+                    experienceRequired: 600
+                },
+                {
+                    level: 5,
+                    name: "Creator",
+                    subtitle: "Initiating projects and building bridges",
+                    description: "You create new initiatives, facilitate important conversations, and actively build bridges between different communities.",
+                    requirements: [
+                        { id: 'project-leadership', name: 'Lead community project to completion', status: 'pending' },
+                        { id: 'bridge-initiative', name: 'Successfully initiate cross-community bridge', status: 'pending' },
+                        { id: 'conflict-mediation', name: 'Help resolve community conflict', status: 'pending' }
+                    ],
+                    skills: ['Project Management', 'Conflict Resolution', 'Bridge Leadership'],
+                    permissions: ['Launch community projects', 'Initiate bridge opportunities', 'Represent community externally'],
+                    voiceWeight: 3.0,
+                    experienceRequired: 900
+                },
+                {
+                    level: 6,
+                    name: "Moderator",
+                    subtitle: "Guiding community health and growth",
+                    description: "You help maintain community health, guide newcomers, and ensure productive dialogue. Your wisdom helps communities evolve.",
+                    requirements: [
+                        { id: 'community-healing', name: 'Facilitate healing circle or restorative process', status: 'pending' },
+                        { id: 'evolution-guidance', name: 'Guide community through major transition', status: 'pending' },
+                        { id: 'master-bridge-builder', name: 'Achieve Master Bridge Builder status', status: 'pending' }
+                    ],
+                    skills: ['Community Healing', 'Evolutionary Leadership', 'Wisdom Integration'],
+                    permissions: ['Community governance', 'New member onboarding', 'Policy development'],
+                    voiceWeight: 4.0,
+                    experienceRequired: 1500
+                }
+            ],
+
+            // Achievement definitions
+            achievements: {
+                'first-bridge': { name: 'First Bridge', icon: '🌉', description: 'Connected with someone from another community' },
+                'discussion-starter': { name: 'Conversation Starter', icon: '💬', description: 'Started your first community discussion' },
+                'cross-community-explorer': { name: 'Explorer', icon: '🗺️', description: 'Visited communities across 5+ different chakras' },
+                'consensus-builder': { name: 'Consensus Builder', icon: '🤝', description: 'Helped achieve 90%+ consensus in community decision' },
+                'conflict-healer': { name: 'Peacemaker', icon: '☮️', description: 'Successfully mediated community disagreement' },
+                'bridge-master': { name: 'Bridge Master', icon: '🏆', description: 'Initiated 10+ successful cross-community bridges' },
+                'wisdom-keeper': { name: 'Wisdom Keeper', icon: '📚', description: 'Mentored 20+ community members' },
+                'evolution-guide': { name: 'Evolution Guide', icon: '🦋', description: 'Helped community through major transformation' }
+            },
+
+            // Initialize the progressive access system
+            init: function() {
+                console.log('🎯 Progressive Access System Initializing...');
+                
+                this.loadProgressionLevels();
+                this.loadAchievements();
+                this.updateCurrentLevelDisplay();
+                this.setupEventListeners();
+                
+                console.log('✅ Progressive Access System loaded successfully');
+            },
+
+            // Load progression levels
+            loadProgressionLevels: function() {
+                const container = document.getElementById('progression-pathway');
+                container.innerHTML = '';
+
+                this.accessLevels.forEach((level, index) => {
+                    const levelElement = this.createLevelElement(level, index);
+                    container.appendChild(levelElement);
+                });
+            },
+
+            // Create individual level element
+            createLevelElement: function(level, index) {
+                const div = document.createElement('div');
+                const isCurrentLevel = level.level === this.userProgress.currentLevel;
+                const isCompleted = level.level < this.userProgress.currentLevel;
+                const isLocked = level.level > this.userProgress.currentLevel + 1;
+                
+                div.className = `access-level ${isCurrentLevel ? 'current' : ''} ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}`;
+                
+                if (isCurrentLevel) {
+                    div.classList.add('glow');
+                }
+
+                div.innerHTML = `
+                    <div class="level-header">
+                        <div>
+                            <div class="level-number">${level.level}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="level-name">${level.name}</div>
+                    <div class="level-subtitle">${level.subtitle}</div>
+                    <p style="line-height: 1.6; color: var(--text-secondary); margin-bottom: 15px;">
+                        ${level.description}
+                    </p>
+
+                    <div class="requirements-section">
+                        <div class="requirements-title">Requirements to Unlock</div>
+                        <ul class="requirements-list">
+                            ${level.requirements.map(req => {
+                                const status = this.getRequirementStatus(level.level, req.id);
+                                return `
+                                    <li class="requirement-item">
+                                        <div class="requirement-status ${status}">
+                                            ${status === 'completed' ? '✓' : status === 'in-progress' ? '↻' : '○'}
+                                        </div>
+                                        <span style="flex: 1;">${req.name}</span>
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="skills-developed">
+                        <div class="skills-title">Skills Developed</div>
+                        <div class="skills-list">
+                            ${level.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="level-actions">
+                        ${this.getLevelActions(level, isCurrentLevel, isCompleted, isLocked)}
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--glass-border); font-size: 0.9rem; color: var(--text-secondary);">
+                        <strong>Permissions:</strong> ${level.permissions.join(', ')}<br>
+                        <strong>Voice Weight:</strong> ${level.voiceWeight}x in community decisions
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Get requirement completion status
+            getRequirementStatus: function(level, requirementId) {
+                const completed = this.userProgress.completedRequirements[level];
+                if (completed && completed.includes(requirementId)) {
+                    return 'completed';
+                }
+                
+                // Check if it's in progress (simplified logic for demo)
+                if (level === this.userProgress.currentLevel && requirementId === 'bridge-conversation') {
+                    return 'in-progress';
+                }
+                
+                return 'pending';
+            },
+
+            // Generate level action buttons
+            getLevelActions: function(level, isCurrent, isCompleted, isLocked) {
+                if (isCompleted) {
+                    return '<button class="btn btn-secondary" disabled>✅ Completed</button>';
+                }
+                
+                if (isLocked) {
+                    return '<button class="btn btn-secondary" disabled>🔒 Locked</button>';
+                }
+                
+                if (isCurrent) {
+                    return `
+                        <button class="btn btn-primary" onclick="ProgressiveAccess.viewRequirements(${level.level})">
+                            📋 View Requirements
+                        </button>
+                        <button class="btn btn-secondary" onclick="ProgressiveAccess.findMentorship(${level.level})">
+                            👥 Find Mentorship
+                        </button>
+                    `;
+                }
+                
+                return '<button class="btn btn-secondary" onclick="ProgressiveAccess.learnMore()">📖 Learn More</button>';
+            },
+
+            // Load achievements
+            loadAchievements: function() {
+                const container = document.getElementById('achievements-grid');
+                container.innerHTML = '';
+
+                Object.keys(this.achievements).forEach(key => {
+                    const achievement = this.achievements[key];
+                    const isEarned = this.userProgress.achievements.includes(key);
+                    
+                    const div = document.createElement('div');
+                    div.className = `achievement-badge ${isEarned ? 'earned' : ''}`;
+                    div.innerHTML = `
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <div class="achievement-name">${achievement.name}</div>
+                    `;
+                    
+                    if (isEarned) {
+                        div.title = achievement.description;
+                    } else {
+                        div.title = 'Not yet earned';
+                        div.style.opacity = '0.4';
+                    }
+                    
+                    container.appendChild(div);
+                });
+            },
+
+            // Update current level display
+            updateCurrentLevelDisplay: function() {
+                const currentLevel = this.accessLevels.find(level => level.level === this.userProgress.currentLevel);
+                const progressPercentage = Math.round((this.userProgress.experience - currentLevel.experienceRequired) / 
+                    (this.getNextLevelExperience() - currentLevel.experienceRequired) * 100);
+
+                // Update header display
+                document.querySelector('.level-title').textContent = currentLevel.name;
+                document.querySelector('.level-description').textContent = currentLevel.subtitle;
+                document.querySelector('.progress-number').textContent = progressPercentage + '%';
+
+                // Update voice weight
+                document.querySelector('.weight-value').textContent = this.userProgress.voiceWeight + 'x';
+            },
+
+            // Get next level experience requirement
+            getNextLevelExperience: function() {
+                const nextLevel = this.accessLevels.find(level => level.level === this.userProgress.currentLevel + 1);
+                return nextLevel ? nextLevel.experienceRequired : 2000;
+            },
+
+            // Setup event listeners
+            setupEventListeners: function() {
+                // Any additional event listeners would go here
+            },
+
+            // Level interaction methods
+            viewRequirements: function(level) {
+                const levelData = this.accessLevels.find(l => l.level === level);
+                alert(`📋 Requirements for ${levelData.name}:\n\n${levelData.requirements.map(req => `• ${req.name}`).join('\n')}\n\nFocus on completing these tasks to advance to the next level. Each requirement builds important democratic skills that strengthen both personal growth and community resilience.`);
+            },
+
+            findMentorship: function(level) {
+                alert(`👥 Mentorship for ${this.accessLevels.find(l => l.level === level).name}:\n\nAvailable mentors:\n• Sarah Chen (Bridge Master) - Available for bridge-building guidance\n• Marcus Johnson (Community Healer) - Specializes in conflict resolution\n• Elena Rodriguez (Evolution Guide) - Helps with facilitation skills\n\nMentorship connects you with community members who have mastered the skills you're developing. Would you like to be matched with a mentor?`);
+            },
+
+            learnMore: function() {
+                alert(`📖 Democratic Progression Philosophy:\n\nUnion's progressive access system ensures that influence grows with demonstrated skill and commitment to community wellbeing. Unlike traditional social media where followers = influence, here your voice weight reflects your ability to:\n\n• Build bridges across difference\n• Facilitate productive dialogue\n• Contribute to community healing\n• Guide collaborative decision-making\n\nThis creates a democracy where wisdom and care, not wealth or popularity, determine influence.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Progressive Access System');
+            ProgressiveAccess.init();
+        });
+
+        // Make ProgressiveAccess globally available
+        window.ProgressiveAccess = ProgressiveAccess;
+    </script>
+</body>
+</html>

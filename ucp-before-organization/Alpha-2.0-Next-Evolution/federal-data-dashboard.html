@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federal Data Integration Dashboard - Union Civic Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+
+        .dashboard-card {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-healthy { background-color: #10b981; }
+        .status-warning { background-color: #f59e0b; }
+        .status-error { background-color: #ef4444; }
+        .status-inactive { background-color: #6b7280; }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #a5b4fc;
+        }
+
+        .api-card {
+            background: rgba(30, 27, 75, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 8px 0;
+            transition: all 0.2s ease;
+        }
+
+        .api-card:hover {
+            background: rgba(30, 27, 75, 0.9);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #6366f1);
+            transition: width 0.3s ease;
+        }
+
+        .log-entry {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #6366f1;
+            padding: 8px 12px;
+            margin: 4px 0;
+            border-radius: 0 4px 4px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .control-button {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .control-button:active {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        .control-button.primary {
+            background: #6366f1;
+            border-color: #6366f1;
+        }
+
+        .control-button.primary:hover {
+            background: #4f46e5;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="dashboard-card p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Federal Data Integration Dashboard</h1>
+                    <p class="text-gray-300">Monitor and manage FREE federal API integrations for Union Civic Platform</p>
+                </div>
+                <div class="text-right">
+                    <div class="metric-value" id="totalRequests">0</div>
+                    <div class="text-sm text-gray-400">Total Requests Today</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="dashboard-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">System Status</h3>
+                    <span class="status-indicator status-healthy" id="systemStatus"></span>
+                </div>
+                <div class="metric-value" id="systemHealth">100%</div>
+                <div class="text-sm text-gray-400">Health Score</div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">Cache Hit Rate</h3>
+                    <span class="status-indicator status-healthy" id="cacheStatus"></span>
+                </div>
+                <div class="metric-value" id="cacheHitRate">0%</div>
+                <div class="text-sm text-gray-400">Cache Performance</div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">Active APIs</h3>
+                    <span class="status-indicator status-healthy" id="apiStatus"></span>
+                </div>
+                <div class="metric-value" id="activeAPIs">0/5</div>
+                <div class="text-sm text-gray-400">Configured APIs</div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">Queue Size</h3>
+                    <span class="status-indicator status-healthy" id="queueStatus"></span>
+                </div>
+                <div class="metric-value" id="queueSize">0</div>
+                <div class="text-sm text-gray-400">Pending Requests</div>
+            </div>
+        </div>
+
+        <!-- API Status Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">API Endpoints Status</h3>
+                <div id="apiEndpoints">
+                    <!-- API status cards will be populated here -->
+                </div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">Rate Limit Usage</h3>
+                <canvas id="rateLimitChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Cache and Performance -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">Cache Performance</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Memory Usage</span>
+                            <span id="memoryUsage">0 MB / 50 MB</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="memoryProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Cache Entries</span>
+                            <span id="cacheEntries">0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="entriesProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Compression Savings</span>
+                        <span id="compressionSavings" class="text-green-400">0 KB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">Request Analytics</h3>
+                <canvas id="requestChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">System Controls</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="control-button" onclick="refreshAllData()">
+                        Refresh Data
+                    </button>
+                    <button class="control-button" onclick="clearCache()">
+                        Clear Cache
+                    </button>
+                    <button class="control-button" onclick="testAllAPIs()">
+                        Test APIs
+                    </button>
+                    <button class="control-button" onclick="preloadData()">
+                        Preload Data
+                    </button>
+                    <button class="control-button primary" onclick="configureAPIs()">
+                        Configure APIs
+                    </button>
+                    <button class="control-button" onclick="exportData()">
+                        Export Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-semibold mb-4">Activity Log</h3>
+                <div id="activityLog" class="max-h-48 overflow-y-auto space-y-1">
+                    <!-- Log entries will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- API Configuration Modal -->
+        <div id="configModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="dashboard-card p-8 m-4 max-w-2xl w-full max-h-screen overflow-y-auto">
+                <h2 class="text-2xl font-bold mb-6">API Configuration</h2>
+                <div class="space-y-6" id="apiConfigForm">
+                    <!-- API configuration forms will be populated here -->
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button class="control-button" onclick="closeConfigModal()">Cancel</button>
+                    <button class="control-button primary" onclick="saveAPIConfig()">Save Configuration</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include the federal data integration scripts -->
+    <script src="federal-data-integration.js"></script>
+    <script src="federal-data-cache.js"></script>
+
+    <script>
+        // Dashboard State
+        let dashboard = {
+            federalData: null,
+            cache: null,
+            updateInterval: null,
+            charts: {},
+            logs: []
+        };
+
+        // Initialize Dashboard
+        async function initializeDashboard() {
+            try {
+                // Initialize federal data integration
+                dashboard.federalData = new FederalDataIntegration();
+                dashboard.cache = new FederalDataCache({ useRedis: true, compression: true });
+
+                // Start periodic updates
+                dashboard.updateInterval = setInterval(updateDashboard, 5000);
+
+                // Initial update
+                await updateDashboard();
+
+                // Initialize charts
+                initializeCharts();
+
+                addLogEntry('Dashboard initialized successfully', 'success');
+            } catch (error) {
+                addLogEntry(`Dashboard initialization failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Update all dashboard metrics
+        async function updateDashboard() {
+            try {
+                const status = dashboard.federalData.getSystemStatus();
+                const cacheStats = dashboard.cache.getStats();
+
+                updateSystemMetrics(status, cacheStats);
+                updateAPIStatus(status);
+                updateCacheMetrics(cacheStats);
+                updateCharts(status, cacheStats);
+
+            } catch (error) {
+                addLogEntry(`Dashboard update failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Update system overview metrics
+        function updateSystemMetrics(status, cacheStats) {
+            // System health calculation
+            const healthScore = calculateHealthScore(status, cacheStats);
+            document.getElementById('systemHealth').textContent = `${healthScore}%`;
+            document.getElementById('systemStatus').className =
+                `status-indicator ${healthScore >= 80 ? 'status-healthy' : healthScore >= 50 ? 'status-warning' : 'status-error'}`;
+
+            // Cache hit rate
+            document.getElementById('cacheHitRate').textContent = `${cacheStats.performance.hitRate}%`;
+            document.getElementById('cacheStatus').className =
+                `status-indicator ${cacheStats.performance.hitRate >= 70 ? 'status-healthy' : cacheStats.performance.hitRate >= 40 ? 'status-warning' : 'status-error'}`;
+
+            // Active APIs
+            const configuredAPIs = status.apis.filter(api => api.configured).length;
+            document.getElementById('activeAPIs').textContent = `${configuredAPIs}/5`;
+            document.getElementById('apiStatus').className =
+                `status-indicator ${configuredAPIs >= 3 ? 'status-healthy' : configuredAPIs >= 1 ? 'status-warning' : 'status-error'}`;
+
+            // Queue size
+            document.getElementById('queueSize').textContent = status.queue.pending;
+            document.getElementById('queueStatus').className =
+                `status-indicator ${status.queue.pending < 10 ? 'status-healthy' : status.queue.pending < 50 ? 'status-warning' : 'status-error'}`;
+
+            // Total requests
+            const totalRequests = Object.values(dashboard.federalData.rateLimits)
+                .reduce((sum, limit) => sum + limit.count, 0);
+            document.getElementById('totalRequests').textContent = totalRequests;
+        }
+
+        // Update API status cards
+        function updateAPIStatus(status) {
+            const container = document.getElementById('apiEndpoints');
+            container.innerHTML = '';
+
+            status.apis.forEach(api => {
+                const apiCard = document.createElement('div');
+                apiCard.className = 'api-card';
+
+                const statusClass = api.configured ?
+                    (api.available ? 'status-healthy' : 'status-warning') : 'status-inactive';
+
+                const usagePercent = dashboard.federalData.rateLimits[api.name] ?
+                    Math.round(dashboard.federalData.rateLimits[api.name].count /
+                    dashboard.federalData.config[api.name].rateLimit * 100) : 0;
+
+                apiCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <span class="status-indicator ${statusClass}"></span>
+                            <span class="font-semibold capitalize">${api.name}</span>
+                        </div>
+                        <span class="text-sm ${api.configured ? 'text-green-400' : 'text-red-400'}">
+                            ${api.configured ? 'Configured' : 'Not Configured'}
+                        </span>
+                    </div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>Rate Limit Usage</span>
+                        <span>${usagePercent}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${usagePercent}%"></div>
+                    </div>
+                `;
+
+                container.appendChild(apiCard);
+            });
+        }
+
+        // Update cache metrics
+        function updateCacheMetrics(cacheStats) {
+            const memoryPercent = Math.round(cacheStats.memory.utilization);
+            document.getElementById('memoryUsage').textContent =
+                `${cacheStats.memory.used} MB / ${cacheStats.memory.max} MB`;
+            document.getElementById('memoryProgress').style.width = `${memoryPercent}%`;
+
+            document.getElementById('cacheEntries').textContent = cacheStats.memory.entries;
+            const entriesPercent = Math.min(Math.round(cacheStats.memory.entries / 1000 * 100), 100);
+            document.getElementById('entriesProgress').style.width = `${entriesPercent}%`;
+
+            document.getElementById('compressionSavings').textContent =
+                `${cacheStats.compression.totalSavings} KB`;
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Rate limit chart
+            const rateLimitCtx = document.getElementById('rateLimitChart').getContext('2d');
+            dashboard.charts.rateLimit = new Chart(rateLimitCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ProPublica', 'GovTrack', 'Congress.gov', 'OpenSecrets', 'FEC'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: [
+                            '#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Request analytics chart
+            const requestCtx = document.getElementById('requestChart').getContext('2d');
+            dashboard.charts.requests = new Chart(requestCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 12}, (_, i) => `${i * 2}h`),
+                    datasets: [{
+                        label: 'Requests',
+                        data: Array(12).fill(0),
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Update charts with new data
+        function updateCharts(status, cacheStats) {
+            // Update rate limit chart
+            const rateLimitData = ['propublica', 'govtrack', 'congress', 'opensecrets', 'fec']
+                .map(api => dashboard.federalData.rateLimits[api]?.count || 0);
+
+            dashboard.charts.rateLimit.data.datasets[0].data = rateLimitData;
+            dashboard.charts.rateLimit.update('none');
+
+            // Update request analytics (simplified - would need actual time series data)
+            const currentHour = new Date().getHours();
+            const requestData = [...dashboard.charts.requests.data.datasets[0].data];
+            requestData[Math.floor(currentHour / 2)] = Object.values(dashboard.federalData.rateLimits)
+                .reduce((sum, limit) => sum + limit.count, 0);
+
+            dashboard.charts.requests.data.datasets[0].data = requestData;
+            dashboard.charts.requests.update('none');
+        }
+
+        // Calculate overall health score
+        function calculateHealthScore(status, cacheStats) {
+            let score = 100;
+
+            // Penalize for unconfigured APIs
+            const configuredAPIs = status.apis.filter(api => api.configured).length;
+            score -= (5 - configuredAPIs) * 15;
+
+            // Penalize for low cache hit rate
+            if (cacheStats.performance.hitRate < 50) {
+                score -= (50 - cacheStats.performance.hitRate);
+            }
+
+            // Penalize for high queue size
+            if (status.queue.pending > 20) {
+                score -= Math.min(status.queue.pending - 20, 30);
+            }
+
+            return Math.max(0, Math.round(score));
+        }
+
+        // Control functions
+        async function refreshAllData() {
+            addLogEntry('Refreshing all data...', 'info');
+            await updateDashboard();
+            addLogEntry('Data refresh completed', 'success');
+        }
+
+        async function clearCache() {
+            try {
+                await dashboard.cache.clear();
+                addLogEntry('Cache cleared successfully', 'success');
+            } catch (error) {
+                addLogEntry(`Cache clear failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAllAPIs() {
+            addLogEntry('Testing all API connections...', 'info');
+
+            const tests = [
+                { name: 'ProPublica', method: 'getCongressMembers', args: [118, 'house'] },
+                { name: 'GovTrack', method: 'getBills', args: [{ limit: 1 }] },
+                { name: 'Congress.gov', method: 'getCommittees', args: [118] }
+            ];
+
+            for (const test of tests) {
+                try {
+                    await dashboard.federalData[test.method](...test.args);
+                    addLogEntry(`${test.name} API: Connection successful`, 'success');
+                } catch (error) {
+                    addLogEntry(`${test.name} API: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function preloadData() {
+            try {
+                addLogEntry('Starting data preload...', 'info');
+                await dashboard.cache.preloadCommonData(dashboard.federalData);
+                addLogEntry('Data preload completed', 'success');
+            } catch (error) {
+                addLogEntry(`Preload failed: ${error.message}`, 'error');
+            }
+        }
+
+        function configureAPIs() {
+            populateConfigModal();
+            document.getElementById('configModal').classList.remove('hidden');
+            document.getElementById('configModal').classList.add('flex');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('configModal').classList.add('hidden');
+            document.getElementById('configModal').classList.remove('flex');
+        }
+
+        function populateConfigModal() {
+            const form = document.getElementById('apiConfigForm');
+            const apis = ['propublica', 'govtrack', 'congress', 'opensecrets', 'fec'];
+
+            form.innerHTML = apis.map(api => `
+                <div>
+                    <label class="block text-sm font-medium mb-2 capitalize">${api} API Key</label>
+                    <input
+                        type="password"
+                        id="apiKey_${api}"
+                        class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white"
+                        placeholder="${api === 'govtrack' ? 'No API key required' : 'Enter API key'}"
+                        ${api === 'govtrack' ? 'disabled' : ''}
+                    >
+                    <div class="text-xs text-gray-400 mt-1">
+                        ${getAPIKeyHelp(api)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getAPIKeyHelp(api) {
+            const help = {
+                propublica: 'Get free key at api.propublica.org (5,000 requests/day)',
+                govtrack: 'No API key required - unlimited free access',
+                congress: 'Get free key at api.congress.gov (rate limited)',
+                opensecrets: 'Get free key at opensecrets.org/api (200 requests/day)',
+                fec: 'Get free key at api.open.fec.gov (unlimited but rate limited)'
+            };
+            return help[api] || '';
+        }
+
+        function saveAPIConfig() {
+            const apis = ['propublica', 'congress', 'opensecrets', 'fec'];
+
+            apis.forEach(api => {
+                const input = document.getElementById(`apiKey_${api}`);
+                if (input && input.value.trim()) {
+                    dashboard.federalData.setAPIKey(api, input.value.trim());
+                }
+            });
+
+            addLogEntry('API configuration saved', 'success');
+            closeConfigModal();
+        }
+
+        function exportData() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                systemStatus: dashboard.federalData.getSystemStatus(),
+                cacheStats: dashboard.cache.getStats(),
+                logs: dashboard.logs.slice(-100) // Last 100 log entries
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `federal-data-export-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            addLogEntry('Data exported successfully', 'success');
+        }
+
+        // Logging
+        function addLogEntry(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = { timestamp, message, type };
+
+            dashboard.logs.push(entry);
+            if (dashboard.logs.length > 200) {
+                dashboard.logs = dashboard.logs.slice(-100);
+            }
+
+            updateLogDisplay();
+        }
+
+        function updateLogDisplay() {
+            const container = document.getElementById('activityLog');
+            const recentLogs = dashboard.logs.slice(-10).reverse();
+
+            container.innerHTML = recentLogs.map(log => `
+                <div class="log-entry">
+                    <span class="text-gray-400">[${log.timestamp}]</span>
+                    <span class="${getLogColor(log.type)}">${log.message}</span>
+                </div>
+            `).join('');
+        }
+
+        function getLogColor(type) {
+            const colors = {
+                success: 'text-green-400',
+                error: 'text-red-400',
+                warning: 'text-yellow-400',
+                info: 'text-blue-400'
+            };
+            return colors[type] || 'text-gray-300';
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (dashboard.updateInterval) {
+                    clearInterval(dashboard.updateInterval);
+                }
+            } else {
+                dashboard.updateInterval = setInterval(updateDashboard, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

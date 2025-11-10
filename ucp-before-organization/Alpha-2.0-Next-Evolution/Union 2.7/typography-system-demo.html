@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union 2.7 - Typography System Implementation</title>
+
+    <!-- Load fonts optimally -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Load our typography system -->
+    <link rel="stylesheet" href="union-typography-system.css">
+
+    <style>
+        /* Basic layout styles for demonstration */
+        body {
+            margin: 0;
+            padding: 2rem;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .demo-section {
+            background: var(--color-bg-primary);
+            padding: var(--space-2xl);
+            margin-bottom: var(--space-3xl);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
+        }
+
+        .demo-card {
+            background: var(--color-bg-tertiary);
+            padding: var(--space-lg);
+            border-radius: 6px;
+            border-left: 4px solid var(--color-civic-blue);
+        }
+
+        .color-demo {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-sm);
+            margin: var(--space-xs);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+        }
+
+        .bg-primary { background: var(--color-text-primary); color: var(--color-bg-primary); }
+        .bg-secondary { background: var(--color-text-secondary); color: var(--color-bg-primary); }
+        .bg-tertiary { background: var(--color-text-tertiary); color: var(--color-bg-primary); }
+        .bg-muted { background: var(--color-text-muted); color: var(--color-bg-primary); }
+
+        .responsive-demo {
+            border: 2px dashed var(--color-accent-secondary);
+            padding: var(--space-lg);
+            margin: var(--space-lg) 0;
+            border-radius: 6px;
+        }
+
+        .font-specimen {
+            font-size: 2rem;
+            margin: var(--space-md) 0;
+            padding: var(--space-sm);
+            background: var(--color-bg-tertiary);
+            border-radius: 4px;
+        }
+
+        .contrast-test {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+            margin-top: var(--space-lg);
+        }
+
+        .contrast-sample {
+            padding: var(--space-md);
+            border-radius: 4px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .demo-section { padding: var(--space-lg); }
+            .demo-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Typography System Overview -->
+    <header class="demo-section">
+        <h1 class="display-1">Union Typography System</h1>
+        <p class="body-large">
+            Lora + IBM Plex Sans gestalt implementation creating intentional conversation
+            between serif warmth and sans-serif clarity for civic engagement.
+        </p>
+        <div class="timestamp">Last updated: November 2024 • System Version 2.7</div>
+    </header>
+
+    <!-- Font Family Demonstration -->
+    <section class="demo-section">
+        <h2 class="heading-2">Font Family Character</h2>
+        <p class="body-normal">
+            Our typography system creates character through the relationship between fonts,
+            not individual font beauty. Here's how Lora and IBM Plex Sans communicate:
+        </p>
+
+        <div class="demo-grid">
+            <div class="demo-card">
+                <h3 class="heading-3">Lora (Serif)</h3>
+                <div class="font-specimen" style="font-family: var(--font-serif);">
+                    AaBbCc 123
+                </div>
+                <p class="body-small">
+                    <strong>Purpose:</strong> Reading content, headings, sustained text<br>
+                    <strong>Character:</strong> Warm, approachable, human<br>
+                    <strong>Usage:</strong> Body text, content headings, emphasis
+                </p>
+            </div>
+
+            <div class="demo-card">
+                <h3 class="heading-3">IBM Plex Sans</h3>
+                <div class="font-specimen" style="font-family: var(--font-sans);">
+                    AaBbCc 123
+                </div>
+                <p class="body-small">
+                    <strong>Purpose:</strong> Interface, navigation, functional text<br>
+                    <strong>Character:</strong> Clear, competent, trustworthy<br>
+                    <strong>Usage:</strong> Buttons, labels, system messages
+                </p>
+            </div>
+
+            <div class="demo-card">
+                <h3 class="heading-3">IBM Plex Mono</h3>
+                <div class="font-specimen" style="font-family: var(--font-mono);">
+                    AaBbCc 123
+                </div>
+                <p class="body-small">
+                    <strong>Purpose:</strong> Data, codes, precise information<br>
+                    <strong>Character:</strong> Technical, precise, reliable<br>
+                    <strong>Usage:</strong> Timestamps, statistics, zip codes
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Typography Hierarchy -->
+    <section class="demo-section">
+        <h2 class="heading-2">Typography Hierarchy</h2>
+        <p class="body-normal">
+            Complete heading and text hierarchy showing how serif and sans-serif
+            fonts create intentional conversation in civic content:
+        </p>
+
+        <div class="responsive-demo">
+            <h1 class="display-1">Display 1: Hero Headlines</h1>
+            <h2 class="display-2">Display 2: Major Announcements</h2>
+            <h3 class="display-3">Display 3: Section Heroes</h3>
+
+            <hr style="margin: var(--space-xl) 0; border: 1px solid var(--color-bg-tertiary);">
+
+            <h1 class="heading-1">Heading 1: Page Titles (Lora Serif)</h1>
+            <h2 class="heading-2">Heading 2: Section Titles (IBM Plex Sans)</h2>
+            <h3 class="heading-3">Heading 3: Content Headings (Lora Serif)</h3>
+            <h4 class="heading-4">Heading 4: Subsections (IBM Plex Sans)</h4>
+            <h5 class="heading-5">Heading 5: Minor Headings (Lora Serif)</h5>
+            <h6 class="heading-6">Heading 6: Labels (IBM Plex Sans)</h6>
+
+            <hr style="margin: var(--space-xl) 0; border: 1px solid var(--color-bg-tertiary);">
+
+            <p class="body-large">Body Large: Lead paragraphs and important content (Lora serif for reading comfort)</p>
+            <p class="body-normal">Body Normal: Standard content and main text (Lora serif for sustained reading)</p>
+            <p class="body-small">Body Small: Secondary content and detailed information (Lora serif maintains consistency)</p>
+        </div>
+    </section>
+
+    <!-- Interface Typography -->
+    <section class="demo-section">
+        <h2 class="heading-2">Interface Typography</h2>
+        <p class="body-normal">
+            Interface elements use IBM Plex Sans for clarity and actionability:
+        </p>
+
+        <div class="demo-grid">
+            <div class="demo-card">
+                <h4 class="heading-4">Form Elements</h4>
+                <label class="label">Zip Code (required)</label>
+                <div style="padding: var(--space-sm); background: white; border: 1px solid var(--color-text-muted); border-radius: 4px; margin-bottom: var(--space-md);">
+                    <span style="font-family: var(--font-sans); color: var(--color-text-muted);">Enter your zip code</span>
+                </div>
+                <button style="font-family: var(--font-sans); font-size: var(--text-base); font-weight: var(--weight-medium); padding: var(--space-sm) var(--space-lg); background: var(--color-civic-blue); color: white; border: none; border-radius: 4px;">
+                    Find My Representatives
+                </button>
+            </div>
+
+            <div class="demo-card">
+                <h4 class="heading-4">Navigation</h4>
+                <div class="nav-text" style="margin-bottom: var(--space-sm);">Your Representatives</div>
+                <div class="nav-text" style="margin-bottom: var(--space-sm);">Voting Records</div>
+                <div class="nav-text" style="margin-bottom: var(--space-sm);">Contact Information</div>
+                <div class="tab-text" style="margin-top: var(--space-md);">Federal</div>
+                <div class="tab-text">State</div>
+                <div class="tab-text">Local</div>
+            </div>
+
+            <div class="demo-card">
+                <h4 class="heading-4">Data Display</h4>
+                <div class="stat-number">2,847</div>
+                <div class="stat-label">Bills Voted On</div>
+                <div class="timestamp" style="margin-top: var(--space-md);">2024-11-15T14:30:00Z</div>
+                <div class="caption">Last updated from official government sources</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gestalt Demonstration -->
+    <section class="demo-section">
+        <h2 class="heading-2">Gestalt in Action</h2>
+        <p class="body-normal">
+            Real examples showing how serif and sans-serif fonts work together
+            in typical Union content scenarios:
+        </p>
+
+        <div class="content-block">
+            <h2 style="font-family: var(--font-serif); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--color-text-primary); margin-bottom: var(--space-md);">
+                Senator Elizabeth Warren
+            </h2>
+            <p style="font-family: var(--font-serif); font-size: var(--text-base); line-height: var(--leading-loose); color: var(--color-text-secondary); margin-bottom: var(--space-lg);">
+                Represents Massachusetts in the U.S. Senate, focusing on economic policy and consumer protection.
+                Warren has been a vocal advocate for financial reform and has authored significant legislation
+                on banking regulation and student debt relief.
+            </p>
+            <div class="actions" style="font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent-primary);">
+                View Voting Record • Contact Information • Campaign Finance
+            </div>
+        </div>
+
+        <div class="interface-section">
+            <h3 style="font-family: var(--font-sans); font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--color-text-primary); margin-bottom: var(--space-sm);">
+                Contact Your Representative
+            </h3>
+            <p style="font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-relaxed); color: var(--color-text-tertiary);">
+                Choose the most effective way to reach Senator Warren's office.
+                <em style="font-family: var(--font-serif); font-style: italic; color: var(--color-text-primary);">
+                    Phone calls during business hours typically receive the fastest response.
+                </em>
+            </p>
+        </div>
+    </section>
+
+    <!-- Responsive Typography -->
+    <section class="demo-section">
+        <h2 class="heading-2">Responsive Behavior</h2>
+        <p class="body-normal">
+            Typography scales fluidly using clamp() functions. Resize your browser
+            to see how text adapts while maintaining readability and hierarchy:
+        </p>
+
+        <div class="responsive-demo">
+            <h1 class="display-1">This headline scales from 44px to 56px</h1>
+            <p class="body-large">
+                This lead text scales from 18px to 20px and maintains comfortable
+                line height for reading across all device sizes.
+            </p>
+            <p class="body-normal">
+                Standard body text scales from 16px to 18px. The clamp() function
+                ensures smooth scaling without awkward breakpoints, providing
+                consistent readability from mobile phones to large desktop monitors.
+            </p>
+            <div class="caption">
+                Caption text scales from 12px to 14px • Always maintains accessibility contrast ratios
+            </div>
+        </div>
+    </section>
+
+    <!-- Color and Contrast -->
+    <section class="demo-section">
+        <h2 class="heading-2">Color and Accessibility</h2>
+        <p class="body-normal">
+            All color combinations meet WCAG AA requirements (4.5:1 minimum contrast ratio):
+        </p>
+
+        <div class="contrast-test">
+            <div class="contrast-sample bg-primary">
+                <div>Primary Text</div>
+                <div class="caption" style="color: var(--color-bg-primary);">16.75:1 ratio</div>
+            </div>
+            <div class="contrast-sample bg-secondary">
+                <div>Secondary Text</div>
+                <div class="caption" style="color: var(--color-bg-primary);">12.6:1 ratio</div>
+            </div>
+            <div class="contrast-sample bg-tertiary">
+                <div>Tertiary Text</div>
+                <div class="caption" style="color: var(--color-bg-primary);">8.59:1 ratio</div>
+            </div>
+            <div class="contrast-sample bg-muted">
+                <div>Muted Text</div>
+                <div class="caption" style="color: var(--color-bg-primary);">5.74:1 ratio</div>
+            </div>
+        </div>
+
+        <div style="margin-top: var(--space-xl); padding: var(--space-lg); background: var(--color-civic-blue); color: white; border-radius: 6px;">
+            <h3 style="color: white; margin-bottom: var(--space-sm);">Union Brand Color</h3>
+            <p style="color: white; margin-bottom: 0;">
+                Our civic blue (#2b4c7e) provides 8.2:1 contrast ratio against white backgrounds,
+                ensuring excellent readability for all users while maintaining institutional authority.
+            </p>
+        </div>
+    </section>
+
+    <!-- Mobile Demonstration -->
+    <section class="demo-section">
+        <h2 class="heading-2">Mobile Optimization</h2>
+        <p class="body-normal">
+            Typography optimized for mobile devices and tablet kiosks (museum testing target):
+        </p>
+
+        <div style="max-width: 375px; margin: 0 auto; border: 2px solid var(--color-text-muted); border-radius: 12px; padding: var(--space-lg); background: white;">
+            <h1 class="display-2" style="text-align: center;">Union</h1>
+            <p class="body-normal" style="text-align: center;">
+                Union reveals what officials are representing you and how they vote,
+                so you can meaningfully participate in civic life.
+            </p>
+            <label class="label">Enter your zip code to begin</label>
+            <div style="padding: var(--space-md); background: var(--color-bg-tertiary); border-radius: 6px; margin: var(--space-sm) 0;">
+                <span style="font-family: var(--font-sans); color: var(--color-text-muted);">12345</span>
+            </div>
+            <button class="button-text" style="width: 100%; padding: var(--space-md); background: var(--color-civic-blue); color: white; border: none; border-radius: 6px; margin-top: var(--space-sm);">
+                Find My Representatives
+            </button>
+        </div>
+    </section>
+
+    <!-- System Summary -->
+    <footer class="demo-section">
+        <h2 class="heading-2">Typography System Summary</h2>
+        <div class="demo-grid">
+            <div class="demo-card">
+                <h4 class="heading-4">Design Philosophy</h4>
+                <ul class="body-small" style="font-family: var(--font-serif); line-height: var(--leading-relaxed);">
+                    <li>Fonts create character through relationship, not individual beauty</li>
+                    <li>Serif (Lora) provides warmth and humanity for reading content</li>
+                    <li>Sans-serif (IBM Plex Sans) provides clarity for interface elements</li>
+                    <li>Monospace (IBM Plex Mono) provides precision for data display</li>
+                </ul>
+            </div>
+
+            <div class="demo-card">
+                <h4 class="heading-4">Accessibility Features</h4>
+                <ul class="body-small" style="font-family: var(--font-serif); line-height: var(--leading-relaxed);">
+                    <li>WCAG AA compliant contrast ratios (4.5:1 minimum)</li>
+                    <li>Responsive scaling with clamp() functions</li>
+                    <li>Support for reduced motion preferences</li>
+                    <li>High contrast mode compatibility</li>
+                    <li>Print-optimized styles</li>
+                </ul>
+            </div>
+
+            <div class="demo-card">
+                <h4 class="heading-4">Implementation Benefits</h4>
+                <ul class="body-small" style="font-family: var(--font-serif); line-height: var(--leading-relaxed);">
+                    <li>Consistent vertical rhythm and spacing scale</li>
+                    <li>CSS custom properties for easy maintenance</li>
+                    <li>Utility classes for rapid development</li>
+                    <li>Mobile-first responsive behavior</li>
+                    <li>Optimized for civic engagement and democratic participation</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top: var(--space-2xl); text-align: center; padding: var(--space-xl); background: var(--color-bg-tertiary); border-radius: 8px;">
+            <p class="body-large" style="margin-bottom: var(--space-md);">
+                "Typography for civic platforms should feel like the best public servants -
+                competent, approachable, and focused on helping citizens accomplish their goals."
+            </p>
+            <div class="caption">Union 2.7 Typography Philosophy</div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "fetch",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-fetch"
+  ],
+  "env": {},
+  "description": "Web content fetching and conversion for efficient LLM usage",
+  "capabilities": [
+    "Web content fetching",
+    "HTML to markdown conversion",
+    "Content extraction"
+  ],
+  "examples": {}
+}

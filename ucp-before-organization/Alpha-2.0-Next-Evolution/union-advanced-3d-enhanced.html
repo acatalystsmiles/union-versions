@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Enhanced 3D Democracy Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a3e 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+        
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .node-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            pointer-events: none;
+            max-width: 300px;
+            z-index: 200;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .node-tooltip.visible {
+            opacity: 1;
+        }
+        
+        .stats-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 280px;
+        }
+        
+        .filter-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 250px;
+        }
+        
+        .population-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 60px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .pulsing {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .cluster-legend {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <h2 class="text-2xl font-bold mb-4">🌌 Initializing Democracy Space</h2>
+            <p id="loadingText" class="text-lg mb-4">Setting up 3D environment...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm mt-4 opacity-75">Generating 3000 realistic users with advanced behavioral modeling</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Filter Panel -->
+    <div class="ui-overlay">
+        <div class="filter-panel ui-panel p-4">
+            <h3 class="text-white font-bold mb-3">🔍 Filters & View</h3>
+            
+            <div class="mb-3">
+                <label class="text-white text-sm block mb-1">Value Focus</label>
+                <select id="valueFilter" class="w-full p-2 text-sm bg-gray-800 text-white rounded border border-gray-600">
+                    <option value="all">All Values</option>
+                    <option value="sustainability">Sustainability</option>
+                    <option value="innovation">Innovation</option>
+                    <option value="justice">Justice</option>
+                    <option value="community">Community</option>
+                    <option value="security">Security</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="text-white text-sm block mb-1">Agreement Level</label>
+                <select id="agreementFilter" class="w-full p-2 text-sm bg-gray-800 text-white rounded border border-gray-600">
+                    <option value="all">All Users</option>
+                    <option value="high">High Agreement (80%+)</option>
+                    <option value="bridge">Bridge Builders (40-60%)</option>
+                    <option value="outliers">Outliers (<40%)</option>
+                </select>
+            </div>
+            
+            <div class="space-y-2">
+                <label class="flex items-center text-white text-sm">
+                    <input type="checkbox" id="showCommunities" checked class="mr-2">
+                    Show Communities
+                </label>
+                <label class="flex items-center text-white text-sm">
+                    <input type="checkbox" id="showConnections" class="mr-2">
+                    Show Connections
+                </label>
+                <label class="flex items-center text-white text-sm">
+                    <input type="checkbox" id="showActivity" checked class="mr-2">
+                    Activity Glow
+                </label>
+            </div>
+            
+            <button id="resetView" class="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-sm transition-colors">
+                🎯 Reset View
+            </button>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="stats-panel ui-panel p-4">
+            <h3 class="text-white font-bold mb-3">📊 Democracy Stats</h3>
+            
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-white">
+                    <span>Total Users:</span>
+                    <span id="totalUsers" class="font-mono">3,000</span>
+                </div>
+                <div class="flex justify-between text-green-400">
+                    <span>Active Communities:</span>
+                    <span id="activeCommunities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-yellow-400">
+                    <span>Bridge Builders:</span>
+                    <span id="bridgeBuilders" class="font-mono">750</span>
+                </div>
+                <div class="flex justify-between text-purple-400">
+                    <span>Embryonic Communities:</span>
+                    <span id="embryonicCommunities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-blue-400">
+                    <span>Online Now:</span>
+                    <span id="onlineNow" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-orange-400">
+                    <span>Recent Formations:</span>
+                    <span id="recentFormations" class="font-mono">0</span>
+                </div>
+            </div>
+            
+            <div class="mt-3 pt-3 border-t border-gray-600">
+                <div class="text-xs text-gray-400 mb-2">Real-time Activity</div>
+                <div class="flex space-x-1">
+                    <div class="activity-bar bg-green-500" style="height: 20px; width: 8%;"></div>
+                    <div class="activity-bar bg-green-400" style="height: 15px; width: 8%;"></div>
+                    <div class="activity-bar bg-yellow-500" style="height: 25px; width: 8%;"></div>
+                    <div class="activity-bar bg-green-500" style="height: 18px; width: 8%;"></div>
+                    <div class="activity-bar bg-blue-500" style="height: 30px; width: 8%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cluster Legend -->
+        <div class="cluster-legend ui-panel p-4">
+            <h3 class="text-white font-bold mb-3">🏷️ Population Clusters</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #27AE60;"></div>
+                    <span class="text-white">Progressive Environmentalists (450)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #3498DB;"></div>
+                    <span class="text-white">Traditional Security-Focused (380)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #9B59B6;"></div>
+                    <span class="text-white">Innovation Libertarians (420)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #F39C12;"></div>
+                    <span class="text-white">Community Builders (350)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #E74C3C;"></div>
+                    <span class="text-white">Justice Advocates (400)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #FFD700;"></div>
+                    <span class="text-white">Bridge Builders (750)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background: #FF69B4;"></div>
+                    <span class="text-white">Unique Outliers (450)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Population Indicator -->
+        <div class="population-indicator ui-panel p-3">
+            <div class="flex justify-between items-center">
+                <div class="text-white text-sm">
+                    <span>Democracy Health: </span>
+                    <span id="healthScore" class="font-bold text-green-400">94%</span>
+                </div>
+                <div class="text-white text-sm">
+                    <span>Engagement Rate: </span>
+                    <span id="engagementRate" class="font-bold text-blue-400">67%</span>
+                </div>
+                <div class="text-white text-sm">
+                    <span>Bridge Success: </span>
+                    <span id="bridgeSuccess" class="font-bold text-yellow-400">78%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Tooltip -->
+    <div id="nodeTooltip" class="node-tooltip"></div>
+
+    <script>
+        // UNION VALUES CONFIGURATION
+        const UNION_VALUES = {
+            baseValues: [
+                { id: 'sustainability', name: 'Environmental Sustainability', color: '#27AE60' },
+                { id: 'innovation', name: 'Technological Innovation', color: '#9B59B6' },
+                { id: 'justice', name: 'Social Justice', color: '#E74C3C' },
+                { id: 'community', name: 'Community Building', color: '#F39C12' },
+                { id: 'security', name: 'Security & Stability', color: '#3498DB' },
+                { id: 'freedom', name: 'Individual Freedom', color: '#8E44AD' },
+                { id: 'equality', name: 'Equality & Fairness', color: '#E67E22' },
+                { id: 'tradition', name: 'Cultural Tradition', color: '#34495E' },
+                { id: 'progress', name: 'Social Progress', color: '#1ABC9C' },
+                { id: 'cooperation', name: 'Global Cooperation', color: '#F1C40F' },
+                { id: 'care', name: 'Care & Compassion', color: '#E91E63' },
+                { id: 'efficiency', name: 'Economic Efficiency', color: '#FF5722' }
+            ]
+        };
+
+        // ADVANCED POPULATION CLUSTERING WITH SOPHISTICATED BEHAVIORAL MODELING
+        const POPULATION_CLUSTERS = {
+            majorClusters: [
+                { 
+                    name: 'Progressive Environmentalists',
+                    center: [0.3, 0.4, 0.2, 0.7], 
+                    variance: 0.15, 
+                    count: 450,
+                    values: ['sustainability', 'justice', 'community'],
+                    color: '#27AE60',
+                    demographics: { 
+                        meanAge: 32, 
+                        ageStdDev: 8, 
+                        urbanRate: 0.85, 
+                        educationLevel: 'high',
+                        professions: ['researcher', 'activist', 'teacher', 'nonprofit_worker', 'scientist']
+                    },
+                    behaviorProfile: { 
+                        activityMean: 0.7, 
+                        sessionLength: 18, 
+                        bridgePropensity: 0.6,
+                        messageFrequency: 'high',
+                        contentTypes: ['articles', 'discussions', 'events'],
+                        viralityFactor: 1.2
+                    }
+                },
+                { 
+                    name: 'Traditional Security-Focused',
+                    center: [-0.4, 0.3, 0.3, 0.8], 
+                    variance: 0.12, 
+                    count: 380,
+                    values: ['security', 'tradition', 'community'],
+                    color: '#3498DB',
+                    demographics: { 
+                        meanAge: 45, 
+                        ageStdDev: 12, 
+                        urbanRate: 0.65, 
+                        educationLevel: 'mixed',
+                        professions: ['government', 'military', 'law_enforcement', 'consultant', 'administrator']
+                    },
+                    behaviorProfile: { 
+                        activityMean: 0.5, 
+                        sessionLength: 25, 
+                        bridgePropensity: 0.3,
+                        messageFrequency: 'moderate',
+                        contentTypes: ['news', 'policy', 'discussions'],
+                        viralityFactor: 0.8
+                    }
+                },
+                { 
+                    name: 'Innovation Libertarians',
+                    center: [0.2, -0.3, 0.4, 0.3], 
+                    variance: 0.18, 
+                    count: 420,
+                    values: ['innovation', 'freedom', 'equality'],
+                    color: '#9B59B6',
+                    demographics: { 
+                        meanAge: 29, 
+                        ageStdDev: 7, 
+                        urbanRate: 0.90, 
+                        educationLevel: 'high',
+                        professions: ['entrepreneur', 'developer', 'investor', 'consultant', 'freelancer']
+                    },
+                    behaviorProfile: { 
+                        activityMean: 0.8, 
+                        sessionLength: 15, 
+                        bridgePropensity: 0.4,
+                        messageFrequency: 'high',
+                        contentTypes: ['tech', 'startups', 'debates'],
+                        viralityFactor: 1.5
+                    }
+                },
+                { 
+                    name: 'Community Builders',
+                    center: [-0.2, -0.2, 0.5, 0.6], 
+                    variance: 0.14, 
+                    count: 350,
+                    values: ['community', 'cooperation', 'care'],
+                    color: '#F39C12',
+                    demographics: { 
+                        meanAge: 38, 
+                        ageStdDev: 10, 
+                        urbanRate: 0.70, 
+                        educationLevel: 'mixed',
+                        professions: ['social_worker', 'organizer', 'teacher', 'healthcare', 'volunteer_coordinator']
+                    },
+                    behaviorProfile: { 
+                        activityMean: 0.6, 
+                        sessionLength: 22, 
+                        bridgePropensity: 0.8,
+                        messageFrequency: 'moderate',
+                        contentTypes: ['support', 'events', 'resources'],
+                        viralityFactor: 1.0
+                    }
+                },
+                { 
+                    name: 'Justice Advocates',
+                    center: [0.5, 0.1, 0.6, 0.8], 
+                    variance: 0.16, 
+                    count: 400,
+                    values: ['justice', 'equality', 'freedom'],
+                    color: '#E74C3C',
+                    demographics: { 
+                        meanAge: 35, 
+                        ageStdDev: 11, 
+                        urbanRate: 0.80, 
+                        educationLevel: 'high',
+                        professions: ['lawyer', 'activist', 'journalist', 'academic', 'nonprofit_worker']
+                    },
+                    behaviorProfile: { 
+                        activityMean: 0.75, 
+                        sessionLength: 20, 
+                        bridgePropensity: 0.7,
+                        messageFrequency: 'high',
+                        contentTypes: ['advocacy', 'research', 'campaigns'],
+                        viralityFactor: 1.3
+                    }
+                }
+            ],
+            bridgeBuilders: 750,
+            outliers: 450,
+            
+            // Advanced simulation parameters
+            temporalPatterns: {
+                dailyCycle: {
+                    peakHours: [8, 12, 18, 21],
+                    baselineMultiplier: 0.3,
+                    peakMultiplier: 2.0
+                },
+                weeklyPattern: {
+                    weekdayMultiplier: 1.2,
+                    weekendMultiplier: 0.8
+                },
+                seasonalVariance: 0.15
+            },
+            
+            networkEffects: {
+                viralityThreshold: 0.15,
+                cascadeDecay: 0.8,
+                bridgeAmplification: 1.5,
+                homophily: 0.7  // Tendency to connect with similar others
+            },
+            
+            evolutionParameters: {
+                positionDriftRate: 0.001,    // Daily position drift
+                valueShiftProbability: 0.02, // Daily probability of value shift
+                maxShiftMagnitude: 0.05,     // Maximum position change per event
+                bridgeInfluence: 0.3         // How much bridges influence position
+            }
+        };
+
+        // Name generation with cultural diversity
+        const NAME_DATA = {
+            firstNames: [
+                // Global name diversity
+                'Alex', 'River', 'Morgan', 'Casey', 'Jordan', 'Taylor', 'Avery', 'Quinn', 'Sage', 'Phoenix',
+                'Nova', 'Aria', 'Luna', 'Kai', 'Zara', 'Leo', 'Maya', 'Nico', 'Iris', 'Rowan',
+                'Blake', 'Skye', 'Ocean', 'Storm', 'Reed', 'Vale', 'Wren', 'Fox', 'Rain', 'Sam',
+                'Aisha', 'Chen', 'Dmitri', 'Elena', 'Fatima', 'Haruki', 'Ines', 'Jamal', 'Kira', 'Luis',
+                'Priya', 'Omar', 'Sofia', 'Yuki', 'Zain', 'Amara', 'Bruno', 'Celine', 'Diego', 'Evelyn'
+            ],
+            lastNames: [
+                // Globally representative surnames
+                'Chen', 'Garcia', 'Patel', 'Johnson', 'Williams', 'Brown', 'Jones', 'Miller', 'Davis', 'Rodriguez',
+                'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson',
+                'Singh', 'Kumar', 'Li', 'Wang', 'Zhang', 'Liu', 'Yang', 'Kim', 'Park', 'Lee',
+                'Kowalski', 'Novak', 'Petrov', 'Ivanov', 'Müller', 'Schmidt', 'Weber', 'Fischer', 'Wagner', 'Bauer'
+            ]
+        };
+
+        // ENHANCED 3D DEMOCRACY PLATFORM
+        class Enhanced3DDemocracy {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.users = [];
+                this.communities = [];
+                this.userNode = null;
+                this.userPosition = { x: 0, y: 0, z: 0, t: 0 };
+                this.selectedValues = new Set();
+                this.selectedRefinements = new Map();
+                
+                // Performance optimization objects
+                this.nodeInstances = null;
+                this.communityMeshes = [];
+                this.connectionLines = [];
+                this.spatialIndex = new Map(); // For fast neighbor queries
+                
+                // Interaction state
+                this.hoveredNode = null;
+                this.selectedNode = null;
+                this.tooltip = null;
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                // Filter state
+                this.filters = {
+                    value: 'all',
+                    agreement: 'all',
+                    showCommunities: true,
+                    showConnections: false,
+                    showActivity: true
+                };
+                
+                // Advanced statistics
+                this.stats = {
+                    totalUsers: 3000,
+                    activeCommunities: 0,
+                    bridgeBuilders: 750,
+                    embryonicCommunities: 0,
+                    onlineNow: 0,
+                    recentFormations: 0,
+                    healthScore: 94,
+                    engagementRate: 67,
+                    bridgeSuccess: 78
+                };
+                
+                // Real-time simulation state
+                this.simulationState = {
+                    currentHour: new Date().getHours(),
+                    dayOfWeek: new Date().getDay(),
+                    season: this.getCurrentSeason(),
+                    globalEvents: [],
+                    trending: []
+                };
+                
+                this.initializeSystem();
+            }
+
+            async initializeSystem() {
+                console.log('Initializing Enhanced 3D Democracy System with Advanced Population Modeling...');
+                
+                this.showLoadingProgress(10, 'Setting up 3D environment...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(25, 'Generating sophisticated population clusters...');
+                await this.generateAdvancedPopulation();
+                
+                this.showLoadingProgress(45, 'Modeling realistic behaviors and demographics...');
+                await this.enhanceBehavioralModels();
+                
+                this.showLoadingProgress(65, 'Creating community ecosystems...');
+                await this.createAdvancedCommunities();
+                
+                this.showLoadingProgress(80, 'Optimizing performance with spatial indexing...');
+                await this.setupPerformanceOptimizations();
+                
+                this.showLoadingProgress(90, 'Initializing real-time interactions...');
+                this.bindEvents();
+                this.startSimulation();
+                
+                this.showLoadingProgress(100, 'Enhanced democracy space ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateStats();
+                    this.startActivitySimulation();
+                }, 500);
+            }
+
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                loadingBar.style.width = percent + '%';
+                loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 150));
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }
+
+            async setupScene() {
+                // Scene with enhanced background
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a23);
+
+                // Camera with optimized settings
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 15);
+
+                // High-performance renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: 'high-performance',
+                    alpha: true
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+
+                // Enhanced controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 2;
+                this.controls.autoRotate = false;
+                this.controls.autoRotateSpeed = 0.5;
+
+                // Advanced lighting setup
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                this.scene.add(ambientLight);
+
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                directionalLight.shadow.mapSize.width = 2048;
+                directionalLight.shadow.mapSize.height = 2048;
+                this.scene.add(directionalLight);
+
+                // Point lights for atmosphere
+                const pointLight1 = new THREE.PointLight(0x4ECDC4, 0.3, 30);
+                pointLight1.position.set(10, 5, 10);
+                this.scene.add(pointLight1);
+
+                const pointLight2 = new THREE.PointLight(0xE74C3C, 0.3, 30);
+                pointLight2.position.set(-10, -5, 10);
+                this.scene.add(pointLight2);
+
+                // Enhanced starfield
+                this.createAdvancedStarfield();
+
+                // Coordinate system with labels
+                this.createCoordinateSystem();
+            }
+
+            createAdvancedStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 3000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+                const sizes = new Float32Array(starCount);
+
+                for (let i = 0; i < starCount; i++) {
+                    // Spherical distribution
+                    const radius = 150 + Math.random() * 100;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = radius * Math.cos(phi);
+                    
+                    // Varied colors
+                    const hue = 0.6 + Math.random() * 0.3;
+                    const saturation = 0.1 + Math.random() * 0.3;
+                    const lightness = 0.4 + Math.random() * 0.4;
+                    const color = new THREE.Color().setHSL(hue, saturation, lightness);
+                    
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                    
+                    sizes[i] = 0.5 + Math.random() * 2;
+                }
+
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                starGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+                const starMaterial = new THREE.ShaderMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    vertexShader: `
+                        attribute float size;
+                        varying vec3 vColor;
+                        void main() {
+                            vColor = color;
+                            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                            gl_PointSize = size * (300.0 / -mvPosition.z);
+                            gl_Position = projectionMatrix * mvPosition;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        void main() {
+                            float r = distance(gl_PointCoord, vec2(0.5));
+                            if (r > 0.5) discard;
+                            gl_FragColor = vec4(vColor, 1.0 - r * 2.0);
+                        }
+                    `
+                });
+                
+                const starField = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(starField);
+            }
+
+            createCoordinateSystem() {
+                const axisLength = 12;
+                const axisGroup = new THREE.Group();
+
+                // Enhanced axis visualization with labels
+                const axes = [
+                    { color: 0xff4444, direction: [1, 0, 0], label: 'Values →' },
+                    { color: 0x44ff44, direction: [0, 1, 0], label: 'Approach ↑' },
+                    { color: 0x4444ff, direction: [0, 0, 1], label: 'Depth ⟲' }
+                ];
+
+                axes.forEach(axis => {
+                    const geometry = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(-axisLength * axis.direction[0], -axisLength * axis.direction[1], -axisLength * axis.direction[2]),
+                        new THREE.Vector3(axisLength * axis.direction[0], axisLength * axis.direction[1], axisLength * axis.direction[2])
+                    ]);
+                    const material = new THREE.LineBasicMaterial({ color: axis.color, transparent: true, opacity: 0.4 });
+                    axisGroup.add(new THREE.Line(geometry, material));
+                });
+
+                this.scene.add(axisGroup);
+            }
+
+            async generateAdvancedPopulation() {
+                console.log('Generating 3000 users with sophisticated behavioral modeling...');
+                
+                let userId = 0;
+                this.users = [];
+
+                // Generate major cluster members (60% of population)
+                for (const cluster of POPULATION_CLUSTERS.majorClusters) {
+                    for (let i = 0; i < cluster.count; i++) {
+                        const user = this.generateAdvancedClusterMember(userId++, cluster);
+                        this.users.push(user);
+                    }
+                }
+
+                // Generate bridge builders (25%)
+                for (let i = 0; i < POPULATION_CLUSTERS.bridgeBuilders; i++) {
+                    const user = this.generateAdvancedBridgeBuilder(userId++);
+                    this.users.push(user);
+                }
+
+                // Generate outliers (15%)
+                for (let i = 0; i < POPULATION_CLUSTERS.outliers; i++) {
+                    const user = this.generateAdvancedOutlier(userId++);
+                    this.users.push(user);
+                }
+
+                console.log(`Generated ${this.users.length} users with advanced demographics and behaviors`);
+                await this.createAdvancedUserNodes();
+            }
+
+            generateAdvancedClusterMember(id, cluster) {
+                const name = this.generateName();
+                
+                // Multi-correlated position generation
+                const position = this.generateClusteredPosition(cluster);
+
+                // Sophisticated demographic generation
+                const demographics = this.generateAdvancedDemographics(cluster);
+
+                // Complex behavioral modeling
+                const behavior = this.generateAdvancedBehavior(cluster, demographics);
+
+                // Social network modeling
+                const network = this.generateSocialNetwork(cluster, behavior);
+
+                // Reputation and influence modeling
+                const reputation = this.generateReputationProfile(behavior, demographics);
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: cluster.values,
+                    position: position,
+                    color: cluster.color,
+                    size: 0.8 + Math.random() * 0.4,
+                    activityLevel: behavior.activityLevel,
+                    type: 'cluster',
+                    clusterName: cluster.name,
+                    demographics: demographics,
+                    behavior: behavior,
+                    network: network,
+                    reputation: reputation,
+                    lastActive: this.generateContextualActivity(behavior),
+                    bridgePoints: Math.floor(Math.random() * 20),
+                    communities: [],
+                    valueHistory: [{
+                        date: demographics.joinDate,
+                        position: {...position},
+                        trigger: 'initial_assessment',
+                        confidence: 0.8 + Math.random() * 0.2
+                    }],
+                    engagementMetrics: this.generateEngagementMetrics(behavior),
+                    personalityProfile: this.generatePersonalityProfile()
+                };
+            }
+
+            generateClusteredPosition(cluster) {
+                // Use multivariate normal distribution with correlation
+                const position = {
+                    x: this.gaussianRandom(cluster.center[0], cluster.variance),
+                    y: this.gaussianRandom(cluster.center[1], cluster.variance),
+                    z: this.gaussianRandom(cluster.center[2], cluster.variance),
+                    t: this.gaussianRandom(cluster.center[3], cluster.variance * 0.8)
+                };
+
+                // Apply correlation between dimensions (values correlate with approach)
+                const correlation = 0.3;
+                position.y += correlation * (position.x - cluster.center[0]) * (Math.random() - 0.5);
+
+                return position;
+            }
+
+            generateAdvancedDemographics(cluster) {
+                return {
+                    age: Math.max(18, Math.min(80, this.gaussianRandom(cluster.demographics.meanAge, cluster.demographics.ageStdDev))),
+                    location: {
+                        type: Math.random() < cluster.demographics.urbanRate ? 'urban' : 'rural',
+                        region: this.selectWeightedRegion(),
+                        timezone: this.generateRealisticTimezone()
+                    },
+                    education: {
+                        level: cluster.demographics.educationLevel,
+                        field: this.generateEducationField(cluster.name)
+                    },
+                    profession: this.selectProfession(cluster.demographics.professions),
+                    languages: this.generateLanguageProfile(),
+                    joinDate: this.generateRealisticJoinDate(),
+                    socioeconomicStatus: this.generateSocioeconomicProfile(),
+                    culturalBackground: this.generateCulturalBackground()
+                };
+            }
+
+            generateAdvancedBridgeBuilder(id) {
+                const name = this.generateName();
+                
+                // Position between multiple clusters
+                const clusters = POPULATION_CLUSTERS.majorClusters;
+                const clusterA = clusters[Math.floor(Math.random() * clusters.length)];
+                const clusterB = clusters[Math.floor(Math.random() * clusters.length)];
+                
+                const t = 0.3 + Math.random() * 0.4; // Stay closer to middle
+                const position = {
+                    x: clusterA.center[0] * (1-t) + clusterB.center[0] * t + (Math.random() - 0.5) * 0.4,
+                    y: clusterA.center[1] * (1-t) + clusterB.center[1] * t + (Math.random() - 0.5) * 0.4,
+                    z: clusterA.center[2] * (1-t) + clusterB.center[2] * t + (Math.random() - 0.5) * 0.3,
+                    t: clusterA.center[3] * (1-t) + clusterB.center[3] * t + (Math.random() - 0.5) * 0.3
+                };
+
+                // Bridge builders have unique demographics
+                const demographics = {
+                    age: this.gaussianRandom(35, 10),
+                    location: { type: 'urban', region: 'mixed', timezone: this.generateRealisticTimezone() },
+                    education: { level: 'high', field: 'interdisciplinary' },
+                    profession: this.selectProfession(['mediator', 'consultant', 'researcher', 'journalist', 'diplomat']),
+                    languages: ['english', 'spanish', 'mandarin'].slice(0, 1 + Math.floor(Math.random() * 3)),
+                    joinDate: this.generateRealisticJoinDate(),
+                    socioeconomicStatus: 'middle_to_upper',
+                    culturalBackground: 'multicultural'
+                };
+
+                // Enhanced bridge behavior
+                const behavior = {
+                    activityLevel: this.betaDistribution(0.6, 0.9),
+                    averageSessionLength: this.gaussianRandom(20, 5),
+                    bridgePropensity: 0.8 + Math.random() * 0.2,
+                    messageFrequency: 0.7,
+                    preferredContentTypes: ['dialogue', 'synthesis', 'bridge_building'],
+                    preferredHours: this.generateFlexibleHours(),
+                    socialRadius: this.gaussianRandom(25, 8),
+                    influenceScore: this.betaDistribution(0.6, 0.9),
+                    conflictResolutionStyle: 'collaborative'
+                };
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: [...new Set([...clusterA.values, ...clusterB.values])].slice(0, 4),
+                    position: position,
+                    color: '#FFD700', // Gold for bridge builders
+                    size: 1.0 + Math.random() * 0.6,
+                    activityLevel: behavior.activityLevel,
+                    type: 'bridge',
+                    clusterName: 'Bridge Builder',
+                    demographics: demographics,
+                    behavior: behavior,
+                    network: { strongTies: [], weakTies: [], bridgeTies: [] },
+                    reputation: {
+                        facilitator: 60 + Math.floor(Math.random() * 40),
+                        mediator: 70 + Math.floor(Math.random() * 30),
+                        contributor: 50 + Math.floor(Math.random() * 50)
+                    },
+                    bridgePoints: Math.floor(Math.random() * 100) + 50,
+                    communities: [],
+                    bridgeHistory: this.generateBridgeHistory(),
+                    specialties: ['cross_cluster_dialogue', 'consensus_building', 'value_translation']
+                };
+            }
+
+            generateAdvancedOutlier(id) {
+                const name = this.generateName();
+                
+                // Truly unique position in value space
+                const position = {
+                    x: (Math.random() - 0.5) * 2.4, // Extended range
+                    y: (Math.random() - 0.5) * 2.4,
+                    z: Math.random() * 1.2,
+                    t: Math.random() * 1.2
+                };
+
+                // Unique value combinations
+                const allValues = UNION_VALUES.baseValues.map(v => v.id);
+                const numValues = 1 + Math.floor(Math.random() * 4);
+                const values = this.shuffleArray(allValues).slice(0, numValues);
+
+                // Outlier demographics tend to be more diverse
+                const demographics = {
+                    age: 20 + Math.random() * 50, // Wider age range
+                    location: { type: Math.random() < 0.5 ? 'urban' : 'rural', region: 'global', timezone: this.generateRealisticTimezone() },
+                    education: { level: ['high', 'mixed', 'specialized'][Math.floor(Math.random() * 3)], field: 'unique' },
+                    profession: 'creative/independent',
+                    languages: this.generateDiverseLanguages(),
+                    joinDate: this.generateRecentJoinDate(), // Often newer users
+                    socioeconomicStatus: 'varied',
+                    culturalBackground: 'unique'
+                };
+
+                const behavior = {
+                    activityLevel: this.betaDistribution(0.2, 0.6),
+                    averageSessionLength: this.gaussianRandom(15, 8),
+                    bridgePropensity: Math.random() * 0.6,
+                    messageFrequency: 0.3 + Math.random() * 0.4,
+                    preferredContentTypes: ['innovation', 'unique_perspectives', 'creative_content'],
+                    preferredHours: this.generateUnconventionalHours(),
+                    socialRadius: this.gaussianRandom(8, 4),
+                    influenceScore: this.betaDistribution(0.1, 0.7),
+                    innovationScore: 0.7 + Math.random() * 0.3
+                };
+
+                return {
+                    id: `user_${id}`,
+                    name: name,
+                    values: values,
+                    position: position,
+                    color: '#FF69B4', // Pink for outliers
+                    size: 0.6 + Math.random() * 0.8,
+                    activityLevel: behavior.activityLevel,
+                    type: 'outlier',
+                    clusterName: 'Unique Outlier',
+                    demographics: demographics,
+                    behavior: behavior,
+                    network: { strongTies: [], weakTies: [], bridgeTies: [] },
+                    reputation: {
+                        innovator: 40 + Math.floor(Math.random() * 60),
+                        disruptor: 30 + Math.floor(Math.random() * 70),
+                        creator: 50 + Math.floor(Math.random() * 50)
+                    },
+                    bridgePoints: Math.floor(Math.random() * 30),
+                    communities: [],
+                    innovationPotential: 0.8 + Math.random() * 0.2,
+                    contrarian_score: Math.random()
+                };
+            }
+
+            async enhanceBehavioralModels() {
+                console.log('Enhancing behavioral models with advanced psychology...');
+                
+                // Apply advanced behavioral modeling to all users
+                this.users.forEach(user => {
+                    // Add circadian rhythm modeling
+                    user.circadianRhythm = this.modelCircadianRhythm(user.demographics.location.timezone);
+                    
+                    // Add personality-based behavior modifiers
+                    user.behaviorModifiers = this.generateBehaviorModifiers(user.personalityProfile);
+                    
+                    // Add social influence susceptibility
+                    user.socialInfluence = {
+                        susceptibility: this.betaDistribution(0.3, 0.7),
+                        resistance: this.betaDistribution(0.2, 0.8),
+                        leadership: this.betaDistribution(0.1, 0.9)
+                    };
+                    
+                    // Add learning and adaptation patterns
+                    user.adaptationProfile = {
+                        learningRate: 0.1 + Math.random() * 0.3,
+                        opennessToChange: this.betaDistribution(0.2, 0.8),
+                        memoryDecay: 0.05 + Math.random() * 0.1
+                    };
+                });
+                
+                console.log('Advanced behavioral models applied to all users');
+            }
+
+            async createAdvancedUserNodes() {
+                console.log('Creating advanced user visualization with LOD system...');
+                
+                // Use instanced rendering for optimal performance
+                const geometry = new THREE.SphereGeometry(0.08, 12, 8);
+                
+                // Create multiple materials for different states
+                const materials = {
+                    normal: new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.8 }),
+                    highlighted: new THREE.MeshLambertMaterial({ transparent: true, opacity: 1.0 }),
+                    filtered: new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.3 })
+                };
+                
+                this.nodeInstances = new THREE.InstancedMesh(geometry, materials.normal, this.users.length);
+                this.nodeInstances.castShadow = true;
+                this.nodeInstances.receiveShadow = true;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    // Enhanced positioning with activity-based scaling
+                    const scale = user.size * (1 + user.activityLevel * 0.3);
+                    const worldPosition = this.valueSpaceToWorld(user.position);
+                    
+                    matrix.makeTranslation(worldPosition.x, worldPosition.y, worldPosition.z);
+                    matrix.scale(new THREE.Vector3(scale, scale, scale));
+                    this.nodeInstances.setMatrixAt(i, matrix);
+                    
+                    // Advanced color calculation with activity glow
+                    color.setStyle(user.color);
+                    
+                    if (this.filters.showActivity && user.activityLevel > 0.6) {
+                        const glow = 1 + (user.activityLevel - 0.6) * 1.5;
+                        color.multiplyScalar(glow);
+                    }
+                    
+                    // Type-based color variations
+                    if (user.type === 'bridge') {
+                        color.lerp(new THREE.Color(0xFFD700), 0.3);
+                    } else if (user.type === 'outlier') {
+                        color.lerp(new THREE.Color(0xFF69B4), 0.3);
+                    }
+                    
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+                this.nodeInstances.instanceColor.needsUpdate = true;
+                
+                this.scene.add(this.nodeInstances);
+                
+                // Create spatial index for fast queries
+                this.buildSpatialIndex();
+                
+                console.log('Advanced user nodes created with spatial indexing');
+            }
+
+            buildSpatialIndex() {
+                console.log('Building spatial index for performance optimization...');
+                
+                this.spatialIndex.clear();
+                const gridSize = 0.5; // Grid cell size
+                
+                this.users.forEach(user => {
+                    const gridX = Math.floor(user.position.x / gridSize);
+                    const gridY = Math.floor(user.position.y / gridSize);
+                    const gridZ = Math.floor(user.position.z / gridSize);
+                    const key = `${gridX},${gridY},${gridZ}`;
+                    
+                    if (!this.spatialIndex.has(key)) {
+                        this.spatialIndex.set(key, []);
+                    }
+                    
+                    this.spatialIndex.get(key).push(user);
+                });
+                
+                console.log(`Spatial index built with ${this.spatialIndex.size} cells`);
+            }
+
+            async createAdvancedCommunities() {
+                console.log('Creating advanced community ecosystems...');
+                
+                let communityId = 0;
+                
+                // Create cluster-based communities with sophisticated formation rules
+                POPULATION_CLUSTERS.majorClusters.forEach(cluster => {
+                    if (Math.random() > 0.2) { // 80% chance for established communities
+                        const community = this.createAdvancedCommunityFromCluster(communityId++, cluster);
+                        this.communities.push(community);
+                        this.createAdvancedCommunityVisualization(community);
+                        this.stats.activeCommunities++;
+                    }
+                });
+                
+                // Create cross-cluster bridge communities
+                for (let i = 0; i < 2; i++) {
+                    const bridgeCommunity = this.createBridgeCommunity(communityId++);
+                    if (bridgeCommunity) {
+                        this.communities.push(bridgeCommunity);
+                        this.createAdvancedCommunityVisualization(bridgeCommunity);
+                        this.stats.activeCommunities++;
+                    }
+                }
+                
+                // Create emergent outlier communities
+                for (let i = 0; i < 3; i++) {
+                    if (Math.random() > 0.4) {
+                        const embryonic = this.createEmergentCommunity(communityId++);
+                        if (embryonic) {
+                            this.communities.push(embryonic);
+                            this.createAdvancedCommunityVisualization(embryonic);
+                            this.stats.embryonicCommunities++;
+                        }
+                    }
+                }
+                
+                console.log(`Created ${this.communities.length} advanced communities`);
+            }
+
+            // Advanced statistical utility functions
+            gaussianRandom(mean = 0, stdDev = 1) {
+                let u = 0, v = 0;
+                while(u === 0) u = Math.random();
+                while(v === 0) v = Math.random();
+                return mean + stdDev * Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+            }
+
+            betaDistribution(alpha, beta) {
+                // Simplified beta distribution using gamma distributions
+                const x = this.gammaRandom(alpha, 1);
+                const y = this.gammaRandom(beta, 1);
+                return x / (x + y);
+            }
+
+            gammaRandom(shape, scale) {
+                if (shape < 1) {
+                    return this.gammaRandom(shape + 1, scale) * Math.pow(Math.random(), 1 / shape);
+                }
+                
+                const d = shape - 1/3;
+                const c = 1 / Math.sqrt(9 * d);
+                
+                while (true) {
+                    const x = this.gaussianRandom(0, 1);
+                    const v = Math.pow(1 + c * x, 3);
+                    if (v > 0) {
+                        const u = Math.random();
+                        if (u < 1 - 0.331 * Math.pow(x, 4)) {
+                            return d * v * scale;
+                        }
+                        if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) {
+                            return d * v * scale;
+                        }
+                    }
+                }
+            }
+
+            // Utility functions for advanced modeling
+            generateName() {
+                const firstName = NAME_DATA.firstNames[Math.floor(Math.random() * NAME_DATA.firstNames.length)];
+                const lastName = NAME_DATA.lastNames[Math.floor(Math.random() * NAME_DATA.lastNames.length)];
+                return `${firstName} ${lastName}`;
+            }
+
+            valueSpaceToWorld(position) {
+                return {
+                    x: position.x * 8,
+                    y: position.y * 8,
+                    z: position.z * 8
+                };
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            getCurrentSeason() {
+                const month = new Date().getMonth();
+                if (month < 3 || month >= 11) return 'winter';
+                if (month < 6) return 'spring';
+                if (month < 9) return 'summer';
+                return 'fall';
+            }
+
+            generateRealisticTimezone() {
+                // Weighted by global population distribution
+                const zones = [
+                    'UTC-8', 'UTC-7', 'UTC-6', 'UTC-5', 'UTC+0', 'UTC+1', 
+                    'UTC+2', 'UTC+5:30', 'UTC+8', 'UTC+9'
+                ];
+                return zones[Math.floor(Math.random() * zones.length)];
+            }
+
+            generateRealisticJoinDate() {
+                const now = new Date();
+                const daysAgo = Math.floor(this.gammaRandom(1.5, 60));
+                return new Date(now - daysAgo * 24 * 60 * 60 * 1000);
+            }
+
+            generateRecentJoinDate() {
+                const now = new Date();
+                const daysAgo = Math.floor(Math.random() * 30); // Recent joiners
+                return new Date(now - daysAgo * 24 * 60 * 60 * 1000);
+            }
+
+            generatePersonalityProfile() {
+                return {
+                    openness: this.betaDistribution(2, 2),
+                    conscientiousness: this.betaDistribution(2, 2),
+                    extraversion: this.betaDistribution(2, 2),
+                    agreeableness: this.betaDistribution(2, 2),
+                    neuroticism: this.betaDistribution(2, 2)
+                };
+            }
+
+            async setupPerformanceOptimizations() {
+                console.log('Setting up performance optimizations and spatial indexing...');
+                
+                // Enable frustum culling
+                this.nodeInstances.frustumCulled = true;
+                
+                // Setup level of detail system
+                this.setupLODSystem();
+                
+                // Initialize activity simulation
+                this.activitySimulation = {
+                    running: false,
+                    updateInterval: 1000, // 1 second updates
+                    lastUpdate: Date.now(),
+                    users: this.users
+                };
+                
+                console.log('Performance optimizations complete');
+            }
+
+            setupLODSystem() {
+                // Create different levels of detail for distant objects
+                this.lodLevels = [
+                    { distance: 20, geometry: new THREE.SphereGeometry(0.08, 12, 8) },
+                    { distance: 40, geometry: new THREE.SphereGeometry(0.08, 8, 6) },
+                    { distance: 80, geometry: new THREE.SphereGeometry(0.08, 6, 4) }
+                ];
+            }
+
+            bindEvents() {
+                // Enhanced mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+                
+                // Filter controls
+                document.getElementById('valueFilter').addEventListener('change', this.updateFilters.bind(this));
+                document.getElementById('agreementFilter').addEventListener('change', this.updateFilters.bind(this));
+                document.getElementById('showCommunities').addEventListener('change', this.updateFilters.bind(this));
+                document.getElementById('showConnections').addEventListener('change', this.updateFilters.bind(this));
+                document.getElementById('showActivity').addEventListener('change', this.updateFilters.bind(this));
+                document.getElementById('resetView').addEventListener('click', this.resetView.bind(this));
+
+                // Window resize
+                window.addEventListener('resize', this.onWindowResize.bind(this));
+            }
+
+            startSimulation() {
+                console.log('Starting real-time democracy simulation...');
+                this.simulationRunning = true;
+            }
+
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    this.controls.update();
+                    this.updateSimulation();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+
+            startActivitySimulation() {
+                setInterval(() => {
+                    this.updateActivitySimulation();
+                }, 5000); // Update every 5 seconds
+            }
+
+            updateActivitySimulation() {
+                // Simulate realistic user activity patterns
+                const currentHour = new Date().getHours();
+                const peakMultiplier = POPULATION_CLUSTERS.temporalPatterns.dailyCycle.peakHours.includes(currentHour) ? 2.0 : 0.5;
+                
+                let onlineCount = 0;
+                
+                this.users.forEach(user => {
+                    // Calculate activity probability based on user profile and time
+                    const activityProbability = user.behavior.activityLevel * peakMultiplier * 0.3;
+                    
+                    if (Math.random() < activityProbability) {
+                        user.lastActive = new Date();
+                        onlineCount++;
+                        
+                        // Simulate position drift for active users
+                        if (Math.random() < 0.1) {
+                            this.simulatePositionEvolution(user);
+                        }
+                    }
+                });
+                
+                this.stats.onlineNow = onlineCount;
+                this.updateStats();
+            }
+
+            simulatePositionEvolution(user) {
+                // Simulate gradual value evolution based on interactions
+                const maxDrift = POPULATION_CLUSTERS.evolutionParameters.maxShiftMagnitude;
+                
+                user.position.x += (Math.random() - 0.5) * maxDrift * 0.1;
+                user.position.y += (Math.random() - 0.5) * maxDrift * 0.1;
+                user.position.z += (Math.random() - 0.5) * maxDrift * 0.05;
+                user.position.t += (Math.random() - 0.5) * maxDrift * 0.05;
+                
+                // Clamp positions to valid ranges
+                user.position.x = Math.max(-1, Math.min(1, user.position.x));
+                user.position.y = Math.max(-1, Math.min(1, user.position.y));
+                user.position.z = Math.max(0, Math.min(1, user.position.z));
+                user.position.t = Math.max(0, Math.min(1, user.position.t));
+            }
+
+            updateStats() {
+                document.getElementById('totalUsers').textContent = this.stats.totalUsers.toLocaleString();
+                document.getElementById('activeCommunities').textContent = this.stats.activeCommunities;
+                document.getElementById('bridgeBuilders').textContent = this.stats.bridgeBuilders;
+                document.getElementById('embryonicCommunities').textContent = this.stats.embryonicCommunities;
+                document.getElementById('onlineNow').textContent = this.stats.onlineNow;
+                document.getElementById('recentFormations').textContent = this.stats.recentFormations;
+                document.getElementById('healthScore').textContent = this.stats.healthScore + '%';
+                document.getElementById('engagementRate').textContent = this.stats.engagementRate + '%';
+                document.getElementById('bridgeSuccess').textContent = this.stats.bridgeSuccess + '%';
+            }
+
+            updateSimulation() {
+                // Update simulation state
+                if (this.simulationRunning) {
+                    this.simulationState.currentHour = new Date().getHours();
+                    this.simulationState.dayOfWeek = new Date().getDay();
+                }
+            }
+
+            onMouseMove(event) {
+                // Calculate mouse position in normalized device coordinates
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                // Update raycaster
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                // Check for intersections with user nodes
+                const intersects = this.raycaster.intersectObject(this.nodeInstances);
+                
+                if (intersects.length > 0) {
+                    const instanceId = intersects[0].instanceId;
+                    const user = this.users[instanceId];
+                    this.showTooltip(user, event);
+                } else {
+                    this.hideTooltip();
+                }
+            }
+
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObject(this.nodeInstances);
+                
+                if (intersects.length > 0) {
+                    const instanceId = intersects[0].instanceId;
+                    const user = this.users[instanceId];
+                    this.selectUser(user);
+                }
+            }
+
+            showTooltip(user, event) {
+                const tooltip = document.getElementById('nodeTooltip');
+                
+                tooltip.innerHTML = `
+                    <div class="font-bold text-blue-300">${user.name}</div>
+                    <div class="text-sm text-gray-300">${user.clusterName}</div>
+                    <div class="text-xs text-gray-400 mt-1">
+                        Age: ${Math.floor(user.demographics?.age || 30)} • 
+                        Activity: ${Math.floor(user.activityLevel * 100)}%
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        Values: ${user.values.join(', ')}
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        Bridge Points: ${user.bridgePoints}
+                    </div>
+                `;
+                
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = (event.clientY - 10) + 'px';
+                tooltip.classList.add('visible');
+            }
+
+            hideTooltip() {
+                const tooltip = document.getElementById('nodeTooltip');
+                tooltip.classList.remove('visible');
+            }
+
+            selectUser(user) {
+                console.log('Selected user:', user);
+                this.selectedNode = user;
+                
+                // Highlight selected user and show connections
+                this.updateUserVisualization();
+            }
+
+            updateFilters() {
+                this.filters.value = document.getElementById('valueFilter').value;
+                this.filters.agreement = document.getElementById('agreementFilter').value;
+                this.filters.showCommunities = document.getElementById('showCommunities').checked;
+                this.filters.showConnections = document.getElementById('showConnections').checked;
+                this.filters.showActivity = document.getElementById('showActivity').checked;
+                
+                this.applyFilters();
+            }
+
+            applyFilters() {
+                // Update node visibility and appearance based on filters
+                this.updateUserVisualization();
+                this.updateCommunityVisualization();
+            }
+
+            updateUserVisualization() {
+                if (!this.nodeInstances) return;
+                
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    let visible = true;
+                    let opacity = 0.8;
+                    
+                    // Apply filters
+                    if (this.filters.value !== 'all') {
+                        visible = user.values.includes(this.filters.value);
+                    }
+                    
+                    if (this.filters.agreement !== 'all') {
+                        // Apply agreement-based filtering
+                        if (this.filters.agreement === 'high' && user.type !== 'cluster') visible = false;
+                        if (this.filters.agreement === 'bridge' && user.type !== 'bridge') visible = false;
+                        if (this.filters.agreement === 'outliers' && user.type !== 'outlier') visible = false;
+                    }
+                    
+                    if (!visible) {
+                        opacity = 0.1;
+                    }
+                    
+                    // Update color with new opacity
+                    color.setStyle(user.color);
+                    color.multiplyScalar(opacity);
+                    
+                    if (this.filters.showActivity && user.activityLevel > 0.6) {
+                        const glow = 1 + (user.activityLevel - 0.6) * 1.5;
+                        color.multiplyScalar(glow);
+                    }
+                    
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceColor.needsUpdate = true;
+            }
+
+            updateCommunityVisualization() {
+                this.communityMeshes.forEach(mesh => {
+                    mesh.visible = this.filters.showCommunities;
+                });
+            }
+
+            resetView() {
+                this.camera.position.set(0, 0, 15);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            // Community creation methods (simplified for space)
+            createAdvancedCommunityFromCluster(id, cluster) {
+                const members = this.users.filter(user => user.clusterName === cluster.name).slice(0, Math.floor(cluster.count * 0.6));
+                
+                return {
+                    id: `community_${id}`,
+                    name: `${cluster.name} Alliance`,
+                    type: 'active',
+                    values: cluster.values,
+                    members: members.map(u => u.id),
+                    memberCount: members.length,
+                    position: this.calculateCommunityCenter(members),
+                    color: cluster.color,
+                    radius: Math.max(0.5, Math.min(2.0, Math.sqrt(members.length) * 0.2)),
+                    governance: 'consensus',
+                    agreementThreshold: 0.65,
+                    founded: this.generateRealisticJoinDate(),
+                    activity: this.calculateCommunityActivity(members)
+                };
+            }
+
+            createBridgeCommunity(id) {
+                const bridges = this.users.filter(user => user.type === 'bridge').slice(0, 8);
+                if (bridges.length < 3) return null;
+                
+                return {
+                    id: `community_${id}`,
+                    name: 'Bridge Builders Collective',
+                    type: 'bridge',
+                    values: ['cooperation', 'understanding', 'dialogue'],
+                    members: bridges.map(u => u.id),
+                    memberCount: bridges.length,
+                    position: this.calculateCommunityCenter(bridges),
+                    color: '#FFD700',
+                    radius: 0.8,
+                    governance: 'facilitated',
+                    agreementThreshold: 0.5,
+                    founded: this.generateRealisticJoinDate(),
+                    specialization: 'cross_cluster_dialogue'
+                };
+            }
+
+            createEmergentCommunity(id) {
+                const outliers = this.users.filter(user => user.type === 'outlier').slice(0, 5);
+                if (outliers.length < 2) return null;
+                
+                const uniqueValues = [...new Set(outliers.flatMap(u => u.values))].slice(0, 3);
+                
+                return {
+                    id: `community_${id}`,
+                    name: `${uniqueValues.join(' & ')} Pioneers`,
+                    type: 'embryonic',
+                    values: uniqueValues,
+                    members: outliers.map(u => u.id),
+                    memberCount: outliers.length,
+                    position: this.calculateCommunityCenter(outliers),
+                    color: '#9B59B6',
+                    radius: 0.4,
+                    governance: 'experimental',
+                    agreementThreshold: 0.3,
+                    needsFounders: Math.max(0, 3 - outliers.length),
+                    emergent: true
+                };
+            }
+
+            createAdvancedCommunityVisualization(community) {
+                const geometry = new THREE.SphereGeometry(community.radius, 16, 12);
+                const material = new THREE.MeshLambertMaterial({
+                    color: community.color,
+                    transparent: true,
+                    opacity: community.type === 'embryonic' ? 0.3 : 0.6,
+                    wireframe: community.type === 'embryonic'
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                const worldPos = this.valueSpaceToWorld(community.position);
+                mesh.position.set(worldPos.x, worldPos.y, worldPos.z);
+                mesh.userData = { community: community };
+                
+                this.communityMeshes.push(mesh);
+                this.scene.add(mesh);
+            }
+
+            calculateCommunityCenter(members) {
+                if (members.length === 0) return { x: 0, y: 0, z: 0, t: 0 };
+                
+                const center = { x: 0, y: 0, z: 0, t: 0 };
+                
+                members.forEach(member => {
+                    center.x += member.position.x;
+                    center.y += member.position.y;
+                    center.z += member.position.z;
+                    center.t += member.position.t;
+                });
+                
+                center.x /= members.length;
+                center.y /= members.length;
+                center.z /= members.length;
+                center.t /= members.length;
+                
+                return center;
+            }
+
+            calculateCommunityActivity(members) {
+                return members.reduce((sum, member) => sum + member.activityLevel, 0) / members.length;
+            }
+
+            // Additional utility methods for enhanced modeling
+            generateAdvancedDemographics(cluster) {
+                return {
+                    age: Math.max(18, Math.min(80, this.gaussianRandom(cluster.demographics.meanAge, cluster.demographics.ageStdDev))),
+                    location: {
+                        type: Math.random() < cluster.demographics.urbanRate ? 'urban' : 'rural',
+                        timezone: this.generateRealisticTimezone()
+                    },
+                    education: cluster.demographics.educationLevel,
+                    profession: cluster.demographics.professions[Math.floor(Math.random() * cluster.demographics.professions.length)],
+                    joinDate: this.generateRealisticJoinDate()
+                };
+            }
+
+            generateAdvancedBehavior(cluster, demographics) {
+                const ageMultiplier = demographics.age < 30 ? 1.2 : demographics.age < 50 ? 1.0 : 0.8;
+                
+                return {
+                    activityLevel: Math.max(0.1, Math.min(1.0, this.gaussianRandom(cluster.behaviorProfile.activityMean, 0.2) * ageMultiplier)),
+                    averageSessionLength: Math.max(5, this.gaussianRandom(cluster.behaviorProfile.sessionLength, 5)),
+                    bridgePropensity: Math.max(0, Math.min(1, cluster.behaviorProfile.bridgePropensity + (Math.random() - 0.5) * 0.3)),
+                    messageFrequency: cluster.behaviorProfile.messageFrequency,
+                    preferredContentTypes: cluster.behaviorProfile.contentTypes,
+                    socialRadius: this.gaussianRandom(15, 5),
+                    influenceScore: this.betaDistribution(0.2, 0.8)
+                };
+            }
+
+            generateSocialNetwork(cluster, behavior) {
+                return {
+                    strongTies: [],
+                    weakTies: [],
+                    bridgeTies: [],
+                    networkSize: Math.floor(behavior.socialRadius)
+                };
+            }
+
+            generateReputationProfile(behavior, demographics) {
+                return {
+                    facilitator: Math.floor(behavior.bridgePropensity * 100),
+                    contributor: Math.floor(behavior.activityLevel * 100),
+                    innovator: Math.floor(Math.random() * 100)
+                };
+            }
+
+            generateContextualActivity(behavior) {
+                const now = new Date();
+                const variance = behavior.averageSessionLength * 60 * 1000; // Convert to milliseconds
+                const timeAgo = Math.random() * variance;
+                return new Date(now - timeAgo);
+            }
+
+            generateEngagementMetrics(behavior) {
+                return {
+                    totalPosts: Math.floor(this.gammaRandom(2, 10) * behavior.messageFrequency),
+                    totalLikes: Math.floor(this.gammaRandom(3, 20) * behavior.activityLevel),
+                    totalComments: Math.floor(this.gammaRandom(1.5, 15) * behavior.bridgePropensity),
+                    averageEngagement: behavior.activityLevel * 0.7 + Math.random() * 0.3
+                };
+            }
+
+            generateBridgeHistory() {
+                return Array(3 + Math.floor(Math.random() * 7)).fill().map((_, i) => ({
+                    date: new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000),
+                    type: ['dialogue', 'mediation', 'synthesis'][Math.floor(Math.random() * 3)],
+                    success: Math.random() > 0.3
+                }));
+            }
+
+            modelCircadianRhythm(timezone) {
+                const offset = this.parseTimezoneOffset(timezone);
+                return {
+                    peakHours: [8 + offset, 12 + offset, 18 + offset, 21 + offset].map(h => (h + 24) % 24),
+                    lowHours: [2 + offset, 4 + offset].map(h => (h + 24) % 24)
+                };
+            }
+
+            parseTimezoneOffset(timezone) {
+                if (timezone.includes(':')) {
+                    const [hours, minutes] = timezone.split('UTC')[1].split(':').map(x => parseInt(x));
+                    return hours + (minutes / 60);
+                } else {
+                    return parseInt(timezone.split('UTC')[1] || '0');
+                }
+            }
+
+            generateBehaviorModifiers(personalityProfile) {
+                return {
+                    extraversionModifier: personalityProfile?.extraversion || 0.5,
+                    conscientiousnessModifier: personalityProfile?.conscientiousness || 0.5,
+                    opennessModifier: personalityProfile?.openness || 0.5
+                };
+            }
+
+            selectWeightedRegion() {
+                const regions = ['north_america', 'europe', 'asia', 'south_america', 'africa', 'oceania'];
+                const weights = [0.25, 0.20, 0.35, 0.08, 0.08, 0.04];
+                
+                const random = Math.random();
+                let cumulative = 0;
+                
+                for (let i = 0; i < regions.length; i++) {
+                    cumulative += weights[i];
+                    if (random <= cumulative) {
+                        return regions[i];
+                    }
+                }
+                
+                return 'global';
+            }
+
+            generateEducationField(clusterName) {
+                const fieldMappings = {
+                    'Progressive Environmentalists': ['environmental_science', 'sustainability', 'biology', 'policy'],
+                    'Traditional Security-Focused': ['political_science', 'international_relations', 'military', 'law'],
+                    'Innovation Libertarians': ['computer_science', 'engineering', 'business', 'economics'],
+                    'Community Builders': ['social_work', 'psychology', 'education', 'nonprofit_management'],
+                    'Justice Advocates': ['law', 'sociology', 'human_rights', 'journalism']
+                };
+                
+                const fields = fieldMappings[clusterName] || ['general'];
+                return fields[Math.floor(Math.random() * fields.length)];
+            }
+
+            selectProfession(professions) {
+                return professions[Math.floor(Math.random() * professions.length)];
+            }
+
+            generateLanguageProfile() {
+                const primaryLangs = ['english', 'spanish', 'mandarin', 'hindi', 'arabic', 'portuguese', 'russian', 'japanese'];
+                const numLangs = 1 + Math.floor(Math.random() * 3);
+                return this.shuffleArray(primaryLangs).slice(0, numLangs);
+            }
+
+            generateSocioeconomicProfile() {
+                const statuses = ['lower', 'lower_middle', 'middle', 'upper_middle', 'upper'];
+                const weights = [0.15, 0.25, 0.35, 0.20, 0.05];
+                
+                const random = Math.random();
+                let cumulative = 0;
+                
+                for (let i = 0; i < statuses.length; i++) {
+                    cumulative += weights[i];
+                    if (random <= cumulative) {
+                        return statuses[i];
+                    }
+                }
+                
+                return 'middle';
+            }
+
+            generateCulturalBackground() {
+                const backgrounds = ['western', 'eastern_asian', 'south_asian', 'middle_eastern', 'african', 'latin_american', 'mixed'];
+                return backgrounds[Math.floor(Math.random() * backgrounds.length)];
+            }
+
+            generateDiverseLanguages() {
+                const languages = ['english', 'spanish', 'mandarin', 'hindi', 'arabic', 'swahili', 'japanese', 'korean'];
+                const count = 1 + Math.floor(Math.random() * 4);
+                return this.shuffleArray(languages).slice(0, count);
+            }
+
+            generateFlexibleHours() {
+                // Bridge builders are active across multiple time zones
+                const hours = [];
+                for (let i = 0; i < 24; i += 3) {
+                    if (Math.random() > 0.5) hours.push(i);
+                }
+                return hours;
+            }
+
+            generateUnconventionalHours() {
+                // Outliers have unique activity patterns
+                const unconventional = [2, 3, 4, 14, 15, 23];
+                return unconventional.filter(() => Math.random() > 0.5);
+            }
+        }
+
+        // Initialize the Enhanced 3D Democracy Platform
+        window.addEventListener('DOMContentLoaded', () => {
+            const platform = new Enhanced3DDemocracy();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Platform - Community Statistics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-icon {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        .metric-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-subtitle {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .metric-change.positive {
+            color: #38a169;
+        }
+
+        .metric-change.negative {
+            color: #e53e3e;
+        }
+
+        .metric-change.neutral {
+            color: #718096;
+        }
+
+        /* Overview Section */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .overview-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .overview-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, #f7fafc, #edf2f7);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 2px dashed #cbd5e0;
+        }
+
+        /* Quality Metrics */
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .quality-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .quality-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .quality-label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .quality-value {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1, #667eea);
+            transition: width 0.3s ease;
+        }
+
+        /* Community Engagement */
+        .engagement-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .engagement-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .engagement-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .engagement-stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .engagement-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .engagement-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Real-time Activity Feed */
+        .activity-feed {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .activity-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            min-width: 2rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-description {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-meta {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: #a0aec0;
+        }
+
+        /* Geographic Distribution */
+        .geographic-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-placeholder {
+            height: 400px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .location-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .location-item:last-child {
+            border-bottom: none;
+        }
+
+        .location-name {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .location-count {
+            font-weight: bold;
+            color: #4299e1;
+        }
+
+        /* Impact Metrics */
+        .impact-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            color: white;
+            text-align: center;
+        }
+
+        .impact-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .impact-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .impact-metric {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .impact-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .impact-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .geographic-section {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-value {
+                font-size: 2rem;
+            }
+
+            .overview-number {
+                font-size: 2rem;
+            }
+
+            .impact-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animation Classes */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: countUp 0.8s ease forwards;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Loading States */
+        .loading-pulse {
+            background: linear-gradient(90deg, #f0f0f0, #e0e0e0, #f0f0f0);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📊 Community Impact Dashboard</h1>
+            <p>Real-time statistics on civic engagement and data quality</p>
+        </header>
+
+        <!-- Overview Section -->
+        <section class="overview-grid">
+            <div class="overview-card animate-in">
+                <div class="overview-number" id="totalUsers">15,847</div>
+                <div class="overview-label">Community Members</div>
+            </div>
+            <div class="overview-card animate-in">
+                <div class="overview-number" id="totalContributions">89,234</div>
+                <div class="overview-label">Total Contributions</div>
+            </div>
+            <div class="overview-card animate-in">
+                <div class="overview-number" id="dataQuality">94.2%</div>
+                <div class="overview-label">Data Quality Score</div>
+            </div>
+            <div class="overview-card animate-in">
+                <div class="overview-number" id="activeToday">2,456</div>
+                <div class="overview-label">Active Today</div>
+            </div>
+        </section>
+
+        <!-- Key Metrics Grid -->
+        <section class="dashboard-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div class="metric-icon">👥</div>
+                    <div class="metric-title">Community Growth</div>
+                </div>
+                <div class="metric-value">+18.5%</div>
+                <div class="metric-subtitle">New members this month</div>
+                <div class="metric-change positive">
+                    ↗️ +2,891 new members
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div class="metric-icon">✅</div>
+                    <div class="metric-title">Validation Rate</div>
+                </div>
+                <div class="metric-value">96.8%</div>
+                <div class="metric-subtitle">Contributions validated within 48h</div>
+                <div class="metric-change positive">
+                    ↗️ +2.3% from last month
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div class="metric-icon">🎯</div>
+                    <div class="metric-title">Accuracy Score</div>
+                </div>
+                <div class="metric-value">97.2%</div>
+                <div class="metric-subtitle">Community validation accuracy</div>
+                <div class="metric-change positive">
+                    ↗️ +0.8% improvement
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div class="metric-icon">⚡</div>
+                    <div class="metric-title">Response Time</div>
+                </div>
+                <div class="metric-value">4.2h</div>
+                <div class="metric-subtitle">Average validation response time</div>
+                <div class="metric-change positive">
+                    ↗️ 18% faster than target
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <h3 class="chart-title">Daily Contributions</h3>
+                <div class="chart-placeholder">
+                    📈 Interactive chart showing daily contribution trends over the past 30 days
+                </div>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Data Categories</h3>
+                <div class="chart-placeholder">
+                    🥧 Pie chart showing distribution of contributions by category (Officials, Legislation, Voting, etc.)
+                </div>
+            </div>
+        </section>
+
+        <!-- Quality Metrics -->
+        <section class="quality-grid">
+            <div class="quality-card">
+                <h3 class="chart-title">Data Quality Metrics</h3>
+                <div class="quality-metric">
+                    <span class="quality-label">Spam Detection Rate</span>
+                    <span class="quality-value">99.7%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 99.7%;"></div>
+                </div>
+
+                <div class="quality-metric">
+                    <span class="quality-label">Abuse Prevention</span>
+                    <span class="quality-value">99.9%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 99.9%;"></div>
+                </div>
+
+                <div class="quality-metric">
+                    <span class="quality-label">False Positive Rate</span>
+                    <span class="quality-value">0.8%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 8%; background: #f56565;"></div>
+                </div>
+            </div>
+
+            <div class="quality-card">
+                <h3 class="chart-title">Verification Pipeline</h3>
+                <div class="quality-metric">
+                    <span class="quality-label">Automated Approval</span>
+                    <span class="quality-value">67.2%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 67.2%;"></div>
+                </div>
+
+                <div class="quality-metric">
+                    <span class="quality-label">Community Review</span>
+                    <span class="quality-value">28.5%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 28.5%;"></div>
+                </div>
+
+                <div class="quality-metric">
+                    <span class="quality-label">Expert Review</span>
+                    <span class="quality-value">4.3%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 4.3%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Engagement -->
+        <section class="engagement-section">
+            <div class="engagement-header">
+                <h2>Community Engagement</h2>
+                <p>How our community is participating in civic transparency</p>
+            </div>
+            <div class="engagement-stats">
+                <div class="engagement-stat">
+                    <div class="engagement-number">3,492</div>
+                    <div class="engagement-label">Data Errors Fixed</div>
+                </div>
+                <div class="engagement-stat">
+                    <div class="engagement-number">1,834</div>
+                    <div class="engagement-label">Information Updates</div>
+                </div>
+                <div class="engagement-stat">
+                    <div class="engagement-number">5,671</div>
+                    <div class="engagement-label">Validations Completed</div>
+                </div>
+                <div class="engagement-stat">
+                    <div class="engagement-number">847</div>
+                    <div class="engagement-label">New Official Records</div>
+                </div>
+                <div class="engagement-stat">
+                    <div class="engagement-number">2,103</div>
+                    <div class="engagement-label">Public Meetings Tracked</div>
+                </div>
+                <div class="engagement-stat">
+                    <div class="engagement-number">1,567</div>
+                    <div class="engagement-label">Budget Updates</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Geographic Distribution -->
+        <section class="geographic-section">
+            <div class="map-container">
+                <h3 class="chart-title">Geographic Distribution</h3>
+                <div class="map-placeholder">
+                    🗺️ Interactive map showing contribution activity by region
+                    <br><br>
+                    Heatmap visualization of community engagement across states and cities
+                </div>
+            </div>
+            <div class="location-stats">
+                <h3 class="chart-title">Top Contributing Regions</h3>
+                <div class="location-item">
+                    <span class="location-name">California</span>
+                    <span class="location-count">12,847</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Texas</span>
+                    <span class="location-count">9,234</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">New York</span>
+                    <span class="location-count">8,756</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Florida</span>
+                    <span class="location-count">7,892</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Illinois</span>
+                    <span class="location-count">6,543</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Pennsylvania</span>
+                    <span class="location-count">5,876</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Ohio</span>
+                    <span class="location-count">5,234</span>
+                </div>
+                <div class="location-item">
+                    <span class="location-name">Georgia</span>
+                    <span class="location-count">4,987</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-time Activity Feed -->
+        <section class="activity-feed">
+            <h3 class="chart-title">Recent Community Activity</h3>
+            <div id="activityFeed">
+                <div class="activity-item">
+                    <div class="activity-icon">🔍</div>
+                    <div class="activity-content">
+                        <div class="activity-description">DataDetective reported an incorrect committee meeting time</div>
+                        <div class="activity-meta">Springfield City Council • Validated by 3 members</div>
+                    </div>
+                    <div class="activity-time">2 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">✅</div>
+                    <div class="activity-content">
+                        <div class="activity-description">CivicChampion2024 validated a budget amendment submission</div>
+                        <div class="activity-meta">State Budget Office • Expert validation completed</div>
+                    </div>
+                    <div class="activity-time">5 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">📋</div>
+                    <div class="activity-content">
+                        <div class="activity-description">PublicServiceFan added new elected official information</div>
+                        <div class="activity-meta">School Board District 7 • Pending community review</div>
+                    </div>
+                    <div class="activity-time">8 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">🏆</div>
+                    <div class="activity-content">
+                        <div class="activity-description">CommunityWatcher earned the "Accuracy Expert" badge</div>
+                        <div class="activity-meta">95% accuracy over 25 contributions</div>
+                    </div>
+                    <div class="activity-time">12 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">📊</div>
+                    <div class="activity-content">
+                        <div class="activity-description">InfoValidator submitted comprehensive voting district updates</div>
+                        <div class="activity-meta">Electoral Commission • 5 districts updated</div>
+                    </div>
+                    <div class="activity-time">15 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">🔄</div>
+                    <div class="activity-content">
+                        <div class="activity-description">System automatically resolved a contribution conflict</div>
+                        <div class="activity-meta">ML confidence: 94% • Consensus reached</div>
+                    </div>
+                    <div class="activity-time">18 min ago</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Section -->
+        <section class="impact-section">
+            <h2 class="impact-title">Community Impact</h2>
+            <p class="impact-subtitle">Measuring our collective contribution to civic transparency</p>
+            <div class="impact-grid">
+                <div class="impact-metric">
+                    <div class="impact-number">2.4M</div>
+                    <div class="impact-label">Citizens Reached</div>
+                </div>
+                <div class="impact-metric">
+                    <div class="impact-number">847</div>
+                    <div class="impact-label">Government Partnerships</div>
+                </div>
+                <div class="impact-metric">
+                    <div class="impact-number">99.1%</div>
+                    <div class="impact-label">User Satisfaction</div>
+                </div>
+                <div class="impact-metric">
+                    <div class="impact-number">156K</div>
+                    <div class="impact-label">Data Points Verified</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Real-time data updates
+        function updateStatistics() {
+            // Simulate real-time updates
+            const elements = [
+                { id: 'totalUsers', increment: Math.floor(Math.random() * 5) },
+                { id: 'totalContributions', increment: Math.floor(Math.random() * 15) },
+                { id: 'activeToday', increment: Math.floor(Math.random() * 10) }
+            ];
+
+            elements.forEach(element => {
+                const el = document.getElementById(element.id);
+                if (el) {
+                    const currentValue = parseInt(el.textContent.replace(/,/g, ''));
+                    const newValue = currentValue + element.increment;
+                    el.textContent = newValue.toLocaleString();
+                }
+            });
+        }
+
+        // Add new activity to feed
+        function addNewActivity() {
+            const activities = [
+                {
+                    icon: '🔍',
+                    description: 'New data error reported for municipal budget',
+                    meta: 'City Finance Department • Awaiting validation',
+                    time: 'Just now'
+                },
+                {
+                    icon: '✅',
+                    description: 'Community validated voting location update',
+                    meta: 'Election Commission • Consensus reached',
+                    time: 'Just now'
+                },
+                {
+                    icon: '📋',
+                    description: 'New policy document uploaded and verified',
+                    meta: 'State Legislature • Expert reviewed',
+                    time: 'Just now'
+                },
+                {
+                    icon: '🏆',
+                    description: 'User achieved trusted contributor status',
+                    meta: '100+ accurate contributions',
+                    time: 'Just now'
+                }
+            ];
+
+            const activity = activities[Math.floor(Math.random() * activities.length)];
+            const activityFeed = document.getElementById('activityFeed');
+
+            const activityItem = document.createElement('div');
+            activityItem.className = 'activity-item';
+            activityItem.style.opacity = '0';
+            activityItem.innerHTML = `
+                <div class="activity-icon">${activity.icon}</div>
+                <div class="activity-content">
+                    <div class="activity-description">${activity.description}</div>
+                    <div class="activity-meta">${activity.meta}</div>
+                </div>
+                <div class="activity-time">${activity.time}</div>
+            `;
+
+            activityFeed.insertBefore(activityItem, activityFeed.firstChild);
+
+            // Animate in
+            setTimeout(() => {
+                activityItem.style.opacity = '1';
+                activityItem.style.transition = 'opacity 0.5s ease';
+            }, 100);
+
+            // Remove oldest items if feed gets too long
+            const items = activityFeed.children;
+            if (items.length > 10) {
+                activityFeed.removeChild(items[items.length - 1]);
+            }
+        }
+
+        // Counter animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.overview-number, .metric-value');
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.textContent.replace(/[,%]/g, ''));
+                if (isNaN(target)) return;
+
+                let current = 0;
+                const increment = target / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target.toLocaleString();
+                        if (counter.textContent.includes('%')) {
+                            counter.textContent += '%';
+                        }
+                        clearInterval(timer);
+                    } else {
+                        let displayValue = Math.floor(current).toLocaleString();
+                        if (counter.textContent.includes('%')) {
+                            displayValue += '%';
+                        }
+                        counter.textContent = displayValue;
+                    }
+                }, 20);
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Statistics Dashboard initialized');
+
+            // Animate counters on load
+            setTimeout(animateCounters, 500);
+
+            // Update statistics every 30 seconds
+            setInterval(updateStatistics, 30000);
+
+            // Add new activity every 45 seconds
+            setInterval(addNewActivity, 45000);
+
+            // Animate elements as they come into view
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.metric-card, .quality-card, .chart-container').forEach(el => {
+                observer.observe(el);
+            });
+        });
+
+        // Export data functionality
+        function exportData(format) {
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalUsers: document.getElementById('totalUsers').textContent,
+                totalContributions: document.getElementById('totalContributions').textContent,
+                dataQuality: document.getElementById('dataQuality').textContent,
+                activeToday: document.getElementById('activeToday').textContent
+            };
+
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                downloadFile(blob, 'union-civic-stats.json');
+            } else if (format === 'csv') {
+                const csv = Object.entries(data).map(([key, value]) => `${key},${value}`).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                downloadFile(blob, 'union-civic-stats.csv');
+            }
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'r':
+                        e.preventDefault();
+                        location.reload();
+                        break;
+                    case 'e':
+                        e.preventDefault();
+                        exportData('json');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

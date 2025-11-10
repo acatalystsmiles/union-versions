@@ -1,0 +1,46 @@
+{
+  "name": "union-civic-platform-tests",
+  "version": "1.0.0",
+  "description": "Comprehensive test suite for Union Civic Platform ensuring data accuracy, performance, privacy compliance, and cross-platform compatibility",
+  "main": "union-comprehensive-test-suite.js",
+  "type": "module",
+  "scripts": {
+    "test": "mocha union-comprehensive-test-suite.js --timeout 300000",
+    "test:accuracy": "mocha union-comprehensive-test-suite.js --grep \"Position Calculation Accuracy\"",
+    "test:performance": "mocha union-comprehensive-test-suite.js --grep \"Load Testing\"",
+    "test:privacy": "mocha union-comprehensive-test-suite.js --grep \"Privacy Compliance\"",
+    "test:education": "mocha union-comprehensive-test-suite.js --grep \"Educational Content\"",
+    "test:attribution": "mocha union-comprehensive-test-suite.js --grep \"Data Attribution\"",
+    "test:compatibility": "mocha union-comprehensive-test-suite.js --grep \"Cross-Device\"",
+    "test:api": "mocha union-comprehensive-test-suite.js --grep \"API Rate Limiting\"",
+    "test:watch": "mocha union-comprehensive-test-suite.js --watch",
+    "test:ci": "mocha union-comprehensive-test-suite.js --reporter json > test-results.json"
+  },
+  "dependencies": {
+    "chai": "^4.3.7",
+    "mocha": "^10.2.0",
+    "puppeteer": "^21.5.2",
+    "loadtest": "^8.0.2",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.3.11",
+    "@types/mocha": "^10.0.6",
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0"
+  },
+  "keywords": [
+    "civic-engagement",
+    "democracy",
+    "testing",
+    "political-data",
+    "congress",
+    "government",
+    "visualization"
+  ],
+  "author": "Union Civic Platform",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

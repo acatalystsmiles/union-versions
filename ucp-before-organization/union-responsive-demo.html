@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Responsive Design Demonstration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="union-responsive-foundation.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* Union v2.8 Complete Responsive Demo Styles */
+
+        /* Header and Navigation */
+        .main-header {
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4) var(--space-6);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .main-nav {
+            display: none;
+            gap: var(--space-6);
+        }
+
+        .nav-link {
+            color: var(--neutral-700);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: var(--civic-blue);
+        }
+
+        .mobile-menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            color: var(--neutral-700);
+            cursor: pointer;
+            padding: var(--space-2);
+        }
+
+        @media (min-width: 768px) {
+            .main-nav {
+                display: flex;
+            }
+
+            .mobile-menu-toggle {
+                display: none;
+            }
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            padding: var(--space-12) 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .hero-title {
+            font-size: var(--text-3xl);
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+            font-family: var(--font-heading);
+        }
+
+        .hero-subtitle {
+            font-size: var(--text-lg);
+            opacity: 0.9;
+            margin-bottom: var(--space-8);
+            line-height: var(--leading-relaxed);
+        }
+
+        .demo-navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            justify-content: center;
+        }
+
+        .demo-nav-btn {
+            padding: var(--space-3) var(--space-5);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--border-radius-lg);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        @media (min-width: 768px) {
+            .hero-title {
+                font-size: var(--text-5xl);
+            }
+
+            .hero-subtitle {
+                font-size: var(--text-xl);
+            }
+        }
+
+        /* Component Showcase */
+        .component-showcase {
+            padding: var(--space-12) 0;
+            background: var(--neutral-50);
+        }
+
+        .showcase-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .showcase-header {
+            text-align: center;
+            margin-bottom: var(--space-12);
+        }
+
+        .showcase-title {
+            font-size: var(--text-3xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-3);
+            font-family: var(--font-heading);
+        }
+
+        .showcase-subtitle {
+            font-size: var(--text-lg);
+            color: var(--neutral-600);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .component-grid {
+            display: grid;
+            gap: var(--space-8);
+            margin-bottom: var(--space-12);
+        }
+
+        .component-demo {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .component-demo:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .demo-header {
+            padding: var(--space-6);
+            background: var(--neutral-100);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .demo-title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-2);
+        }
+
+        .demo-description {
+            color: var(--neutral-600);
+            line-height: var(--leading-relaxed);
+        }
+
+        .demo-content {
+            padding: var(--space-6);
+        }
+
+        .demo-iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 768px) {
+            .demo-iframe {
+                height: 500px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .component-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .component-demo.full-width {
+                grid-column: span 2;
+            }
+        }
+
+        /* Features Grid */
+        .features-section {
+            padding: var(--space-12) 0;
+            background: white;
+        }
+
+        .features-grid {
+            display: grid;
+            gap: var(--space-8);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .feature-card {
+            display: grid;
+            gap: var(--space-6);
+            align-items: center;
+        }
+
+        .feature-content {
+            text-align: center;
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto var(--space-4);
+            color: var(--civic-blue);
+        }
+
+        .feature-title {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-3);
+        }
+
+        .feature-description {
+            color: var(--neutral-600);
+            line-height: var(--leading-relaxed);
+            margin-bottom: var(--space-4);
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--neutral-700);
+            margin-bottom: var(--space-2);
+        }
+
+        .feature-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-check {
+            width: 16px;
+            height: 16px;
+            color: var(--success);
+            flex-shrink: 0;
+        }
+
+        .feature-demo {
+            background: var(--neutral-50);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .feature-demo img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 768px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .feature-card {
+                grid-template-columns: 1fr 1fr;
+                text-align: left;
+            }
+
+            .feature-card:nth-child(even) {
+                direction: rtl;
+            }
+
+            .feature-card:nth-child(even) .feature-content {
+                direction: ltr;
+                text-align: right;
+            }
+
+            .feature-content {
+                text-align: left;
+            }
+
+            .feature-icon {
+                margin: 0 0 var(--space-4) 0;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                grid-template-columns: 1fr 2fr;
+                gap: var(--space-12);
+            }
+        }
+
+        /* Technical Specifications */
+        .tech-specs {
+            padding: var(--space-12) 0;
+            background: var(--neutral-100);
+        }
+
+        .specs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .specs-header {
+            text-align: center;
+            margin-bottom: var(--space-12);
+        }
+
+        .specs-grid {
+            display: grid;
+            gap: var(--space-6);
+        }
+
+        .spec-category {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-6);
+        }
+
+        .spec-title {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .spec-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .spec-list {
+            display: grid;
+            gap: var(--space-3);
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3);
+            background: var(--neutral-50);
+            border-radius: var(--border-radius);
+        }
+
+        .spec-label {
+            font-weight: 500;
+            color: var(--neutral-700);
+        }
+
+        .spec-value {
+            color: var(--neutral-600);
+            font-family: monospace;
+        }
+
+        @media (min-width: 768px) {
+            .specs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .specs-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Implementation Guide */
+        .implementation-section {
+            padding: var(--space-12) 0;
+            background: white;
+        }
+
+        .implementation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .implementation-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--neutral-200);
+            margin-bottom: var(--space-8);
+            overflow-x: auto;
+        }
+
+        .impl-tab {
+            padding: var(--space-4) var(--space-6);
+            border: none;
+            background: none;
+            color: var(--neutral-600);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .impl-tab.active {
+            color: var(--civic-blue);
+            border-bottom-color: var(--civic-blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .code-block {
+            background: var(--neutral-900);
+            color: var(--neutral-100);
+            padding: var(--space-6);
+            border-radius: var(--border-radius-lg);
+            overflow-x: auto;
+            margin: var(--space-4) 0;
+            font-family: 'Courier New', monospace;
+            font-size: var(--text-sm);
+            line-height: var(--leading-relaxed);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-title {
+            color: var(--neutral-300);
+            font-size: var(--text-sm);
+        }
+
+        .copy-btn {
+            padding: var(--space-1) var(--space-3);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--neutral-300);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Device Preview */
+        .device-preview {
+            padding: var(--space-12) 0;
+            background: var(--neutral-100);
+        }
+
+        .preview-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+            text-align: center;
+        }
+
+        .device-showcase {
+            display: grid;
+            gap: var(--space-8);
+            margin-top: var(--space-8);
+        }
+
+        .device-frame {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-xl);
+            padding: var(--space-6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-label {
+            position: absolute;
+            top: var(--space-3);
+            left: var(--space-3);
+            background: var(--civic-blue);
+            color: white;
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--border-radius);
+            font-size: var(--text-xs);
+            font-weight: 600;
+        }
+
+        .device-screen {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: var(--border-radius);
+            background: var(--neutral-50);
+        }
+
+        @media (min-width: 768px) {
+            .device-showcase {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .device-screen {
+                height: 500px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .device-showcase {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Footer */
+        .main-footer {
+            background: var(--neutral-900);
+            color: var(--neutral-300);
+            padding: var(--space-12) 0 var(--space-6);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-4);
+        }
+
+        .footer-description {
+            max-width: 600px;
+            margin: 0 auto var(--space-8);
+            line-height: var(--leading-relaxed);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-6);
+            justify-content: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .footer-link {
+            color: var(--neutral-300);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .footer-link:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--neutral-700);
+            font-size: var(--text-sm);
+            color: var(--neutral-500);
+        }
+
+        /* Responsive Debug Info */
+        .debug-info {
+            position: fixed;
+            bottom: var(--space-4);
+            left: var(--space-4);
+            background: var(--neutral-900);
+            color: white;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--border-radius);
+            font-size: var(--text-xs);
+            font-family: monospace;
+            z-index: var(--z-tooltip);
+            opacity: 0.8;
+        }
+
+        @media (min-width: 768px) {
+            .debug-info::after {
+                content: ' - Tablet';
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .debug-info::after {
+                content: ' - Desktop';
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .debug-info::after {
+                content: ' - Large Desktop';
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Scroll-triggered animations */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <svg class="logo-icon" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                Union v2.8
+            </a>
+
+            <nav class="main-nav">
+                <a href="#components" class="nav-link">Components</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#implementation" class="nav-link">Implementation</a>
+                <a href="#specs" class="nav-link">Specifications</a>
+            </nav>
+
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content fade-in-up">
+            <h1 class="hero-title">Union v2.8 Responsive Design System</h1>
+            <p class="hero-subtitle">
+                A comprehensive responsive design system that uniquely leverages the advantages of both mobile and desktop platforms for civic engagement
+            </p>
+
+            <div class="demo-navigation">
+                <a href="#zip-lookup" class="demo-nav-btn">ZIP Lookup</a>
+                <a href="#representatives" class="demo-nav-btn">Representatives</a>
+                <a href="#contact-actions" class="demo-nav-btn">Contact Actions</a>
+                <a href="#data-viz" class="demo-nav-btn">Data Visualizations</a>
+                <a href="#mobile-features" class="demo-nav-btn">Mobile Features</a>
+                <a href="#desktop-features" class="demo-nav-btn">Desktop Features</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Component Showcase -->
+    <section id="components" class="component-showcase">
+        <div class="showcase-container">
+            <div class="showcase-header scroll-reveal">
+                <h2 class="showcase-title">Responsive Component Showcase</h2>
+                <p class="showcase-subtitle">
+                    Experience how each component adapts to different screen sizes and input methods,
+                    providing optimal user experiences across all devices
+                </p>
+            </div>
+
+            <div class="component-grid">
+                <!-- ZIP Lookup Component -->
+                <div id="zip-lookup" class="component-demo scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">ZIP Lookup Component</h3>
+                        <p class="demo-description">
+                            Mobile: Quick-entry with GPS location services and touch-optimized interface
+                            <br>
+                            Desktop: Enhanced search with advanced options and multi-modal input
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="zip-lookup-component.html" class="demo-iframe" title="ZIP Lookup Demo"></iframe>
+                    </div>
+                </div>
+
+                <!-- Representative Discovery -->
+                <div id="representatives" class="component-demo scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">Representative Discovery</h3>
+                        <p class="demo-description">
+                            Mobile: Swipeable cards with essential contact actions
+                            <br>
+                            Desktop: Detailed profiles with comparison tools and advanced analytics
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="representative-discovery.html" class="demo-iframe" title="Representative Discovery Demo"></iframe>
+                    </div>
+                </div>
+
+                <!-- Contact Action Systems -->
+                <div id="contact-actions" class="component-demo scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">Contact Action Systems</h3>
+                        <p class="demo-description">
+                            Mobile: One-tap calling and messaging with contact logging
+                            <br>
+                            Desktop: Multi-modal contact forms with scheduling and history tracking
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="contact-action-systems.html" class="demo-iframe" title="Contact Actions Demo"></iframe>
+                    </div>
+                </div>
+
+                <!-- Data Visualizations -->
+                <div id="data-viz" class="component-demo full-width scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">Responsive Data Visualizations</h3>
+                        <p class="demo-description">
+                            Mobile: Simplified charts with touch interactions and swipe navigation
+                            <br>
+                            Desktop: Interactive dashboards with drill-down capabilities and export options
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="responsive-data-visualizations.html" class="demo-iframe" title="Data Visualizations Demo"></iframe>
+                    </div>
+                </div>
+
+                <!-- Mobile-Specific Features -->
+                <div id="mobile-features" class="component-demo scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">Mobile-Specific Features</h3>
+                        <p class="demo-description">
+                            GPS polling location finder, camera document scanning, push notifications,
+                            and offline capabilities designed specifically for mobile devices
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="mobile-specific-features.html" class="demo-iframe" title="Mobile Features Demo"></iframe>
+                    </div>
+                </div>
+
+                <!-- Desktop Advanced Features -->
+                <div id="desktop-features" class="component-demo scroll-reveal">
+                    <div class="demo-header">
+                        <h3 class="demo-title">Desktop Advanced Features</h3>
+                        <p class="demo-description">
+                            Multi-representative comparisons, advanced data exploration, research workflows,
+                            and comprehensive export capabilities optimized for desktop productivity
+                        </p>
+                    </div>
+                    <div class="demo-content">
+                        <iframe src="desktop-advanced-features.html" class="demo-iframe" title="Desktop Features Demo"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="features-grid">
+            <div class="feature-card scroll-reveal">
+                <div class="feature-content">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zM7 4V3h10v1H7zm0 14V6h10v12H7z"/>
+                    </svg>
+                    <h3 class="feature-title">Mobile-First Progressive Enhancement</h3>
+                    <p class="feature-description">
+                        Built mobile-first with progressive enhancement for larger screens, ensuring optimal performance and user experience across all devices.
+                    </p>
+                    <ul class="feature-list">
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Touch-optimized interactions for mobile
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            GPS and camera integration
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            One-tap communication actions
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Push notifications for civic alerts
+                        </li>
+                    </ul>
+                </div>
+                <div class="feature-demo">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23f5f5f5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999' font-family='Arial, sans-serif'%3EMobile Features Demo%3C/text%3E%3C/svg%3E" alt="Mobile Features Demo">
+                </div>
+            </div>
+
+            <div class="feature-card scroll-reveal">
+                <div class="feature-content">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 12H3V4h18v10z"/>
+                    </svg>
+                    <h3 class="feature-title">Desktop Power User Features</h3>
+                    <p class="feature-description">
+                        Advanced workflows and analytical tools that leverage the full capabilities of desktop environments for comprehensive civic research.
+                    </p>
+                    <ul class="feature-list">
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Multi-representative comparisons
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Interactive data exploration
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Research workflow management
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Export and sharing capabilities
+                        </li>
+                    </ul>
+                </div>
+                <div class="feature-demo">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23f5f5f5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999' font-family='Arial, sans-serif'%3EDesktop Features Demo%3C/text%3E%3C/svg%3E" alt="Desktop Features Demo">
+                </div>
+            </div>
+
+            <div class="feature-card scroll-reveal">
+                <div class="feature-content">
+                    <svg class="feature-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 11H7v6h2v-6zm4 0h-2v6h2v-6zm4 0h-2v6h2v-6zm2.5-9H16V0h-2v2H6V0H4v2H.5C-.17 2 0 2.17 0 2.5v15c0 .33.17.5.5.5h15c.33 0 .5-.17.5-.5v-15c0-.33-.17-.5-.5-.5zM14 16H2V7h12v9z"/>
+                    </svg>
+                    <h3 class="feature-title">Responsive Data Visualizations</h3>
+                    <p class="feature-description">
+                        Intelligent chart adaptations that provide the right level of detail for each screen size, from mobile summaries to desktop deep-dives.
+                    </p>
+                    <ul class="feature-list">
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Touch-friendly chart interactions
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Progressive data disclosure
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            AI-powered insights
+                        </li>
+                        <li>
+                            <svg class="feature-check" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Cross-platform consistency
+                        </li>
+                    </ul>
+                </div>
+                <div class="feature-demo">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23f5f5f5'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%23999' font-family='Arial, sans-serif'%3EData Visualization Demo%3C/text%3E%3C/svg%3E" alt="Data Visualization Demo">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Specifications -->
+    <section id="specs" class="tech-specs">
+        <div class="specs-container">
+            <div class="specs-header scroll-reveal">
+                <h2 class="showcase-title">Technical Specifications</h2>
+                <p class="showcase-subtitle">
+                    Built with modern web standards and best practices for performance, accessibility, and maintainability
+                </p>
+            </div>
+
+            <div class="specs-grid">
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        Responsive Breakpoints
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">Mobile</span>
+                            <span class="spec-value">320px - 767px</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Tablet</span>
+                            <span class="spec-value">768px - 1023px</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Desktop</span>
+                            <span class="spec-value">1024px - 1279px</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Large Desktop</span>
+                            <span class="spec-value">1280px+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        Performance Metrics
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">First Contentful Paint</span>
+                            <span class="spec-value">&lt; 1.5s</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Largest Contentful Paint</span>
+                            <span class="spec-value">&lt; 2.5s</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Cumulative Layout Shift</span>
+                            <span class="spec-value">&lt; 0.1</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Time to Interactive</span>
+                            <span class="spec-value">&lt; 3.5s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3zm5.98-1v-3L19 14l-4.01 4v-3H8v-2h6.99z"/>
+                        </svg>
+                        Browser Support
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">Chrome</span>
+                            <span class="spec-value">88+</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Firefox</span>
+                            <span class="spec-value">85+</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Safari</span>
+                            <span class="spec-value">14+</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Edge</span>
+                            <span class="spec-value">88+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                        </svg>
+                        Accessibility
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">WCAG Compliance</span>
+                            <span class="spec-value">AA Level</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Keyboard Navigation</span>
+                            <span class="spec-value">Full Support</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Screen Reader</span>
+                            <span class="spec-value">Optimized</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">High Contrast</span>
+                            <span class="spec-value">Supported</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        Mobile APIs
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">Geolocation API</span>
+                            <span class="spec-value">Full Support</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Camera API</span>
+                            <span class="spec-value">getUserMedia</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Push Notifications</span>
+                            <span class="spec-value">Service Worker</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Offline Support</span>
+                            <span class="spec-value">Cache API</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spec-category scroll-reveal">
+                    <h3 class="spec-title">
+                        <svg class="spec-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                        </svg>
+                        Technology Stack
+                    </h3>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <span class="spec-label">CSS Framework</span>
+                            <span class="spec-value">Custom Grid</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Charts</span>
+                            <span class="spec-value">Chart.js 3.9+</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Typography</span>
+                            <span class="spec-value">Lora + IBM Plex</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Icons</span>
+                            <span class="spec-value">SVG Inline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Guide -->
+    <section id="implementation" class="implementation-section">
+        <div class="implementation-container">
+            <div class="showcase-header scroll-reveal">
+                <h2 class="showcase-title">Implementation Guide</h2>
+                <p class="showcase-subtitle">
+                    Ready-to-use code examples and best practices for implementing the Union v2.8 design system
+                </p>
+            </div>
+
+            <div class="implementation-tabs">
+                <button class="impl-tab active" onclick="switchImplTab('html')">HTML Structure</button>
+                <button class="impl-tab" onclick="switchImplTab('css')">CSS Framework</button>
+                <button class="impl-tab" onclick="switchImplTab('js')">JavaScript Integration</button>
+                <button class="impl-tab" onclick="switchImplTab('responsive')">Responsive Patterns</button>
+            </div>
+
+            <div class="tab-content active" id="htmlTab">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-title">Basic Component Structure</span>
+                        <button class="copy-btn" onclick="copyCode('htmlCode')">Copy</button>
+                    </div>
+                    <pre id="htmlCode">&lt;!-- ZIP Lookup Component --&gt;
+&lt;div class="zip-lookup-container"&gt;
+  &lt;!-- Mobile Quick Entry --&gt;
+  &lt;div class="zip-lookup-mobile md:hidden"&gt;
+    &lt;h2&gt;Find Your Representatives&lt;/h2&gt;
+    &lt;input type="text" class="mobile-zip-input"
+           placeholder="12345" maxlength="5"&gt;
+    &lt;button class="find-polling-btn"&gt;
+      Find Polling Location
+    &lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Desktop Enhanced Search --&gt;
+  &lt;div class="zip-lookup-desktop hidden md:block"&gt;
+    &lt;form class="enhanced-search-form"&gt;
+      &lt;input type="text" class="enhanced-zip-input"&gt;
+      &lt;button type="submit"&gt;Search&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="cssTab">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-title">Responsive CSS Framework</span>
+                        <button class="copy-btn" onclick="copyCode('cssCode')">Copy</button>
+                    </div>
+                    <pre id="cssCode">/* Mobile-First Responsive Design */
+.zip-lookup-mobile {
+  background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+  padding: var(--space-6);
+  border-radius: var(--border-radius-lg);
+}
+
+.mobile-zip-input {
+  width: 100%;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-xl);
+  min-height: var(--touch-target);
+}
+
+/* Desktop Enhancements */
+@media (min-width: 768px) {
+  .zip-lookup-desktop {
+    display: block;
+    padding: var(--space-8);
+  }
+
+  .enhanced-zip-input {
+    font-size: var(--text-xl);
+    min-height: var(--desktop-target);
+  }
+}</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="jsTab">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-title">Progressive Enhancement JavaScript</span>
+                        <button class="copy-btn" onclick="copyCode('jsCode')">Copy</button>
+                    </div>
+                    <pre id="jsCode">// Device Detection and Feature Enhancement
+const isMobile = window.innerWidth < 768;
+const isTouch = 'ontouchstart' in window;
+
+// GPS Integration for Mobile
+if ('geolocation' in navigator && isMobile) {
+  function useCurrentLocation() {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const zipCode = await reverseGeocode(latitude, longitude);
+        document.getElementById('zipInput').value = zipCode;
+      },
+      (error) => showError('Location access denied'),
+      { enableHighAccuracy: true }
+    );
+  }
+}
+
+// Touch Optimizations
+if (isTouch) {
+  document.body.classList.add('touch-device');
+
+  // Haptic feedback for supported devices
+  document.querySelectorAll('.action-btn').forEach(btn => {
+    btn.addEventListener('touchstart', () => {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(10);
+      }
+    });
+  });
+}</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="responsiveTab">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-title">Responsive Design Patterns</span>
+                        <button class="copy-btn" onclick="copyCode('responsiveCode')">Copy</button>
+                    </div>
+                    <pre id="responsiveCode">/* Progressive Disclosure Pattern */
+.mobile-optimized {
+  display: block;
+}
+
+.enhanced-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mobile-optimized {
+    display: none;
+  }
+
+  .enhanced-desktop {
+    display: block;
+  }
+}
+
+/* Touch vs Mouse Optimization */
+@media (hover: hover) and (pointer: fine) {
+  .hover\\:shadow-lg:hover {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* Container Queries (Future-Ready) */
+@container (min-width: 400px) {
+  .component {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Device Preview -->
+    <section class="device-preview">
+        <div class="preview-container">
+            <div class="showcase-header scroll-reveal">
+                <h2 class="showcase-title">Cross-Device Experience</h2>
+                <p class="showcase-subtitle">
+                    See how Union v2.8 adapts seamlessly across different devices and screen sizes
+                </p>
+            </div>
+
+            <div class="device-showcase">
+                <div class="device-frame scroll-reveal">
+                    <div class="device-label">Mobile</div>
+                    <iframe src="mobile-specific-features.html" class="device-screen" title="Mobile Experience"></iframe>
+                </div>
+
+                <div class="device-frame scroll-reveal">
+                    <div class="device-label">Tablet</div>
+                    <iframe src="representative-discovery.html" class="device-screen" title="Tablet Experience"></iframe>
+                </div>
+
+                <div class="device-frame scroll-reveal">
+                    <div class="device-label">Desktop</div>
+                    <iframe src="desktop-advanced-features.html" class="device-screen" title="Desktop Experience"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-logo">Union v2.8</div>
+            <p class="footer-description">
+                A comprehensive responsive design system for civic engagement that uniquely leverages
+                the advantages of both mobile and desktop platforms, built with Pentagram's attention
+                to detail and Scandinavian minimalism.
+            </p>
+
+            <div class="footer-links">
+                <a href="#" class="footer-link">Documentation</a>
+                <a href="#" class="footer-link">Component Library</a>
+                <a href="#" class="footer-link">Design Tokens</a>
+                <a href="#" class="footer-link">GitHub Repository</a>
+                <a href="#" class="footer-link">Accessibility Guide</a>
+                <a href="#" class="footer-link">Performance Metrics</a>
+            </div>
+
+            <div class="footer-bottom">
+                <p>Built with Claude Code by Anthropic • Designed for Union • Responsive by Design</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Debug Info -->
+    <div class="debug-info" id="debugInfo">
+        <span id="screenSize"></span>
+    </div>
+
+    <script>
+        // Union v2.8 Demo Logic
+        let currentImplTab = 'html';
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDebugInfo();
+            setupScrollReveal();
+            setupResponsiveHandling();
+        });
+
+        // Screen size debugging
+        function updateDebugInfo() {
+            const debugInfo = document.getElementById('debugInfo');
+            const screenSize = document.getElementById('screenSize');
+
+            screenSize.textContent = `${window.innerWidth}x${window.innerHeight}`;
+
+            // Update on resize
+            window.addEventListener('resize', () => {
+                screenSize.textContent = `${window.innerWidth}x${window.innerHeight}`;
+            });
+        }
+
+        // Scroll reveal animations
+        function setupScrollReveal() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Responsive handling
+        function setupResponsiveHandling() {
+            let currentBreakpoint = getCurrentBreakpoint();
+
+            window.addEventListener('resize', () => {
+                const newBreakpoint = getCurrentBreakpoint();
+
+                if (newBreakpoint !== currentBreakpoint) {
+                    currentBreakpoint = newBreakpoint;
+                    onBreakpointChange(newBreakpoint);
+                }
+            });
+        }
+
+        function getCurrentBreakpoint() {
+            const width = window.innerWidth;
+
+            if (width < 768) return 'mobile';
+            if (width < 1024) return 'tablet';
+            if (width < 1280) return 'desktop';
+            return 'large-desktop';
+        }
+
+        function onBreakpointChange(breakpoint) {
+            // Handle breakpoint-specific logic
+            console.log('Breakpoint changed to:', breakpoint);
+
+            // Update iframes to show appropriate content
+            document.querySelectorAll('.demo-iframe').forEach(iframe => {
+                // In real implementation, you might reload iframes or send messages
+                console.log('Updating iframe for breakpoint:', breakpoint);
+            });
+        }
+
+        // Implementation tabs
+        function switchImplTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.impl-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            currentImplTab = tabName;
+        }
+
+        // Code copying
+        function copyCode(elementId) {
+            const codeElement = document.getElementById(elementId);
+            const text = codeElement.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const btn = event.target;
+                const originalText = btn.textContent;
+
+                btn.textContent = 'Copied!';
+                btn.style.background = 'rgba(5, 150, 105, 0.2)';
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            // In real implementation, show mobile navigation
+            console.log('Mobile menu toggled');
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Performance monitoring
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    console.log('Page load performance:', {
+                        'DOM Content Loaded': perfData.domContentLoadedEventEnd - perfData.navigationStart,
+                        'Load Complete': perfData.loadEventEnd - perfData.navigationStart,
+                        'First Paint': performance.getEntriesByName('first-paint')[0]?.startTime
+                    });
+                }, 1000);
+            });
+        }
+
+        // Dark mode support (future enhancement)
+        if (window.matchMedia) {
+            const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+            darkModeQuery.addEventListener('change', (e) => {
+                if (e.matches) {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            });
+        }
+
+        // Reduced motion support
+        if (window.matchMedia) {
+            const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            if (reducedMotionQuery.matches) {
+                document.body.classList.add('reduced-motion');
+            }
+        }
+    </script>
+</body>
+</html>

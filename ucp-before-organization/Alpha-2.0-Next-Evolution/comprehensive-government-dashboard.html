@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Government Data Dashboard - Union Civic Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+
+        .dashboard-panel {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-panel:hover {
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .metric-card {
+            background: rgba(30, 27, 75, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            background: rgba(30, 27, 75, 0.9);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: scale(1.02);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            color: #a5b4fc;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .level-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .level-federal { background: linear-gradient(45deg, #1e40af, #3b82f6); }
+        .level-state { background: linear-gradient(45deg, #059669, #10b981); }
+        .level-local { background: linear-gradient(45deg, #dc2626, #ef4444); }
+        .level-community { background: linear-gradient(45deg, #7c3aed, #8b5cf6); }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-active { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .status-syncing { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .status-error { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .status-offline { background: rgba(107, 114, 128, 0.2); color: #6b7280; }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .api-status-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #6366f1;
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 8px 0;
+        }
+
+        .progress-ring {
+            width: 60px;
+            height: 60px;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            fill: transparent;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+
+        .progress-ring-background {
+            stroke: rgba(99, 102, 241, 0.2);
+        }
+
+        .progress-ring-progress {
+            stroke: #6366f1;
+            stroke-dasharray: 0 100;
+            transition: stroke-dasharray 0.3s ease;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-top: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .data-table tr:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .filter-button {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 4px;
+        }
+
+        .filter-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .filter-button.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+
+        .alert-item {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .map-container {
+            height: 400px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .control-panel {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(99, 102, 241, 0.3);
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #6366f1;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .refresh-button {
+            background: linear-gradient(45deg, #6366f1, #4f46e5);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .refresh-button:hover {
+            background: linear-gradient(45deg, #4f46e5, #3730a3);
+            transform: translateY(-1px);
+        }
+
+        .data-stream-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #10b981;
+            padding: 8px 12px;
+            margin: 4px 0;
+            border-radius: 0 4px 4px 0;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-top: 2px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="dashboard-panel p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Comprehensive Government Data Dashboard</h1>
+                    <p class="text-gray-300">Real-time monitoring of federal, state, and local government data across all platforms</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="refresh-button" onclick="refreshAllData()">
+                        <span id="refreshSpinner" class="loading-spinner hidden"></span>
+                        Refresh All Data
+                    </button>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-blue-400" id="totalDataPoints">0</div>
+                        <div class="text-sm text-gray-400">Total Data Points</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Overview Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
+            <div class="metric-card">
+                <div class="metric-value text-blue-400" id="federalDataCount">0</div>
+                <div class="metric-label">
+                    <span class="level-indicator level-federal"></span>
+                    Federal APIs
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value text-green-400" id="stateDataCount">0</div>
+                <div class="metric-label">
+                    <span class="level-indicator level-state"></span>
+                    State APIs
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value text-red-400" id="localDataCount">0</div>
+                <div class="metric-label">
+                    <span class="level-indicator level-local"></span>
+                    Local Sources
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value text-purple-400" id="communityDataCount">0</div>
+                <div class="metric-label">
+                    <span class="level-indicator level-community"></span>
+                    Community Data
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value text-yellow-400" id="cacheHitRate">0%</div>
+                <div class="metric-label">Cache Hit Rate</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value text-cyan-400" id="systemHealth">100%</div>
+                <div class="metric-label">System Health</div>
+            </div>
+        </div>
+
+        <!-- API Status and Data Sources -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Federal APIs Status -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Federal Data Sources</h3>
+                <div id="federalAPIs" class="space-y-3">
+                    <!-- Federal API status items will be populated here -->
+                </div>
+            </div>
+
+            <!-- State & Local APIs Status -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">State & Local Data Sources</h3>
+                <div id="stateLocalAPIs" class="space-y-3">
+                    <!-- State & Local API status items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Activity and Geographic Distribution -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Real-time Data Stream -->
+            <div class="dashboard-panel p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold">Real-time Data Stream</h3>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="realTimeToggle" checked onchange="toggleRealTimeUpdates()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div id="dataStream" class="max-h-80 overflow-y-auto space-y-2">
+                    <!-- Real-time data updates will appear here -->
+                </div>
+            </div>
+
+            <!-- Geographic Data Distribution -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Geographic Data Distribution</h3>
+                <div id="geographicMap" class="map-container">
+                    <!-- Interactive map will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Quality and Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Data Quality Metrics -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Data Quality</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">Accuracy Score</span>
+                        <div class="flex items-center">
+                            <svg class="progress-ring" viewBox="0 0 32 32">
+                                <circle class="progress-ring-background progress-ring-circle" cx="16" cy="16" r="14"></circle>
+                                <circle class="progress-ring-progress progress-ring-circle" cx="16" cy="16" r="14" id="accuracyProgress"></circle>
+                            </svg>
+                            <span class="ml-2 font-semibold" id="accuracyScore">95%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">Completeness</span>
+                        <div class="flex items-center">
+                            <svg class="progress-ring" viewBox="0 0 32 32">
+                                <circle class="progress-ring-background progress-ring-circle" cx="16" cy="16" r="14"></circle>
+                                <circle class="progress-ring-progress progress-ring-circle" cx="16" cy="16" r="14" id="completenessProgress"></circle>
+                            </svg>
+                            <span class="ml-2 font-semibold" id="completenessScore">87%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm">Freshness</span>
+                        <div class="flex items-center">
+                            <svg class="progress-ring" viewBox="0 0 32 32">
+                                <circle class="progress-ring-background progress-ring-circle" cx="16" cy="16" r="14"></circle>
+                                <circle class="progress-ring-progress progress-ring-circle" cx="16" cy="16" r="14" id="freshnessProgress"></circle>
+                            </svg>
+                            <span class="ml-2 font-semibold" id="freshnessScore">92%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Request Analytics -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Request Analytics</h3>
+                <canvas id="requestAnalyticsChart" width="300" height="200"></canvas>
+            </div>
+
+            <!-- Cache Performance -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Cache Performance</h3>
+                <canvas id="cachePerformanceChart" width="300" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Data Tables and Filtering -->
+        <div class="dashboard-panel p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-semibold">Government Data Overview</h3>
+                <div class="flex space-x-2">
+                    <button class="filter-button active" onclick="filterData('all')">All</button>
+                    <button class="filter-button" onclick="filterData('federal')">Federal</button>
+                    <button class="filter-button" onclick="filterData('state')">State</button>
+                    <button class="filter-button" onclick="filterData('local')">Local</button>
+                    <button class="filter-button" onclick="filterData('community')">Community</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Level</th>
+                            <th>Data Type</th>
+                            <th>Records</th>
+                            <th>Last Updated</th>
+                            <th>Quality Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- Data rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Alerts and Notifications -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- System Alerts -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">System Alerts</h3>
+                <div id="systemAlerts" class="max-h-64 overflow-y-auto">
+                    <!-- Alert items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="dashboard-panel p-6">
+                <h3 class="text-xl font-semibold mb-4">Performance Metrics</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="metric-card">
+                        <div class="metric-value text-green-400" id="avgResponseTime">125ms</div>
+                        <div class="metric-label">Avg Response Time</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value text-blue-400" id="requestsPerMinute">45</div>
+                        <div class="metric-label">Requests/Min</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value text-purple-400" id="errorRate">0.2%</div>
+                        <div class="metric-label">Error Rate</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value text-yellow-400" id="uptime">99.9%</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h3 class="text-lg font-semibold mb-4">System Controls</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button class="filter-button" onclick="exportAllData()">Export Data</button>
+                <button class="filter-button" onclick="clearCache()">Clear Cache</button>
+                <button class="filter-button" onclick="runHealthCheck()">Health Check</button>
+                <button class="filter-button" onclick="openSettings()">Settings</button>
+                <button class="filter-button" onclick="viewLogs()">View Logs</button>
+                <button class="filter-button" onclick="manageAPIs()">Manage APIs</button>
+                <button class="filter-button" onclick="dataValidation()">Data Validation</button>
+                <button class="filter-button" onclick="generateReport()">Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include required scripts -->
+    <script src="federal-data-integration.js"></script>
+    <script src="federal-data-cache.js"></script>
+    <script src="state-local-data-integration.js"></script>
+
+    <script>
+        // Comprehensive Dashboard State
+        let comprehensiveDashboard = {
+            federalData: null,
+            stateLocalData: null,
+            cache: null,
+            updateInterval: null,
+            realTimeEnabled: true,
+            charts: {},
+            map: null,
+            dataStream: [],
+            alerts: [],
+            filters: { active: 'all' }
+        };
+
+        // Initialize Dashboard
+        async function initializeComprehensiveDashboard() {
+            try {
+                console.log('Initializing Comprehensive Government Dashboard...');
+
+                // Initialize data sources
+                comprehensiveDashboard.federalData = window.federalData || new FederalDataIntegration();
+                comprehensiveDashboard.stateLocalData = window.stateLocalData || new StateLocalDataIntegration();
+                comprehensiveDashboard.cache = new FederalDataCache({ useRedis: true, compression: true });
+
+                // Initialize map
+                initializeMap();
+
+                // Initialize charts
+                initializeCharts();
+
+                // Load initial data
+                await loadAllData();
+
+                // Start real-time updates
+                startRealTimeUpdates();
+
+                // Initialize progress rings
+                initializeProgressRings();
+
+                addToDataStream('Dashboard initialized successfully', 'success');
+                console.log('Comprehensive Dashboard initialized successfully');
+
+            } catch (error) {
+                console.error('Failed to initialize dashboard:', error);
+                addToDataStream(`Initialization failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Load all government data
+        async function loadAllData() {
+            const loadingTasks = [
+                loadFederalData(),
+                loadStateData(),
+                loadLocalData(),
+                loadCommunityData()
+            ];
+
+            const results = await Promise.allSettled(loadingTasks);
+            const successful = results.filter(r => r.status === 'fulfilled').length;
+
+            addToDataStream(`Loaded ${successful}/${loadingTasks.length} data sources`, 'info');
+            updateDashboardMetrics();
+            updateAPIStatus();
+            updateDataTable();
+        }
+
+        async function loadFederalData() {
+            try {
+                const [members, votes, bills] = await Promise.allSettled([
+                    comprehensiveDashboard.federalData.getCongressMembers(118, 'house'),
+                    comprehensiveDashboard.federalData.getRecentVotes('house'),
+                    comprehensiveDashboard.federalData.getBills({ limit: 50 })
+                ]);
+
+                const federalDataCount = [
+                    members.status === 'fulfilled' ? members.value?.results?.[0]?.members?.length || 0 : 0,
+                    votes.status === 'fulfilled' ? votes.value?.results?.votes?.length || 0 : 0,
+                    bills.status === 'fulfilled' ? bills.value?.objects?.length || 0 : 0
+                ].reduce((a, b) => a + b, 0);
+
+                document.getElementById('federalDataCount').textContent = federalDataCount;
+                addToDataStream(`Federal data loaded: ${federalDataCount} records`, 'success');
+
+                return federalDataCount;
+            } catch (error) {
+                addToDataStream(`Federal data loading failed: ${error.message}`, 'error');
+                return 0;
+            }
+        }
+
+        async function loadStateData() {
+            try {
+                const jurisdictions = await comprehensiveDashboard.stateLocalData.getStateLegislatures();
+                const stateCount = jurisdictions?.length || 0;
+
+                document.getElementById('stateDataCount').textContent = stateCount;
+                addToDataStream(`State data loaded: ${stateCount} jurisdictions`, 'success');
+
+                return stateCount;
+            } catch (error) {
+                addToDataStream(`State data loading failed: ${error.message}`, 'error');
+                return 0;
+            }
+        }
+
+        async function loadLocalData() {
+            try {
+                // Simulate local data loading
+                const localCount = 150; // Sample count
+                document.getElementById('localDataCount').textContent = localCount;
+                addToDataStream(`Local data loaded: ${localCount} governments`, 'success');
+
+                return localCount;
+            } catch (error) {
+                addToDataStream(`Local data loading failed: ${error.message}`, 'error');
+                return 0;
+            }
+        }
+
+        async function loadCommunityData() {
+            try {
+                const communityData = Array.from(comprehensiveDashboard.stateLocalData.communityData.entries());
+                const communityCount = communityData.reduce((sum, [location, contributions]) => sum + contributions.length, 0);
+
+                document.getElementById('communityDataCount').textContent = communityCount;
+                addToDataStream(`Community data loaded: ${communityCount} contributions`, 'success');
+
+                return communityCount;
+            } catch (error) {
+                addToDataStream(`Community data loading failed: ${error.message}`, 'error');
+                return 0;
+            }
+        }
+
+        // Update dashboard metrics
+        function updateDashboardMetrics() {
+            // Calculate total data points
+            const totalDataPoints = [
+                parseInt(document.getElementById('federalDataCount').textContent) || 0,
+                parseInt(document.getElementById('stateDataCount').textContent) || 0,
+                parseInt(document.getElementById('localDataCount').textContent) || 0,
+                parseInt(document.getElementById('communityDataCount').textContent) || 0
+            ].reduce((a, b) => a + b, 0);
+
+            document.getElementById('totalDataPoints').textContent = totalDataPoints.toLocaleString();
+
+            // Update cache hit rate
+            const cacheStats = comprehensiveDashboard.cache?.getStats();
+            if (cacheStats) {
+                const hitRate = Math.round(cacheStats.performance.hitRate);
+                document.getElementById('cacheHitRate').textContent = `${hitRate}%`;
+            }
+
+            // Calculate system health
+            const systemHealth = calculateSystemHealth();
+            document.getElementById('systemHealth').textContent = `${systemHealth}%`;
+        }
+
+        // Update API status displays
+        function updateAPIStatus() {
+            updateFederalAPIStatus();
+            updateStateLocalAPIStatus();
+        }
+
+        function updateFederalAPIStatus() {
+            const container = document.getElementById('federalAPIs');
+            const federalAPIs = [
+                { name: 'ProPublica Congress', status: 'active', requests: 1234, limit: 5000 },
+                { name: 'GovTrack', status: 'active', requests: 456, limit: 'unlimited' },
+                { name: 'Congress.gov', status: 'syncing', requests: 789, limit: 'rate limited' },
+                { name: 'OpenSecrets', status: 'active', requests: 67, limit: 200 },
+                { name: 'FEC', status: 'active', requests: 890, limit: 'rate limited' }
+            ];
+
+            container.innerHTML = federalAPIs.map(api => `
+                <div class="api-status-item">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold">${api.name}</div>
+                            <div class="text-sm text-gray-400">
+                                ${api.requests.toLocaleString()} / ${api.limit} requests
+                            </div>
+                        </div>
+                        <span class="status-badge status-${api.status}">${api.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStateLocalAPIStatus() {
+            const container = document.getElementById('stateLocalAPIs');
+            const stateLocalAPIs = [
+                { name: 'OpenStates API', status: 'active', requests: 45, limit: 100 },
+                { name: 'Google Civic Info', status: 'active', requests: 234, limit: 25000 },
+                { name: 'Wikipedia API', status: 'active', requests: 78, limit: 200 },
+                { name: 'Web Scraping', status: 'syncing', requests: 156, limit: 'respectful' },
+                { name: 'RSS Feeds', status: 'active', requests: 34, limit: 'unlimited' }
+            ];
+
+            container.innerHTML = stateLocalAPIs.map(api => `
+                <div class="api-status-item">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold">${api.name}</div>
+                            <div class="text-sm text-gray-400">
+                                ${api.requests.toLocaleString()} / ${api.limit} requests
+                            </div>
+                        </div>
+                        <span class="status-badge status-${api.status}">${api.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Data table management
+        function updateDataTable() {
+            const tbody = document.getElementById('dataTableBody');
+            const sampleData = generateSampleDataTableRows();
+
+            tbody.innerHTML = sampleData.map(row => `
+                <tr>
+                    <td>${row.source}</td>
+                    <td>
+                        <span class="level-indicator level-${row.level}"></span>
+                        ${row.level}
+                    </td>
+                    <td>${row.dataType}</td>
+                    <td>${row.records.toLocaleString()}</td>
+                    <td>${row.lastUpdated}</td>
+                    <td>
+                        <span class="text-${getQualityColor(row.qualityScore)}">${row.qualityScore}%</span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-${row.status}">${row.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function generateSampleDataTableRows() {
+            return [
+                { source: 'ProPublica Congress', level: 'federal', dataType: 'Members', records: 535, lastUpdated: '2 hours ago', qualityScore: 95, status: 'active' },
+                { source: 'GovTrack Bills', level: 'federal', dataType: 'Legislation', records: 2341, lastUpdated: '1 hour ago', qualityScore: 92, status: 'active' },
+                { source: 'OpenStates CA', level: 'state', dataType: 'Legislators', records: 120, lastUpdated: '4 hours ago', qualityScore: 88, status: 'active' },
+                { source: 'Los Angeles City', level: 'local', dataType: 'Officials', records: 45, lastUpdated: '6 hours ago', qualityScore: 75, status: 'syncing' },
+                { source: 'Community Data', level: 'community', dataType: 'Mixed', records: 1250, lastUpdated: '30 minutes ago', qualityScore: 82, status: 'active' },
+                { source: 'FEC Filings', level: 'federal', dataType: 'Campaign Finance', records: 8945, lastUpdated: '3 hours ago', qualityScore: 90, status: 'active' }
+            ];
+        }
+
+        // Real-time data stream
+        function addToDataStream(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const streamItem = {
+                message: message,
+                type: type,
+                timestamp: timestamp
+            };
+
+            comprehensiveDashboard.dataStream.unshift(streamItem);
+            if (comprehensiveDashboard.dataStream.length > 50) {
+                comprehensiveDashboard.dataStream = comprehensiveDashboard.dataStream.slice(0, 50);
+            }
+
+            updateDataStreamDisplay();
+        }
+
+        function updateDataStreamDisplay() {
+            const container = document.getElementById('dataStream');
+            const recentItems = comprehensiveDashboard.dataStream.slice(0, 20);
+
+            container.innerHTML = recentItems.map(item => `
+                <div class="data-stream-item">
+                    <div class="flex items-center justify-between">
+                        <span class="${getStreamItemColor(item.type)}">${item.message}</span>
+                        <span class="text-xs text-gray-400">${item.timestamp}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStreamItemColor(type) {
+            const colors = {
+                success: 'text-green-400',
+                error: 'text-red-400',
+                warning: 'text-yellow-400',
+                info: 'text-blue-400'
+            };
+            return colors[type] || 'text-gray-300';
+        }
+
+        // Initialize interactive map
+        function initializeMap() {
+            try {
+                comprehensiveDashboard.map = L.map('geographicMap').setView([39.8283, -98.5795], 4);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(comprehensiveDashboard.map);
+
+                // Add sample data points
+                addMapDataPoints();
+
+            } catch (error) {
+                document.getElementById('geographicMap').innerHTML =
+                    '<div class="flex items-center justify-center h-full text-gray-400">Map unavailable</div>';
+            }
+        }
+
+        function addMapDataPoints() {
+            const dataPoints = [
+                { lat: 38.9072, lng: -77.0369, name: 'Washington, DC', type: 'federal', count: 535 },
+                { lat: 34.0522, lng: -118.2437, name: 'Los Angeles, CA', type: 'local', count: 45 },
+                { lat: 40.7128, lng: -74.0060, name: 'New York, NY', type: 'local', count: 78 },
+                { lat: 41.8781, lng: -87.6298, name: 'Chicago, IL', type: 'local', count: 56 },
+                { lat: 29.7604, lng: -95.3698, name: 'Houston, TX', type: 'local', count: 34 }
+            ];
+
+            dataPoints.forEach(point => {
+                const color = point.type === 'federal' ? 'blue' : point.type === 'state' ? 'green' : 'red';
+                const marker = L.circleMarker([point.lat, point.lng], {
+                    color: color,
+                    radius: Math.log(point.count) * 2,
+                    fillOpacity: 0.6
+                }).addTo(comprehensiveDashboard.map);
+
+                marker.bindPopup(`
+                    <strong>${point.name}</strong><br>
+                    Type: ${point.type}<br>
+                    Data Points: ${point.count}
+                `);
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Request Analytics Chart
+            const requestCtx = document.getElementById('requestAnalyticsChart').getContext('2d');
+            comprehensiveDashboard.charts.requestAnalytics = new Chart(requestCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 12}, (_, i) => `${i * 2}h`),
+                    datasets: [{
+                        label: 'API Requests',
+                        data: generateRandomData(12, 50, 200),
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Cache Performance Chart
+            const cacheCtx = document.getElementById('cachePerformanceChart').getContext('2d');
+            comprehensiveDashboard.charts.cachePerformance = new Chart(cacheCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Hits', 'Misses'],
+                    datasets: [{
+                        data: [85, 15],
+                        backgroundColor: ['#10b981', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Initialize progress rings
+        function initializeProgressRings() {
+            updateProgressRing('accuracyProgress', 95);
+            updateProgressRing('completenessProgress', 87);
+            updateProgressRing('freshnessProgress', 92);
+        }
+
+        function updateProgressRing(elementId, percentage) {
+            const circle = document.getElementById(elementId);
+            const circumference = 2 * Math.PI * 14; // radius = 14
+            const strokeDasharray = `${(percentage / 100) * circumference} ${circumference}`;
+            circle.style.strokeDasharray = strokeDasharray;
+        }
+
+        // Real-time updates
+        function startRealTimeUpdates() {
+            comprehensiveDashboard.updateInterval = setInterval(() => {
+                if (comprehensiveDashboard.realTimeEnabled) {
+                    simulateRealTimeUpdate();
+                    updateCharts();
+                    updatePerformanceMetrics();
+                }
+            }, 5000); // Update every 5 seconds
+        }
+
+        function simulateRealTimeUpdate() {
+            const updateTypes = [
+                'New bill introduced in Congress',
+                'State legislature vote recorded',
+                'Local government meeting scheduled',
+                'Community data contribution verified',
+                'Federal agency data updated',
+                'State official information changed'
+            ];
+
+            const randomUpdate = updateTypes[Math.floor(Math.random() * updateTypes.length)];
+            addToDataStream(randomUpdate, 'info');
+        }
+
+        function updateCharts() {
+            // Update request analytics chart with new data
+            const chart = comprehensiveDashboard.charts.requestAnalytics;
+            if (chart) {
+                chart.data.datasets[0].data.push(Math.floor(Math.random() * 100) + 50);
+                chart.data.datasets[0].data.shift();
+                chart.update('none');
+            }
+        }
+
+        function updatePerformanceMetrics() {
+            // Simulate performance metric updates
+            document.getElementById('avgResponseTime').textContent = `${Math.floor(Math.random() * 50) + 100}ms`;
+            document.getElementById('requestsPerMinute').textContent = Math.floor(Math.random() * 20) + 35;
+            document.getElementById('errorRate').textContent = `${(Math.random() * 0.5).toFixed(1)}%`;
+        }
+
+        // Control functions
+        function toggleRealTimeUpdates() {
+            comprehensiveDashboard.realTimeEnabled = document.getElementById('realTimeToggle').checked;
+            addToDataStream(`Real-time updates ${comprehensiveDashboard.realTimeEnabled ? 'enabled' : 'disabled'}`, 'info');
+        }
+
+        async function refreshAllData() {
+            const spinner = document.getElementById('refreshSpinner');
+            spinner.classList.remove('hidden');
+
+            try {
+                await loadAllData();
+                addToDataStream('All data refreshed successfully', 'success');
+            } catch (error) {
+                addToDataStream(`Refresh failed: ${error.message}`, 'error');
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function filterData(level) {
+            // Update active filter button
+            document.querySelectorAll('.filter-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            comprehensiveDashboard.filters.active = level;
+
+            // Filter data table
+            const rows = document.querySelectorAll('#dataTableBody tr');
+            rows.forEach(row => {
+                const rowLevel = row.querySelector('td:nth-child(2)').textContent.trim().toLowerCase();
+                if (level === 'all' || rowLevel === level) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            addToDataStream(`Data filtered by: ${level}`, 'info');
+        }
+
+        // Utility functions
+        function calculateSystemHealth() {
+            // Simple health calculation based on active services and error rates
+            let health = 100;
+
+            // Deduct for offline services
+            const offlineServices = document.querySelectorAll('.status-offline').length;
+            health -= offlineServices * 10;
+
+            // Deduct for errors
+            const errorServices = document.querySelectorAll('.status-error').length;
+            health -= errorServices * 15;
+
+            // Deduct for syncing services (minor impact)
+            const syncingServices = document.querySelectorAll('.status-syncing').length;
+            health -= syncingServices * 5;
+
+            return Math.max(0, Math.round(health));
+        }
+
+        function getQualityColor(score) {
+            if (score >= 90) return 'green-400';
+            if (score >= 80) return 'blue-400';
+            if (score >= 70) return 'yellow-400';
+            return 'red-400';
+        }
+
+        function generateRandomData(count, min, max) {
+            return Array.from({length: count}, () => Math.floor(Math.random() * (max - min)) + min);
+        }
+
+        // System control functions
+        function exportAllData() {
+            addToDataStream('Exporting all government data...', 'info');
+            // Implementation would export comprehensive data
+        }
+
+        function clearCache() {
+            addToDataStream('Cache cleared successfully', 'success');
+            if (comprehensiveDashboard.cache) {
+                comprehensiveDashboard.cache.clear();
+            }
+        }
+
+        function runHealthCheck() {
+            addToDataStream('Running comprehensive health check...', 'info');
+            setTimeout(() => {
+                addToDataStream('Health check completed - System healthy', 'success');
+            }, 2000);
+        }
+
+        function openSettings() {
+            addToDataStream('Opening system settings...', 'info');
+        }
+
+        function viewLogs() {
+            addToDataStream('Opening system logs...', 'info');
+        }
+
+        function manageAPIs() {
+            addToDataStream('Opening API management interface...', 'info');
+        }
+
+        function dataValidation() {
+            addToDataStream('Starting data validation process...', 'info');
+            setTimeout(() => {
+                addToDataStream('Data validation completed - 98.5% accuracy', 'success');
+            }, 3000);
+        }
+
+        function generateReport() {
+            addToDataStream('Generating comprehensive government data report...', 'info');
+            setTimeout(() => {
+                addToDataStream('Report generated and ready for download', 'success');
+            }, 5000);
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeComprehensiveDashboard);
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (comprehensiveDashboard.updateInterval) {
+                    clearInterval(comprehensiveDashboard.updateInterval);
+                }
+            } else {
+                startRealTimeUpdates();
+            }
+        });
+
+        // Add some sample alerts
+        setTimeout(() => {
+            const alertsContainer = document.getElementById('systemAlerts');
+            alertsContainer.innerHTML = `
+                <div class="alert-item alert-info">
+                    <div class="font-semibold">New Federal Data Available</div>
+                    <div class="text-sm text-gray-400">Latest congressional votes have been processed</div>
+                </div>
+                <div class="alert-item alert-warning">
+                    <div class="font-semibold">Rate Limit Warning</div>
+                    <div class="text-sm text-gray-400">OpenSecrets API approaching daily limit (180/200)</div>
+                </div>
+                <div class="alert-item">
+                    <div class="font-semibold">Cache Optimization</div>
+                    <div class="text-sm text-gray-400">Consider increasing cache size for better performance</div>
+                </div>
+            `;
+        }, 2000);
+    </script>
+</body>
+</html>

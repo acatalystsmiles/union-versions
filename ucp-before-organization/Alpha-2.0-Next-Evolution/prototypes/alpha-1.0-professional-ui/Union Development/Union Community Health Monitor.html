@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Community Health Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .monitor-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            height: 100vh;
+        }
+
+        /* Left Sidebar - Controls */
+        .controls-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-right: 1px solid rgba(78, 205, 196, 0.2);
+            overflow-y: auto;
+        }
+
+        .controls-panel h2 {
+            color: #4ECDC4;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-section h3 {
+            color: #4ECDC4;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-group label {
+            display: block;
+            color: #B8B8B8;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .control-group input, .control-group select {
+            width: 100%;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 0.85rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .status-label {
+            font-size: 0.85rem;
+            color: #B8B8B8;
+        }
+
+        .status-value {
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Main Galaxy View */
+        .galaxy-view {
+            position: relative;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);
+            overflow: hidden;
+        }
+
+        .galaxy-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .community-node {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.5s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .community-node.healthy {
+            animation: pulse-healthy 2s infinite ease-in-out;
+        }
+
+        .community-node.moderate {
+            animation: pulse-moderate 3s infinite ease-in-out;
+        }
+
+        .community-node.struggling {
+            animation: pulse-struggling 4s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        .community-node.ready-to-evolve {
+            animation: pulse-evolve 1.5s infinite ease-in-out;
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.8);
+        }
+
+        @keyframes pulse-healthy {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(46, 204, 113, 0.6); }
+            50% { transform: scale(1.1); box-shadow: 0 0 30px rgba(46, 204, 113, 0.9); }
+        }
+
+        @keyframes pulse-moderate {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(52, 152, 219, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(52, 152, 219, 0.7); }
+        }
+
+        @keyframes pulse-struggling {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(231, 76, 60, 0.4); }
+            50% { transform: scale(0.95); box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); }
+        }
+
+        @keyframes pulse-evolve {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(241, 196, 15, 0.8); }
+            50% { transform: scale(1.15); box-shadow: 0 0 40px rgba(241, 196, 15, 1); }
+        }
+
+        .bridge-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(78, 205, 196, 0.3), rgba(78, 205, 196, 0.8), rgba(78, 205, 196, 0.3));
+            transform-origin: left center;
+            pointer-events: none;
+            animation: flow-bridge 3s infinite ease-in-out;
+        }
+
+        @keyframes flow-bridge {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .user-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+        }
+
+        .bridge-builder-dot {
+            background: #F39C12;
+            width: 6px;
+            height: 6px;
+            box-shadow: 0 0 8px rgba(243, 156, 18, 0.8);
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Right Sidebar - Analytics */
+        .analytics-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-left: 1px solid rgba(78, 205, 196, 0.2);
+            overflow-y: auto;
+        }
+
+        .analytics-panel h2 {
+            color: #4ECDC4;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .health-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .health-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .health-metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #B8B8B8;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .metric-healthy { color: #2ECC71; }
+        .metric-moderate { color: #3498DB; }
+        .metric-struggling { color: #E74C3C; }
+        .metric-evolving { color: #F1C40F; }
+
+        .community-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .community-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border-left: 4px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .community-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .community-item.healthy { border-left-color: #2ECC71; }
+        .community-item.moderate { border-left-color: #3498DB; }
+        .community-item.struggling { border-left-color: #E74C3C; }
+        .community-item.ready-to-evolve { border-left-color: #F1C40F; }
+
+        .community-name {
+            font-weight: bold;
+            color: #4ECDC4;
+            margin-bottom: 5px;
+        }
+
+        .community-stats {
+            font-size: 0.8rem;
+            color: #B8B8B8;
+            line-height: 1.3;
+        }
+
+        .evolution-alerts {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .evolution-alert {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .alert-split {
+            background: rgba(241, 196, 15, 0.2);
+            border-left: 4px solid #F1C40F;
+            color: #F1C40F;
+        }
+
+        .alert-merge {
+            background: rgba(155, 89, 182, 0.2);
+            border-left: 4px solid #9B59B6;
+            color: #9B59B6;
+        }
+
+        .alert-formation {
+            background: rgba(46, 204, 113, 0.2);
+            border-left: 4px solid #2ECC71;
+            color: #2ECC71;
+        }
+
+        .time-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 25px;
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .time-controls button {
+            background: rgba(78, 205, 196, 0.8);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .time-controls button:hover {
+            background: rgba(78, 205, 196, 1);
+        }
+
+        .time-display {
+            color: #4ECDC4;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(78, 205, 196, 0.3);
+            border-top: 4px solid #4ECDC4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #4ECDC4;
+            font-size: 1.2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="monitor-container">
+        <!-- Left Controls Panel -->
+        <div class="controls-panel">
+            <h2>🔬 Health Monitor</h2>
+            
+            <div class="control-section">
+                <h3>System Status</h3>
+                <div class="status-indicator">
+                    <span class="status-label">Population</span>
+                    <span class="status-value" id="population-count">---</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-label">Communities</span>
+                    <span class="status-value" id="community-count">---</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-label">Bridge Builders</span>
+                    <span class="status-value" id="bridge-count">---</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-label">Health Score</span>
+                    <span class="status-value" id="overall-health">---</span>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Monitoring Controls</h3>
+                <div class="control-group">
+                    <label>Simulation Speed</label>
+                    <select id="sim-speed">
+                        <option value="1">1x Real Time</option>
+                        <option value="5" selected>5x Speed</option>
+                        <option value="10">10x Speed</option>
+                        <option value="30">30x Speed</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Health Sensitivity</label>
+                    <input type="range" id="health-sensitivity" min="1" max="10" value="5">
+                </div>
+                <div class="control-group">
+                    <label>Evolution Threshold</label>
+                    <input type="range" id="evolution-threshold" min="70" max="95" value="85">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Actions</h3>
+                <button class="action-button" onclick="regenerateData()">🔄 Regenerate Data</button>
+                <button class="action-button" onclick="pauseSimulation()">⏸️ Pause Simulation</button>
+                <button class="action-button" onclick="resetSimulation()">🔁 Reset Simulation</button>
+            </div>
+
+            <div class="control-section">
+                <h3>View Options</h3>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="show-users" checked> Show Users
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="show-bridges" checked> Show Bridges
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="show-health-auras" checked> Health Auras
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Galaxy View -->
+        <div class="galaxy-view">
+            <div class="galaxy-canvas" id="galaxy-canvas"></div>
+            
+            <div class="time-controls">
+                <button onclick="adjustSpeed(-1)">⏪</button>
+                <button onclick="togglePause()" id="pause-btn">⏸️</button>
+                <button onclick="adjustSpeed(1)">⏩</button>
+                <div class="time-display" id="time-display">Day 1</div>
+            </div>
+
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">
+                    Initializing Community Health Monitor...<br>
+                    <span style="font-size: 0.9rem; opacity: 0.8;">Analyzing population data and forming communities</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Analytics Panel -->
+        <div class="analytics-panel">
+            <h2>📊 Community Analytics</h2>
+
+            <div class="health-summary">
+                <h3 style="color: #4ECDC4; margin-bottom: 15px;">Health Overview</h3>
+                <div class="health-metric">
+                    <span class="metric-label">Healthy Communities</span>
+                    <span class="metric-value metric-healthy" id="healthy-count">0</span>
+                </div>
+                <div class="health-metric">
+                    <span class="metric-label">Moderate Health</span>
+                    <span class="metric-value metric-moderate" id="moderate-count">0</span>
+                </div>
+                <div class="health-metric">
+                    <span class="metric-label">Struggling</span>
+                    <span class="metric-value metric-struggling" id="struggling-count">0</span>
+                </div>
+                <div class="health-metric">
+                    <span class="metric-label">Ready to Evolve</span>
+                    <span class="metric-value metric-evolving" id="evolving-count">0</span>
+                </div>
+            </div>
+
+            <div class="community-list">
+                <h3 style="color: #4ECDC4; margin-bottom: 15px;">Communities</h3>
+                <div id="community-list-container"></div>
+            </div>
+
+            <div class="evolution-alerts">
+                <h3 style="color: #4ECDC4; margin-bottom: 15px;">Evolution Opportunities</h3>
+                <div id="evolution-alerts-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CommunityHealthMonitor {
+            constructor() {
+                this.users = [];
+                this.communities = [];
+                this.bridges = [];
+                this.simulationTime = 0;
+                this.simulationSpeed = 5;
+                this.isRunning = true;
+                this.evolutionThreshold = 85;
+                
+                this.healthMetrics = {
+                    engagement: new Map(),
+                    satisfaction: new Map(),
+                    bridgeActivity: new Map(),
+                    specialization: new Map()
+                };
+
+                this.init();
+            }
+
+            async init() {
+                await this.loadPopulationData();
+                this.formInitialCommunities();
+                this.calculateHealthMetrics();
+                this.setupUI();
+                this.startSimulation();
+                
+                // Hide loading overlay
+                document.getElementById('loading-overlay').style.display = 'none';
+            }
+
+            async loadPopulationData() {
+                // Generate or load population data (simulating the population engine output)
+                this.users = this.generateTestPopulation(200);
+                this.updateSystemStatus();
+            }
+
+            generateTestPopulation(count) {
+                const users = [];
+                const chakraTypes = ['security', 'stability', 'confidence', 'connection', 'communication', 'wisdom'];
+                const approaches = ['individual', 'collaborative', 'systemic'];
+                const locations = [
+                    'San Francisco, CA', 'Portland, OR', 'Austin, TX', 'Boulder, CO', 'Burlington, VT',
+                    'Madison, WI', 'Asheville, NC', 'Seattle, WA', 'Denver, CO', 'Minneapolis, MN'
+                ];
+
+                for (let i = 0; i < count; i++) {
+                    const dominantChakra = chakraTypes[Math.floor(Math.random() * chakraTypes.length)];
+                    const dominantApproach = approaches[Math.floor(Math.random() * approaches.length)];
+                    
+                    const user = {
+                        id: `user_${String(i + 1).padStart(3, '0')}`,
+                        name: this.generateRandomName(),
+                        demographics: {
+                            age: 25 + Math.floor(Math.random() * 40),
+                            location: locations[Math.floor(Math.random() * locations.length)]
+                        },
+                        assessment: this.generateAssessment(dominantChakra, dominantApproach),
+                        coordinates: this.generateCoordinates(),
+                        engagement: {
+                            activityLevel: Math.random() > 0.15 ? (Math.random() > 0.3 ? 'moderate' : 'high') : 'low',
+                            isBridgeBuilder: Math.random() < 0.15,
+                            bridgePoints: Math.floor(Math.random() * 100),
+                            lastActive: Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000)
+                        }
+                    };
+
+                    users.push(user);
+                }
+
+                return users;
+            }
+
+            generateRandomName() {
+                const firstNames = ['Alex', 'Jordan', 'Taylor', 'Casey', 'Riley', 'Morgan', 'Avery', 'Quinn', 'Sage', 'River'];
+                const lastNames = ['Chen', 'Rodriguez', 'Johnson', 'Patel', 'Kim', 'Anderson', 'Garcia', 'Thompson', 'Martinez', 'Wilson'];
+                
+                return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+            }
+
+            generateAssessment(dominantChakra, dominantApproach) {
+                const assessment = {
+                    chakras: {},
+                    approaches: {},
+                    lens: {}
+                };
+
+                // Generate chakra values with dominant type having higher score
+                const chakraTypes = ['security', 'stability', 'confidence', 'connection', 'communication', 'wisdom'];
+                chakraTypes.forEach(chakra => {
+                    assessment.chakras[chakra] = chakra === dominantChakra ? 
+                        60 + Math.floor(Math.random() * 30) : 
+                        30 + Math.floor(Math.random() * 40);
+                });
+
+                // Generate approach values
+                const approaches = ['individual', 'collaborative', 'systemic'];
+                approaches.forEach(approach => {
+                    assessment.approaches[approach] = approach === dominantApproach ?
+                        60 + Math.floor(Math.random() * 30) :
+                        30 + Math.floor(Math.random() * 40);
+                });
+
+                // Generate lens values
+                assessment.lens = {
+                    immediate: 30 + Math.floor(Math.random() * 40),
+                    systemic: 30 + Math.floor(Math.random() * 40),
+                    pragmatic: 30 + Math.floor(Math.random() * 40)
+                };
+
+                return assessment;
+            }
+
+            generateCoordinates() {
+                return {
+                    x: (Math.random() - 0.5) * 180, // -90 to 90
+                    y: (Math.random() - 0.5) * 180,
+                    z: (Math.random() - 0.5) * 180,
+                    w: (Math.random() - 0.5) * 180
+                };
+            }
+
+            formInitialCommunities() {
+                // Group users into communities based on compatibility
+                const communities = [];
+                const usedUsers = new Set();
+                
+                const communityTypes = [
+                    { name: 'Security Network', focus: 'security', color: '#E74C3C' },
+                    { name: 'Stability Circle', focus: 'stability', color: '#F39C12' },
+                    { name: 'Confidence Builders', focus: 'confidence', color: '#F1C40F' },
+                    { name: 'Connection Hub', focus: 'connection', color: '#2ECC71' },
+                    { name: 'Communication Guild', focus: 'communication', color: '#3498DB' },
+                    { name: 'Wisdom Council', focus: 'wisdom', color: '#9B59B6' },
+                    { name: 'Individual Innovators', focus: 'individual', color: '#E67E22' },
+                    { name: 'Collaborative Commons', focus: 'collaborative', color: '#1ABC9C' },
+                    { name: 'Systems Thinkers', focus: 'systemic', color: '#34495E' }
+                ];
+
+                communityTypes.forEach((type, index) => {
+                    const suitableUsers = this.users.filter(user => {
+                        if (usedUsers.has(user.id)) return false;
+                        
+                        if (type.focus in user.assessment.chakras) {
+                            return user.assessment.chakras[type.focus] > 50;
+                        } else if (type.focus in user.assessment.approaches) {
+                            return user.assessment.approaches[type.focus] > 50;
+                        }
+                        return false;
+                    });
+
+                    if (suitableUsers.length > 0) {
+                        const communitySize = Math.min(15 + Math.floor(Math.random() * 25), suitableUsers.length);
+                        const selectedUsers = suitableUsers.slice(0, communitySize);
+                        
+                        selectedUsers.forEach(user => usedUsers.add(user.id));
+
+                        const community = {
+                            id: `community_${index + 1}`,
+                            name: type.name,
+                            focus: type.focus,
+                            color: type.color,
+                            members: selectedUsers,
+                            health: this.calculateCommunityHealth(selectedUsers),
+                            position: this.calculateCommunityPosition(selectedUsers),
+                            created: Date.now() - Math.floor(Math.random() * 30 * 24 * 60 * 60 * 1000),
+                            engagement: this.generateCommunityEngagement()
+                        };
+
+                        communities.push(community);
+                    }
+                });
+
+                // Create bridge connections between communities
+                this.createBridgeConnections(communities);
+
+                this.communities = communities;
+                console.log(`Formed ${communities.length} initial communities`);
+            }
+
+            calculateCommunityHealth(members) {
+                // Calculate health based on engagement, satisfaction, and activity
+                const now = Date.now();
+                const weekInMs = 7 * 24 * 60 * 60 * 1000;
+                
+                let engagementScore = 0;
+                let activityScore = 0;
+                let bridgeScore = 0;
+
+                members.forEach(member => {
+                    // Recent activity
+                    const daysSinceActive = (now - member.engagement.lastActive) / (24 * 60 * 60 * 1000);
+                    activityScore += Math.max(0, 100 - daysSinceActive * 10);
+
+                    // Activity level
+                    switch (member.engagement.activityLevel) {
+                        case 'high': engagementScore += 90; break;
+                        case 'moderate': engagementScore += 60; break;
+                        case 'low': engagementScore += 20; break;
+                    }
+
+                    // Bridge builder bonus
+                    if (member.engagement.isBridgeBuilder) {
+                        bridgeScore += member.engagement.bridgePoints;
+                    }
+                });
+
+                const avgEngagement = engagementScore / members.length;
+                const avgActivity = activityScore / members.length;
+                const bridgeBonus = Math.min(20, bridgeScore / members.length);
+
+                const healthScore = Math.round((avgEngagement * 0.4 + avgActivity * 0.4 + bridgeBonus * 0.2));
+                
+                return {
+                    overall: Math.min(100, healthScore),
+                    engagement: Math.round(avgEngagement),
+                    activity: Math.round(avgActivity),
+                    bridgeActivity: Math.round(bridgeBonus),
+                    trend: Math.random() > 0.5 ? 'improving' : 'stable'
+                };
+            }
+
+            calculateCommunityPosition(members) {
+                // Calculate average position of community members
+                let avgX = 0, avgY = 0, avgZ = 0, avgW = 0;
+                
+                members.forEach(member => {
+                    avgX += member.coordinates.x;
+                    avgY += member.coordinates.y;
+                    avgZ += member.coordinates.z;
+                    avgW += member.coordinates.w;
+                });
+
+                return {
+                    x: avgX / members.length,
+                    y: avgY / members.length,
+                    z: avgZ / members.length,
+                    w: avgW / members.length
+                };
+            }
+
+            generateCommunityEngagement() {
+                return {
+                    discussionsPerWeek: 3 + Math.floor(Math.random() * 12),
+                    eventsPerMonth: 1 + Math.floor(Math.random() * 6),
+                    averageParticipation: 0.3 + Math.random() * 0.5,
+                    specialization: Math.random() * 100,
+                    crossCommunityCollabs: Math.floor(Math.random() * 5)
+                };
+            }
+
+            createBridgeConnections(communities) {
+                this.bridges = [];
+                
+                // Find bridge builders and create connections between communities
+                const bridgeBuilders = this.users.filter(user => user.engagement.isBridgeBuilder);
+                
+                bridgeBuilders.forEach(builder => {
+                    const builderCommunities = communities.filter(community => 
+                        community.members.some(member => member.id === builder.id)
+                    );
+                    
+                    if (builderCommunities.length > 0) {
+                        // Create connections to other communities based on compatibility
+                        communities.forEach(targetCommunity => {
+                            if (!builderCommunities.includes(targetCommunity)) {
+                                const compatibility = this.calculateCommunityCompatibility(
+                                    builderCommunities[0], targetCommunity
+                                );
+                                
+                                if (compatibility > 60) {
+                                    this.bridges.push({
+                                        id: `bridge_${builder.id}_${targetCommunity.id}`,
+                                        builderId: builder.id,
+                                        fromCommunity: builderCommunities[0].id,
+                                        toCommunity: targetCommunity.id,
+                                        strength: compatibility,
+                                        activity: Math.random() * 100,
+                                        created: Date.now()
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+                console.log(`Created ${this.bridges.length} bridge connections`);
+            }
+
+            calculateCommunityCompatibility(community1, community2) {
+                // Calculate compatibility between two communities
+                const focus1 = community1.focus;
+                const focus2 = community2.focus;
+                
+                // Base compatibility matrix
+                const compatibilityMatrix = {
+                    'security': { 'stability': 80, 'confidence': 60, 'connection': 45, 'communication': 40, 'wisdom': 50 },
+                    'stability': { 'security': 80, 'confidence': 70, 'connection': 55, 'communication': 60, 'wisdom': 65 },
+                    'confidence': { 'security': 60, 'stability': 70, 'connection': 75, 'communication': 85, 'wisdom': 60 },
+                    'connection': { 'security': 45, 'stability': 55, 'confidence': 75, 'communication': 90, 'wisdom': 70 },
+                    'communication': { 'security': 40, 'stability': 60, 'confidence': 85, 'connection': 90, 'wisdom': 80 },
+                    'wisdom': { 'security': 50, 'stability': 65, 'confidence': 60, 'connection': 70, 'communication': 80 },
+                    'individual': { 'collaborative': 40, 'systemic': 60 },
+                    'collaborative': { 'individual': 40, 'systemic': 85 },
+                    'systemic': { 'individual': 60, 'collaborative': 85 }
+                };
+
+                const baseCompatibility = compatibilityMatrix[focus1]?.[focus2] || 
+                                        compatibilityMatrix[focus2]?.[focus1] || 50;
+                
+                // Add variance based on community health
+                const healthFactor = (community1.health.overall + community2.health.overall) / 200;
+                
+                return Math.round(baseCompatibility * (0.8 + healthFactor * 0.4));
+            }
+
+            calculateHealthMetrics() {
+                // Update health metrics for all communities
+                this.communities.forEach(community => {
+                    // Simulate engagement velocity
+                    const engagementVelocity = community.engagement.discussionsPerWeek * 
+                                             community.engagement.averageParticipation;
+                    
+                    // Calculate member satisfaction
+                    const memberSatisfaction = this.calculateMemberSatisfaction(community);
+                    
+                    // Bridge activity score
+                    const bridgeActivity = this.bridges
+                        .filter(bridge => bridge.fromCommunity === community.id || bridge.toCommunity === community.id)
+                        .reduce((sum, bridge) => sum + bridge.activity, 0) / 
+                        Math.max(1, this.bridges.filter(bridge => 
+                            bridge.fromCommunity === community.id || bridge.toCommunity === community.id
+                        ).length);
+                    
+                    // Specialization drift
+                    const specializationDrift = community.engagement.specialization;
+
+                    this.healthMetrics.engagement.set(community.id, engagementVelocity);
+                    this.healthMetrics.satisfaction.set(community.id, memberSatisfaction);
+                    this.healthMetrics.bridgeActivity.set(community.id, bridgeActivity || 0);
+                    this.healthMetrics.specialization.set(community.id, specializationDrift);
+
+                    // Update overall health
+                    const overallHealth = Math.round(
+                        (engagementVelocity * 0.3 + 
+                         memberSatisfaction * 0.4 + 
+                         (bridgeActivity || 0) * 0.2 + 
+                         (100 - specializationDrift) * 0.1)
+                    );
+
+                    community.health.overall = Math.min(100, Math.max(0, overallHealth));
+                    community.health.lastUpdate = Date.now();
+                });
+            }
+
+            calculateMemberSatisfaction(community) {
+                // Calculate average compatibility within community
+                let totalCompatibility = 0;
+                let pairCount = 0;
+
+                for (let i = 0; i < community.members.length; i++) {
+                    for (let j = i + 1; j < community.members.length; j++) {
+                        const compatibility = this.calculateUserCompatibility(
+                            community.members[i], 
+                            community.members[j]
+                        );
+                        totalCompatibility += compatibility;
+                        pairCount++;
+                    }
+                }
+
+                return pairCount > 0 ? totalCompatibility / pairCount : 50;
+            }
+
+            calculateUserCompatibility(user1, user2) {
+                // Simplified compatibility calculation
+                let compatibility = 0;
+                let factors = 0;
+
+                // Chakra compatibility
+                for (let chakra in user1.assessment.chakras) {
+                    const diff = Math.abs(user1.assessment.chakras[chakra] - user2.assessment.chakras[chakra]);
+                    compatibility += (100 - diff);
+                    factors++;
+                }
+
+                // Approach compatibility
+                for (let approach in user1.assessment.approaches) {
+                    const diff = Math.abs(user1.assessment.approaches[approach] - user2.assessment.approaches[approach]);
+                    compatibility += (100 - diff);
+                    factors++;
+                }
+
+                return compatibility / factors;
+            }
+
+            updateSystemStatus() {
+                document.getElementById('population-count').textContent = this.users.length;
+                document.getElementById('community-count').textContent = this.communities.length;
+                document.getElementById('bridge-count').textContent = 
+                    this.users.filter(u => u.engagement.isBridgeBuilder).length;
+                
+                const avgHealth = this.communities.length > 0 ? 
+                    Math.round(this.communities.reduce((sum, c) => sum + c.health.overall, 0) / this.communities.length) : 0;
+                document.getElementById('overall-health').textContent = `${avgHealth}%`;
+            }
+
+            setupUI() {
+                this.renderGalaxy();
+                this.updateAnalytics();
+                this.updateCommunityList();
+                this.checkEvolutionOpportunities();
+            }
+
+            renderGalaxy() {
+                const canvas = document.getElementById('galaxy-canvas');
+                canvas.innerHTML = '';
+
+                const canvasRect = canvas.getBoundingClientRect();
+                const centerX = canvasRect.width / 2;
+                const centerY = canvasRect.height / 2;
+                const scale = Math.min(canvasRect.width, canvasRect.height) / 400;
+
+                // Render bridge connections first (so they appear behind communities)
+                if (document.getElementById('show-bridges').checked) {
+                    this.bridges.forEach(bridge => {
+                        const fromCommunity = this.communities.find(c => c.id === bridge.fromCommunity);
+                        const toCommunity = this.communities.find(c => c.id === bridge.toCommunity);
+                        
+                        if (fromCommunity && toCommunity) {
+                            this.renderBridge(canvas, fromCommunity, toCommunity, bridge, centerX, centerY, scale);
+                        }
+                    });
+                }
+
+                // Render communities
+                this.communities.forEach(community => {
+                    this.renderCommunity(canvas, community, centerX, centerY, scale);
+                });
+
+                // Render individual users if enabled
+                if (document.getElementById('show-users').checked) {
+                    this.users.forEach(user => {
+                        this.renderUser(canvas, user, centerX, centerY, scale);
+                    });
+                }
+            }
+
+            renderCommunity(canvas, community, centerX, centerY, scale) {
+                const node = document.createElement('div');
+                node.className = 'community-node';
+                
+                // Determine health status
+                const health = community.health.overall;
+                if (health >= this.evolutionThreshold) {
+                    node.classList.add('ready-to-evolve');
+                } else if (health >= 70) {
+                    node.classList.add('healthy');
+                } else if (health >= 40) {
+                    node.classList.add('moderate');
+                } else {
+                    node.classList.add('struggling');
+                }
+
+                // Size based on member count
+                const size = Math.max(30, Math.min(80, 20 + community.members.length * 2));
+                node.style.width = `${size}px`;
+                node.style.height = `${size}px`;
+                
+                // Position based on community coordinates
+                const x = centerX + (community.position.x * scale);
+                const y = centerY + (community.position.y * scale);
+                node.style.left = `${x - size/2}px`;
+                node.style.top = `${y - size/2}px`;
+                
+                // Color and styling
+                node.style.background = `linear-gradient(135deg, ${community.color}, ${this.lightenColor(community.color, 20)})`;
+                node.style.borderColor = community.color;
+                
+                // Content
+                node.innerHTML = `
+                    <div style="font-size: ${Math.max(8, size/6)}px; line-height: 1.2;">
+                        ${community.name.split(' ')[0]}<br>
+                        <span style="font-size: ${Math.max(6, size/8)}px; opacity: 0.8;">${community.members.length}</span>
+                    </div>
+                `;
+                
+                // Click handler
+                node.onclick = () => this.selectCommunity(community);
+                
+                canvas.appendChild(node);
+            }
+
+            renderBridge(canvas, fromCommunity, toCommunity, bridge, centerX, centerY, scale) {
+                const connection = document.createElement('div');
+                connection.className = 'bridge-connection';
+                
+                const fromX = centerX + (fromCommunity.position.x * scale);
+                const fromY = centerY + (fromCommunity.position.y * scale);
+                const toX = centerX + (toCommunity.position.x * scale);
+                const toY = centerY + (toCommunity.position.y * scale);
+                
+                const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+                const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+                
+                connection.style.left = `${fromX}px`;
+                connection.style.top = `${fromY}px`;
+                connection.style.width = `${length}px`;
+                connection.style.transform = `rotate(${angle}deg)`;
+                connection.style.opacity = bridge.activity / 100;
+                
+                canvas.appendChild(connection);
+            }
+
+            renderUser(canvas, user, centerX, centerY, scale) {
+                const dot = document.createElement('div');
+                dot.className = user.engagement.isBridgeBuilder ? 'user-dot bridge-builder-dot' : 'user-dot';
+                
+                const x = centerX + (user.coordinates.x * scale);
+                const y = centerY + (user.coordinates.y * scale);
+                dot.style.left = `${x}px`;
+                dot.style.top = `${y}px`;
+                
+                canvas.appendChild(dot);
+            }
+
+            updateAnalytics() {
+                // Count communities by health status
+                let healthy = 0, moderate = 0, struggling = 0, evolving = 0;
+                
+                this.communities.forEach(community => {
+                    const health = community.health.overall;
+                    if (health >= this.evolutionThreshold) {
+                        evolving++;
+                    } else if (health >= 70) {
+                        healthy++;
+                    } else if (health >= 40) {
+                        moderate++;
+                    } else {
+                        struggling++;
+                    }
+                });
+
+                document.getElementById('healthy-count').textContent = healthy;
+                document.getElementById('moderate-count').textContent = moderate;
+                document.getElementById('struggling-count').textContent = struggling;
+                document.getElementById('evolving-count').textContent = evolving;
+            }
+
+            updateCommunityList() {
+                const container = document.getElementById('community-list-container');
+                container.innerHTML = '';
+
+                this.communities
+                    .sort((a, b) => b.health.overall - a.health.overall)
+                    .forEach(community => {
+                        const item = document.createElement('div');
+                        item.className = 'community-item';
+                        
+                        const health = community.health.overall;
+                        if (health >= this.evolutionThreshold) {
+                            item.classList.add('ready-to-evolve');
+                        } else if (health >= 70) {
+                            item.classList.add('healthy');
+                        } else if (health >= 40) {
+                            item.classList.add('moderate');
+                        } else {
+                            item.classList.add('struggling');
+                        }
+
+                        const engagement = this.healthMetrics.engagement.get(community.id) || 0;
+                        const satisfaction = this.healthMetrics.satisfaction.get(community.id) || 0;
+                        const bridgeActivity = this.healthMetrics.bridgeActivity.get(community.id) || 0;
+
+                        item.innerHTML = `
+                            <div class="community-name">${community.name}</div>
+                            <div class="community-stats">
+                                Health: ${health}% • Members: ${community.members.length}<br>
+                                Engagement: ${engagement.toFixed(1)} • Satisfaction: ${satisfaction.toFixed(0)}%<br>
+                                Bridge Activity: ${bridgeActivity.toFixed(0)}
+                            </div>
+                        `;
+
+                        item.onclick = () => this.selectCommunity(community);
+                        container.appendChild(item);
+                    });
+            }
+
+            checkEvolutionOpportunities() {
+                const container = document.getElementById('evolution-alerts-container');
+                container.innerHTML = '';
+
+                const alerts = [];
+
+                // Check for split opportunities
+                this.communities.forEach(community => {
+                    if (community.members.length > 40 && community.health.overall > 75) {
+                        alerts.push({
+                            type: 'split',
+                            message: `${community.name} has grown large (${community.members.length} members) and could benefit from splitting into specialized groups.`,
+                            community: community.id
+                        });
+                    }
+
+                    if (community.engagement.specialization > 80) {
+                        alerts.push({
+                            type: 'split',
+                            message: `${community.name} is showing high specialization drift and may naturally want to focus on sub-topics.`,
+                            community: community.id
+                        });
+                    }
+                });
+
+                // Check for merge opportunities
+                const highCompatibilityPairs = [];
+                for (let i = 0; i < this.communities.length; i++) {
+                    for (let j = i + 1; j < this.communities.length; j++) {
+                        const compatibility = this.calculateCommunityCompatibility(
+                            this.communities[i], 
+                            this.communities[j]
+                        );
+                        
+                        if (compatibility > 80 && 
+                            this.communities[i].members.length < 20 && 
+                            this.communities[j].members.length < 20) {
+                            alerts.push({
+                                type: 'merge',
+                                message: `${this.communities[i].name} and ${this.communities[j].name} have high compatibility (${compatibility}%) and could merge for stronger impact.`,
+                                communities: [this.communities[i].id, this.communities[j].id]
+                            });
+                        }
+                    }
+                }
+
+                // Check for formation opportunities
+                const bridgeBuilders = this.users.filter(u => u.engagement.isBridgeBuilder);
+                if (bridgeBuilders.length > 5) {
+                    const activeBridges = this.bridges.filter(b => b.activity > 70);
+                    if (activeBridges.length > 3) {
+                        alerts.push({
+                            type: 'formation',
+                            message: `High bridge activity detected. ${activeBridges.length} strong cross-community collaborations suggest potential for new specialized community formation.`,
+                            bridges: activeBridges.map(b => b.id)
+                        });
+                    }
+                }
+
+                // Render alerts
+                alerts.slice(0, 5).forEach(alert => {
+                    const alertElement = document.createElement('div');
+                    alertElement.className = `evolution-alert alert-${alert.type}`;
+                    alertElement.textContent = alert.message;
+                    container.appendChild(alertElement);
+                });
+
+                if (alerts.length === 0) {
+                    const noAlerts = document.createElement('div');
+                    noAlerts.style.color = '#B8B8B8';
+                    noAlerts.style.fontSize = '0.85rem';
+                    noAlerts.style.textAlign = 'center';
+                    noAlerts.style.padding = '20px';
+                    noAlerts.textContent = 'No evolution opportunities detected. System is stable.';
+                    container.appendChild(noAlerts);
+                }
+            }
+
+            selectCommunity(community) {
+                console.log('Selected community:', community.name);
+                // Highlight selected community and show details
+                // This could be expanded to show detailed community view
+            }
+
+            startSimulation() {
+                this.simulationInterval = setInterval(() => {
+                    if (this.isRunning) {
+                        this.simulationTime += this.simulationSpeed;
+                        this.updateSimulation();
+                        this.updateTimeDisplay();
+                    }
+                }, 1000);
+            }
+
+            updateSimulation() {
+                // Simulate community evolution over time
+                this.communities.forEach(community => {
+                    // Simulate engagement fluctuations
+                    community.engagement.discussionsPerWeek += (Math.random() - 0.5) * 0.5;
+                    community.engagement.discussionsPerWeek = Math.max(1, community.engagement.discussionsPerWeek);
+                    
+                    // Simulate member activity changes
+                    community.members.forEach(member => {
+                        if (Math.random() < 0.1) { // 10% chance of activity change per day
+                            const activities = ['low', 'moderate', 'high'];
+                            member.engagement.activityLevel = activities[Math.floor(Math.random() * activities.length)];
+                        }
+                        
+                        // Update last active time occasionally
+                        if (Math.random() < 0.3) {
+                            member.engagement.lastActive = Date.now() - Math.floor(Math.random() * 3 * 24 * 60 * 60 * 1000);
+                        }
+                    });
+
+                    // Simulate specialization drift
+                    community.engagement.specialization += (Math.random() - 0.4) * 2;
+                    community.engagement.specialization = Math.max(0, Math.min(100, community.engagement.specialization));
+                });
+
+                // Update bridge activity
+                this.bridges.forEach(bridge => {
+                    bridge.activity += (Math.random() - 0.5) * 10;
+                    bridge.activity = Math.max(0, Math.min(100, bridge.activity));
+                });
+
+                // Recalculate health metrics
+                this.calculateHealthMetrics();
+                
+                // Update UI every few simulation steps
+                if (this.simulationTime % (this.simulationSpeed * 3) === 0) {
+                    this.updateAnalytics();
+                    this.updateCommunityList();
+                    this.checkEvolutionOpportunities();
+                    this.renderGalaxy();
+                    this.updateSystemStatus();
+                }
+            }
+
+            updateTimeDisplay() {
+                const days = Math.floor(this.simulationTime / (24 * this.simulationSpeed));
+                document.getElementById('time-display').textContent = `Day ${days + 1}`;
+            }
+
+            lightenColor(color, percent) {
+                // Helper function to lighten a color
+                const num = parseInt(color.replace("#", ""), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+            }
+        }
+
+        // Global control functions
+        function regenerateData() {
+            // Regenerate the entire dataset
+            location.reload();
+        }
+
+        function pauseSimulation() {
+            monitor.isRunning = !monitor.isRunning;
+            document.getElementById('pause-btn').textContent = monitor.isRunning ? '⏸️' : '▶️';
+        }
+
+        function resetSimulation() {
+            monitor.simulationTime = 0;
+            monitor.updateTimeDisplay();
+        }
+
+        function adjustSpeed(direction) {
+            const speeds = [1, 5, 10, 30];
+            let currentIndex = speeds.indexOf(monitor.simulationSpeed);
+            currentIndex = Math.max(0, Math.min(speeds.length - 1, currentIndex + direction));
+            monitor.simulationSpeed = speeds[currentIndex];
+            document.getElementById('sim-speed').value = monitor.simulationSpeed;
+        }
+
+        function togglePause() {
+            pauseSimulation();
+        }
+
+        // View option handlers
+        document.getElementById('show-users').addEventListener('change', (e) => {
+            monitor.renderGalaxy();
+        });
+
+        document.getElementById('show-bridges').addEventListener('change', (e) => {
+            monitor.renderGalaxy();
+        });
+
+        document.getElementById('show-health-auras').addEventListener('change', (e) => {
+            monitor.renderGalaxy();
+        });
+
+        document.getElementById('sim-speed').addEventListener('change', (e) => {
+            monitor.simulationSpeed = parseInt(e.target.value);
+        });
+
+        document.getElementById('evolution-threshold').addEventListener('change', (e) => {
+            monitor.evolutionThreshold = parseInt(e.target.value);
+            monitor.updateAnalytics();
+            monitor.renderGalaxy();
+        });
+
+        // Initialize the monitor
+        let monitor;
+        window.addEventListener('DOMContentLoaded', () => {
+            monitor = new CommunityHealthMonitor();
+        });
+    </script>
+</body>
+</html>

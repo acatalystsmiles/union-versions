@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Global Democratic Network</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --global-color: #6200ea;
+            --network-color: #00bcd4;
+            --connection-color: #ff5722;
+            --cooperation-color: #4caf50;
+            --federation-color: #673ab7;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --critical-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .global-network {
+            max-width: 1900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .network-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--global-color), var(--network-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .global-stats {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--global-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .network-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .network-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--global-color);
+            background: rgba(98, 0, 234, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--global-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .global-map {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .world-visualization {
+            width: 100%;
+            height: 450px;
+            position: relative;
+            border-radius: 10px;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(98, 0, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 188, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 87, 34, 0.05) 0%, transparent 70%);
+        }
+
+        .continent-region {
+            position: absolute;
+            border-radius: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .continent-region:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+            border-color: var(--global-color);
+        }
+
+        .region-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .region-stats {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .network-connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .global-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--network-color), transparent);
+            border-radius: 1px;
+            animation: pulse-global 4s ease-in-out infinite;
+        }
+
+        .network-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .network-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .network-active {
+            border-color: var(--global-color);
+            background: rgba(98, 0, 234, 0.05);
+        }
+
+        .cooperation-emerging {
+            border-color: var(--cooperation-color);
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        .federation-expanding {
+            border-color: var(--federation-color);
+            background: rgba(103, 58, 183, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .card-type {
+            background: var(--global-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-type.cooperation { background: var(--cooperation-color); }
+        .card-type.federation { background: var(--federation-color); }
+        .card-type.alliance { background: var(--connection-color); }
+
+        .card-reach {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--global-color);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .regions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .region-participant {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .region-name-card {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .region-communities {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .region-strength {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 10px;
+            color: var(--global-color);
+        }
+
+        .impact-metrics {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .metrics-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--global-color);
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--global-color), var(--network-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(98, 0, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--global-color);
+            color: var(--global-color);
+        }
+
+        .btn-connect {
+            background: var(--cooperation-color);
+            color: white;
+        }
+
+        .btn-connect:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--global-color);
+        }
+
+        .network-health {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .health-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--global-color), var(--network-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .health-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .health-indicators {
+            display: grid;
+            gap: 10px;
+        }
+
+        .health-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .indicator-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .indicator-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--global-color);
+        }
+
+        .global-activity {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--global-color);
+        }
+
+        .activity-item.cooperation {
+            border-left-color: var(--cooperation-color);
+        }
+
+        .activity-item.federation {
+            border-left-color: var(--federation-color);
+        }
+
+        .activity-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .expansion-opportunities {
+            display: grid;
+            gap: 10px;
+        }
+
+        .opportunity-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .opportunity-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--cooperation-color);
+        }
+
+        .opportunity-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .opportunity-potential {
+            font-size: 0.8rem;
+            color: var(--cooperation-color);
+            background: rgba(76, 175, 80, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .global-network {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .global-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .network-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .global-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes pulse-global {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        .glow {
+            animation: glow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(98, 0, 234, 0.5); }
+            to { box-shadow: 0 0 25px rgba(98, 0, 234, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="global-network">
+        <!-- Main Network Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="network-header">
+                <h1 class="header-title">🌍 Global Democratic Network</h1>
+                <p class="header-subtitle">Planetary federation of democratic communities and cooperative networks</p>
+                
+                <div class="global-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="global-communities">847</span>
+                        <span class="stat-label">Global Communities</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-federations">23</span>
+                        <span class="stat-label">Regional Federations</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="cooperation-projects">156</span>
+                        <span class="stat-label">Global Projects</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="total-members">284.7K</span>
+                        <span class="stat-label">Network Members</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="continents">6</span>
+                        <span class="stat-label">Continents Active</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="languages">47</span>
+                        <span class="stat-label">Languages</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Content -->
+            <div class="network-container">
+                <!-- Network Tabs -->
+                <div class="network-tabs">
+                    <button class="tab-button active" data-tab="worldmap">🌍 World Map</button>
+                    <button class="tab-button" data-tab="federations">🤝 Regional Federations</button>
+                    <button class="tab-button" data-tab="cooperation">🌱 Global Cooperation</button>
+                    <button class="tab-button" data-tab="initiatives">🚀 Planetary Initiatives</button>
+                </div>
+
+                <!-- World Map Tab -->
+                <div class="tab-content active" id="worldmap-tab">
+                    <div class="global-map">
+                        <div class="world-visualization" id="world-visualization">
+                            <!-- Global network visualization will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    <div id="regional-overview">
+                        <!-- Regional overview cards will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Regional Federations Tab -->
+                <div class="tab-content" id="federations-tab">
+                    <div id="regional-federations">
+                        <!-- Regional federations will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Global Cooperation Tab -->
+                <div class="tab-content" id="cooperation-tab">
+                    <div id="global-cooperation">
+                        <!-- Global cooperation projects will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Planetary Initiatives Tab -->
+                <div class="tab-content" id="initiatives-tab">
+                    <div id="planetary-initiatives">
+                        <!-- Planetary initiatives will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Global Network Health -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Global Network Health</h3>
+                
+                <div class="network-health">
+                    <span class="health-score">96</span>
+                    <span class="health-label">Planetary Democracy Score</span>
+                </div>
+
+                <div class="health-indicators">
+                    <div class="health-indicator">
+                        <span class="indicator-name">Cross-Continental Bridges</span>
+                        <span class="indicator-value">92%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Global Cooperation</span>
+                        <span class="indicator-value">156 projects</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Cultural Exchange</span>
+                        <span class="indicator-value">89%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Resource Sharing</span>
+                        <span class="indicator-value">84%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Activity Feed -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Global Activity</h3>
+                
+                <ul class="global-activity" id="global-activity">
+                    <!-- Activity items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Expansion Opportunities -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Network Expansion</h3>
+                
+                <div class="expansion-opportunities" id="expansion-opportunities">
+                    <!-- Expansion opportunities will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Democratic Network - Planetary Federation Manager
+        const GlobalDemocraticNetwork = {
+            // Sample global network data
+            networkData: {
+                regions: [
+                    {
+                        id: 'north-america',
+                        name: 'North America',
+                        position: { x: 15, y: 25 },
+                        communities: 187,
+                        members: 52400,
+                        federations: 6,
+                        strength: 'Very Strong',
+                        projects: ['Democratic Tech Alliance', 'Indigenous Wisdom Council', 'Climate Action Network']
+                    },
+                    {
+                        id: 'south-america',
+                        name: 'South America',
+                        position: { x: 25, y: 65 },
+                        communities: 134,
+                        members: 38900,
+                        federations: 4,
+                        strength: 'Strong',
+                        projects: ['Amazon Collective', 'Cooperative Economics Initiative', 'Cultural Democracy Network']
+                    },
+                    {
+                        id: 'europe',
+                        name: 'Europe',
+                        position: { x: 50, y: 20 },
+                        communities: 203,
+                        members: 67200,
+                        federations: 7,
+                        strength: 'Very Strong',
+                        projects: ['European Democratic Union', 'Regenerative Communities', 'Digital Rights Coalition']
+                    },
+                    {
+                        id: 'africa',
+                        name: 'Africa',
+                        position: { x: 55, y: 55 },
+                        communities: 156,
+                        members: 43600,
+                        federations: 5,
+                        strength: 'Growing',
+                        projects: ['Ubuntu Democracy Movement', 'Sustainable Development Network', 'Traditional Wisdom Circle']
+                    },
+                    {
+                        id: 'asia',
+                        name: 'Asia',
+                        position: { x: 75, y: 35 },
+                        communities: 142,
+                        members: 58300,
+                        federations: 5,
+                        strength: 'Strong',
+                        projects: ['Eastern Philosophy Integration', 'Tech for Democracy', 'Community Resilience Network']
+                    },
+                    {
+                        id: 'oceania',
+                        name: 'Oceania',
+                        position: { x: 85, y: 75 },
+                        communities: 25,
+                        members: 8900,
+                        federations: 2,
+                        strength: 'Emerging',
+                        projects: ['Pacific Island Collective', 'Indigenous Rights Network', 'Ocean Democracy Project']
+                    }
+                ],
+
+                regionalFederations: [
+                    {
+                        id: 'euro-democratic-union',
+                        title: 'European Democratic Union',
+                        type: 'federation',
+                        status: 'active',
+                        regions: ['Western Europe', 'Northern Europe', 'Eastern Europe'],
+                        communities: 203,
+                        members: 67200,
+                        established: '8 months ago',
+                        description: 'Continental federation focused on democratic innovation, human rights, and sustainable development. Pioneering digital democracy tools and cross-border cooperation protocols.',
+                        governance: 'Rotating continental council with regional representation',
+                        projects: [
+                            'Digital Democracy Platform (EU-wide)',
+                            'Climate Action Coordination Network',
+                            'Democratic Education Initiative',
+                            'Cross-Border Community Exchange Program',
+                            'European Community Currency Pilot'
+                        ],
+                        impact: {
+                            'Democratic Participation': '94%',
+                            'Cross-Border Projects': 47,
+                            'Policy Influence': 'High',
+                            'Resource Sharing': '91%'
+                        }
+                    },
+                    {
+                        id: 'americas-cooperative-alliance',
+                        title: 'Americas Cooperative Alliance',
+                        type: 'federation',
+                        status: 'active',
+                        regions: ['North America', 'Central America', 'South America'],
+                        communities: 321,
+                        members: 91300,
+                        established: '5 months ago',
+                        description: 'Pan-American federation emphasizing indigenous wisdom, cooperative economics, and environmental justice. Bridging diverse cultural approaches to democracy.',
+                        governance: 'Triple council system: Indigenous, Settler, and Mixed Heritage representation',
+                        projects: [
+                            'Indigenous Wisdom Integration Protocol',
+                            'Cooperative Economy Development Network',
+                            'Amazon Protection Democratic Alliance',
+                            'Cultural Democracy Exchange Program',
+                            'Climate Migration Support System'
+                        ],
+                        impact: {
+                            'Cultural Integration': '87%',
+                            'Economic Cooperation': 89,
+                            'Environmental Action': 'Very High',
+                            'Indigenous Partnership': '92%'
+                        }
+                    }
+                ],
+
+                globalCooperation: [
+                    {
+                        id: 'climate-action-network',
+                        title: 'Global Climate Action Network',
+                        type: 'cooperation',
+                        participants: 456,
+                        regions: 6,
+                        description: 'Cross-continental cooperation on climate change response through democratic community action. Coordinating local solutions with global impact.',
+                        activities: [
+                            'Community resilience planning workshops',
+                            'Renewable energy cooperative development',
+                            'Climate refugee support network',
+                            'Regenerative agriculture knowledge sharing',
+                            'Democratic climate policy advocacy'
+                        ],
+                        impact: {
+                            'Communities Engaged': 456,
+                            'Carbon Reduction': '2.3M tons/year',
+                            'Renewable Projects': 234,
+                            'Policy Changes': 67
+                        }
+                    },
+                    {
+                        id: 'digital-democracy-initiative',
+                        title: 'Digital Democracy Global Initiative',
+                        type: 'cooperation',
+                        participants: 312,
+                        regions: 5,
+                        description: 'Worldwide collaboration on democratic technology development, ensuring digital tools serve community autonomy rather than surveillance or control.',
+                        activities: [
+                            'Open-source democracy platform development',
+                            'Digital rights education programs',
+                            'Secure communication network building',
+                            'AI ethics for democratic processes',
+                            'Digital divide bridge building'
+                        ],
+                        impact: {
+                            'Communities Connected': 312,
+                            'Open Source Tools': 47,
+                            'Digital Literacy': '+78%',
+                            'Privacy Protection': 'High'
+                        }
+                    }
+                ],
+
+                planetaryInitiatives: [
+                    {
+                        id: 'global-wisdom-council',
+                        title: 'Planetary Wisdom Council',
+                        type: 'initiative',
+                        scope: 'planetary',
+                        status: 'forming',
+                        description: 'Global council bringing together elders, wisdom keepers, and experienced democratic practitioners from all continents to guide humanity\'s transition to authentic democracy.',
+                        goals: [
+                            'Preserve and integrate indigenous democratic wisdom',
+                            'Guide global democratic transition',
+                            'Resolve inter-community conflicts at planetary scale',
+                            'Coordinate response to global challenges',
+                            'Maintain democratic authenticity amid growth'
+                        ],
+                        structure: 'Circle of councils representing each continent and major cultural traditions',
+                        timeline: '12-month formation process with first council gathering in 6 months'
+                    },
+                    {
+                        id: 'earth-democracy-declaration',
+                        title: 'Earth Democracy Declaration Project',
+                        type: 'initiative',
+                        scope: 'planetary',
+                        status: 'active',
+                        description: 'Collaborative creation of a planetary declaration of democratic principles that honors cultural diversity while establishing common ground for global cooperation.',
+                        goals: [
+                            'Articulate shared democratic values across cultures',
+                            'Establish protocols for inter-cultural cooperation',
+                            'Define rights and responsibilities in global democracy',
+                            'Create framework for planetary decision-making',
+                            'Launch global democratic renaissance'
+                        ],
+                        process: 'Two-year participatory process with regional consultations, cultural integration workshops, and global synthesis gatherings',
+                        participation: '284,700 members from 847 communities across 6 continents'
+                    }
+                ]
+            },
+
+            // Global activity feed
+            globalActivity: [
+                { title: 'European Democratic Union council session completed', time: '3 hours ago', type: 'federation' },
+                { title: 'New community cluster forming in Southeast Asia', time: '8 hours ago', type: 'cooperation' },
+                { title: 'Americas Alliance launched climate resilience project', time: '1 day ago', type: 'federation' },
+                { title: 'African Ubuntu Movement reached 50,000 members', time: '2 days ago', type: 'cooperation' },
+                { title: 'Oceania federation proposal approved by communities', time: '3 days ago', type: 'federation' },
+                { title: 'Global Wisdom Council candidate selection begins', time: '1 week ago', type: 'cooperation' }
+            ],
+
+            // Expansion opportunities
+            expansionOpportunities: [
+                { text: 'Middle East democratic movement growing rapidly', potential: '89%' },
+                { text: 'Antarctic research community interested in joining', potential: '67%' },
+                { text: 'Space station communities expressing democratic values', potential: '45%' },
+                { text: 'Corporate whistleblower networks seeking alliance', potential: '78%' },
+                { text: 'Academic institutions forming democratic alternatives', potential: '82%' }
+            ],
+
+            currentTab: 'worldmap',
+
+            // Initialize the global network
+            init: function() {
+                console.log('🌍 Global Democratic Network Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startGlobalMonitoring();
+                
+                console.log('✅ Global Democratic Network loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'worldmap':
+                        this.loadWorldMap();
+                        break;
+                    case 'federations':
+                        this.loadRegionalFederations();
+                        break;
+                    case 'cooperation':
+                        this.loadGlobalCooperation();
+                        break;
+                    case 'initiatives':
+                        this.loadPlanetaryInitiatives();
+                        break;
+                }
+            },
+
+            // Load world map
+            loadWorldMap: function() {
+                this.createWorldVisualization();
+                this.loadRegionalOverview();
+            },
+
+            // Create world visualization
+            createWorldVisualization: function() {
+                const container = document.getElementById('world-visualization');
+                container.innerHTML = '';
+
+                // Create regional nodes
+                this.networkData.regions.forEach(region => {
+                    this.createRegionalNode(container, region);
+                });
+
+                // Create global connections
+                this.createGlobalConnections(container);
+            },
+
+            // Create regional node
+            createRegionalNode: function(container, region) {
+                const node = document.createElement('div');
+                node.className = 'continent-region';
+                node.style.left = region.position.x + '%';
+                node.style.top = region.position.y + '%';
+                
+                node.innerHTML = `
+                    <div class="region-name">${region.name}</div>
+                    <div class="region-stats">
+                        ${region.communities} communities<br>
+                        ${(region.members / 1000).toFixed(1)}K members<br>
+                        ${region.federations} federations
+                    </div>
+                `;
+                
+                node.addEventListener('click', () => {
+                    this.showRegionDetails(region);
+                });
+
+                container.appendChild(node);
+            },
+
+            // Create global connections
+            createGlobalConnections: function(container) {
+                const connectionsDiv = document.createElement('div');
+                connectionsDiv.className = 'network-connections';
+                
+                // Sample connections between major regions
+                const connections = [
+                    { from: { x: 25, y: 30 }, to: { x: 50, y: 25 } }, // NA to Europe
+                    { from: { x: 50, y: 25 }, to: { x: 75, y: 35 } }, // Europe to Asia
+                    { from: { x: 55, y: 55 }, to: { x: 75, y: 35 } }, // Africa to Asia
+                    { from: { x: 25, y: 65 }, to: { x: 55, y: 55 } }, // SA to Africa
+                ];
+                
+                connections.forEach((conn, index) => {
+                    const connectionLine = document.createElement('div');
+                    connectionLine.className = 'global-connection';
+                    
+                    const dx = conn.to.x - conn.from.x;
+                    const dy = conn.to.y - conn.from.y;
+                    const length = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    connectionLine.style.width = `${length}%`;
+                    connectionLine.style.left = `${conn.from.x}%`;
+                    connectionLine.style.top = `${conn.from.y}%`;
+                    connectionLine.style.transformOrigin = '0 50%';
+                    connectionLine.style.transform = `rotate(${angle}deg)`;
+                    connectionLine.style.animationDelay = `${index * 0.5}s`;
+                    
+                    connectionsDiv.appendChild(connectionLine);
+                });
+                
+                container.appendChild(connectionsDiv);
+            },
+
+            // Show region details
+            showRegionDetails: function(region) {
+                const projectsList = region.projects.join('\n• ');
+                alert(`🌍 ${region.name} Network Details\n\nCommunities: ${region.communities}\nMembers: ${region.members.toLocaleString()}\nFederations: ${region.federations}\nStrength: ${region.strength}\n\nMajor Projects:\n• ${projectsList}`);
+            },
+
+            // Load regional overview
+            loadRegionalOverview: function() {
+                const container = document.getElementById('regional-overview');
+                container.innerHTML = '<h3 style="margin-bottom: 20px; color: var(--global-color);">Continental Overview</h3>';
+
+                this.networkData.regions.forEach(region => {
+                    const overviewCard = this.createRegionalOverviewCard(region);
+                    container.appendChild(overviewCard);
+                });
+            },
+
+            // Create regional overview card
+            createRegionalOverviewCard: function(region) {
+                const card = document.createElement('div');
+                card.className = 'network-card network-active';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type">Continental Network</div>
+                        <div class="card-reach">${region.strength}</div>
+                    </div>
+                    <div class="card-title">${region.name}</div>
+                    <div class="card-description">
+                        Regional democratic network with ${region.communities} communities and ${region.federations} active federations, representing ${(region.members / 1000).toFixed(1)}K committed democratic practitioners.
+                    </div>
+                    <div class="impact-metrics">
+                        <div class="metrics-title">Regional Impact</div>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-value">${region.communities}</span>
+                                <span class="metric-label">Communities</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${(region.members / 1000).toFixed(1)}K</span>
+                                <span class="metric-label">Members</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${region.federations}</span>
+                                <span class="metric-label">Federations</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">${region.projects.length}</span>
+                                <span class="metric-label">Major Projects</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return card;
+            },
+
+            // Load regional federations
+            loadRegionalFederations: function() {
+                const container = document.getElementById('regional-federations');
+                container.innerHTML = '';
+
+                this.networkData.regionalFederations.forEach(federation => {
+                    const federationElement = this.createRegionalFederationElement(federation);
+                    container.appendChild(federationElement);
+                });
+            },
+
+            // Create regional federation element
+            createRegionalFederationElement: function(federation) {
+                const div = document.createElement('div');
+                div.className = 'network-card federation-expanding glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type federation">Regional Federation</div>
+                        <div class="card-reach">${federation.members.toLocaleString()} members</div>
+                    </div>
+                    
+                    <div class="card-title">${federation.title}</div>
+                    <div class="card-description">${federation.description}</div>
+                    
+                    <div class="regions-grid">
+                        ${federation.regions.map(region => `
+                            <div class="region-participant">
+                                <div class="region-name-card">${region}</div>
+                                <div class="region-strength">Active</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--federation-color); margin-bottom: 10px;">Major Projects:</h4>
+                        ${federation.projects.map(project => `<div style="margin: 5px 0;">• ${project}</div>`).join('')}
+                    </div>
+                    
+                    <div class="impact-metrics">
+                        <div class="metrics-title">Federation Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(federation.impact).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(103,58,183,0.05); border-radius: 8px; border: 1px solid var(--federation-color);">
+                        <strong>Governance:</strong> ${federation.governance}<br>
+                        <strong>Established:</strong> ${federation.established}<br>
+                        <strong>Status:</strong> ${federation.status}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="GlobalDemocraticNetwork.joinFederation('${federation.id}')">
+                            🌍 Join Federation
+                        </button>
+                        <button class="btn btn-secondary" onclick="GlobalDemocraticNetwork.analyzeFederation('${federation.id}')">
+                            📊 Impact Analysis
+                        </button>
+                        <button class="btn btn-connect" onclick="GlobalDemocraticNetwork.connectRegions('${federation.id}')">
+                            🔗 Regional Connect
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load global cooperation
+            loadGlobalCooperation: function() {
+                const container = document.getElementById('global-cooperation');
+                container.innerHTML = '';
+
+                this.networkData.globalCooperation.forEach(cooperation => {
+                    const cooperationElement = this.createGlobalCooperationElement(cooperation);
+                    container.appendChild(cooperationElement);
+                });
+            },
+
+            // Create global cooperation element
+            createGlobalCooperationElement: function(cooperation) {
+                const div = document.createElement('div');
+                div.className = 'network-card cooperation-emerging';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type cooperation">Global Cooperation</div>
+                        <div class="card-reach">${cooperation.regions} continents</div>
+                    </div>
+                    
+                    <div class="card-title">${cooperation.title}</div>
+                    <div class="card-description">
+                        <strong>Participants:</strong> ${cooperation.participants} communities<br>
+                        <strong>Description:</strong> ${cooperation.description}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--cooperation-color); margin-bottom: 10px;">Global Activities:</h4>
+                        ${cooperation.activities.map(activity => `<div style="margin: 5px 0;">• ${activity}</div>`).join('')}
+                    </div>
+                    
+                    <div class="impact-metrics">
+                        <div class="metrics-title">Global Impact</div>
+                        <div class="metrics-grid">
+                            ${Object.entries(cooperation.impact).map(([key, value]) => `
+                                <div class="metric-item">
+                                    <span class="metric-value">${value}</span>
+                                    <span class="metric-label">${key}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-connect" onclick="GlobalDemocraticNetwork.joinCooperation('${cooperation.id}')">
+                            🌱 Join Cooperation
+                        </button>
+                        <button class="btn btn-secondary" onclick="GlobalDemocraticNetwork.trackImpact('${cooperation.id}')">
+                            📈 Track Impact
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load planetary initiatives
+            loadPlanetaryInitiatives: function() {
+                const container = document.getElementById('planetary-initiatives');
+                container.innerHTML = '';
+
+                this.networkData.planetaryInitiatives.forEach(initiative => {
+                    const initiativeElement = this.createPlanetaryInitiativeElement(initiative);
+                    container.appendChild(initiativeElement);
+                });
+            },
+
+            // Create planetary initiative element
+            createPlanetaryInitiativeElement: function(initiative) {
+                const div = document.createElement('div');
+                div.className = 'network-card network-active glow';
+                
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-type">Planetary Initiative</div>
+                        <div class="card-reach">${initiative.status}</div>
+                    </div>
+                    
+                    <div class="card-title">${initiative.title}</div>
+                    <div class="card-description">${initiative.description}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--global-color); margin-bottom: 10px;">Goals:</h4>
+                        ${initiative.goals.map(goal => `<div style="margin: 5px 0;">• ${goal}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(98,0,234,0.05); border-radius: 8px; border: 1px solid var(--global-color);">
+                        ${initiative.structure ? `<strong>Structure:</strong> ${initiative.structure}<br>` : ''}
+                        ${initiative.process ? `<strong>Process:</strong> ${initiative.process}<br>` : ''}
+                        ${initiative.timeline ? `<strong>Timeline:</strong> ${initiative.timeline}<br>` : ''}
+                        ${initiative.participation ? `<strong>Participation:</strong> ${initiative.participation}` : ''}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="GlobalDemocraticNetwork.joinInitiative('${initiative.id}')">
+                            🚀 Join Initiative
+                        </button>
+                        <button class="btn btn-secondary" onclick="GlobalDemocraticNetwork.contributeInitiative('${initiative.id}')">
+                            💫 Contribute
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load global activity
+                const activityContainer = document.getElementById('global-activity');
+                activityContainer.innerHTML = '';
+
+                this.globalActivity.forEach(activity => {
+                    const li = document.createElement('li');
+                    li.className = `activity-item ${activity.type}`;
+                    li.innerHTML = `
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    `;
+                    activityContainer.appendChild(li);
+                });
+
+                // Load expansion opportunities
+                const expansionContainer = document.getElementById('expansion-opportunities');
+                expansionContainer.innerHTML = '';
+
+                this.expansionOpportunities.forEach(opportunity => {
+                    const div = document.createElement('div');
+                    div.className = 'opportunity-item';
+                    div.innerHTML = `
+                        <div class="opportunity-icon"></div>
+                        <div class="opportunity-text">${opportunity.text}</div>
+                        <div class="opportunity-potential">${opportunity.potential}</div>
+                    `;
+                    expansionContainer.appendChild(div);
+                });
+            },
+
+            // Start global monitoring
+            startGlobalMonitoring: function() {
+                // Simulate real-time global network updates
+                setInterval(() => {
+                    this.simulateGlobalUpdate();
+                }, 90000); // Every 90 seconds
+            },
+
+            // Simulate global updates
+            simulateGlobalUpdate: function() {
+                const updates = [
+                    "🌍 New community cluster formed in Central Asia - 47 communities joining network",
+                    "🤝 European-Americas federation bridge established - first intercontinental alliance",
+                    "🌱 Climate Action Network launched ocean cleanup project across 3 continents",
+                    "📜 Earth Democracy Declaration draft received input from 180,000 global participants",
+                    "🔗 African Ubuntu Movement connected with Indigenous Wisdom Council - cultural bridge success",
+                    "🚀 Planetary Wisdom Council formation accelerated - elder nominations open"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('🌍 Global Network Update:', randomUpdate);
+            },
+
+            // Global network interaction methods
+            joinFederation: function(federationId) {
+                console.log('🌍 Joining federation:', federationId);
+                
+                const federation = this.networkData.regionalFederations.find(f => f.id === federationId);
+                if (federation) {
+                    alert(`🌍 Joining Regional Federation\n\n"${federation.title}"\n\nFederation Access Granted:\n• Continental council participation\n• Cross-regional project collaboration\n• Resource sharing at continental scale\n• Democratic innovation pilot programs\n• Cultural exchange initiatives\n\nNetwork Benefits:\n✓ ${federation.members.toLocaleString()} member network\n✓ ${federation.regions.length} regional connections\n✓ ${federation.projects.length} major continental projects\n✓ Influence in planetary governance development`);
+                }
+            },
+
+            joinCooperation: function(cooperationId) {
+                alert(`🌱 Joining Global Cooperation\n\nGlobal project participation:\n\n• Cross-continental collaboration\n• Shared resource and knowledge pools\n• Impact amplification through network effects\n• Cultural learning and exchange\n• Planetary-scale democratic innovation\n\nCooperation represents the future of human organization - voluntary, democratic, and globally connected.`);
+            },
+
+            joinInitiative: function(initiativeId) {
+                const initiative = this.networkData.planetaryInitiatives.find(i => i.id === initiativeId);
+                if (initiative) {
+                    alert(`🚀 Joining Planetary Initiative\n\n"${initiative.title}"\n\nPlanetary Participation:\n• Global democratic transformation\n• Cultural wisdom integration\n• Humanity-scale collaboration\n• Future generation advocacy\n• Peaceful transition to authentic democracy\n\nThis initiative represents humanity's collective commitment to evolving beyond competition to cooperation, beyond domination to partnership.`);
+                }
+            },
+
+            analyzeFederation: function(federationId) {
+                alert(`📊 Regional Federation Analysis\n\nComprehensive continental analysis:\n\n• Democratic health across regions\n• Resource flow optimization\n• Cultural integration success metrics\n• Policy influence and advocacy impact\n• Network resilience and adaptation capacity\n• Future expansion opportunities\n\nAnalysis supports evidence-based federation enhancement and planetary integration.`);
+            },
+
+            trackImpact: function(cooperationId) {
+                alert(`📈 Global Impact Tracking\n\nPlanetary impact assessment:\n\n• Cross-continental success metrics\n• Environmental and social indicators\n• Democratic capacity building results\n• Cultural bridge strength measurements\n• Long-term sustainability projections\n• Global transformation contributions\n\nTracking the measurable impact of democratic cooperation on planetary wellbeing.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Global Democratic Network');
+            GlobalDemocraticNetwork.init();
+        });
+
+        // Make GlobalDemocraticNetwork globally available
+        window.GlobalDemocraticNetwork = GlobalDemocraticNetwork;
+    </script>
+</body>
+</html>

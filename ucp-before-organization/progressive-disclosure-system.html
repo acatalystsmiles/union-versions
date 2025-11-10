@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Progressive Disclosure System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --civic-blue: #2B4C7E;
+            --civic-blue-light: #4A6FA5;
+            --civic-blue-dark: #1E3A5F;
+            --earth-warm: #8B7355;
+            --earth-cool: #6B7C7C;
+            --neutral-warm: #F5F4F0;
+            --neutral-cool: #F8F9FA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --accent: #E67E22;
+            --border-light: #E8ECEF;
+            --shadow-subtle: 0 2px 8px rgba(43, 76, 126, 0.08);
+            --shadow-medium: 0 4px 16px rgba(43, 76, 126, 0.12);
+            --shadow-strong: 0 8px 32px rgba(43, 76, 126, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--neutral-cool);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue-dark);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Progressive Disclosure Architecture */
+        .disclosure-demo {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .disclosure-header {
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            color: white;
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .disclosure-header:hover {
+            background: linear-gradient(135deg, var(--civic-blue-dark) 0%, var(--civic-blue) 100%);
+        }
+
+        .disclosure-icon {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .disclosure-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+            background: white;
+        }
+
+        .disclosure-content.expanded {
+            max-height: 2000px;
+            padding: 1.5rem;
+        }
+
+        .disclosure-layer {
+            border-left: 4px solid var(--civic-blue);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            background: var(--neutral-warm);
+            border-radius: 0 8px 8px 0;
+            padding: 1rem 1rem 1rem 1.5rem;
+        }
+
+        .layer-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .layer-badge {
+            background: var(--civic-blue);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .layer-content {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Educational Components */
+        .educational-overlay {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-trigger {
+            color: var(--civic-blue);
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--civic-blue-dark);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            max-width: 300px;
+            white-space: normal;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow-strong);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--civic-blue-dark);
+        }
+
+        .tooltip-trigger:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 8px);
+        }
+
+        .why-matters {
+            background: linear-gradient(135deg, var(--neutral-warm) 0%, white 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .why-matters::before {
+            content: '💡';
+            position: absolute;
+            top: -8px;
+            left: 1rem;
+            background: white;
+            padding: 0 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .why-matters-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Information Simplification Patterns */
+        .data-simplification {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .complexity-slider {
+            margin: 1rem 0;
+        }
+
+        .slider-container {
+            position: relative;
+            background: var(--neutral-warm);
+            height: 8px;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+
+        .slider-track {
+            background: var(--civic-blue);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .data-view {
+            min-height: 200px;
+            padding: 1rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: var(--neutral-cool);
+            transition: all 0.3s ease;
+        }
+
+        /* User Empowerment Elements */
+        .knowledge-pathway {
+            background: linear-gradient(135deg, white 0%, var(--neutral-warm) 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-light);
+        }
+
+        .pathway-steps {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .pathway-step {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow-subtle);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pathway-step:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .step-number {
+            background: var(--civic-blue);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin: 0 auto 0.5rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--civic-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Interactive Controls */
+        .control-panel {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-button {
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .control-button:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .control-button.active {
+            background: var(--success);
+        }
+
+        .control-button.secondary {
+            background: var(--earth-warm);
+        }
+
+        .control-button.secondary:hover {
+            background: var(--earth-cool);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .pathway-steps {
+                flex-direction: column;
+            }
+
+            .pathway-step {
+                min-width: auto;
+            }
+
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Union v2.8 Progressive Disclosure System</h1>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+            Empowering citizens through intelligent information architecture and educational design
+        </p>
+
+        <!-- Progressive Disclosure Architecture Demo -->
+        <div class="disclosure-demo">
+            <div class="disclosure-header" onclick="toggleDisclosure('architecture')">
+                <div>
+                    <h2 style="margin: 0; color: white;">Representative Profile: Sarah Johnson (D-CA-12)</h2>
+                    <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">Discover her positions, funding, and voting record</p>
+                </div>
+                <span class="disclosure-icon" id="architecture-icon">▼</span>
+            </div>
+            <div class="disclosure-content" id="architecture-content">
+
+                <div class="disclosure-layer">
+                    <div class="layer-title">
+                        <span class="layer-badge">Layer 1</span>
+                        Essential Information
+                    </div>
+                    <div class="layer-content">
+                        <p><strong>Contact:</strong> (202) 225-3531 | sarah.johnson@mail.house.gov</p>
+                        <p><strong>Next Vote:</strong> Climate Action Bill - Expected Thursday, Sept 28</p>
+                        <p><strong>Key Position:</strong> Supports renewable energy transition</p>
+
+                        <div class="educational-overlay">
+                            <span class="tooltip-trigger">Voting Record Score: 87% Progressive
+                                <div class="tooltip">This score represents alignment with progressive policy positions based on 127 votes this session. Calculated using Americans for Democratic Action methodology.</div>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="disclosure-layer">
+                    <div class="layer-title">
+                        <span class="layer-badge">Layer 2</span>
+                        Detailed Analysis
+                    </div>
+                    <div class="layer-content">
+                        <p><strong>Campaign Promises vs. Actions:</strong></p>
+                        <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                            <li>✅ Voted for Infrastructure Investment Act (Promise kept)</li>
+                            <li>⚠️ Mixed record on healthcare reform (Partial progress)</li>
+                            <li>❌ Voted against student loan forgiveness expansion (Promise broken)</li>
+                        </ul>
+
+                        <div class="educational-overlay" style="margin-top: 1rem;">
+                            <span class="tooltip-trigger">Top Funding Sources: Tech Industry (34%), Labor Unions (28%)
+                                <div class="tooltip">Campaign contributions from PACs and individual donors aggregated by industry. Data from FEC filings through Q2 2023.</div>
+                            </span>
+                        </div>
+
+                        <div class="why-matters">
+                            <div class="why-matters-title">Why This Matters</div>
+                            <p>Understanding how representatives vote compared to their campaign promises helps you evaluate their trustworthiness and alignment with your values. Funding sources can indicate potential influences on their decision-making.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="disclosure-layer">
+                    <div class="layer-title">
+                        <span class="layer-badge">Layer 3</span>
+                        Expert Analysis
+                    </div>
+                    <div class="layer-content">
+                        <p><strong>AI Prediction Model:</strong> 73% likelihood to vote YES on Climate Action Bill</p>
+                        <p><strong>Historical Pattern:</strong> Votes with party leadership 84% of the time</p>
+                        <p><strong>Influence Network:</strong> Strong ties to environmental groups, moderate tech industry influence</p>
+
+                        <div class="educational-overlay" style="margin-top: 1rem;">
+                            <span class="tooltip-trigger">Cross-Reference Analysis: Similar to Rep. Martinez (D-TX-16)
+                                <div class="tooltip">Based on voting patterns, funding sources, and policy positions. Representatives with 85%+ similarity often vote the same way on similar issues.</div>
+                            </span>
+                        </div>
+
+                        <div class="why-matters">
+                            <div class="why-matters-title">Expert Insight</div>
+                            <p>AI predictions use 10 different industry influence models and 5 years of voting history. The 73% confidence suggests environmental voting is likely, but recent tech industry funding could influence specific amendments.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Information Simplification Demo -->
+        <div class="data-simplification">
+            <h2>Campaign Finance Simplification</h2>
+            <p>Adjust complexity level to see how we present the same data differently:</p>
+
+            <div class="complexity-slider">
+                <div class="slider-container">
+                    <div class="slider-track" id="complexity-track" style="width: 33%;"></div>
+                </div>
+                <div class="slider-labels">
+                    <span>Beginner</span>
+                    <span>Intermediate</span>
+                    <span>Expert</span>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <button class="control-button active" onclick="setComplexity(1)">Beginner View</button>
+                <button class="control-button" onclick="setComplexity(2)">Intermediate View</button>
+                <button class="control-button" onclick="setComplexity(3)">Expert View</button>
+            </div>
+
+            <div class="data-view" id="finance-view">
+                <h3>Campaign Funding Overview</h3>
+                <p><strong>Top Contributor:</strong> Tech Industry - $125,000</p>
+                <p><strong>What this means:</strong> Technology companies have given the most money to support this representative's campaigns.</p>
+
+                <div class="why-matters">
+                    <div class="why-matters-title">Why This Matters</div>
+                    <p>When industries give money to politicians, they often expect the politician to consider their interests when making laws. This doesn't mean the politician is "bought," but it's important to know about these relationships.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Empowerment Pathway -->
+        <div class="knowledge-pathway">
+            <h2>Your Civic Knowledge Journey</h2>
+            <p>Build your understanding step by step:</p>
+
+            <div class="pathway-steps">
+                <div class="pathway-step" onclick="activateStep(1)">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Discover</div>
+                    <div class="step-description">Find your representatives and learn the basics</div>
+                </div>
+                <div class="pathway-step" onclick="activateStep(2)">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Understand</div>
+                    <div class="step-description">Explore voting records and policy positions</div>
+                </div>
+                <div class="pathway-step" onclick="activateStep(3)">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Analyze</div>
+                    <div class="step-description">Compare representatives and predict future votes</div>
+                </div>
+                <div class="pathway-step" onclick="activateStep(4)">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Act</div>
+                    <div class="step-description">Contact representatives and engage in democracy</div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <button class="control-button secondary" onclick="showLearningPath()">Show My Learning Path</button>
+                <button class="control-button secondary" onclick="assessKnowledge()">Assess My Knowledge</button>
+                <button class="control-button secondary" onclick="findPeers()">Connect with Others</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Progressive Disclosure Controls
+        function toggleDisclosure(id) {
+            const content = document.getElementById(id + '-content');
+            const icon = document.getElementById(id + '-icon');
+
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.textContent = '▼';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('expanded');
+                icon.textContent = '▲';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Complexity Level Controls
+        function setComplexity(level) {
+            const track = document.getElementById('complexity-track');
+            const view = document.getElementById('finance-view');
+            const buttons = document.querySelectorAll('.control-panel .control-button');
+
+            // Update active button
+            buttons.forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === level);
+            });
+
+            // Update slider
+            track.style.width = (level * 33.33) + '%';
+
+            // Update content based on complexity level
+            if (level === 1) {
+                view.innerHTML = `
+                    <h3>Campaign Funding Overview</h3>
+                    <p><strong>Top Contributor:</strong> Tech Industry - $125,000</p>
+                    <p><strong>What this means:</strong> Technology companies have given the most money to support this representative's campaigns.</p>
+
+                    <div class="why-matters">
+                        <div class="why-matters-title">Why This Matters</div>
+                        <p>When industries give money to politicians, they often expect the politician to consider their interests when making laws. This doesn't mean the politician is "bought," but it's important to know about these relationships.</p>
+                    </div>
+                `;
+            } else if (level === 2) {
+                view.innerHTML = `
+                    <h3>Campaign Finance Analysis</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                        <div>
+                            <strong>Tech Industry:</strong> $125,000 (34%)<br>
+                            <small>Google, Apple, Microsoft PACs</small>
+                        </div>
+                        <div>
+                            <strong>Labor Unions:</strong> $103,000 (28%)<br>
+                            <small>SEIU, AFL-CIO contributions</small>
+                        </div>
+                        <div>
+                            <strong>Healthcare:</strong> $67,000 (18%)<br>
+                            <small>Hospital associations, pharma</small>
+                        </div>
+                    </div>
+                    <p><strong>AI Influence Score:</strong> Moderate tech industry influence on voting patterns</p>
+
+                    <div class="why-matters">
+                        <div class="why-matters-title">Context & Comparison</div>
+                        <p>Compared to similar representatives, this funding mix suggests balanced interests. The tech-labor combination often leads to progressive votes on worker rights but moderate positions on tech regulation.</p>
+                    </div>
+                `;
+            } else {
+                view.innerHTML = `
+                    <h3>Advanced Campaign Finance Modeling</h3>
+                    <div style="font-family: 'Courier New', monospace; background: #f8f9fa; padding: 1rem; border-radius: 6px; margin: 1rem 0;">
+                        <strong>Prediction Model Results:</strong><br>
+                        Tech Regulation Vote: 34% likely AGAINST (confidence: 0.73)<br>
+                        Labor Rights Vote: 87% likely FOR (confidence: 0.91)<br>
+                        Privacy Bill Vote: 52% likely FOR (confidence: 0.68)
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div>
+                            <strong>Network Analysis:</strong><br>
+                            • 23 shared donors with tech-friendly Democrats<br>
+                            • 41 shared donors with labor-backed representatives<br>
+                            • Funding velocity: +15% vs. previous cycle
+                        </div>
+                        <div>
+                            <strong>Cross-Reference Patterns:</strong><br>
+                            • 89% similarity to Rep. Chen (D-WA-7)<br>
+                            • 76% similarity to Rep. Rodriguez (D-AZ-3)<br>
+                            • Anomaly: Higher pharma funding than peers
+                        </div>
+                    </div>
+                `;
+            }
+
+            view.classList.add('fade-in');
+        }
+
+        // Knowledge Pathway Functions
+        function activateStep(stepNumber) {
+            const steps = document.querySelectorAll('.pathway-step');
+            steps.forEach((step, index) => {
+                if (index + 1 <= stepNumber) {
+                    step.style.background = 'linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%)';
+                    step.style.color = 'white';
+                } else {
+                    step.style.background = 'white';
+                    step.style.color = 'var(--text-primary)';
+                }
+            });
+        }
+
+        function showLearningPath() {
+            alert('Your personalized learning path would be customized based on:\n• Your current knowledge level\n• Topics you\'re most interested in\n• Time you have available\n• Your learning style preferences');
+        }
+
+        function assessKnowledge() {
+            alert('Knowledge assessment would include:\n• Interactive quizzes on civic processes\n• Scenario-based questions about representative evaluation\n• Progress tracking and personalized recommendations');
+        }
+
+        function findPeers() {
+            alert('Peer connection features would help you:\n• Find others in your district with similar interests\n• Join local civic engagement groups\n• Participate in informed discussions about policy\n• Organize community action initiatives');
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-expand the first disclosure section after a short delay
+            setTimeout(() => {
+                toggleDisclosure('architecture');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Real-time 3D Democracy Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a3e 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            right: 320px;
+            background: rgba(0, 200, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #00ff00;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse-live 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        
+        .activity-heatmap {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 150px;
+        }
+        
+        .heatmap-cell {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin: 1px;
+            border-radius: 1px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification {
+            background: rgba(0, 0, 0, 0.9);
+            border-left: 4px solid #4ECDC4;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .notification.community-formed {
+            border-left-color: #9B59B6;
+        }
+        
+        .notification.user-movement {
+            border-left-color: #F39C12;
+        }
+        
+        .notification.bridge-activity {
+            border-left-color: #FFD700;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        .stats-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 280px;
+        }
+        
+        .realtime-stats {
+            background: linear-gradient(45deg, rgba(78, 205, 196, 0.1), rgba(155, 89, 182, 0.1));
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        
+        .pulse-ring {
+            position: absolute;
+            border: 2px solid rgba(155, 89, 182, 0.6);
+            border-radius: 50%;
+            animation: pulse-ring 2s ease-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+        
+        .trail-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: trail-fade 2s ease-out forwards;
+        }
+        
+        @keyframes trail-fade {
+            0% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content text-center text-white">
+            <h2 class="text-2xl font-bold mb-4">🌐 Initializing Real-time Democracy Space</h2>
+            <p id="loadingText" class="text-lg mb-4">Connecting to democracy network...</p>
+            <div class="loading-progress w-80 h-1 bg-white bg-opacity-30 rounded overflow-hidden mx-auto">
+                <div id="loadingBar" class="h-full bg-white rounded transition-all duration-300 ease-out" style="width: 0%;"></div>
+            </div>
+            <p class="text-sm mt-4 opacity-75">Establishing WebSocket connections for live updates</p>
+        </div>
+    </div>
+
+    <!-- Live Connection Indicator -->
+    <div id="liveIndicator" class="live-indicator">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+        <span id="connectionStatus">Connecting...</span>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Real-time Stats Panel -->
+    <div class="ui-overlay">
+        <div class="stats-panel ui-panel p-4">
+            <h3 class="text-white font-bold mb-3">📊 Live Democracy Stats</h3>
+            
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-white">
+                    <span>Total Users:</span>
+                    <span id="totalUsers" class="font-mono">3,000</span>
+                </div>
+                <div class="flex justify-between text-green-400">
+                    <span>Online Now:</span>
+                    <span id="onlineNow" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-blue-400">
+                    <span>Active Communities:</span>
+                    <span id="activeCommunities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-purple-400">
+                    <span>Forming Now:</span>
+                    <span id="formingCommunities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-yellow-400">
+                    <span>Bridge Connections:</span>
+                    <span id="bridgeConnections" class="font-mono">0</span>
+                </div>
+            </div>
+            
+            <div class="realtime-stats mt-4">
+                <div class="text-xs text-gray-300 mb-2">Live Activity (last 60s)</div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-400">Position Changes:</span>
+                        <span id="recentMoves" class="text-orange-400">0</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-400">New Connections:</span>
+                        <span id="newConnections" class="text-blue-400">0</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-400">Community Events:</span>
+                        <span id="communityEvents" class="text-purple-400">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-3 border-t border-gray-600">
+                <div class="text-xs text-gray-400 mb-2">Network Health</div>
+                <div class="flex space-x-2">
+                    <div class="flex-1 bg-gray-700 rounded-full h-2">
+                        <div id="networkHealth" class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: 85%;"></div>
+                    </div>
+                    <span class="text-xs text-green-400">85%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Notifications -->
+        <div class="notification-panel" id="notificationPanel">
+            <!-- Dynamic notifications will appear here -->
+        </div>
+
+        <!-- Activity Heat Map -->
+        <div class="activity-heatmap ui-panel p-3">
+            <h4 class="text-white text-sm font-bold mb-2">🔥 Activity Heat Map</h4>
+            <div id="heatmapGrid" class="grid grid-cols-20 gap-px">
+                <!-- Dynamic heat map cells -->
+            </div>
+            <div class="text-xs text-gray-400 mt-2 flex justify-between">
+                <span>Low</span>
+                <span>High</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection for real-time updates
+        class DemocracyWebSocket {
+            constructor(url = 'wss://union-democracy.mock/live') {
+                this.url = url;
+                this.ws = null;
+                this.connected = false;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 5;
+                this.messageHandlers = new Map();
+                this.heartbeatInterval = null;
+                
+                this.connect();
+            }
+
+            connect() {
+                console.log('Attempting to connect to democracy network...');
+                
+                // For demo purposes, we'll simulate WebSocket with realistic behavior
+                this.simulateWebSocket();
+            }
+
+            simulateWebSocket() {
+                // Simulate connection process
+                setTimeout(() => {
+                    this.connected = true;
+                    this.updateConnectionStatus('Connected');
+                    this.emit('connected');
+                    this.startHeartbeat();
+                    this.startLiveDataStream();
+                }, 1000);
+            }
+
+            startHeartbeat() {
+                this.heartbeatInterval = setInterval(() => {
+                    if (this.connected) {
+                        this.emit('heartbeat', { timestamp: Date.now() });
+                    }
+                }, 30000);
+            }
+
+            startLiveDataStream() {
+                // Simulate real-time data updates
+                setInterval(() => this.simulateUserMovement(), 2000);
+                setInterval(() => this.simulateCommunityFormation(), 8000);
+                setInterval(() => this.simulateBridgeActivity(), 5000);
+                setInterval(() => this.simulateEngagementSpike(), 3000);
+            }
+
+            simulateUserMovement() {
+                if (!this.connected) return;
+                
+                const movements = Math.floor(Math.random() * 5) + 1;
+                for (let i = 0; i < movements; i++) {
+                    this.emit('user:position_change', {
+                        userId: `user_${Math.floor(Math.random() * 3000)}`,
+                        oldPosition: {
+                            x: (Math.random() - 0.5) * 2,
+                            y: (Math.random() - 0.5) * 2,
+                            z: Math.random(),
+                            t: Math.random()
+                        },
+                        newPosition: {
+                            x: (Math.random() - 0.5) * 2,
+                            y: (Math.random() - 0.5) * 2,
+                            z: Math.random(),
+                            t: Math.random()
+                        },
+                        trigger: ['dialogue', 'reflection', 'event_response', 'bridge_interaction'][Math.floor(Math.random() * 4)],
+                        timestamp: Date.now()
+                    });
+                }
+            }
+
+            simulateCommunityFormation() {
+                if (!this.connected) return;
+                
+                if (Math.random() < 0.3) {
+                    this.emit('community:formation_started', {
+                        communityId: `community_${Date.now()}`,
+                        name: this.generateCommunityName(),
+                        founders: Array(3).fill().map(() => `user_${Math.floor(Math.random() * 3000)}`),
+                        position: {
+                            x: (Math.random() - 0.5) * 2,
+                            y: (Math.random() - 0.5) * 2,
+                            z: Math.random(),
+                            t: Math.random()
+                        },
+                        values: this.generateRandomValues(),
+                        timestamp: Date.now()
+                    });
+                }
+            }
+
+            simulateBridgeActivity() {
+                if (!this.connected) return;
+                
+                this.emit('bridge:connection_formed', {
+                    bridgeId: `bridge_${Date.now()}`,
+                    userA: `user_${Math.floor(Math.random() * 3000)}`,
+                    userB: `user_${Math.floor(Math.random() * 3000)}`,
+                    agreement_level: 0.3 + Math.random() * 0.4,
+                    dialogue_type: ['values_exploration', 'conflict_resolution', 'consensus_building'][Math.floor(Math.random() * 3)],
+                    timestamp: Date.now()
+                });
+            }
+
+            simulateEngagementSpike() {
+                if (!this.connected) return;
+                
+                this.emit('engagement:activity_spike', {
+                    region: {
+                        x: (Math.random() - 0.5) * 2,
+                        y: (Math.random() - 0.5) * 2,
+                        radius: 0.3 + Math.random() * 0.5
+                    },
+                    intensity: Math.random(),
+                    participants: Math.floor(Math.random() * 20) + 5,
+                    activity_type: ['discussion', 'event', 'formation', 'bridge_session'][Math.floor(Math.random() * 4)],
+                    timestamp: Date.now()
+                });
+            }
+
+            generateCommunityName() {
+                const adjectives = ['Progressive', 'Innovative', 'Collaborative', 'Sustainable', 'Justice', 'Creative', 'Open', 'Inclusive'];
+                const nouns = ['Alliance', 'Collective', 'Network', 'Circle', 'Coalition', 'Assembly', 'Forum', 'Initiative'];
+                return `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
+            }
+
+            generateRandomValues() {
+                const values = ['sustainability', 'innovation', 'justice', 'community', 'freedom', 'equality', 'security', 'progress'];
+                const count = 2 + Math.floor(Math.random() * 3);
+                return this.shuffleArray(values).slice(0, count);
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            on(event, handler) {
+                if (!this.messageHandlers.has(event)) {
+                    this.messageHandlers.set(event, []);
+                }
+                this.messageHandlers.get(event).push(handler);
+            }
+
+            emit(event, data) {
+                if (this.messageHandlers.has(event)) {
+                    this.messageHandlers.get(event).forEach(handler => handler(data));
+                }
+            }
+
+            updateConnectionStatus(status) {
+                const statusElement = document.getElementById('connectionStatus');
+                if (statusElement) {
+                    statusElement.textContent = status;
+                }
+                
+                const indicator = document.getElementById('liveIndicator');
+                if (this.connected && indicator) {
+                    indicator.style.background = 'rgba(0, 200, 0, 0.2)';
+                    indicator.style.borderColor = 'rgba(0, 255, 0, 0.5)';
+                } else if (indicator) {
+                    indicator.style.background = 'rgba(200, 0, 0, 0.2)';
+                    indicator.style.borderColor = 'rgba(255, 0, 0, 0.5)';
+                }
+            }
+
+            disconnect() {
+                this.connected = false;
+                if (this.heartbeatInterval) {
+                    clearInterval(this.heartbeatInterval);
+                }
+                this.updateConnectionStatus('Disconnected');
+            }
+        }
+
+        // Enhanced 3D Democracy Platform with Real-time Features
+        class RealtimeDemocracyPlatform {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                // Core data
+                this.users = [];
+                this.communities = [];
+                this.nodeInstances = null;
+                this.communityMeshes = [];
+                
+                // Real-time features
+                this.websocket = null;
+                this.particleTrails = [];
+                this.pulseEffects = [];
+                this.heatMap = null;
+                this.activityRegions = new Map();
+                
+                // Visual effects
+                this.trailSystem = null;
+                this.pulseSystem = null;
+                this.heatMapSystem = null;
+                
+                // Animation and timing
+                this.clock = new THREE.Clock();
+                this.animationMixers = [];
+                
+                // Statistics
+                this.stats = {
+                    totalUsers: 3000,
+                    onlineNow: 0,
+                    activeCommunities: 0,
+                    formingCommunities: 0,
+                    bridgeConnections: 0,
+                    recentActivity: {
+                        moves: 0,
+                        connections: 0,
+                        events: 0
+                    }
+                };
+                
+                this.initializeSystem();
+            }
+
+            async initializeSystem() {
+                console.log('Initializing Real-time Democracy Platform...');
+                
+                this.showLoadingProgress(10, 'Setting up 3D environment...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(25, 'Creating particle systems...');
+                await this.setupParticleSystems();
+                
+                this.showLoadingProgress(40, 'Generating democracy population...');
+                await this.generatePopulation();
+                
+                this.showLoadingProgress(60, 'Establishing WebSocket connection...');
+                await this.setupRealtimeConnection();
+                
+                this.showLoadingProgress(75, 'Initializing activity heat map...');
+                await this.setupHeatMapSystem();
+                
+                this.showLoadingProgress(90, 'Starting live democracy simulation...');
+                await this.startRealtimeSimulation();
+                
+                this.showLoadingProgress(100, 'Real-time democracy space ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.startStatisticsUpdates();
+                }, 800);
+            }
+
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+
+            async setupScene() {
+                // Enhanced scene with post-processing capabilities
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a23);
+                this.scene.fog = new THREE.Fog(0x0a0a23, 30, 100);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 15);
+
+                // Renderer with enhanced settings for effects
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: 'high-performance',
+                    alpha: true
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 50;
+                this.controls.minDistance = 2;
+
+                // Enhanced lighting for particle effects
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+
+                // Dynamic point lights for atmosphere
+                this.createDynamicLighting();
+                
+                // Enhanced starfield
+                this.createStarfield();
+            }
+
+            createDynamicLighting() {
+                // Create multiple colored point lights that pulse
+                const lightColors = [0x4ECDC4, 0xE74C3C, 0xF39C12, 0x9B59B6];
+                
+                lightColors.forEach((color, index) => {
+                    const light = new THREE.PointLight(color, 0.3, 30);
+                    const angle = (index / lightColors.length) * Math.PI * 2;
+                    light.position.set(
+                        Math.cos(angle) * 15,
+                        Math.sin(angle) * 15,
+                        5 + Math.sin(angle * 2) * 3
+                    );
+                    
+                    // Add pulsing animation
+                    light.userData = {
+                        originalIntensity: 0.3,
+                        pulseSpeed: 0.5 + Math.random(),
+                        pulsePhase: Math.random() * Math.PI * 2
+                    };
+                    
+                    this.scene.add(light);
+                });
+            }
+
+            createStarfield() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 4000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+                const sizes = new Float32Array(starCount);
+
+                for (let i = 0; i < starCount; i++) {
+                    const radius = 150 + Math.random() * 150;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = radius * Math.cos(phi);
+                    
+                    const hue = 0.55 + Math.random() * 0.4;
+                    const saturation = 0.2 + Math.random() * 0.3;
+                    const lightness = 0.3 + Math.random() * 0.5;
+                    const color = new THREE.Color().setHSL(hue, saturation, lightness);
+                    
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                    
+                    sizes[i] = 0.5 + Math.random() * 2.5;
+                }
+
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                starGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+                const starMaterial = new THREE.ShaderMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    uniforms: {
+                        time: { value: 0 }
+                    },
+                    vertexShader: `
+                        attribute float size;
+                        uniform float time;
+                        varying vec3 vColor;
+                        varying float vTwinkle;
+                        
+                        void main() {
+                            vColor = color;
+                            vTwinkle = sin(time * 2.0 + position.x * 0.01) * 0.5 + 0.5;
+                            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                            gl_PointSize = size * (300.0 / -mvPosition.z) * (0.5 + vTwinkle * 0.5);
+                            gl_Position = projectionMatrix * mvPosition;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        varying float vTwinkle;
+                        
+                        void main() {
+                            float r = distance(gl_PointCoord, vec2(0.5));
+                            if (r > 0.5) discard;
+                            float alpha = (1.0 - r * 2.0) * (0.3 + vTwinkle * 0.7);
+                            gl_FragColor = vec4(vColor, alpha);
+                        }
+                    `
+                });
+                
+                this.starField = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(this.starField);
+            }
+
+            async setupParticleSystems() {
+                console.log('Setting up advanced particle systems...');
+                
+                // Trail system for user movement
+                this.trailSystem = this.createTrailSystem();
+                this.scene.add(this.trailSystem);
+                
+                // Pulse system for community formation
+                this.pulseSystem = this.createPulseSystem();
+                this.scene.add(this.pulseSystem);
+                
+                // Engagement burst system
+                this.burstSystem = this.createBurstSystem();
+                this.scene.add(this.burstSystem);
+            }
+
+            createTrailSystem() {
+                const trailGroup = new THREE.Group();
+                trailGroup.name = 'TrailSystem';
+                
+                // Pre-create trail particles for performance
+                this.trailParticles = [];
+                const trailGeometry = new THREE.SphereGeometry(0.02, 6, 4);
+                
+                for (let i = 0; i < 500; i++) {
+                    const material = new THREE.MeshBasicMaterial({
+                        transparent: true,
+                        opacity: 0
+                    });
+                    const particle = new THREE.Mesh(trailGeometry, material);
+                    particle.visible = false;
+                    this.trailParticles.push(particle);
+                    trailGroup.add(particle);
+                }
+                
+                return trailGroup;
+            }
+
+            createPulseSystem() {
+                const pulseGroup = new THREE.Group();
+                pulseGroup.name = 'PulseSystem';
+                
+                // Pre-create pulse rings
+                this.pulseRings = [];
+                for (let i = 0; i < 20; i++) {
+                    const geometry = new THREE.RingGeometry(0.5, 0.6, 32);
+                    const material = new THREE.MeshBasicMaterial({
+                        transparent: true,
+                        opacity: 0,
+                        side: THREE.DoubleSide
+                    });
+                    const ring = new THREE.Mesh(geometry, material);
+                    ring.visible = false;
+                    this.pulseRings.push(ring);
+                    pulseGroup.add(ring);
+                }
+                
+                return pulseGroup;
+            }
+
+            createBurstSystem() {
+                const burstGroup = new THREE.Group();
+                burstGroup.name = 'BurstSystem';
+                
+                // Particle system for engagement bursts
+                const burstGeometry = new THREE.BufferGeometry();
+                const burstCount = 1000;
+                const positions = new Float32Array(burstCount * 3);
+                const colors = new Float32Array(burstCount * 3);
+                const alphas = new Float32Array(burstCount);
+                
+                burstGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                burstGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                burstGeometry.setAttribute('alpha', new THREE.BufferAttribute(alphas, 1));
+                
+                const burstMaterial = new THREE.ShaderMaterial({
+                    transparent: true,
+                    vertexColors: true,
+                    uniforms: {
+                        time: { value: 0 }
+                    },
+                    vertexShader: `
+                        attribute float alpha;
+                        varying vec3 vColor;
+                        varying float vAlpha;
+                        
+                        void main() {
+                            vColor = color;
+                            vAlpha = alpha;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                            gl_PointSize = 4.0;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        varying float vAlpha;
+                        
+                        void main() {
+                            float r = distance(gl_PointCoord, vec2(0.5));
+                            if (r > 0.5) discard;
+                            gl_FragColor = vec4(vColor, vAlpha * (1.0 - r * 2.0));
+                        }
+                    `
+                });
+                
+                this.burstParticles = new THREE.Points(burstGeometry, burstMaterial);
+                burstGroup.add(this.burstParticles);
+                
+                return burstGroup;
+            }
+
+            async generatePopulation() {
+                console.log('Generating population with real-time capabilities...');
+                
+                // Generate simplified population for real-time demo
+                this.users = [];
+                for (let i = 0; i < 3000; i++) {
+                    const user = {
+                        id: `user_${i}`,
+                        name: this.generateName(),
+                        position: {
+                            x: (Math.random() - 0.5) * 2,
+                            y: (Math.random() - 0.5) * 2,
+                            z: Math.random(),
+                            t: Math.random()
+                        },
+                        color: this.generateUserColor(),
+                        size: 0.8 + Math.random() * 0.4,
+                        activityLevel: Math.random(),
+                        online: Math.random() < 0.15, // 15% online
+                        lastActive: new Date(),
+                        trail: []
+                    };
+                    this.users.push(user);
+                }
+                
+                await this.createUserNodes();
+                console.log(`Generated ${this.users.length} users with real-time tracking`);
+            }
+
+            generateName() {
+                const firstNames = ['Alex', 'River', 'Morgan', 'Casey', 'Jordan', 'Taylor', 'Avery', 'Quinn'];
+                const lastNames = ['Chen', 'Garcia', 'Patel', 'Johnson', 'Williams', 'Brown', 'Martinez', 'Lee'];
+                return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+            }
+
+            generateUserColor() {
+                const colors = ['#4ECDC4', '#E74C3C', '#F39C12', '#9B59B6', '#2ECC71', '#3498DB'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            async createUserNodes() {
+                const geometry = new THREE.SphereGeometry(0.08, 8, 6);
+                const material = new THREE.MeshLambertMaterial({ transparent: true });
+                
+                this.nodeInstances = new THREE.InstancedMesh(geometry, material, this.users.length);
+                this.nodeInstances.castShadow = true;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.users.forEach((user, i) => {
+                    const worldPos = this.valueSpaceToWorld(user.position);
+                    const scale = user.size * (user.online ? 1.3 : 1.0);
+                    
+                    matrix.makeTranslation(worldPos.x, worldPos.y, worldPos.z);
+                    matrix.scale(new THREE.Vector3(scale, scale, scale));
+                    this.nodeInstances.setMatrixAt(i, matrix);
+                    
+                    color.setStyle(user.color);
+                    if (user.online) {
+                        color.multiplyScalar(1.2);
+                    }
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+                this.nodeInstances.instanceColor.needsUpdate = true;
+                
+                this.scene.add(this.nodeInstances);
+            }
+
+            async setupRealtimeConnection() {
+                console.log('Establishing WebSocket connection...');
+                
+                this.websocket = new DemocracyWebSocket();
+                
+                // Set up event handlers
+                this.websocket.on('connected', () => {
+                    console.log('Connected to democracy network');
+                    this.stats.onlineNow = Math.floor(this.users.length * 0.15);
+                });
+                
+                this.websocket.on('user:position_change', (data) => {
+                    this.handleUserMovement(data);
+                });
+                
+                this.websocket.on('community:formation_started', (data) => {
+                    this.handleCommunityFormation(data);
+                });
+                
+                this.websocket.on('bridge:connection_formed', (data) => {
+                    this.handleBridgeConnection(data);
+                });
+                
+                this.websocket.on('engagement:activity_spike', (data) => {
+                    this.handleActivitySpike(data);
+                });
+            }
+
+            async setupHeatMapSystem() {
+                console.log('Setting up activity heat map...');
+                
+                // Initialize heat map grid
+                const heatmapGrid = document.getElementById('heatmapGrid');
+                if (heatmapGrid) {
+                    heatmapGrid.innerHTML = '';
+                    this.heatMapCells = [];
+                    
+                    for (let i = 0; i < 400; i++) { // 20x20 grid
+                        const cell = document.createElement('div');
+                        cell.className = 'heatmap-cell';
+                        cell.style.backgroundColor = 'rgba(78, 205, 196, 0.1)';
+                        heatmapGrid.appendChild(cell);
+                        this.heatMapCells.push(cell);
+                    }
+                }
+                
+                // Initialize 3D heat map visualization
+                this.create3DHeatMap();
+            }
+
+            create3DHeatMap() {
+                const heatMapGeometry = new THREE.PlaneGeometry(20, 20, 19, 19);
+                const heatMapMaterial = new THREE.ShaderMaterial({
+                    transparent: true,
+                    uniforms: {
+                        time: { value: 0 },
+                        heatData: { value: new Float32Array(400) }
+                    },
+                    vertexShader: `
+                        uniform float time;
+                        uniform float heatData[400];
+                        varying vec2 vUv;
+                        varying float vHeat;
+                        
+                        void main() {
+                            vUv = uv;
+                            int index = int(uv.x * 19.0) + int(uv.y * 19.0) * 20;
+                            vHeat = heatData[index];
+                            
+                            vec3 pos = position;
+                            pos.z += vHeat * 2.0;
+                            
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec2 vUv;
+                        varying float vHeat;
+                        
+                        void main() {
+                            vec3 color = mix(
+                                vec3(0.0, 0.3, 0.6),
+                                vec3(1.0, 0.3, 0.0),
+                                vHeat
+                            );
+                            gl_FragColor = vec4(color, vHeat * 0.6);
+                        }
+                    `
+                });
+                
+                this.heatMapMesh = new THREE.Mesh(heatMapGeometry, heatMapMaterial);
+                this.heatMapMesh.position.set(0, 0, -10);
+                this.heatMapMesh.rotation.x = -Math.PI / 2;
+                this.scene.add(this.heatMapMesh);
+                
+                // Initialize heat data
+                this.heatData = new Float32Array(400);
+            }
+
+            async startRealtimeSimulation() {
+                console.log('Starting real-time democracy simulation...');
+                
+                // Start various simulation loops
+                this.startOnlineStatusUpdates();
+                this.startCommunityFormationSimulation();
+                this.startBridgeActivitySimulation();
+            }
+
+            startOnlineStatusUpdates() {
+                setInterval(() => {
+                    // Randomly update online status
+                    const onlineCount = Math.floor(this.users.length * (0.12 + Math.random() * 0.08));
+                    
+                    this.users.forEach((user, index) => {
+                        const wasOnline = user.online;
+                        user.online = index < onlineCount;
+                        
+                        if (user.online !== wasOnline) {
+                            this.updateUserVisualization(index, user);
+                        }
+                    });
+                    
+                    this.stats.onlineNow = onlineCount;
+                }, 5000);
+            }
+
+            startCommunityFormationSimulation() {
+                setInterval(() => {
+                    if (Math.random() < 0.3) {
+                        // Simulate community formation
+                        this.simulateCommunityFormation();
+                    }
+                }, 12000);
+            }
+
+            startBridgeActivitySimulation() {
+                setInterval(() => {
+                    // Simulate bridge connections
+                    this.simulateBridgeActivity();
+                }, 8000);
+            }
+
+            // Real-time event handlers
+            handleUserMovement(data) {
+                const user = this.users.find(u => u.id === data.userId);
+                if (!user) return;
+                
+                console.log('User movement detected:', data);
+                
+                // Update user position
+                const oldPosition = {...user.position};
+                user.position = data.newPosition;
+                
+                // Create particle trail
+                this.createParticleTrail(oldPosition, data.newPosition, user.color);
+                
+                // Update visualization
+                const userIndex = this.users.indexOf(user);
+                this.updateUserVisualization(userIndex, user);
+                
+                // Update statistics
+                this.stats.recentActivity.moves++;
+                
+                // Show notification
+                this.showNotification('user-movement', 
+                    `${user.name} moved position`,
+                    `Trigger: ${data.trigger}`
+                );
+                
+                // Update heat map
+                this.updateHeatMap(data.newPosition, 0.3);
+            }
+
+            handleCommunityFormation(data) {
+                console.log('Community formation detected:', data);
+                
+                // Create pulse effect
+                this.createPulseEffect(data.position, '#9B59B6', 2.0);
+                
+                // Add community to scene
+                this.createCommunityVisualization(data);
+                
+                // Update statistics
+                this.stats.formingCommunities++;
+                this.stats.recentActivity.events++;
+                
+                // Show notification
+                this.showNotification('community-formed',
+                    `New community forming: ${data.name}`,
+                    `Founded by ${data.founders.length} users`
+                );
+                
+                // Create celebration burst
+                this.createEngagementBurst(data.position, 20);
+            }
+
+            handleBridgeConnection(data) {
+                console.log('Bridge connection formed:', data);
+                
+                // Create connection visualization
+                this.createBridgeVisualization(data);
+                
+                // Update statistics
+                this.stats.bridgeConnections++;
+                this.stats.recentActivity.connections++;
+                
+                // Show notification
+                this.showNotification('bridge-activity',
+                    'Bridge connection established',
+                    `${Math.floor(data.agreement_level * 100)}% agreement reached`
+                );
+            }
+
+            handleActivitySpike(data) {
+                console.log('Activity spike detected:', data);
+                
+                // Update heat map
+                this.updateHeatMap(data.region, data.intensity);
+                
+                // Create visual burst
+                this.createEngagementBurst(data.region, data.participants);
+                
+                // Update statistics
+                this.stats.recentActivity.events++;
+            }
+
+            // Visual effects methods
+            createParticleTrail(fromPos, toPos, color) {
+                const trailLength = 8;
+                const startWorld = this.valueSpaceToWorld(fromPos);
+                const endWorld = this.valueSpaceToWorld(toPos);
+                
+                for (let i = 0; i < trailLength; i++) {
+                    const progress = i / trailLength;
+                    const particle = this.getAvailableTrailParticle();
+                    
+                    if (particle) {
+                        particle.position.lerpVectors(
+                            new THREE.Vector3(startWorld.x, startWorld.y, startWorld.z),
+                            new THREE.Vector3(endWorld.x, endWorld.y, endWorld.z),
+                            progress
+                        );
+                        
+                        particle.material.color.setStyle(color);
+                        particle.material.opacity = 1 - progress;
+                        particle.visible = true;
+                        
+                        // Animate particle
+                        this.animateTrailParticle(particle, progress * 2000);
+                    }
+                }
+            }
+
+            getAvailableTrailParticle() {
+                return this.trailParticles.find(p => !p.visible);
+            }
+
+            animateTrailParticle(particle, delay) {
+                setTimeout(() => {
+                    const startOpacity = particle.material.opacity;
+                    const duration = 1500;
+                    const startTime = Date.now();
+                    
+                    const animate = () => {
+                        const elapsed = Date.now() - startTime;
+                        const progress = elapsed / duration;
+                        
+                        if (progress >= 1) {
+                            particle.visible = false;
+                            particle.material.opacity = 0;
+                            return;
+                        }
+                        
+                        particle.material.opacity = startOpacity * (1 - progress);
+                        particle.scale.setScalar(1 + progress);
+                        
+                        requestAnimationFrame(animate);
+                    };
+                    
+                    animate();
+                }, delay);
+            }
+
+            createPulseEffect(position, color, intensity) {
+                const ring = this.getAvailablePulseRing();
+                if (!ring) return;
+                
+                const worldPos = this.valueSpaceToWorld(position);
+                ring.position.set(worldPos.x, worldPos.y, worldPos.z);
+                ring.material.color.setStyle(color);
+                ring.material.opacity = 0.8;
+                ring.scale.setScalar(0.1);
+                ring.visible = true;
+                
+                // Animate pulse
+                const duration = 2000;
+                const startTime = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = elapsed / duration;
+                    
+                    if (progress >= 1) {
+                        ring.visible = false;
+                        return;
+                    }
+                    
+                    const scale = 0.1 + (intensity * progress);
+                    ring.scale.setScalar(scale);
+                    ring.material.opacity = 0.8 * (1 - progress);
+                    
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+
+            getAvailablePulseRing() {
+                return this.pulseRings.find(r => !r.visible);
+            }
+
+            createEngagementBurst(region, participants) {
+                const burstCount = Math.min(participants * 2, 100);
+                const positions = this.burstParticles.geometry.attributes.position.array;
+                const colors = this.burstParticles.geometry.attributes.color.array;
+                const alphas = this.burstParticles.geometry.attributes.alpha.array;
+                
+                const worldPos = this.valueSpaceToWorld(region);
+                const burstColor = new THREE.Color().setHSL(Math.random(), 0.7, 0.6);
+                
+                for (let i = 0; i < burstCount; i++) {
+                    const index = i * 3;
+                    
+                    positions[index] = worldPos.x + (Math.random() - 0.5) * 2;
+                    positions[index + 1] = worldPos.y + (Math.random() - 0.5) * 2;
+                    positions[index + 2] = worldPos.z + (Math.random() - 0.5) * 2;
+                    
+                    colors[index] = burstColor.r;
+                    colors[index + 1] = burstColor.g;
+                    colors[index + 2] = burstColor.b;
+                    
+                    alphas[i] = 0.8;
+                }
+                
+                this.burstParticles.geometry.attributes.position.needsUpdate = true;
+                this.burstParticles.geometry.attributes.color.needsUpdate = true;
+                this.burstParticles.geometry.attributes.alpha.needsUpdate = true;
+                
+                // Animate burst fade
+                this.animateBurst(burstCount);
+            }
+
+            animateBurst(particleCount) {
+                const duration = 2000;
+                const startTime = Date.now();
+                const alphas = this.burstParticles.geometry.attributes.alpha.array;
+                const initialAlphas = [...alphas];
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = elapsed / duration;
+                    
+                    if (progress >= 1) {
+                        for (let i = 0; i < particleCount; i++) {
+                            alphas[i] = 0;
+                        }
+                        this.burstParticles.geometry.attributes.alpha.needsUpdate = true;
+                        return;
+                    }
+                    
+                    for (let i = 0; i < particleCount; i++) {
+                        alphas[i] = initialAlphas[i] * (1 - progress);
+                    }
+                    
+                    this.burstParticles.geometry.attributes.alpha.needsUpdate = true;
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+
+            updateHeatMap(region, intensity) {
+                if (!this.heatMapCells || !this.heatData) return;
+                
+                const gridX = Math.floor((region.x + 1) * 10); // Convert -1,1 to 0,20
+                const gridY = Math.floor((region.y + 1) * 10);
+                
+                const radius = Math.floor((region.radius || 0.3) * 10);
+                
+                for (let dx = -radius; dx <= radius; dx++) {
+                    for (let dy = -radius; dy <= radius; dy++) {
+                        const x = gridX + dx;
+                        const y = gridY + dy;
+                        
+                        if (x >= 0 && x < 20 && y >= 0 && y < 20) {
+                            const index = y * 20 + x;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance <= radius) {
+                                const falloff = 1 - (distance / radius);
+                                this.heatData[index] = Math.min(1, this.heatData[index] + intensity * falloff * 0.3);
+                                
+                                // Update DOM heat map
+                                if (this.heatMapCells[index]) {
+                                    const heat = this.heatData[index];
+                                    const color = this.interpolateColor(
+                                        [0.2, 0.8, 1], // Cool blue
+                                        [1, 0.3, 0.1], // Hot red
+                                        heat
+                                    );
+                                    this.heatMapCells[index].style.backgroundColor = 
+                                        `rgba(${Math.floor(color[0] * 255)}, ${Math.floor(color[1] * 255)}, ${Math.floor(color[2] * 255)}, ${0.3 + heat * 0.7})`;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Update 3D heat map
+                if (this.heatMapMesh) {
+                    this.heatMapMesh.material.uniforms.heatData.value = this.heatData;
+                }
+            }
+
+            interpolateColor(color1, color2, factor) {
+                return [
+                    color1[0] + factor * (color2[0] - color1[0]),
+                    color1[1] + factor * (color2[1] - color1[1]),
+                    color1[2] + factor * (color2[2] - color1[2])
+                ];
+            }
+
+            // Notification system
+            showNotification(type, title, subtitle) {
+                const notificationPanel = document.getElementById('notificationPanel');
+                if (!notificationPanel) return;
+                
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <div class="text-white text-sm font-medium">${title}</div>
+                    <div class="text-gray-300 text-xs mt-1">${subtitle}</div>
+                    <div class="text-gray-400 text-xs mt-1">${new Date().toLocaleTimeString()}</div>
+                `;
+                
+                notificationPanel.insertBefore(notification, notificationPanel.firstChild);
+                
+                // Remove old notifications
+                const notifications = notificationPanel.querySelectorAll('.notification');
+                if (notifications.length > 8) {
+                    notifications[notifications.length - 1].remove();
+                }
+                
+                // Auto-remove after delay
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.style.animation = 'fadeOut 0.3s ease-out forwards';
+                        setTimeout(() => notification.remove(), 300);
+                    }
+                }, 8000);
+            }
+
+            // Utility methods
+            updateUserVisualization(index, user) {
+                if (!this.nodeInstances) return;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                const worldPos = this.valueSpaceToWorld(user.position);
+                const scale = user.size * (user.online ? 1.3 : 1.0);
+                
+                matrix.makeTranslation(worldPos.x, worldPos.y, worldPos.z);
+                matrix.scale(new THREE.Vector3(scale, scale, scale));
+                this.nodeInstances.setMatrixAt(index, matrix);
+                
+                color.setStyle(user.color);
+                if (user.online) {
+                    color.multiplyScalar(1.2);
+                }
+                this.nodeInstances.setColorAt(index, color);
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+                this.nodeInstances.instanceColor.needsUpdate = true;
+            }
+
+            valueSpaceToWorld(position) {
+                return {
+                    x: position.x * 8,
+                    y: position.y * 8,
+                    z: position.z * 8
+                };
+            }
+
+            // Simulation methods
+            simulateCommunityFormation() {
+                const position = {
+                    x: (Math.random() - 0.5) * 2,
+                    y: (Math.random() - 0.5) * 2,
+                    z: Math.random(),
+                    t: Math.random()
+                };
+                
+                this.handleCommunityFormation({
+                    communityId: `community_${Date.now()}`,
+                    name: this.generateCommunityName(),
+                    founders: [`user_${Math.floor(Math.random() * 3000)}`, `user_${Math.floor(Math.random() * 3000)}`, `user_${Math.floor(Math.random() * 3000)}`],
+                    position: position,
+                    values: ['innovation', 'community', 'progress']
+                });
+            }
+
+            generateCommunityName() {
+                const adjectives = ['Progressive', 'Innovative', 'Collaborative', 'Sustainable', 'Creative'];
+                const nouns = ['Alliance', 'Collective', 'Network', 'Circle', 'Initiative'];
+                return `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
+            }
+
+            simulateBridgeActivity() {
+                const userA = this.users[Math.floor(Math.random() * this.users.length)];
+                const userB = this.users[Math.floor(Math.random() * this.users.length)];
+                
+                this.handleBridgeConnection({
+                    bridgeId: `bridge_${Date.now()}`,
+                    userA: userA.id,
+                    userB: userB.id,
+                    agreement_level: 0.3 + Math.random() * 0.4,
+                    dialogue_type: 'consensus_building'
+                });
+            }
+
+            createCommunityVisualization(communityData) {
+                const geometry = new THREE.SphereGeometry(0.8, 16, 12);
+                const material = new THREE.MeshLambertMaterial({
+                    color: '#9B59B6',
+                    transparent: true,
+                    opacity: 0.4,
+                    wireframe: true
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                const worldPos = this.valueSpaceToWorld(communityData.position);
+                mesh.position.set(worldPos.x, worldPos.y, worldPos.z);
+                
+                this.communityMeshes.push(mesh);
+                this.scene.add(mesh);
+                
+                // Animate formation
+                mesh.scale.setScalar(0.1);
+                const targetScale = 1.0;
+                const duration = 1500;
+                const startTime = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = elapsed / duration;
+                    
+                    if (progress >= 1) {
+                        mesh.scale.setScalar(targetScale);
+                        return;
+                    }
+                    
+                    const scale = 0.1 + (targetScale - 0.1) * this.easeOutElastic(progress);
+                    mesh.scale.setScalar(scale);
+                    
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+
+            easeOutElastic(t) {
+                const p = 0.3;
+                return Math.pow(2, -10 * t) * Math.sin((t - p / 4) * (2 * Math.PI) / p) + 1;
+            }
+
+            createBridgeVisualization(bridgeData) {
+                // Create a temporary line between bridge participants
+                const userA = this.users.find(u => u.id === bridgeData.userA);
+                const userB = this.users.find(u => u.id === bridgeData.userB);
+                
+                if (userA && userB) {
+                    const geometry = new THREE.BufferGeometry();
+                    const posA = this.valueSpaceToWorld(userA.position);
+                    const posB = this.valueSpaceToWorld(userB.position);
+                    
+                    geometry.setFromPoints([
+                        new THREE.Vector3(posA.x, posA.y, posA.z),
+                        new THREE.Vector3(posB.x, posB.y, posB.z)
+                    ]);
+                    
+                    const material = new THREE.LineBasicMaterial({
+                        color: '#FFD700',
+                        transparent: true,
+                        opacity: 0.8
+                    });
+                    
+                    const line = new THREE.Line(geometry, material);
+                    this.scene.add(line);
+                    
+                    // Fade out after 3 seconds
+                    setTimeout(() => {
+                        const duration = 1000;
+                        const startTime = Date.now();
+                        
+                        const fadeOut = () => {
+                            const elapsed = Date.now() - startTime;
+                            const progress = elapsed / duration;
+                            
+                            if (progress >= 1) {
+                                this.scene.remove(line);
+                                return;
+                            }
+                            
+                            material.opacity = 0.8 * (1 - progress);
+                            requestAnimationFrame(fadeOut);
+                        };
+                        
+                        fadeOut();
+                    }, 3000);
+                }
+            }
+
+            // Animation and statistics
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    const delta = this.clock.getDelta();
+                    const time = this.clock.getElapsedTime();
+                    
+                    // Update controls
+                    this.controls.update();
+                    
+                    // Update star field animation
+                    if (this.starField) {
+                        this.starField.material.uniforms.time.value = time;
+                    }
+                    
+                    // Update dynamic lighting
+                    this.updateDynamicLighting(time);
+                    
+                    // Update heat map decay
+                    this.updateHeatMapDecay();
+                    
+                    // Update 3D heat map
+                    if (this.heatMapMesh) {
+                        this.heatMapMesh.material.uniforms.time.value = time;
+                    }
+                    
+                    // Render scene
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+
+            updateDynamicLighting(time) {
+                this.scene.traverse((child) => {
+                    if (child.isPointLight && child.userData.originalIntensity !== undefined) {
+                        const data = child.userData;
+                        const pulse = Math.sin(time * data.pulseSpeed + data.pulsePhase) * 0.5 + 0.5;
+                        child.intensity = data.originalIntensity * (0.5 + pulse * 0.5);
+                    }
+                });
+            }
+
+            updateHeatMapDecay() {
+                if (!this.heatData) return;
+                
+                const decayRate = 0.995; // Gradual cooling
+                
+                for (let i = 0; i < this.heatData.length; i++) {
+                    this.heatData[i] *= decayRate;
+                    
+                    // Update DOM visualization
+                    if (this.heatMapCells && this.heatMapCells[i]) {
+                        const heat = this.heatData[i];
+                        if (heat < 0.05) {
+                            this.heatMapCells[i].style.backgroundColor = 'rgba(78, 205, 196, 0.1)';
+                        }
+                    }
+                }
+            }
+
+            startStatisticsUpdates() {
+                setInterval(() => {
+                    this.updateStatisticsDisplay();
+                    this.resetRecentActivity();
+                }, 2000);
+            }
+
+            updateStatisticsDisplay() {
+                document.getElementById('totalUsers').textContent = this.stats.totalUsers.toLocaleString();
+                document.getElementById('onlineNow').textContent = this.stats.onlineNow;
+                document.getElementById('activeCommunities').textContent = this.stats.activeCommunities;
+                document.getElementById('formingCommunities').textContent = this.stats.formingCommunities;
+                document.getElementById('bridgeConnections').textContent = this.stats.bridgeConnections;
+                
+                document.getElementById('recentMoves').textContent = this.stats.recentActivity.moves;
+                document.getElementById('newConnections').textContent = this.stats.recentActivity.connections;
+                document.getElementById('communityEvents').textContent = this.stats.recentActivity.events;
+                
+                // Update network health based on activity
+                const totalActivity = this.stats.recentActivity.moves + 
+                                    this.stats.recentActivity.connections + 
+                                    this.stats.recentActivity.events;
+                const healthPercent = Math.min(100, 70 + (totalActivity * 2));
+                
+                const healthBar = document.getElementById('networkHealth');
+                if (healthBar) {
+                    healthBar.style.width = healthPercent + '%';
+                    healthBar.className = healthPercent > 85 ? 'bg-green-500 h-2 rounded-full transition-all duration-500' :
+                                         healthPercent > 70 ? 'bg-yellow-500 h-2 rounded-full transition-all duration-500' :
+                                         'bg-red-500 h-2 rounded-full transition-all duration-500';
+                }
+            }
+
+            resetRecentActivity() {
+                this.stats.recentActivity = { moves: 0, connections: 0, events: 0 };
+            }
+
+            // Window resize handler
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // Initialize the platform
+        window.addEventListener('DOMContentLoaded', () => {
+            const platform = new RealtimeDemocracyPlatform();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => platform.onWindowResize());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Resource Coordination Platform</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --resource-color: #26a69a;
+            --mutual-aid-color: #66bb6a;
+            --opportunity-color: #ffa726;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4ecdc4;
+            --urgent-color: #ff5722;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .resource-platform {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .platform-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--resource-color), var(--mutual-aid-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .resource-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--resource-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .resources-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .resource-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--resource-color);
+            background: rgba(38, 166, 154, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--resource-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .resource-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .resource-item.mutual-aid {
+            border-color: var(--mutual-aid-color);
+            background: rgba(102, 187, 106, 0.05);
+        }
+
+        .resource-item.urgent {
+            border-color: var(--urgent-color);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        .resource-item.opportunity {
+            border-color: var(--opportunity-color);
+            background: rgba(255, 167, 38, 0.05);
+        }
+
+        .resource-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .resource-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .resource-category {
+            background: var(--resource-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .resource-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .resource-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .resource-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .resource-tag {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .resource-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--resource-color), var(--mutual-aid-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(38, 166, 154, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--resource-color);
+            color: var(--resource-color);
+        }
+
+        .btn-urgent {
+            background: var(--urgent-color);
+            color: white;
+        }
+
+        .btn-urgent:hover {
+            background: #e64a19;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-color);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .participants-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .participant-avatars {
+            display: flex;
+            gap: -5px;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            border: 2px solid var(--bg-primary);
+            margin-left: -5px;
+        }
+
+        .participant-count {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .quick-offer {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .offer-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .offer-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .offer-input:focus {
+            outline: none;
+            border-color: var(--resource-color);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .category-filters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .filter-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .filter-toggle:hover, .filter-toggle.active {
+            background: var(--resource-color);
+            border-color: var(--resource-color);
+            color: white;
+        }
+
+        .mutual-aid-alert {
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.2), rgba(255, 152, 0, 0.2));
+            border: 2px solid var(--urgent-color);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .alert-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--urgent-color);
+            margin-bottom: 10px;
+        }
+
+        .alert-content {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .community-resources {
+            list-style: none;
+        }
+
+        .community-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .community-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .resource-count {
+            background: var(--resource-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .your-contributions {
+            list-style: none;
+        }
+
+        .contribution-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .contribution-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .contribution-status {
+            font-size: 0.8rem;
+            color: var(--success-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .resource-platform {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .resource-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .resource-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .resource-actions {
+                flex-direction: column;
+            }
+
+            .resource-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="resource-platform">
+        <!-- Main Resource Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="platform-header">
+                <h1 class="header-title">🤝 Resource Coordination</h1>
+                <p class="header-subtitle">Community mutual aid and resource sharing network</p>
+                
+                <div class="resource-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-resources">24</span>
+                        <span class="stat-label">Active Resources</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="mutual-aid-requests">7</span>
+                        <span class="stat-label">Aid Requests</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="successful-matches">18</span>
+                        <span class="stat-label">Successful Matches</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="community-impact">156</span>
+                        <span class="stat-label">Members Helped</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Content -->
+            <div class="resources-container">
+                <!-- Resource Tabs -->
+                <div class="resource-tabs">
+                    <button class="tab-button active" data-tab="resources">📦 Available Resources</button>
+                    <button class="tab-button" data-tab="mutual-aid">🆘 Mutual Aid</button>
+                    <button class="tab-button" data-tab="opportunities">💼 Opportunities</button>
+                    <button class="tab-button" data-tab="projects">🚀 Projects</button>
+                </div>
+
+                <!-- Available Resources Tab -->
+                <div class="tab-content active" id="resources-tab">
+                    <div id="resources-list">
+                        <!-- Resources will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Mutual Aid Tab -->
+                <div class="tab-content" id="mutual-aid-tab">
+                    <div id="mutual-aid-list">
+                        <!-- Mutual aid requests will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Opportunities Tab -->
+                <div class="tab-content" id="opportunities-tab">
+                    <div id="opportunities-list">
+                        <!-- Opportunities will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Projects Tab -->
+                <div class="tab-content" id="projects-tab">
+                    <div id="projects-list">
+                        <!-- Community projects will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Quick Resource Offer -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Quick Resource Offer</h3>
+                
+                <div class="quick-offer">
+                    <input type="text" class="offer-input" placeholder="What can you offer? (e.g., 'Carpentry tools for weekend')" id="resource-offer">
+                    <select class="offer-input" id="resource-category">
+                        <option value="">Select Category</option>
+                        <option value="tools">Tools & Equipment</option>
+                        <option value="skills">Skills & Services</option>
+                        <option value="space">Space & Venue</option>
+                        <option value="transport">Transportation</option>
+                        <option value="food">Food & Supplies</option>
+                        <option value="childcare">Childcare</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="ResourceCoordination.submitQuickOffer()">
+                        🎁 Offer Resource
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resource Filters -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Filter by Category</h3>
+                
+                <div class="category-filters">
+                    <button class="filter-toggle active" data-category="all">All</button>
+                    <button class="filter-toggle" data-category="tools">Tools</button>
+                    <button class="filter-toggle" data-category="skills">Skills</button>
+                    <button class="filter-toggle" data-category="space">Space</button>
+                    <button class="filter-toggle" data-category="transport">Transport</button>
+                    <button class="filter-toggle" data-category="food">Food</button>
+                    <button class="filter-toggle" data-category="childcare">Childcare</button>
+                    <button class="filter-toggle" data-category="urgent">🚨 Urgent</button>
+                </div>
+            </div>
+
+            <!-- Mutual Aid Alert -->
+            <div class="sidebar-section">
+                <div class="mutual-aid-alert">
+                    <div class="alert-title">🚨 Urgent Community Need</div>
+                    <div class="alert-content">
+                        Maya Chen's family needs emergency childcare support while she handles a family health crisis. 3 community members already coordinating help.
+                    </div>
+                    <button class="btn btn-urgent" style="margin-top: 15px; width: 100%;" onclick="ResourceCoordination.respondToAlert()">
+                        Offer Support
+                    </button>
+                </div>
+            </div>
+
+            <!-- Community Resource Overview -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Community Resources</h3>
+                
+                <ul class="community-resources">
+                    <li class="community-item">
+                        <span class="community-name">Connection Circle</span>
+                        <span class="resource-count">8</span>
+                    </li>
+                    <li class="community-item">
+                        <span class="community-name">Creative Collective</span>
+                        <span class="resource-count">12</span>
+                    </li>
+                    <li class="community-item">
+                        <span class="community-name">Action Alliance</span>
+                        <span class="resource-count">6</span>
+                    </li>
+                    <li class="community-item">
+                        <span class="community-name">Security Network</span>
+                        <span class="resource-count">9</span>
+                    </li>
+                    <li class="community-item">
+                        <span class="community-name">Wisdom Council</span>
+                        <span class="resource-count">4</span>
+                    </li>
+                </ul>
+
+                <div style="margin-top: 15px;">
+                    <h4 style="color: var(--accent-color); margin-bottom: 10px;">Your Contributions</h4>
+                    <ul class="your-contributions">
+                        <li class="contribution-item">
+                            <div class="contribution-title">Power Tools (Drill Set)</div>
+                            <div class="contribution-status">Active • 3 requests</div>
+                        </li>
+                        <li class="contribution-item">
+                            <div class="contribution-title">Graphic Design Services</div>
+                            <div class="contribution-status">Completed • Helped 5 members</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Resource Coordination Platform - Mutual Aid & Resource Sharing
+        const ResourceCoordination = {
+            // Sample resource data
+            sampleData: {
+                resources: [
+                    {
+                        id: 'tools-drill-set',
+                        title: 'Professional Drill Set with Bits',
+                        category: 'tools',
+                        provider: 'David Kim',
+                        community: 'Connection Circle',
+                        description: 'Complete drill set with various bits and accessories. Perfect for home improvement projects, furniture assembly, or community installations. Includes battery charger and carrying case.',
+                        tags: ['Power Tools', 'DIY', 'Home Improvement', 'Assembly'],
+                        timeAvailable: 'Weekends and evenings',
+                        requests: 3,
+                        type: 'resource'
+                    },
+                    {
+                        id: 'skills-graphic-design',
+                        title: 'Graphic Design & Visual Communication',
+                        category: 'skills',
+                        provider: 'Alex Thompson',
+                        community: 'Creative Collective',
+                        description: 'Professional graphic designer offering services for community projects, flyers, social media graphics, and branding. Experienced with print and digital media.',
+                        tags: ['Design', 'Branding', 'Social Media', 'Print'],
+                        timeAvailable: '10 hours/week for community projects',
+                        requests: 7,
+                        type: 'resource'
+                    },
+                    {
+                        id: 'space-community-garden',
+                        title: 'Community Garden Meeting Space',
+                        category: 'space',
+                        provider: 'Elena Rodriguez',
+                        community: 'Purpose Coalition',
+                        description: 'Beautiful outdoor garden space available for community meetings, workshops, and healing circles. Includes seating for 20 people, access to kitchen facilities, and peaceful natural setting.',
+                        tags: ['Meeting Space', 'Outdoor', 'Healing', 'Workshops'],
+                        timeAvailable: 'Weekday afternoons and weekends',
+                        requests: 2,
+                        type: 'resource'
+                    }
+                ],
+
+                mutualAid: [
+                    {
+                        id: 'emergency-childcare',
+                        title: 'Emergency Childcare Support Needed',
+                        category: 'childcare',
+                        requester: 'Maya Chen',
+                        community: 'Connection Circle',
+                        description: 'Family health emergency requires immediate childcare support for 2 children (ages 6 and 9) for the next week. Flexible timing, can work around your schedule. Community members already coordinating meal delivery.',
+                        tags: ['Emergency', 'Childcare', 'Family Support', 'Flexible'],
+                        urgency: 'high',
+                        duration: '1 week',
+                        volunteers: 3,
+                        needed: 2,
+                        type: 'mutual-aid'
+                    },
+                    {
+                        id: 'moving-assistance',
+                        title: 'Moving Help - Elderly Community Member',
+                        category: 'transport',
+                        requester: 'Sam Okafor (for Dorothy Williams)',
+                        community: 'Wisdom Council',
+                        description: 'Dorothy Williams, longtime community elder, needs assistance moving to accessible housing. Looking for people with trucks/vans and strong backs to help with furniture and boxes. Refreshments provided.',
+                        tags: ['Moving', 'Elder Care', 'Heavy Lifting', 'Community Support'],
+                        urgency: 'medium',
+                        duration: '1 weekend day',
+                        volunteers: 5,
+                        needed: 3,
+                        type: 'mutual-aid'
+                    },
+                    {
+                        id: 'technology-help',
+                        title: 'Digital Literacy Support for Seniors',
+                        category: 'skills',
+                        requester: 'Wisdom Council Coordinators',
+                        community: 'Wisdom Council',
+                        description: 'Several community elders need help setting up and using digital tools for community participation. Looking for patient teachers to provide one-on-one tech support and ongoing guidance.',
+                        tags: ['Technology', 'Teaching', 'Senior Support', 'Digital Inclusion'],
+                        urgency: 'low',
+                        duration: 'Ongoing mentorship',
+                        volunteers: 2,
+                        needed: 4,
+                        type: 'mutual-aid'
+                    }
+                ],
+
+                opportunities: [
+                    {
+                        id: 'skill-share-carpentry',
+                        title: 'Learn Basic Carpentry Skills',
+                        category: 'skills',
+                        provider: 'Marcus Johnson',
+                        community: 'Security Network',
+                        description: 'Experienced carpenter offering to teach basic woodworking and repair skills. Great for community members who want to contribute to home improvement projects and learn practical skills.',
+                        tags: ['Learning', 'Woodworking', 'Skill Building', 'Practical Skills'],
+                        timeCommitment: 'Saturday mornings, 4 weeks',
+                        participants: 8,
+                        maxParticipants: 12,
+                        type: 'opportunity'
+                    },
+                    {
+                        id: 'community-kitchen-coop',
+                        title: 'Community Kitchen Cooperative',
+                        category: 'food',
+                        provider: 'Multiple Communities',
+                        community: 'Cross-Community Initiative',
+                        description: 'Starting a shared community kitchen for meal preparation, food preservation, and cooking skill sharing. Looking for members to share costs, responsibilities, and delicious meals.',
+                        tags: ['Food', 'Cooperative', 'Skill Sharing', 'Community Building'],
+                        timeCommitment: '4 hours/month + occasional events',
+                        participants: 15,
+                        maxParticipants: 25,
+                        type: 'opportunity'
+                    }
+                ],
+
+                projects: [
+                    {
+                        id: 'community-tool-library',
+                        title: 'Community Tool Library Development',
+                        category: 'tools',
+                        coordinator: 'Action Alliance',
+                        communities: ['Action Alliance', 'Creative Collective', 'Security Network'],
+                        description: 'Establishing a shared tool library where community members can borrow equipment for projects. Need tools donations, organization system, and ongoing management volunteers.',
+                        tags: ['Tool Sharing', 'Community Infrastructure', 'Sustainability'],
+                        progress: 65,
+                        volunteers: 12,
+                        needsHelp: ['Storage space', 'Inventory system', 'Weekend coordinators'],
+                        type: 'project'
+                    },
+                    {
+                        id: 'mutual-aid-network',
+                        title: 'Neighborhood Mutual Aid Network',
+                        category: 'community',
+                        coordinator: 'Connection Circle',
+                        communities: ['Connection Circle', 'Purpose Coalition'],
+                        description: 'Building systematic mutual aid network for emergency response, resource sharing, and community resilience. Developing communication systems and response protocols.',
+                        tags: ['Mutual Aid', 'Emergency Response', 'Community Resilience'],
+                        progress: 30,
+                        volunteers: 8,
+                        needsHelp: ['Communications platform', 'Emergency coordinators', 'Resource mapping'],
+                        type: 'project'
+                    }
+                ]
+            },
+
+            currentTab: 'resources',
+
+            // Initialize the resource coordination platform
+            init: function() {
+                console.log('🤝 Resource Coordination Platform Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.setupEventListeners();
+                this.setupFilters();
+                
+                console.log('✅ Resource Coordination Platform loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'resources':
+                        this.loadResources();
+                        break;
+                    case 'mutual-aid':
+                        this.loadMutualAid();
+                        break;
+                    case 'opportunities':
+                        this.loadOpportunities();
+                        break;
+                    case 'projects':
+                        this.loadProjects();
+                        break;
+                }
+            },
+
+            // Load available resources
+            loadResources: function() {
+                const container = document.getElementById('resources-list');
+                container.innerHTML = '';
+
+                this.sampleData.resources.forEach(resource => {
+                    const resourceElement = this.createResourceElement(resource);
+                    container.appendChild(resourceElement);
+                });
+            },
+
+            // Load mutual aid requests
+            loadMutualAid: function() {
+                const container = document.getElementById('mutual-aid-list');
+                container.innerHTML = '';
+
+                this.sampleData.mutualAid.forEach(request => {
+                    const requestElement = this.createMutualAidElement(request);
+                    container.appendChild(requestElement);
+                });
+            },
+
+            // Load opportunities
+            loadOpportunities: function() {
+                const container = document.getElementById('opportunities-list');
+                container.innerHTML = '';
+
+                this.sampleData.opportunities.forEach(opportunity => {
+                    const opportunityElement = this.createOpportunityElement(opportunity);
+                    container.appendChild(opportunityElement);
+                });
+            },
+
+            // Load community projects
+            loadProjects: function() {
+                const container = document.getElementById('projects-list');
+                container.innerHTML = '';
+
+                this.sampleData.projects.forEach(project => {
+                    const projectElement = this.createProjectElement(project);
+                    container.appendChild(projectElement);
+                });
+            },
+
+            // Create resource element
+            createResourceElement: function(resource) {
+                const div = document.createElement('div');
+                div.className = 'resource-item';
+                div.setAttribute('data-category', resource.category);
+                
+                div.innerHTML = `
+                    <div class="resource-header">
+                        <div>
+                            <div class="resource-title">${resource.title}</div>
+                            <div class="resource-meta">
+                                <span>📍 ${resource.community}</span>
+                                <span>👤 ${resource.provider}</span>
+                                <span>📅 ${resource.timeAvailable}</span>
+                            </div>
+                        </div>
+                        <div class="resource-category">${resource.category}</div>
+                    </div>
+                    
+                    <div class="resource-description">${resource.description}</div>
+                    
+                    <div class="resource-tags">
+                        ${resource.tags.map(tag => `<span class="resource-tag">${tag}</span>`).join('')}
+                    </div>
+                    
+                    <div class="participants-info">
+                        <div class="participant-avatars">
+                            ${Array.from({length: Math.min(resource.requests, 3)}, (_, i) => 
+                                `<div class="avatar">${String.fromCharCode(65 + i)}</div>`
+                            ).join('')}
+                        </div>
+                        <div class="participant-count">${resource.requests} community members interested</div>
+                    </div>
+                    
+                    <div class="resource-actions">
+                        <button class="btn btn-primary" onclick="ResourceCoordination.requestResource('${resource.id}')">
+                            📥 Request Access
+                        </button>
+                        <button class="btn btn-secondary" onclick="ResourceCoordination.contactProvider('${resource.id}')">
+                            💬 Message Provider
+                        </button>
+                        <button class="btn btn-secondary" onclick="ResourceCoordination.shareResource('${resource.id}')">
+                            📤 Share
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create mutual aid element
+            createMutualAidElement: function(request) {
+                const div = document.createElement('div');
+                div.className = `resource-item mutual-aid ${request.urgency === 'high' ? 'urgent' : ''}`;
+                
+                div.innerHTML = `
+                    <div class="resource-header">
+                        <div>
+                            <div class="resource-title">${request.title}</div>
+                            <div class="resource-meta">
+                                <span>📍 ${request.community}</span>
+                                <span>👤 ${request.requester}</span>
+                                <span>⏱️ ${request.duration}</span>
+                                <span style="color: ${request.urgency === 'high' ? 'var(--urgent-color)' : 'var(--warning-color)'}">
+                                    🚨 ${request.urgency} priority
+                                </span>
+                            </div>
+                        </div>
+                        <div class="resource-category">${request.category}</div>
+                    </div>
+                    
+                    <div class="resource-description">${request.description}</div>
+                    
+                    <div class="resource-tags">
+                        ${request.tags.map(tag => `<span class="resource-tag">${tag}</span>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span>Volunteer Progress</span>
+                            <span>${request.volunteers}/${request.volunteers + request.needed} needed</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(request.volunteers / (request.volunteers + request.needed)) * 100}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-actions">
+                        <button class="btn ${request.urgency === 'high' ? 'btn-urgent' : 'btn-primary'}" onclick="ResourceCoordination.volunteer('${request.id}')">
+                            🙋 Volunteer to Help
+                        </button>
+                        <button class="btn btn-secondary" onclick="ResourceCoordination.shareAid('${request.id}')">
+                            📢 Share Request
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create opportunity element
+            createOpportunityElement: function(opportunity) {
+                const div = document.createElement('div');
+                div.className = 'resource-item opportunity';
+                
+                div.innerHTML = `
+                    <div class="resource-header">
+                        <div>
+                            <div class="resource-title">${opportunity.title}</div>
+                            <div class="resource-meta">
+                                <span>📍 ${opportunity.community}</span>
+                                <span>👤 ${opportunity.provider}</span>
+                                <span>📅 ${opportunity.timeCommitment}</span>
+                            </div>
+                        </div>
+                        <div class="resource-category">${opportunity.category}</div>
+                    </div>
+                    
+                    <div class="resource-description">${opportunity.description}</div>
+                    
+                    <div class="resource-tags">
+                        ${opportunity.tags.map(tag => `<span class="resource-tag">${tag}</span>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span>Participation</span>
+                            <span>${opportunity.participants}/${opportunity.maxParticipants} spots filled</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(opportunity.participants / opportunity.maxParticipants) * 100}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-actions">
+                        <button class="btn btn-primary" onclick="ResourceCoordination.joinOpportunity('${opportunity.id}')">
+                            ✨ Join Opportunity
+                        </button>
+                        <button class="btn btn-secondary" onclick="ResourceCoordination.learnMore('${opportunity.id}')">
+                            📖 Learn More
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create project element
+            createProjectElement: function(project) {
+                const div = document.createElement('div');
+                div.className = 'resource-item';
+                
+                div.innerHTML = `
+                    <div class="resource-header">
+                        <div>
+                            <div class="resource-title">${project.title}</div>
+                            <div class="resource-meta">
+                                <span>🏢 ${project.coordinator}</span>
+                                <span>🤝 ${project.communities.length} communities</span>
+                                <span>👥 ${project.volunteers} volunteers</span>
+                            </div>
+                        </div>
+                        <div class="resource-category">${project.category}</div>
+                    </div>
+                    
+                    <div class="resource-description">${project.description}</div>
+                    
+                    <div class="resource-tags">
+                        ${project.tags.map(tag => `<span class="resource-tag">${tag}</span>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span>Project Progress</span>
+                            <span>${project.progress}% complete</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${project.progress}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <h4 style="color: var(--accent-color); margin-bottom: 8px;">Help Needed:</h4>
+                        <div class="resource-tags">
+                            ${project.needsHelp.map(need => `<span class="resource-tag" style="background: var(--urgent-color);">${need}</span>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="resource-actions">
+                        <button class="btn btn-primary" onclick="ResourceCoordination.joinProject('${project.id}')">
+                            🚀 Join Project
+                        </button>
+                        <button class="btn btn-secondary" onclick="ResourceCoordination.viewProject('${project.id}')">
+                            📊 View Details
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Setup event listeners
+            setupEventListeners: function() {
+                // Category filters
+                document.querySelectorAll('.filter-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-toggle').forEach(t => t.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        const category = e.target.getAttribute('data-category');
+                        this.applyFilter(category);
+                    });
+                });
+            },
+
+            // Setup filter functionality
+            setupFilters: function() {
+                // Filters are setup in event listeners
+            },
+
+            // Apply category filter
+            applyFilter: function(category) {
+                const items = document.querySelectorAll('.resource-item');
+                
+                items.forEach(item => {
+                    if (category === 'all') {
+                        item.style.display = 'block';
+                    } else if (category === 'urgent') {
+                        item.style.display = item.classList.contains('urgent') ? 'block' : 'none';
+                    } else {
+                        const itemCategory = item.getAttribute('data-category');
+                        item.style.display = itemCategory === category ? 'block' : 'none';
+                    }
+                });
+            },
+
+            // Resource interaction methods
+            submitQuickOffer: function() {
+                const resource = document.getElementById('resource-offer').value;
+                const category = document.getElementById('resource-category').value;
+                
+                if (!resource || !category) {
+                    alert('Please fill in both the resource description and category.');
+                    return;
+                }
+                
+                alert(`🎁 Resource Offer Submitted!\n\n"${resource}"\nCategory: ${category}\n\nYour offering has been added to the community resource pool. Members in need will be able to find and request access to your resource. Thank you for contributing to community mutual aid!`);
+                
+                // Clear form
+                document.getElementById('resource-offer').value = '';
+                document.getElementById('resource-category').value = '';
+                
+                // Update stats
+                this.updateStat('active-resources', 1);
+            },
+
+            requestResource: function(resourceId) {
+                alert(`📥 Resource Request Sent!\n\nYour request has been sent to the resource provider. They will contact you within 24 hours to coordinate access. You'll receive a notification when they respond.\n\nRemember: Community resource sharing builds on trust and reciprocity. Consider what you might offer in return!`);
+            },
+
+            contactProvider: function(resourceId) {
+                alert(`💬 Opening direct message channel with resource provider.\n\nThis would open a secure messaging interface to discuss:\n• Availability and timing\n• Specific requirements\n• Pickup/delivery logistics\n• Any questions about usage\n\nDirect communication helps ensure smooth resource sharing!`);
+            },
+
+            volunteer: function(requestId) {
+                alert(`🙋 Volunteer Registration Successful!\n\nThank you for stepping up to help a community member in need. The requester will receive your contact information and reach out to coordinate details.\n\nMutual aid strengthens our entire community network. Your generosity makes a real difference!\n\n+10 bridge points awarded for mutual aid volunteering.`);
+                
+                this.updateStat('successful-matches', 1);
+            },
+
+            joinOpportunity: function(opportunityId) {
+                alert(`✨ Opportunity Registration Complete!\n\nYou've successfully joined this learning/collaboration opportunity. You'll receive:\n• Event details and logistics\n• Preparation materials\n• Connection with other participants\n• Community calendar integration\n\nSkill-sharing opportunities like this strengthen our collective capabilities!`);
+            },
+
+            joinProject: function(projectId) {
+                alert(`🚀 Project Participation Confirmed!\n\nWelcome to the project team! You'll gain access to:\n• Project coordination workspace\n• Team communication channels\n• Task assignments and progress tracking\n• Resource and meeting schedules\n\nCommunity projects are how we build the infrastructure for democratic participation!`);
+            },
+
+            respondToAlert: function() {
+                alert(`🆘 Emergency Support Response!\n\nThank you for responding to Maya Chen's urgent childcare need. Emergency coordinator will contact you within 30 minutes to:\n\n• Assess your availability\n• Coordinate with other volunteers\n• Arrange introduction to family\n• Provide any needed resources\n\nRapid mutual aid response is what makes communities resilient!`);
+            },
+
+            // Helper methods
+            updateStat: function(statId, increment) {
+                const element = document.getElementById(statId);
+                if (element) {
+                    const current = parseInt(element.textContent);
+                    element.textContent = current + increment;
+                    element.classList.add('pulse');
+                    setTimeout(() => element.classList.remove('pulse'), 1500);
+                }
+            },
+
+            shareResource: function(resourceId) {
+                alert(`📤 Resource shared across communities!\n\nThis resource has been promoted to other compatible communities based on mutual aid network connections. More community members will now be able to discover and benefit from this offering.`);
+            },
+
+            shareAid: function(requestId) {
+                alert(`📢 Mutual aid request amplified!\n\nThis request has been shared across the broader community network to help find additional volunteers. Cross-community mutual aid builds solidarity and resilience.`);
+            },
+
+            learnMore: function(opportunityId) {
+                alert(`📖 Detailed opportunity information:\n\nThis would display comprehensive details including:\n• Full curriculum or project plan\n• Skill prerequisites\n• Time commitment breakdown\n• Expected outcomes and benefits\n• Facilitator background\n• Community testimonials`);
+            },
+
+            viewProject: function(projectId) {
+                alert(`📊 Project dashboard would display:\n\n• Detailed project timeline and milestones\n• Current team members and roles\n• Resource inventory and needs\n• Progress metrics and impact\n• Meeting schedules and notes\n• Collaboration tools and communication channels`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Resource Coordination Platform');
+            ResourceCoordination.init();
+        });
+
+        // Make ResourceCoordination globally available
+        window.ResourceCoordination = ResourceCoordination;
+    </script>
+</body>
+</html>

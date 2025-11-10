@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic Community Platform</title>
+    <link rel="stylesheet" href="union-design-system.css">
+    <style>
+        /* Platform-specific overrides using new design system */
+        body {
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--slate-100) 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(45deg, #4299e1, #667eea);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .user-stats {
+            flex: 1;
+        }
+
+        .user-stats h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem;
+            border-radius: 5px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2);
+            margin-bottom: var(--space-8);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            gap: var(--space-1);
+        }
+
+        .nav-tab {
+            padding: var(--space-3) var(--space-5);
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-secondary);
+        }
+
+        .nav-tab.active {
+            background: var(--color-primary);
+            color: var(--white);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: var(--bg-secondary);
+            color: var(--color-primary);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card h2 {
+            font-family: var(--font-secondary);
+            color: var(--color-primary);
+            margin-bottom: var(--space-4);
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+        }
+
+        .card h3 {
+            color: var(--color-secondary);
+            margin-bottom: var(--space-3);
+            font-size: var(--text-lg);
+            font-weight: var(--weight-medium);
+        }
+
+        /* Override form styles to use design system */
+        .platform-form .form-group {
+            margin-bottom: var(--space-6);
+        }
+
+        .platform-form .form-label {
+            display: block;
+            margin-bottom: var(--space-2);
+            color: var(--color-primary);
+            font-weight: var(--weight-medium);
+            font-size: var(--text-sm);
+        }
+
+        .platform-form .form-input,
+        .platform-form .form-select,
+        .platform-form .form-textarea {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            font-family: var(--font-primary);
+            transition: all var(--transition-fast);
+            background: var(--white);
+            color: var(--color-primary);
+        }
+
+        .platform-form .form-input:focus,
+        .platform-form .form-select:focus,
+        .platform-form .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-info);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .platform-form .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Override button styles to use design system */
+        .platform-btn {
+            padding: var(--space-3) var(--space-6);
+            border: 1px solid transparent;
+            border-radius: var(--radius-lg);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            font-family: var(--font-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .platform-btn.btn-primary {
+            background-color: var(--color-primary);
+            color: var(--white);
+            border-color: var(--color-primary);
+        }
+
+        .platform-btn.btn-primary:hover {
+            background-color: var(--gray-800);
+            border-color: var(--gray-800);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .platform-btn.btn-secondary {
+            background-color: var(--white);
+            color: var(--color-primary);
+            border-color: var(--border-medium);
+        }
+
+        .platform-btn.btn-secondary:hover {
+            background-color: var(--bg-secondary);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .platform-btn.btn-success {
+            background-color: var(--color-success);
+            color: var(--white);
+            border-color: var(--color-success);
+        }
+
+        .platform-btn.btn-success:hover {
+            background-color: var(--accent-green-dark);
+            border-color: var(--accent-green-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .platform-btn.btn-warning {
+            background-color: var(--color-warning);
+            color: var(--white);
+            border-color: var(--color-warning);
+        }
+
+        .platform-btn.btn-warning:hover {
+            background-color: var(--accent-amber-dark);
+            border-color: var(--accent-amber-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .platform-btn.btn-danger {
+            background-color: var(--color-error);
+            color: var(--white);
+            border-color: var(--color-error);
+        }
+
+        .platform-btn.btn-danger:hover {
+            background-color: var(--accent-red-dark);
+            border-color: var(--accent-red-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(66, 153, 225, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-color: #4299e1;
+        }
+
+        .quick-action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-action h3 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action p {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Contribution Form */
+        .contribution-form {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .file-upload {
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .file-upload:hover, .file-upload.dragover {
+            border-color: #4299e1;
+            background: rgba(66, 153, 225, 0.05);
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+            color: #cbd5e0;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Validation Queue */
+        .validation-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .validation-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .validation-meta {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .validation-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .leaderboard-rank {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-right: 1rem;
+            min-width: 2rem;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-score {
+            color: #48bb78;
+            font-weight: 600;
+        }
+
+        /* Badges */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .badge-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .badge-item:hover {
+            transform: scale(1.05);
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-earned {
+            border: 2px solid #48bb78;
+            background: linear-gradient(45deg, #f0fff4, #c6f6d5);
+        }
+
+        .badge-locked {
+            opacity: 0.5;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* Statistics */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Status Indicators */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fef5e7;
+            color: #d69e2e;
+        }
+
+        .status-approved {
+            background: #f0fff4;
+            color: #38a169;
+        }
+
+        .status-rejected {
+            background: #fed7d7;
+            color: #e53e3e;
+        }
+
+        .status-reviewing {
+            background: #ebf8ff;
+            color: #3182ce;
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .validation-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .validation-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .leaderboard-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .nav-tabs {
+                justify-content: start;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: #48bb78;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #f56565;
+        }
+
+        .toast.warning {
+            background: #ed8936;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏛️ Union Civic Community Platform</h1>
+            <p>Empowering citizens to contribute and validate civic information together</p>
+
+            <div class="user-profile" id="userProfile">
+                <div class="avatar">👤</div>
+                <div class="user-stats">
+                    <h3>Welcome, Community Member!</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div><strong>25</strong></div>
+                            <div>Contributions</div>
+                        </div>
+                        <div class="stat-item">
+                            <div><strong>156</strong></div>
+                            <div>Points</div>
+                        </div>
+                        <div class="stat-item">
+                            <div><strong>12</strong></div>
+                            <div>Validations</div>
+                        </div>
+                        <div class="stat-item">
+                            <div><strong>7</strong></div>
+                            <div>Day Streak</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('contribute')">📝 Contribute</button>
+            <button class="nav-tab" onclick="showSection('validate')">✅ Validate</button>
+            <button class="nav-tab" onclick="showSection('leaderboard')">🏆 Leaderboard</button>
+            <button class="nav-tab" onclick="showSection('badges')">🏅 Achievements</button>
+            <button class="nav-tab" onclick="showSection('statistics')">📊 Statistics</button>
+        </nav>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="quick-action" onclick="showSection('contribute'); document.getElementById('reportError').scrollIntoView();">
+                <div class="quick-action-icon">🔍</div>
+                <h3>Report Data Error</h3>
+                <p>Found incorrect information? Help us fix it!</p>
+            </div>
+            <div class="quick-action" onclick="showSection('contribute'); document.getElementById('updateInfo').scrollIntoView();">
+                <div class="quick-action-icon">📋</div>
+                <h3>Update Information</h3>
+                <p>Add new civic data to keep our platform current</p>
+            </div>
+            <div class="quick-action" onclick="showSection('validate');">
+                <div class="quick-action-icon">✅</div>
+                <h3>Validate Contributions</h3>
+                <p>Help verify community submissions</p>
+            </div>
+            <div class="quick-action" onclick="showSection('statistics');">
+                <div class="quick-action-icon">📈</div>
+                <h3>Platform Impact</h3>
+                <p>See how our community is making a difference</p>
+            </div>
+        </div>
+
+        <!-- Contribute Section -->
+        <section id="contribute" class="content-section active">
+            <div class="card">
+                <h2>📝 Make a Contribution</h2>
+
+                <!-- Error Report Form -->
+                <div id="reportError">
+                    <h3>🔍 Report Data Error</h3>
+                    <form class="contribution-form platform-form" onsubmit="submitContribution(event, 'error_report')">
+                        <div class="form-group">
+                            <label class="form-label">What type of error did you find?</label>
+                            <select class="form-select" name="errorType" required>
+                                <option value="">Select error type...</option>
+                                <option value="incorrect_info">Incorrect Information</option>
+                                <option value="outdated_data">Outdated Data</option>
+                                <option value="missing_info">Missing Information</option>
+                                <option value="broken_link">Broken Link</option>
+                                <option value="duplicate_entry">Duplicate Entry</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">Select category...</option>
+                                    <option value="officials">Elected Officials</option>
+                                    <option value="legislation">Legislation</option>
+                                    <option value="voting">Voting Information</option>
+                                    <option value="meetings">Public Meetings</option>
+                                    <option value="budgets">Budgets & Finance</option>
+                                    <option value="districts">Districts & Boundaries</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-input" name="location"
+                                       placeholder="City, State or ZIP code" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Current (Incorrect) Information</label>
+                            <textarea class="form-textarea" name="currentInfo"
+                                      placeholder="What is currently shown that is incorrect?" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Correct Information</label>
+                            <textarea class="form-textarea" name="correctInfo"
+                                      placeholder="What should it say instead?" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Source/Evidence (Optional)</label>
+                            <input type="url" class="form-input" name="source"
+                                   placeholder="Link to official source confirming the correction">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Supporting Documents</label>
+                            <div class="file-upload" onclick="document.getElementById('errorFiles').click()">
+                                <div class="file-upload-icon">📎</div>
+                                <p>Click to upload supporting documents</p>
+                                <input type="file" id="errorFiles" multiple style="display: none;"
+                                       accept=".pdf,.jpg,.png,.doc,.docx">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="platform-btn btn-primary">
+                            <span class="loading" style="display: none;"></span>
+                            Submit Error Report
+                        </button>
+                    </form>
+                </div>
+
+                <hr style="margin: 2rem 0; border: none; height: 1px; background: #e2e8f0;">
+
+                <!-- Information Update Form -->
+                <div id="updateInfo">
+                    <h3>📋 Add New Information</h3>
+                    <form class="contribution-form platform-form" onsubmit="submitContribution(event, 'info_update')">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Information Type</label>
+                                <select class="form-select" name="infoType" required>
+                                    <option value="">Select type...</option>
+                                    <option value="new_official">New Elected Official</option>
+                                    <option value="meeting_schedule">Meeting Schedule</option>
+                                    <option value="contact_update">Contact Information</option>
+                                    <option value="policy_change">Policy Change</option>
+                                    <option value="budget_info">Budget Information</option>
+                                    <option value="district_change">District Change</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priority Level</label>
+                                <select class="form-select" name="priority">
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High (Time-sensitive)</option>
+                                    <option value="urgent">Urgent (Breaking news)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Location/Jurisdiction</label>
+                            <input type="text" class="form-input" name="jurisdiction"
+                                   placeholder="City, County, State, or Federal" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Title/Summary</label>
+                            <input type="text" class="form-input" name="title"
+                                   placeholder="Brief, descriptive title" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Detailed Information</label>
+                            <textarea class="form-textarea" name="details"
+                                      placeholder="Provide comprehensive details about this information"
+                                      required style="min-height: 120px;"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Official Source</label>
+                            <input type="url" class="form-input" name="officialSource"
+                                   placeholder="Link to official source (required for verification)" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Additional Sources</label>
+                            <textarea class="form-textarea" name="additionalSources"
+                                      placeholder="Additional URLs or references (one per line)"
+                                      style="min-height: 80px;"></textarea>
+                        </div>
+
+                        <button type="submit" class="platform-btn btn-primary">
+                            <span class="loading" style="display: none;"></span>
+                            Submit Information Update
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Validate Section -->
+        <section id="validate" class="content-section">
+            <div class="card">
+                <h2>✅ Validate Community Contributions</h2>
+                <p style="margin-bottom: 1.5rem; color: #718096;">
+                    Help ensure data quality by reviewing and validating submissions from other community members.
+                </p>
+
+                <div id="validationQueue">
+                    <!-- Sample validation items -->
+                    <div class="validation-item">
+                        <div class="validation-header">
+                            <div>
+                                <h3>City Council Meeting Time Update</h3>
+                                <div class="validation-meta">
+                                    Submitted by CivicUser123 • 2 hours ago • Needs 2 more validations
+                                </div>
+                            </div>
+                            <span class="status-badge status-pending">Pending Review</span>
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Location:</strong> Springfield City Council<br>
+                            <strong>Change:</strong> Meeting time changed from 7:00 PM to 6:30 PM on Wednesdays<br>
+                            <strong>Source:</strong> <a href="#" target="_blank">Official City Website</a>
+                        </div>
+
+                        <div class="validation-actions">
+                            <button class="platform-btn btn-success" onclick="validateSubmission('approve', 'contrib_001')">
+                                👍 Approve
+                            </button>
+                            <button class="platform-btn btn-warning" onclick="validateSubmission('needs_review', 'contrib_001')">
+                                🤔 Needs Review
+                            </button>
+                            <button class="platform-btn btn-danger" onclick="validateSubmission('reject', 'contrib_001')">
+                                👎 Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="validation-item">
+                        <div class="validation-header">
+                            <div>
+                                <h3>New School Board Member</h3>
+                                <div class="validation-meta">
+                                    Submitted by EducationAdvocate • 4 hours ago • High Priority
+                                </div>
+                            </div>
+                            <span class="status-badge status-reviewing">Expert Review</span>
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Official:</strong> Sarah Johnson elected to District 3 School Board<br>
+                            <strong>Term:</strong> 2024-2028<br>
+                            <strong>Source:</strong> <a href="#" target="_blank">Election Results - County Clerk</a>
+                        </div>
+
+                        <div class="validation-actions">
+                            <button class="platform-btn btn-success" onclick="validateSubmission('approve', 'contrib_002')">
+                                👍 Approve
+                            </button>
+                            <button class="platform-btn btn-warning" onclick="validateSubmission('needs_review', 'contrib_002')">
+                                🤔 Needs Review
+                            </button>
+                            <button class="platform-btn btn-danger" onclick="validateSubmission('reject', 'contrib_002')">
+                                👎 Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="validation-item">
+                        <div class="validation-header">
+                            <div>
+                                <h3>Budget Amendment Information</h3>
+                                <div class="validation-meta">
+                                    Submitted by TaxpayerWatch • 6 hours ago • Complex validation required
+                                </div>
+                            </div>
+                            <span class="status-badge status-pending">Awaiting Expert</span>
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Amendment:</strong> $2.5M allocation for infrastructure repairs<br>
+                            <strong>Status:</strong> Approved in emergency session<br>
+                            <strong>Source:</strong> <a href="#" target="_blank">City Finance Department</a>
+                        </div>
+
+                        <div class="validation-actions">
+                            <button class="platform-btn btn-secondary" disabled>
+                                ⏳ Awaiting Domain Expert
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leaderboard Section -->
+        <section id="leaderboard" class="content-section">
+            <div class="card">
+                <h2>🏆 Community Leaderboard</h2>
+                <p style="margin-bottom: 1.5rem; color: #718096;">
+                    Recognizing our most active and accurate community contributors this week.
+                </p>
+
+                <div id="leaderboardList">
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">1</div>
+                        <div class="avatar">🥇</div>
+                        <div class="leaderboard-info">
+                            <h3>CivicChampion2024</h3>
+                            <div>47 contributions • 98.5% accuracy • Expert level</div>
+                        </div>
+                        <div class="leaderboard-score">2,450 pts</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">2</div>
+                        <div class="avatar">🥈</div>
+                        <div class="leaderboard-info">
+                            <h3>DataDetective</h3>
+                            <div>35 contributions • 96.2% accuracy • Trusted level</div>
+                        </div>
+                        <div class="leaderboard-score">1,890 pts</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">3</div>
+                        <div class="avatar">🥉</div>
+                        <div class="leaderboard-info">
+                            <h3>PublicServiceFan</h3>
+                            <div>28 contributions • 94.8% accuracy • Trusted level</div>
+                        </div>
+                        <div class="leaderboard-score">1,654 pts</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">4</div>
+                        <div class="avatar">🏅</div>
+                        <div class="leaderboard-info">
+                            <h3>CommunityWatcher</h3>
+                            <div>31 contributions • 93.1% accuracy • Established level</div>
+                        </div>
+                        <div class="leaderboard-score">1,432 pts</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">5</div>
+                        <div class="avatar">⭐</div>
+                        <div class="leaderboard-info">
+                            <h3>InfoValidator</h3>
+                            <div>22 contributions • 91.7% accuracy • Established level</div>
+                        </div>
+                        <div class="leaderboard-score">1,198 pts</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Badges Section -->
+        <section id="badges" class="content-section">
+            <div class="card">
+                <h2>🏅 Achievements & Badges</h2>
+                <p style="margin-bottom: 1.5rem; color: #718096;">
+                    Track your progress and unlock achievements as you contribute to civic transparency.
+                </p>
+
+                <div class="badges-grid">
+                    <div class="badge-item badge-earned">
+                        <div class="badge-icon">🌟</div>
+                        <h3>First Contributor</h3>
+                        <p>Made your first contribution</p>
+                        <small>Earned 3 days ago</small>
+                    </div>
+
+                    <div class="badge-item badge-earned">
+                        <div class="badge-icon">🔍</div>
+                        <h3>Error Detective</h3>
+                        <p>Reported 5 data errors</p>
+                        <small>Earned yesterday</small>
+                    </div>
+
+                    <div class="badge-item badge-earned">
+                        <div class="badge-icon">✅</div>
+                        <h3>Validator</h3>
+                        <p>Validated 10 contributions</p>
+                        <small>Earned today</small>
+                    </div>
+
+                    <div class="badge-item badge-locked">
+                        <div class="badge-icon">🏆</div>
+                        <h3>Trusted Member</h3>
+                        <p>Reach 100 reputation points</p>
+                        <small>44/100 points</small>
+                    </div>
+
+                    <div class="badge-item badge-locked">
+                        <div class="badge-icon">🎯</div>
+                        <h3>Accuracy Expert</h3>
+                        <p>Maintain 95% accuracy over 25 contributions</p>
+                        <small>Progress: 12/25</small>
+                    </div>
+
+                    <div class="badge-item badge-locked">
+                        <div class="badge-icon">🔥</div>
+                        <h3>Streak Master</h3>
+                        <p>Contribute for 30 consecutive days</p>
+                        <small>Current streak: 7 days</small>
+                    </div>
+
+                    <div class="badge-item badge-locked">
+                        <div class="badge-icon">👑</div>
+                        <h3>Domain Expert</h3>
+                        <p>Reach expert status in any category</p>
+                        <small>Reputation: 156/500</small>
+                    </div>
+
+                    <div class="badge-item badge-locked">
+                        <div class="badge-icon">🌐</div>
+                        <h3>Community Leader</h3>
+                        <p>Help onboard 10 new contributors</p>
+                        <small>Progress: 2/10</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section id="statistics" class="content-section">
+            <div class="card">
+                <h2>📊 Platform Statistics</h2>
+                <p style="margin-bottom: 1.5rem; color: #718096;">
+                    See the impact our community is making on civic transparency and data quality.
+                </p>
+
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-number">15,847</div>
+                        <div class="stat-label">Total Contributors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">89,234</div>
+                        <div class="stat-label">Contributions Made</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">94.2%</div>
+                        <div class="stat-label">Data Quality Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">2,456</div>
+                        <div class="stat-label">Active This Week</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h3>Community Impact This Month</h3>
+                    <div class="stats-overview">
+                        <div class="stat-card">
+                            <div class="stat-number">3,492</div>
+                            <div class="stat-label">Data Errors Fixed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">1,834</div>
+                            <div class="stat-label">Information Updates</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">5,671</div>
+                            <div class="stat-label">Validations Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">99.1%</div>
+                            <div class="stat-label">User Satisfaction</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast notification placeholder -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Platform State Management
+        let currentUser = {
+            id: 'user_demo_001',
+            contributions: 25,
+            points: 156,
+            validations: 12,
+            streak: 7,
+            accuracy: 96.5,
+            level: 'established'
+        };
+
+        // Navigation between sections
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Form submission handling
+        function submitContribution(event, type) {
+            event.preventDefault();
+
+            const form = event.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const loading = submitBtn.querySelector('.loading');
+
+            // Show loading state
+            loading.style.display = 'inline-block';
+            submitBtn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+
+                // Show success message
+                showToast('Contribution submitted successfully! It will be reviewed by the community.', 'success');
+
+                // Reset form
+                form.reset();
+
+                // Update user stats (demo)
+                currentUser.contributions++;
+                currentUser.points += type === 'error_report' ? 15 : 10;
+                updateUserProfile();
+
+            }, 2000);
+        }
+
+        // Validation handling
+        function validateSubmission(decision, contributionId) {
+            showToast(`Validation recorded: ${decision}`, 'success');
+
+            // Update UI to show validation was submitted
+            const validationItem = document.querySelector(`[onclick*="${contributionId}"]`).closest('.validation-item');
+            const statusBadge = validationItem.querySelector('.status-badge');
+            statusBadge.textContent = 'Your validation recorded';
+            statusBadge.className = 'status-badge status-approved';
+
+            // Disable buttons
+            const buttons = validationItem.querySelectorAll('.validation-actions button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            // Update user stats
+            currentUser.validations++;
+            currentUser.points += 5;
+            updateUserProfile();
+        }
+
+        // Update user profile display
+        function updateUserProfile() {
+            const statsGrid = document.querySelector('.stats-grid');
+            statsGrid.innerHTML = `
+                <div class="stat-item">
+                    <div><strong>${currentUser.contributions}</strong></div>
+                    <div>Contributions</div>
+                </div>
+                <div class="stat-item">
+                    <div><strong>${currentUser.points}</strong></div>
+                    <div>Points</div>
+                </div>
+                <div class="stat-item">
+                    <div><strong>${currentUser.validations}</strong></div>
+                    <div>Validations</div>
+                </div>
+                <div class="stat-item">
+                    <div><strong>${currentUser.streak}</strong></div>
+                    <div>Day Streak</div>
+                </div>
+            `;
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // File upload handling
+        document.getElementById('errorFiles').addEventListener('change', function(e) {
+            const fileUpload = document.querySelector('.file-upload');
+            const files = e.target.files;
+
+            if (files.length > 0) {
+                fileUpload.innerHTML = `
+                    <div class="file-upload-icon">✅</div>
+                    <p>${files.length} file(s) selected</p>
+                `;
+            }
+        });
+
+        // Initialize platform
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Community Platform initialized');
+            updateUserProfile();
+        });
+
+        // Social sharing functions (placeholder for integration)
+        function shareContribution(contributionId) {
+            // Integration with social platforms would go here
+            navigator.share({
+                title: 'Union Civic Platform Contribution',
+                text: 'Check out this civic data contribution',
+                url: `${window.location.origin}/contribution/${contributionId}`
+            }).catch(() => {
+                // Fallback for browsers without native sharing
+                navigator.clipboard.writeText(`${window.location.origin}/contribution/${contributionId}`);
+                showToast('Link copied to clipboard!', 'success');
+            });
+        }
+
+        // Drag and drop file upload
+        const fileUpload = document.querySelector('.file-upload');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileUpload.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileUpload.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileUpload.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            fileUpload.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            fileUpload.classList.remove('dragover');
+        }
+
+        fileUpload.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            document.getElementById('errorFiles').files = files;
+
+            if (files.length > 0) {
+                fileUpload.innerHTML = `
+                    <div class="file-upload-icon">✅</div>
+                    <p>${files.length} file(s) uploaded</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

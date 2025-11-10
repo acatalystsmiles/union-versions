@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Union TEST - No Form Issues</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .container { max-width: 600px; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px; }
+        .results { margin-top: 20px; padding: 20px; background: #f0f0f0; }
+        .debug { background: #ffffcc; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Union v2.8 - DIRECT TEST</h1>
+        <p>This bypasses any form issues.</p>
+
+        <div class="debug" id="debug">JavaScript loading...</div>
+
+        <div>
+            <label>ZIP Code:</label>
+            <input type="text" id="zipCode" placeholder="Enter ZIP like 10001" maxlength="5">
+            <button type="button" id="testBtn">Test API Call</button>
+        </div>
+
+        <div id="results" class="results" style="display:none;">
+            Results will appear here...
+        </div>
+    </div>
+
+    <script>
+        function log(msg) {
+            const debug = document.getElementById('debug');
+            debug.innerHTML += '<br>' + new Date().toLocaleTimeString() + ': ' + msg;
+            console.log('TEST:', msg);
+        }
+
+        async function testApiCall() {
+            const zip = document.getElementById('zipCode').value.trim();
+            const results = document.getElementById('results');
+
+            log('Button clicked with ZIP: ' + zip);
+
+            if (!zip || !/^\d{5}$/.test(zip)) {
+                log('Invalid ZIP code');
+                results.style.display = 'block';
+                results.innerHTML = '<div style="color:red">Please enter a valid 5-digit ZIP code</div>';
+                return;
+            }
+
+            try {
+                log('Making API call to: /api/representatives/zip/' + zip);
+
+                const response = await fetch('/api/representatives/zip/' + zip);
+                log('Response status: ' + response.status);
+
+                const data = await response.json();
+                log('Response received: ' + JSON.stringify(data).substring(0, 100) + '...');
+
+                if (data.success && data.data && data.data.representatives) {
+                    const reps = data.data.representatives;
+                    log('SUCCESS: Found ' + reps.length + ' representatives');
+
+                    let html = '<h3>SUCCESS! Found ' + reps.length + ' Representatives</h3>';
+                    reps.forEach(rep => {
+                        html += '<div style="border:1px solid #ccc; padding:10px; margin:5px;">';
+                        html += '<strong>' + (rep.name || 'Unknown') + '</strong><br>';
+                        html += 'Party: ' + (rep.party || 'Unknown') + '<br>';
+                        html += 'State: ' + (rep.state || 'Unknown') + '<br>';
+                        html += 'Chamber: ' + (rep.role || 'Unknown');
+                        html += '</div>';
+                    });
+
+                    results.innerHTML = html;
+                    results.style.display = 'block';
+                } else {
+                    log('No representatives found');
+                    results.innerHTML = '<div style="color:orange">No representatives found</div>';
+                    results.style.display = 'block';
+                }
+            } catch (error) {
+                log('ERROR: ' + error.message);
+                results.innerHTML = '<div style="color:red">Error: ' + error.message + '</div>';
+                results.style.display = 'block';
+            }
+        }
+
+        // Set up when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            log('DOM loaded successfully');
+
+            const btn = document.getElementById('testBtn');
+            const input = document.getElementById('zipCode');
+
+            if (btn) {
+                btn.addEventListener('click', testApiCall);
+                log('Button click handler added');
+            } else {
+                log('ERROR: Button not found!');
+            }
+
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        testApiCall();
+                    }
+                });
+                input.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                });
+                log('Input handlers added');
+            } else {
+                log('ERROR: Input not found!');
+            }
+
+            log('Setup complete - ready for testing!');
+        });
+
+        log('JavaScript file loaded');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic - Sustainable Growth Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2d5aa0 0%, #1e3c72 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .sustainability-score {
+            text-align: center;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            min-width: 200px;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Growth Targets Section */
+        .growth-targets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .target-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .target-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4299e1, #667eea);
+        }
+
+        .target-timeline {
+            background: #4299e1;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .target-metric {
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1, #667eea);
+            transition: width 0.3s ease;
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Analytics Panel */
+        .analytics-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .time-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .time-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .time-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        /* Chart Placeholder */
+        .chart-container {
+            height: 300px;
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border: 2px dashed #cbd5e0;
+            position: relative;
+        }
+
+        .chart-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Acquisition Channels */
+        .acquisition-channels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .channel-item {
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .channel-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .channel-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .channel-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .channel-stats {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .channel-conversion {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-top: 0.5rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        /* Revenue Breakdown */
+        .revenue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .revenue-stream {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .revenue-amount {
+            font-weight: bold;
+            color: #48bb78;
+        }
+
+        .revenue-percentage {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-left: 0.5rem;
+        }
+
+        /* Partnership Status */
+        .partnership-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .partner-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+
+        .partner-info {
+            flex: 1;
+        }
+
+        .partner-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .partner-status {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .partner-value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #48bb78;
+        }
+
+        /* Community Health */
+        .health-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .health-label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .health-score {
+            font-weight: bold;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .health-excellent {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .health-good {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .health-fair {
+            background: #feebc8;
+            color: #7b341e;
+        }
+
+        /* Feature Priority */
+        .feature-item {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 3px solid #4299e1;
+        }
+
+        .feature-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .feature-priority {
+            background: #4299e1;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        /* Bottom Analytics Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .metric-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-description {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Action Items */
+        .action-item {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .action-item.medium {
+            background: #feebc8;
+            border-left-color: #ed8936;
+        }
+
+        .action-item.low {
+            background: #e6fffa;
+            border-left-color: #38b2ac;
+        }
+
+        .action-priority {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-description {
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        /* Export Controls */
+        .export-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .export-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #3182ce;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .growth-targets {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(66, 153, 225, 0.3);
+            border-radius: 50%;
+            border-top-color: #4299e1;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>📈 Sustainable Growth Analytics</h1>
+                <p>Scaling to millions of users while maintaining zero operational costs</p>
+            </div>
+            <div class="sustainability-score">
+                <div class="score-value" id="sustainabilityScore">78%</div>
+                <div class="score-label">Sustainability Score</div>
+            </div>
+        </header>
+
+        <!-- Growth Targets -->
+        <section class="growth-targets">
+            <div class="target-card animate-in">
+                <div class="target-timeline">6 Months</div>
+                <div class="target-metric">
+                    <div class="metric-value">10K</div>
+                    <div class="metric-label">Users Target</div>
+                </div>
+                <div class="target-metric">
+                    <div class="metric-value">60%</div>
+                    <div class="metric-label">Retention Target</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 45%;"></div>
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                    Current: 4.5K users (45% of target)
+                </div>
+            </div>
+
+            <div class="target-card animate-in">
+                <div class="target-timeline">1 Year</div>
+                <div class="target-metric">
+                    <div class="metric-value">100K</div>
+                    <div class="metric-label">Users Target</div>
+                </div>
+                <div class="target-metric">
+                    <div class="metric-value">70%</div>
+                    <div class="metric-label">Retention Target</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 15%;"></div>
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                    Current: 15K projected (15% of target)
+                </div>
+            </div>
+
+            <div class="target-card animate-in">
+                <div class="target-timeline">2 Years</div>
+                <div class="target-metric">
+                    <div class="metric-value">500K</div>
+                    <div class="metric-label">Users Target</div>
+                </div>
+                <div class="target-metric">
+                    <div class="metric-value">75%</div>
+                    <div class="metric-label">Retention Target</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 8%;"></div>
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                    Current: 40K projected (8% of target)
+                </div>
+            </div>
+
+            <div class="target-card animate-in">
+                <div class="target-timeline">3 Years</div>
+                <div class="target-metric">
+                    <div class="metric-value">1M</div>
+                    <div class="metric-label">Users Target</div>
+                </div>
+                <div class="target-metric">
+                    <div class="metric-value">80%</div>
+                    <div class="metric-label">Retention Target</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 5%;"></div>
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                    Current: 50K projected (5% of target)
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Analytics Panel -->
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">User Acquisition & Growth</h2>
+                    <div class="time-selector">
+                        <button class="time-btn" onclick="setTimeRange('7d')">7D</button>
+                        <button class="time-btn active" onclick="setTimeRange('30d')">30D</button>
+                        <button class="time-btn" onclick="setTimeRange('90d')">90D</button>
+                        <button class="time-btn" onclick="setTimeRange('1y')">1Y</button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-overlay">
+                        📊 User Growth Chart
+                        <br>18% monthly growth rate
+                        <br>4,500 total users
+                    </div>
+                    Interactive growth chart showing user acquisition trends, retention cohorts, and engagement metrics over time
+                </div>
+
+                <h3 style="margin-bottom: 1rem; color: #2d3748;">Acquisition Channels (All FREE)</h3>
+                <div class="acquisition-channels">
+                    <div class="channel-item">
+                        <div class="channel-icon">🔍</div>
+                        <div class="channel-name">SEO</div>
+                        <div class="channel-stats">45% of traffic</div>
+                        <div class="channel-conversion">15% conv.</div>
+                    </div>
+
+                    <div class="channel-item">
+                        <div class="channel-icon">📱</div>
+                        <div class="channel-name">Social Media</div>
+                        <div class="channel-stats">25% of traffic</div>
+                        <div class="channel-conversion">8% conv.</div>
+                    </div>
+
+                    <div class="channel-item">
+                        <div class="channel-icon">🤝</div>
+                        <div class="channel-name">Partnerships</div>
+                        <div class="channel-stats">20% of traffic</div>
+                        <div class="channel-conversion">25% conv.</div>
+                    </div>
+
+                    <div class="channel-item">
+                        <div class="channel-icon">🔗</div>
+                        <div class="channel-name">Direct</div>
+                        <div class="channel-stats">10% of traffic</div>
+                        <div class="channel-conversion">35% conv.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Revenue Streams -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Revenue Streams</h3>
+                    <div id="revenueBreakdown">
+                        <div class="revenue-item">
+                            <span class="revenue-stream">Premium Features</span>
+                            <span>
+                                <span class="revenue-amount">$14,400</span>
+                                <span class="revenue-percentage">(45%)</span>
+                            </span>
+                        </div>
+
+                        <div class="revenue-item">
+                            <span class="revenue-stream">API Access</span>
+                            <span>
+                                <span class="revenue-amount">$9,600</span>
+                                <span class="revenue-percentage">(30%)</span>
+                            </span>
+                        </div>
+
+                        <div class="revenue-item">
+                            <span class="revenue-stream">Consulting</span>
+                            <span>
+                                <span class="revenue-amount">$4,800</span>
+                                <span class="revenue-percentage">(15%)</span>
+                            </span>
+                        </div>
+
+                        <div class="revenue-item">
+                            <span class="revenue-stream">Grants</span>
+                            <span>
+                                <span class="revenue-amount">$3,200</span>
+                                <span class="revenue-percentage">(10%)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                        <strong>Monthly Total: $32,000</strong>
+                        <div style="font-size: 0.8rem; color: #718096; margin-top: 0.25rem;">
+                            Target: $50,000 (64% achieved)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partnership Status -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Active Partnerships</h3>
+                    <div id="partnershipStatus">
+                        <div class="partnership-item">
+                            <div class="partner-icon">🗳️</div>
+                            <div class="partner-info">
+                                <div class="partner-name">League of Women Voters</div>
+                                <div class="partner-status">Data sharing • Cross-promotion</div>
+                                <div class="partner-value">150 user referrals</div>
+                            </div>
+                        </div>
+
+                        <div class="partnership-item">
+                            <div class="partner-icon">🎓</div>
+                            <div class="partner-info">
+                                <div class="partner-name">Stanford Digital Democracy Lab</div>
+                                <div class="partner-status">Research collaboration</div>
+                                <div class="partner-value">2 active projects</div>
+                            </div>
+                        </div>
+
+                        <div class="partnership-item">
+                            <div class="partner-icon">💻</div>
+                            <div class="partner-info">
+                                <div class="partner-name">Code for America</div>
+                                <div class="partner-status">Technology partnership</div>
+                                <div class="partner-value">Tech support & promotion</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Health -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Community Health</h3>
+                    <div id="communityHealth">
+                        <div class="health-metric">
+                            <span class="health-label">Active Contributors</span>
+                            <span class="health-score health-excellent">Excellent</span>
+                        </div>
+
+                        <div class="health-metric">
+                            <span class="health-label">Response Time</span>
+                            <span class="health-score health-excellent">Excellent</span>
+                        </div>
+
+                        <div class="health-metric">
+                            <span class="health-label">Satisfaction Score</span>
+                            <span class="health-score health-good">Good</span>
+                        </div>
+
+                        <div class="health-metric">
+                            <span class="health-label">Retention Rate</span>
+                            <span class="health-score health-good">Good</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                        <strong>Overall Health: 82%</strong>
+                        <div class="progress-bar" style="margin-top: 0.5rem;">
+                            <div class="progress-fill" style="width: 82%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Analytics Grid -->
+        <div class="bottom-grid">
+            <!-- Feature Development Priority -->
+            <div class="metric-card">
+                <h3 class="card-title">Feature Development Priority</h3>
+                <div id="featurePriority">
+                    <div class="feature-item">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <div class="feature-name">Mobile App</div>
+                                <div class="feature-stats">
+                                    <span>User demand: 85%</span>
+                                    <span>Retention impact: 90%</span>
+                                    <span>Community votes: 1,247</span>
+                                </div>
+                            </div>
+                            <div class="feature-priority">HIGH</div>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <div class="feature-name">Email Alerts</div>
+                                <div class="feature-stats">
+                                    <span>User demand: 72%</span>
+                                    <span>Retention impact: 80%</span>
+                                    <span>Community votes: 892</span>
+                                </div>
+                            </div>
+                            <div class="feature-priority">HIGH</div>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <div class="feature-name">API Access</div>
+                                <div class="feature-stats">
+                                    <span>User demand: 45%</span>
+                                    <span>Revenue impact: 95%</span>
+                                    <span>Community votes: 634</span>
+                                </div>
+                            </div>
+                            <div class="feature-priority" style="background: #ed8936;">MED</div>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <div class="feature-name">Data Export</div>
+                                <div class="feature-stats">
+                                    <span>User demand: 68%</span>
+                                    <span>Retention impact: 60%</span>
+                                    <span>Community votes: 512</span>
+                                </div>
+                            </div>
+                            <div class="feature-priority" style="background: #ed8936;">MED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Performance Metrics -->
+            <div class="metric-card">
+                <h3 class="card-title">Key Performance Metrics</h3>
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-number">1.2</div>
+                        <div class="metric-description">Viral Coefficient</div>
+                    </div>
+
+                    <div class="metric-item">
+                        <div class="metric-number">72%</div>
+                        <div class="metric-description">Monthly Retention</div>
+                    </div>
+
+                    <div class="metric-item">
+                        <div class="metric-number">35%</div>
+                        <div class="metric-description">DAU/MAU Ratio</div>
+                    </div>
+
+                    <div class="metric-item">
+                        <div class="metric-number">12.5m</div>
+                        <div class="metric-description">Avg Session Time</div>
+                    </div>
+
+                    <div class="metric-item">
+                        <div class="metric-number">$0</div>
+                        <div class="metric-description">Customer Acquisition Cost</div>
+                    </div>
+
+                    <div class="metric-item">
+                        <div class="metric-number">$95</div>
+                        <div class="metric-description">Customer Lifetime Value</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Items -->
+            <div class="metric-card">
+                <h3 class="card-title">Strategic Action Items</h3>
+                <div id="actionItems">
+                    <div class="action-item">
+                        <div class="action-priority">HIGH PRIORITY</div>
+                        <div class="action-description">
+                            Launch mobile app development to address 85% user demand and improve retention by 90%
+                        </div>
+                    </div>
+
+                    <div class="action-item medium">
+                        <div class="action-priority">MEDIUM PRIORITY</div>
+                        <div class="action-description">
+                            Expand premium features to increase revenue conversion rate from current 5% to 8% target
+                        </div>
+                    </div>
+
+                    <div class="action-item low">
+                        <div class="action-priority">LOW PRIORITY</div>
+                        <div class="action-description">
+                            Enhance SEO content creation to improve organic traffic acquisition by 25%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="export-controls">
+                    <button class="export-btn" onclick="exportGrowthReport('pdf')">📄 Export PDF</button>
+                    <button class="export-btn" onclick="exportGrowthReport('excel')">📊 Export Excel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Growth Analytics Dashboard Controller
+        let growthDashboard = {
+            currentTimeRange: '30d',
+            metrics: {
+                sustainabilityScore: 78,
+                userGrowthRate: 0.18,
+                totalUsers: 4500,
+                monthlyRevenue: 32000,
+                revenueTarget: 50000,
+                retention: 0.72,
+                viralCoefficient: 1.2,
+                communityHealth: 0.82
+            },
+            targets: {
+                '6months': { users: 10000, retention: 0.6, progress: 0.45 },
+                '1year': { users: 100000, retention: 0.7, progress: 0.15 },
+                '2years': { users: 500000, retention: 0.75, progress: 0.08 },
+                '3years': { users: 1000000, retention: 0.8, progress: 0.05 }
+            },
+            acquisitionChannels: {
+                seo: { traffic: 0.45, conversion: 0.15, cost: 0 },
+                social: { traffic: 0.25, conversion: 0.08, cost: 0 },
+                partnerships: { traffic: 0.20, conversion: 0.25, cost: 0 },
+                direct: { traffic: 0.10, conversion: 0.35, cost: 0 }
+            }
+        };
+
+        // Initialize dashboard
+        function initializeGrowthDashboard() {
+            console.log('Initializing growth analytics dashboard...');
+
+            // Start real-time updates
+            startMetricUpdates();
+
+            // Load historical data
+            loadHistoricalData();
+
+            // Set up auto-refresh
+            setInterval(updateDashboard, 300000); // Every 5 minutes
+
+            console.log('Growth dashboard initialized');
+        }
+
+        function startMetricUpdates() {
+            // Simulate real-time metric updates
+            setInterval(() => {
+                updateGrowthMetrics();
+                updateSustainabilityScore();
+                updateTargetProgress();
+            }, 30000); // Every 30 seconds
+        }
+
+        function updateGrowthMetrics() {
+            // Simulate small changes in metrics
+            const metrics = growthDashboard.metrics;
+
+            // User growth
+            metrics.totalUsers += Math.floor(Math.random() * 10) + 5;
+
+            // Revenue growth
+            metrics.monthlyRevenue += Math.floor(Math.random() * 500) + 200;
+
+            // Retention fluctuation
+            metrics.retention += (Math.random() - 0.5) * 0.02;
+            metrics.retention = Math.max(0.6, Math.min(0.85, metrics.retention));
+
+            // Viral coefficient
+            metrics.viralCoefficient += (Math.random() - 0.5) * 0.05;
+            metrics.viralCoefficient = Math.max(1.0, Math.min(2.0, metrics.viralCoefficient));
+
+            // Update UI elements
+            updateMetricDisplays();
+        }
+
+        function updateMetricDisplays() {
+            const metrics = growthDashboard.metrics;
+
+            // Update key metrics if elements exist
+            const sustainabilityEl = document.getElementById('sustainabilityScore');
+            if (sustainabilityEl) {
+                sustainabilityEl.textContent = `${Math.round(metrics.sustainabilityScore)}%`;
+            }
+
+            // Update revenue breakdown
+            updateRevenueBreakdown();
+
+            // Update community health
+            updateCommunityHealthDisplay();
+        }
+
+        function updateSustainabilityScore() {
+            const metrics = growthDashboard.metrics;
+
+            // Calculate sustainability based on revenue progress
+            const revenueProgress = metrics.monthlyRevenue / metrics.revenueTarget;
+            const userProgress = metrics.totalUsers / 10000; // 6-month target
+            const retentionScore = metrics.retention;
+            const communityScore = metrics.communityHealth;
+
+            metrics.sustainabilityScore = Math.round(
+                (revenueProgress * 0.4 + userProgress * 0.3 + retentionScore * 0.2 + communityScore * 0.1) * 100
+            );
+
+            // Update color based on score
+            const scoreElement = document.getElementById('sustainabilityScore');
+            if (scoreElement) {
+                const parentElement = scoreElement.parentElement;
+                if (metrics.sustainabilityScore >= 80) {
+                    parentElement.style.background = 'linear-gradient(45deg, #48bb78, #38a169)';
+                } else if (metrics.sustainabilityScore >= 60) {
+                    parentElement.style.background = 'linear-gradient(45deg, #ed8936, #dd6b20)';
+                } else {
+                    parentElement.style.background = 'linear-gradient(45deg, #f56565, #e53e3e)';
+                }
+            }
+        }
+
+        function updateTargetProgress() {
+            // Update progress bars for growth targets
+            const currentUsers = growthDashboard.metrics.totalUsers;
+
+            // Calculate progress for each target
+            growthDashboard.targets['6months'].progress = Math.min(1.0, currentUsers / 10000);
+            growthDashboard.targets['1year'].progress = Math.min(1.0, currentUsers / 100000);
+            growthDashboard.targets['2years'].progress = Math.min(1.0, currentUsers / 500000);
+            growthDashboard.targets['3years'].progress = Math.min(1.0, currentUsers / 1000000);
+
+            // Update progress bars in UI
+            const progressBars = document.querySelectorAll('.progress-fill');
+            const targets = Object.values(growthDashboard.targets);
+
+            progressBars.forEach((bar, index) => {
+                if (targets[index]) {
+                    bar.style.width = `${targets[index].progress * 100}%`;
+                }
+            });
+        }
+
+        function updateRevenueBreakdown() {
+            const totalRevenue = growthDashboard.metrics.monthlyRevenue;
+
+            // Revenue distribution (percentages)
+            const distribution = {
+                premium: 0.45,
+                api: 0.30,
+                consulting: 0.15,
+                grants: 0.10
+            };
+
+            const revenueItems = document.querySelectorAll('.revenue-amount');
+            revenueItems.forEach((item, index) => {
+                const streams = Object.values(distribution);
+                if (streams[index]) {
+                    const amount = Math.round(totalRevenue * streams[index]);
+                    item.textContent = `$${amount.toLocaleString()}`;
+                }
+            });
+
+            // Update total
+            const totalElement = document.querySelector('strong');
+            if (totalElement && totalElement.textContent.includes('Monthly Total')) {
+                totalElement.innerHTML = `Monthly Total: $${totalRevenue.toLocaleString()}`;
+            }
+        }
+
+        function updateCommunityHealthDisplay() {
+            // Update community health metrics
+            const health = growthDashboard.metrics.communityHealth;
+
+            // Update overall health percentage
+            const healthElements = document.querySelectorAll('.progress-fill');
+            healthElements.forEach(element => {
+                if (element.parentElement.nextElementSibling &&
+                    element.parentElement.nextElementSibling.textContent.includes('Overall Health')) {
+                    element.style.width = `${health * 100}%`;
+                }
+            });
+        }
+
+        function setTimeRange(range) {
+            growthDashboard.currentTimeRange = range;
+
+            // Update active button
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Simulate data refresh for new time range
+            console.log(`Updating data for time range: ${range}`);
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            // Refresh all dashboard data
+            updateGrowthMetrics();
+            updateSustainabilityScore();
+            updateTargetProgress();
+            updateMetricDisplays();
+
+            console.log('Dashboard updated with latest metrics');
+        }
+
+        function loadHistoricalData() {
+            // Simulate loading historical growth data
+            console.log('Loading historical growth data...');
+
+            // In a real implementation, this would fetch actual data
+            setTimeout(() => {
+                console.log('Historical data loaded');
+            }, 1000);
+        }
+
+        function exportGrowthReport(format) {
+            const reportData = {
+                exportDate: new Date().toISOString(),
+                metrics: growthDashboard.metrics,
+                targets: growthDashboard.targets,
+                acquisitionChannels: growthDashboard.acquisitionChannels,
+                timeRange: growthDashboard.currentTimeRange
+            };
+
+            switch (format) {
+                case 'pdf':
+                    // In a real implementation, this would generate a PDF
+                    console.log('Generating PDF report...');
+                    alert('PDF report generation would be implemented with a PDF library');
+                    break;
+
+                case 'excel':
+                    // Generate CSV for Excel compatibility
+                    const csv = generateGrowthCSV(reportData);
+                    downloadFile(csv, `growth-report-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+                    break;
+            }
+        }
+
+        function generateGrowthCSV(data) {
+            const headers = ['Metric', 'Current Value', 'Target', 'Progress %'];
+            const rows = [
+                ['Total Users', data.metrics.totalUsers, '10,000 (6mo)', `${(data.targets['6months'].progress * 100).toFixed(1)}%`],
+                ['Monthly Revenue', `$${data.metrics.monthlyRevenue}`, '$50,000', `${(data.metrics.monthlyRevenue / 50000 * 100).toFixed(1)}%`],
+                ['Retention Rate', `${(data.metrics.retention * 100).toFixed(1)}%`, '72%', 'At Target'],
+                ['Viral Coefficient', data.metrics.viralCoefficient.toFixed(2), '1.2', 'At Target'],
+                ['Sustainability Score', `${data.metrics.sustainabilityScore}%`, '80%', `${(data.metrics.sustainabilityScore / 80 * 100).toFixed(1)}%`]
+            ];
+
+            return [headers, ...rows].map(row =>
+                row.map(cell => `"${cell}"`).join(',')
+            ).join('\n');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Animate elements as they come into view
+        function setupAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.target-card, .metric-card, .sidebar-card').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeGrowthDashboard();
+            setupAnimations();
+        });
+
+        // Handle page visibility changes for performance
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('Dashboard hidden - reducing update frequency');
+            } else {
+                console.log('Dashboard visible - resuming normal updates');
+                updateDashboard();
+            }
+        });
+    </script>
+</body>
+</html>

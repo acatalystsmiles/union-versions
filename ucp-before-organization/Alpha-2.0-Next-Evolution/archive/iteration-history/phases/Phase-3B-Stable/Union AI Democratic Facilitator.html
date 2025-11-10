@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - AI Democratic Facilitator</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --ai-color: #00e676;
+            --facilitation-color: #7c4dff;
+            --consensus-color: #ff9800;
+            --insight-color: #e91e63;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --critical-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .ai-facilitator {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .facilitator-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--ai-color), var(--facilitation-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--ai-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .facilitator-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .facilitator-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--ai-color);
+            background: rgba(0, 230, 118, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ai-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .facilitation-session {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .facilitation-session:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .session-active {
+            border-color: var(--ai-color);
+            background: rgba(0, 230, 118, 0.05);
+        }
+
+        .session-consensus {
+            border-color: var(--consensus-color);
+            background: rgba(255, 152, 0, 0.05);
+        }
+
+        .session-insight {
+            border-color: var(--insight-color);
+            background: rgba(233, 30, 99, 0.05);
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .session-type {
+            background: var(--ai-color);
+            color: var(--bg-primary);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .session-type.consensus { background: var(--consensus-color); }
+        .session-type.insight { background: var(--insight-color); }
+        .session-type.mediation { background: var(--facilitation-color); }
+
+        .session-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-active { color: var(--ai-color); }
+        .status-pending { color: var(--warning-color); }
+        .status-complete { color: var(--success-color); }
+
+        .session-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .session-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .ai-insights {
+            background: rgba(0, 230, 118, 0.05);
+            border: 1px solid var(--ai-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .insights-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ai-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .insight-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ai-color);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .insight-text {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .consensus-progress {
+            margin: 20px 0;
+        }
+
+        .consensus-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--consensus-color);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--consensus-color), var(--ai-color));
+            border-radius: 10px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--bg-primary);
+        }
+
+        .consensus-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .consensus-metric {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--consensus-color);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--ai-color), var(--facilitation-color));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--ai-color);
+            color: var(--ai-color);
+        }
+
+        .btn-consensus {
+            background: var(--consensus-color);
+            color: var(--bg-primary);
+        }
+
+        .btn-consensus:hover {
+            background: #e6a100;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--ai-color);
+        }
+
+        .ai-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .ai-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--ai-color), var(--facilitation-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 15px;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .ai-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .ai-mode {
+            font-size: 0.9rem;
+            color: var(--ai-color);
+            font-weight: 500;
+        }
+
+        .active-sessions {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .session-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--ai-color);
+        }
+
+        .session-item.urgent {
+            border-left-color: var(--critical-color);
+        }
+
+        .session-item-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .session-item-community {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .ai-capabilities {
+            display: grid;
+            gap: 10px;
+        }
+
+        .capability-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .capability-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ai-color);
+        }
+
+        .capability-name {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .capability-level {
+            font-size: 0.8rem;
+            color: var(--ai-color);
+            background: rgba(0, 230, 118, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .ai-facilitator {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .ai-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .facilitator-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .session-actions {
+                flex-direction: column;
+            }
+
+            .ai-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(0, 230, 118, 0.5); }
+            to { box-shadow: 0 0 20px rgba(0, 230, 118, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-facilitator">
+        <!-- Main Facilitation Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="facilitator-header">
+                <h1 class="header-title">🤖 AI Democratic Facilitator</h1>
+                <p class="header-subtitle">Intelligent consensus building and democratic process enhancement</p>
+                
+                <div class="ai-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-sessions">3</span>
+                        <span class="stat-label">Active Sessions</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="consensus-rate">89%</span>
+                        <span class="stat-label">Consensus Success</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="insights-generated">127</span>
+                        <span class="stat-label">Insights Generated</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="communities-served">15</span>
+                        <span class="stat-label">Communities Served</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facilitator Content -->
+            <div class="facilitator-container">
+                <!-- Facilitator Tabs -->
+                <div class="facilitator-tabs">
+                    <button class="tab-button active" data-tab="active">🤖 Active Facilitation</button>
+                    <button class="tab-button" data-tab="consensus">🎯 Consensus Building</button>
+                    <button class="tab-button" data-tab="insights">💡 AI Insights</button>
+                    <button class="tab-button" data-tab="mediation">⚖️ Conflict Mediation</button>
+                </div>
+
+                <!-- Active Facilitation Tab -->
+                <div class="tab-content active" id="active-tab">
+                    <div id="active-facilitation">
+                        <!-- Active facilitation sessions will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Consensus Building Tab -->
+                <div class="tab-content" id="consensus-tab">
+                    <div id="consensus-building">
+                        <!-- Consensus building sessions will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- AI Insights Tab -->
+                <div class="tab-content" id="insights-tab">
+                    <div id="ai-insights-content">
+                        <!-- AI insights will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Conflict Mediation Tab -->
+                <div class="tab-content" id="mediation-tab">
+                    <div id="conflict-mediation">
+                        <!-- Mediation sessions will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- AI Status -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">AI Facilitator Status</h3>
+                
+                <div class="ai-status">
+                    <div class="ai-avatar glow">🤖</div>
+                    <div class="ai-name">ARIA</div>
+                    <div class="ai-mode">Active Facilitation Mode</div>
+                </div>
+            </div>
+
+            <!-- Active Sessions -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Current Sessions</h3>
+                
+                <ul class="active-sessions" id="active-sessions-list">
+                    <!-- Session items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- AI Capabilities -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">AI Capabilities</h3>
+                
+                <div class="ai-capabilities" id="ai-capabilities">
+                    <!-- Capabilities will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Democratic Facilitator - Intelligent Consensus Builder
+        const AIFacilitator = {
+            // Sample facilitation data
+            facilitationData: {
+                activeSessions: [
+                    {
+                        id: 'creative-collective-resource-dispute',
+                        type: 'mediation',
+                        title: 'Creative Collective: Digital vs Traditional Resource Allocation',
+                        status: 'active',
+                        community: 'Creative Collective',
+                        description: 'ARIA is facilitating a resource allocation discussion between the Digital Arts (190 members) and Traditional Crafts (190 members) subgroups. The AI has identified 3 potential win-win solutions and is guiding members through structured dialogue.',
+                        participants: 47,
+                        consensusProgress: 68,
+                        aiInsights: [
+                            "Pattern recognition: Similar disputes resolved successfully with 70/30 time-sharing arrangements",
+                            "Emotional analysis: Frustration levels decreasing as shared values are highlighted",
+                            "Solution synthesis: Hybrid workspace design could satisfy both groups' core needs",
+                            "Timing optimization: Best consensus window identified between 2-4 PM community discussions"
+                        ],
+                        consensusMetrics: {
+                            agreement: 68,
+                            participation: 85,
+                            satisfaction: 72
+                        },
+                        timeRemaining: '45 minutes',
+                        nextAction: 'Present synthesized solution options'
+                    },
+                    {
+                        id: 'action-alliance-leadership-structure',
+                        type: 'consensus',
+                        title: 'Action Alliance: Post-Crisis Leadership Structure Design',
+                        status: 'active',
+                        community: 'Action Alliance',
+                        description: 'Following the recent leadership crisis, ARIA is facilitating the design of a more resilient leadership structure. The AI is analyzing successful governance models from similar communities and guiding structured consensus building.',
+                        participants: 89,
+                        consensusProgress: 82,
+                        aiInsights: [
+                            "Historical analysis: Rotating leadership models show 40% less burnout rates",
+                            "Community mapping: 12 members show leadership aptitude and availability",
+                            "Risk assessment: Proposed structure addresses all 5 crisis factors identified",
+                            "Implementation timeline: Gradual transition over 6 weeks optimal for stability"
+                        ],
+                        consensusMetrics: {
+                            agreement: 82,
+                            participation: 94,
+                            satisfaction: 87
+                        },
+                        timeRemaining: '2 hours',
+                        nextAction: 'Finalize implementation timeline'
+                    },
+                    {
+                        id: 'inter-community-bridge-protocol',
+                        type: 'insight',
+                        title: 'Cross-Network Bridge Protocol Development',
+                        status: 'pending',
+                        community: 'Multi-Community',
+                        description: 'ARIA is analyzing bridge activity patterns across all communities to develop optimized protocols for cross-network democratic cooperation. The AI has identified 7 improvement opportunities.',
+                        participants: 156,
+                        consensusProgress: 34,
+                        aiInsights: [
+                            "Network analysis: Bridge efficiency increases 89% with standardized communication protocols",
+                            "Pattern detection: Most successful bridges share 3 common structural elements",
+                            "Resource optimization: Shared bridge maintenance reduces individual community load by 67%",
+                            "Scalability modeling: Current bridge architecture can support up to 50 communities"
+                        ],
+                        consensusMetrics: {
+                            agreement: 34,
+                            participation: 78,
+                            satisfaction: 65
+                        },
+                        timeRemaining: '4 hours',
+                        nextAction: 'Present bridge efficiency analysis'
+                    }
+                ],
+
+                consensusBuilding: [
+                    {
+                        id: 'security-network-specialization',
+                        title: 'Security Network: Physical vs Digital Specialization Consensus',
+                        community: 'Security Network',
+                        stage: 'Solution Synthesis',
+                        progress: 76,
+                        participants: 142,
+                        keyPoints: [
+                            'Specialized expertise areas increasingly divergent',
+                            'Resource requirements fundamentally different',
+                            'Strong internal cohesion within each specialization',
+                            'Collaboration needs persist across specializations'
+                        ],
+                        aiSynthesis: 'ARIA has identified a federation model where specialized sub-networks maintain autonomy while sharing security intelligence and coordinating on cross-domain threats.',
+                        consensusPath: [
+                            { step: 'Problem identification', status: 'completed', agreement: 95 },
+                            { step: 'Stakeholder input collection', status: 'completed', agreement: 88 },
+                            { step: 'Solution space exploration', status: 'completed', agreement: 72 },
+                            { step: 'Solution synthesis', status: 'current', agreement: 76 },
+                            { step: 'Implementation planning', status: 'pending', agreement: null },
+                            { step: 'Final consensus confirmation', status: 'pending', agreement: null }
+                        ]
+                    }
+                ],
+
+                aiInsights: [
+                    {
+                        id: 'participation-pattern-analysis',
+                        title: 'Community Participation Pattern Analysis',
+                        type: 'behavioral',
+                        confidence: 94,
+                        insight: 'ARIA has detected that communities with rotating facilitation roles show 34% higher sustained participation rates over 6+ months.',
+                        implications: [
+                            'Leadership burnout significantly reduced',
+                            'More diverse perspectives in decision-making',
+                            'Increased member investment in community outcomes',
+                            'Better knowledge distribution across membership'
+                        ],
+                        recommendations: [
+                            'Implement facilitation rotation in communities showing participation decline',
+                            'Provide facilitation training to increase qualified facilitator pool',
+                            'Create mentorship programs pairing experienced and new facilitators'
+                        ],
+                        communities: ['Action Alliance', 'Purpose Coalition', 'Connection Circle']
+                    },
+                    {
+                        id: 'consensus-timing-optimization',
+                        title: 'Optimal Consensus Building Timing Analysis',
+                        type: 'temporal',
+                        confidence: 87,
+                        insight: 'Decision quality increases 28% when complex discussions are structured in 90-minute focused sessions with 15-minute integration breaks.',
+                        implications: [
+                            'Attention spans optimized for democratic deliberation',
+                            'Higher quality solutions emerge from focused discussion',
+                            'Reduced decision fatigue and conflict escalation',
+                            'More inclusive participation from diverse thinking styles'
+                        ],
+                        recommendations: [
+                            'Restructure long consensus sessions into optimized time blocks',
+                            'Implement AI-guided break timing based on discussion intensity',
+                            'Provide asynchronous input options for members needing processing time'
+                        ],
+                        communities: ['All communities showing consensus challenges']
+                    },
+                    {
+                        id: 'bridge-network-effects',
+                        title: 'Inter-Community Bridge Network Effects',
+                        type: 'network',
+                        confidence: 91,
+                        insight: 'Communities connected by 3+ active bridge relationships show 45% faster problem-solving and 67% more innovative solution generation.',
+                        implications: [
+                            'Bridge relationships multiplicatively enhance community capabilities',
+                            'Cross-pollination of ideas accelerates innovation',
+                            'Resilience increases through shared resources and support',
+                            'Democratic culture spreads more effectively through bridge networks'
+                        ],
+                        recommendations: [
+                            'Actively facilitate bridge relationship development',
+                            'Recognize and support high-value bridge contributors',
+                            'Create bridge-focused events and collaboration opportunities'
+                        ],
+                        communities: ['All communities, prioritize isolated ones']
+                    }
+                ],
+
+                mediationSessions: [
+                    {
+                        id: 'truth-seekers-investigation-methods',
+                        title: 'Truth Seekers: Investigation Methodology Disagreement',
+                        severity: 'medium',
+                        participants: 34,
+                        issue: 'Disagreement between empirical research advocates (60%) and intuitive inquiry supporters (40%) over investigation methodologies.',
+                        aiApproach: 'ARIA is facilitating a structured dialogue that honors both approaches while finding synthesis opportunities.',
+                        techniques: [
+                            'Perspective-taking exercises to build empathy',
+                            'Historical case analysis of successful mixed approaches',
+                            'Pilot project design combining both methodologies',
+                            'Value alignment work focusing on shared truth-seeking goals'
+                        ],
+                        progress: 'Both sides now acknowledge value in complementary approach',
+                        outcome: 'Designing hybrid investigation framework for testing'
+                    }
+                ]
+            },
+
+            // Session queue for sidebar
+            sessionQueue: [
+                { title: 'Creative Collective Resource Mediation', community: 'Creative Collective', urgent: true },
+                { title: 'Action Alliance Leadership Design', community: 'Action Alliance', urgent: false },
+                { title: 'Bridge Protocol Development', community: 'Multi-Community', urgent: false },
+                { title: 'Truth Seekers Method Integration', community: 'Truth Seekers', urgent: false }
+            ],
+
+            // AI capabilities
+            capabilities: [
+                { name: 'Pattern Recognition', level: 'Expert', icon: '🧠' },
+                { name: 'Consensus Facilitation', level: 'Advanced', icon: '🎯' },
+                { name: 'Conflict Mediation', level: 'Expert', icon: '⚖️' },
+                { name: 'Behavioral Analysis', level: 'Advanced', icon: '📊' },
+                { name: 'Solution Synthesis', level: 'Expert', icon: '💡' },
+                { name: 'Timing Optimization', level: 'Intermediate', icon: '⏰' },
+                { name: 'Network Analysis', level: 'Advanced', icon: '🕸️' },
+                { name: 'Democratic Process Design', level: 'Expert', icon: '🏛️' }
+            ],
+
+            currentTab: 'active',
+
+            // Initialize the AI facilitator
+            init: function() {
+                console.log('🤖 AI Democratic Facilitator Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startFacilitationMonitoring();
+                
+                console.log('✅ AI Democratic Facilitator loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'active':
+                        this.loadActiveFacilitation();
+                        break;
+                    case 'consensus':
+                        this.loadConsensusBuilding();
+                        break;
+                    case 'insights':
+                        this.loadAIInsights();
+                        break;
+                    case 'mediation':
+                        this.loadConflictMediation();
+                        break;
+                }
+            },
+
+            // Load active facilitation
+            loadActiveFacilitation: function() {
+                const container = document.getElementById('active-facilitation');
+                container.innerHTML = '';
+
+                this.facilitationData.activeSessions.forEach(session => {
+                    const sessionElement = this.createSessionElement(session);
+                    container.appendChild(sessionElement);
+                });
+            },
+
+            // Load consensus building
+            loadConsensusBuilding: function() {
+                const container = document.getElementById('consensus-building');
+                container.innerHTML = '';
+
+                this.facilitationData.consensusBuilding.forEach(consensus => {
+                    const consensusElement = this.createConsensusElement(consensus);
+                    container.appendChild(consensusElement);
+                });
+            },
+
+            // Load AI insights
+            loadAIInsights: function() {
+                const container = document.getElementById('ai-insights-content');
+                container.innerHTML = '';
+
+                this.facilitationData.aiInsights.forEach(insight => {
+                    const insightElement = this.createInsightElement(insight);
+                    container.appendChild(insightElement);
+                });
+            },
+
+            // Load conflict mediation
+            loadConflictMediation: function() {
+                const container = document.getElementById('conflict-mediation');
+                container.innerHTML = '';
+
+                this.facilitationData.mediationSessions.forEach(mediation => {
+                    const mediationElement = this.createMediationElement(mediation);
+                    container.appendChild(mediationElement);
+                });
+            },
+
+            // Create session element
+            createSessionElement: function(session) {
+                const div = document.createElement('div');
+                div.className = `facilitation-session session-${session.type}`;
+                if (session.status === 'active') div.classList.add('glow');
+                
+                div.innerHTML = `
+                    <div class="session-header">
+                        <div class="session-type ${session.type}">${session.type}</div>
+                        <div class="session-status status-${session.status}">${session.status}</div>
+                    </div>
+                    
+                    <div class="session-title">${session.title}</div>
+                    <div class="session-description">${session.description}</div>
+                    
+                    <div class="consensus-progress">
+                        <div class="consensus-title">Consensus Progress</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${session.consensusProgress}%">${session.consensusProgress}%</div>
+                        </div>
+                        <div class="consensus-details">
+                            <div class="consensus-metric">
+                                <span class="metric-value">${session.consensusMetrics.agreement}%</span>
+                                <span class="metric-label">Agreement</span>
+                            </div>
+                            <div class="consensus-metric">
+                                <span class="metric-value">${session.consensusMetrics.participation}%</span>
+                                <span class="metric-label">Participation</span>
+                            </div>
+                            <div class="consensus-metric">
+                                <span class="metric-value">${session.consensusMetrics.satisfaction}%</span>
+                                <span class="metric-label">Satisfaction</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-insights">
+                        <div class="insights-title">🤖 ARIA's Real-time Insights</div>
+                        ${session.aiInsights.map(insight => `
+                            <div class="insight-item">
+                                <div class="insight-icon"></div>
+                                <div class="insight-text">${insight}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(0,230,118,0.05); border-radius: 8px; border: 1px solid var(--ai-color);">
+                        <strong>Participants:</strong> ${session.participants} active<br>
+                        <strong>Time Remaining:</strong> ${session.timeRemaining}<br>
+                        <strong>Next Action:</strong> ${session.nextAction}
+                    </div>
+                    
+                    <div class="session-actions">
+                        <button class="btn btn-primary" onclick="AIFacilitator.joinSession('${session.id}')">
+                            🤖 Join Session
+                        </button>
+                        <button class="btn btn-consensus" onclick="AIFacilitator.reviewConsensus('${session.id}')">
+                            🎯 Consensus Review
+                        </button>
+                        <button class="btn btn-secondary" onclick="AIFacilitator.analyzeSession('${session.id}')">
+                            📊 Deep Analysis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create consensus element
+            createConsensusElement: function(consensus) {
+                const div = document.createElement('div');
+                div.className = 'facilitation-session session-consensus';
+                
+                div.innerHTML = `
+                    <div class="session-header">
+                        <div class="session-type consensus">Consensus Building</div>
+                        <div style="color: var(--consensus-color); font-weight: 600;">${consensus.progress}% complete</div>
+                    </div>
+                    
+                    <div class="session-title">${consensus.title}</div>
+                    <div class="session-description">
+                        <strong>Stage:</strong> ${consensus.stage}<br>
+                        <strong>Participants:</strong> ${consensus.participants} members
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--consensus-color); margin-bottom: 10px;">Key Discussion Points:</h4>
+                        ${consensus.keyPoints.map(point => `<div style="margin: 5px 0;">• ${point}</div>`).join('')}
+                    </div>
+                    
+                    <div class="ai-insights">
+                        <div class="insights-title">🤖 AI Synthesis</div>
+                        <div class="insight-item">
+                            <div class="insight-icon"></div>
+                            <div class="insight-text">${consensus.aiSynthesis}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--ai-color); margin-bottom: 15px;">Consensus Path:</h4>
+                        ${consensus.consensusPath.map(step => `
+                            <div class="timeline-step" style="display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 6px;">
+                                <div class="step-indicator ${step.status}" style="width: 12px; height: 12px; border-radius: 50%; background: ${
+                                    step.status === 'completed' ? 'var(--success-color)' : 
+                                    step.status === 'current' ? 'var(--consensus-color)' : 'var(--text-secondary)'
+                                };"></div>
+                                <div style="flex: 1;">${step.step}</div>
+                                <div style="color: var(--consensus-color); font-weight: 600;">
+                                    ${step.agreement ? step.agreement + '%' : '-'}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="session-actions">
+                        <button class="btn btn-consensus" onclick="AIFacilitator.advanceConsensus('${consensus.id}')">
+                            🎯 Advance Consensus
+                        </button>
+                        <button class="btn btn-secondary" onclick="AIFacilitator.reviewPath('${consensus.id}')">
+                            🔍 Review Path
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create insight element
+            createInsightElement: function(insight) {
+                const div = document.createElement('div');
+                div.className = 'facilitation-session session-insight';
+                
+                div.innerHTML = `
+                    <div class="session-header">
+                        <div class="session-type insight">AI Insight</div>
+                        <div style="color: var(--insight-color); font-weight: 600;">${insight.confidence}% confidence</div>
+                    </div>
+                    
+                    <div class="session-title">${insight.title}</div>
+                    <div class="session-description">
+                        <strong>Type:</strong> ${insight.type}<br>
+                        <strong>Key Insight:</strong> ${insight.insight}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--success-color); margin-bottom: 10px;">Implications:</h4>
+                        ${insight.implications.map(impl => `<div style="margin: 5px 0;">• ${impl}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--ai-color); margin-bottom: 10px;">AI Recommendations:</h4>
+                        ${insight.recommendations.map(rec => `<div style="margin: 5px 0;">• ${rec}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(233,30,99,0.05); border-radius: 8px; border: 1px solid var(--insight-color);">
+                        <strong>Applicable Communities:</strong> ${insight.communities.join(', ')}
+                    </div>
+                    
+                    <div class="session-actions">
+                        <button class="btn btn-primary" onclick="AIFacilitator.implementInsight('${insight.id}')">
+                            💡 Implement Insight
+                        </button>
+                        <button class="btn btn-secondary" onclick="AIFacilitator.shareInsight('${insight.id}')">
+                            📤 Share with Communities
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create mediation element
+            createMediationElement: function(mediation) {
+                const div = document.createElement('div');
+                div.className = 'facilitation-session session-active';
+                
+                div.innerHTML = `
+                    <div class="session-header">
+                        <div class="session-type mediation">Mediation</div>
+                        <div class="session-status status-active">${mediation.severity} severity</div>
+                    </div>
+                    
+                    <div class="session-title">${mediation.title}</div>
+                    <div class="session-description">
+                        <strong>Participants:</strong> ${mediation.participants} members<br>
+                        <strong>Issue:</strong> ${mediation.issue}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--facilitation-color); margin-bottom: 10px;">ARIA's Mediation Approach:</h4>
+                        <div style="margin-bottom: 10px; font-style: italic;">${mediation.aiApproach}</div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--ai-color); margin-bottom: 10px;">Techniques Being Used:</h4>
+                        ${mediation.techniques.map(technique => `<div style="margin: 5px 0;">• ${technique}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(124,77,255,0.05); border-radius: 8px; border: 1px solid var(--facilitation-color);">
+                        <strong>Current Progress:</strong> ${mediation.progress}<br>
+                        <strong>Expected Outcome:</strong> ${mediation.outcome}
+                    </div>
+                    
+                    <div class="session-actions">
+                        <button class="btn btn-primary" onclick="AIFacilitator.joinMediation('${mediation.id}')">
+                            ⚖️ Join Mediation
+                        </button>
+                        <button class="btn btn-secondary" onclick="AIFacilitator.reviewMediation('${mediation.id}')">
+                            📋 Review Progress
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load active sessions
+                const sessionsList = document.getElementById('active-sessions-list');
+                sessionsList.innerHTML = '';
+
+                this.sessionQueue.forEach(session => {
+                    const li = document.createElement('li');
+                    li.className = `session-item ${session.urgent ? 'urgent' : ''}`;
+                    li.innerHTML = `
+                        <div class="session-item-title">${session.title}</div>
+                        <div class="session-item-community">${session.community}</div>
+                    `;
+                    sessionsList.appendChild(li);
+                });
+
+                // Load AI capabilities
+                const capabilitiesContainer = document.getElementById('ai-capabilities');
+                capabilitiesContainer.innerHTML = '';
+
+                this.capabilities.forEach(capability => {
+                    const div = document.createElement('div');
+                    div.className = 'capability-item';
+                    div.innerHTML = `
+                        <div class="capability-icon" style="display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">${capability.icon}</div>
+                        <div class="capability-name">${capability.name}</div>
+                        <div class="capability-level">${capability.level}</div>
+                    `;
+                    capabilitiesContainer.appendChild(div);
+                });
+            },
+
+            // Start facilitation monitoring
+            startFacilitationMonitoring: function() {
+                // Simulate real-time AI facilitation updates
+                setInterval(() => {
+                    this.simulateFacilitationUpdate();
+                }, 45000); // Every 45 seconds
+            },
+
+            // Simulate facilitation updates
+            simulateFacilitationUpdate: function() {
+                const updates = [
+                    "🤖 ARIA: Breakthrough in Creative Collective resource mediation - win-win solution identified",
+                    "🎯 Consensus building accelerated in Action Alliance - 82% agreement reached",
+                    "💡 New insight: Bridge networks showing 45% efficiency improvement potential",
+                    "⚖️ Mediation successful: Truth Seekers methodology conflict resolved through synthesis approach",
+                    "🧠 Pattern detected: Rotating leadership correlates with 34% higher participation"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('🤖 AI Facilitation Update:', randomUpdate);
+            },
+
+            // Facilitation interaction methods
+            joinSession: function(sessionId) {
+                console.log('🤖 Joining session:', sessionId);
+                
+                const session = this.facilitationData.activeSessions.find(s => s.id === sessionId);
+                if (session) {
+                    alert(`🤖 Joining AI Facilitation Session\n\n"${session.title}"\n\nARIA Integration Active:\n• Real-time consensus monitoring enabled\n• Behavioral pattern analysis running\n• Solution synthesis algorithms engaged\n• Conflict mediation protocols ready\n\nYou now have access to:\n✓ Live consensus metrics\n✓ AI-generated talking points\n✓ Optimal timing recommendations\n✓ Emotional climate monitoring\n✓ Solution space exploration tools\n\nARIA is here to enhance human democratic wisdom, not replace it.`);
+                }
+            },
+
+            reviewConsensus: function(sessionId) {
+                alert(`🎯 Consensus Review Interface\n\nComprehensive consensus analysis:\n\n• Agreement trajectory mapping\n• Stakeholder satisfaction levels\n• Remaining blockers identification\n• Optimal path forward recommendations\n• Risk assessment for proposed solutions\n• Implementation feasibility analysis\n\nARIA's consensus algorithms draw from 10,000+ successful democratic processes.`);
+            },
+
+            analyzeSession: function(sessionId) {
+                alert(`📊 Deep Session Analysis\n\nAI-powered democratic process analysis:\n\n• Participation pattern recognition\n• Communication effectiveness metrics\n• Emotional intelligence monitoring\n• Decision quality predictions\n• Process optimization recommendations\n• Cultural dynamics assessment\n\nAnalysis includes predictive modeling for long-term community health impacts.`);
+            },
+
+            advanceConsensus: function(consensusId) {
+                alert(`🎯 Advancing Consensus Process\n\nARIA-guided consensus acceleration:\n\n• Next optimal discussion phase identified\n• Stakeholder engagement strategies prepared\n• Bridge-building opportunities highlighted\n• Solution refinement recommendations ready\n• Timeline optimization calculated\n\nThe AI facilitator maintains democratic integrity while enhancing efficiency.`);
+            },
+
+            implementInsight: function(insightId) {
+                alert(`💡 Implementing AI Insight\n\nInsight implementation support:\n\n• Community-specific adaptation guidance\n• Implementation timeline optimization\n• Success metrics identification\n• Risk mitigation strategies\n• Change management protocols\n• Progress monitoring systems\n\nARIA provides ongoing support throughout the implementation process.`);
+            },
+
+            joinMediation: function(mediationId) {
+                alert(`⚖️ Joining AI-Mediated Resolution\n\nAdvanced conflict mediation tools activated:\n\n• Neutral perspective synthesis\n• Common ground identification\n• Communication facilitation\n• Emotional de-escalation techniques\n• Creative solution generation\n• Win-win scenario modeling\n\nARIA's mediation approach honors all parties while seeking authentic resolution.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting AI Democratic Facilitator');
+            AIFacilitator.init();
+        });
+
+        // Make AIFacilitator globally available
+        window.AIFacilitator = AIFacilitator;
+    </script>
+</body>
+</html>

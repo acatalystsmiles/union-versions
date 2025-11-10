@@ -1,0 +1,27 @@
+{
+  "name": "composio",
+  "command": "npx",
+  "args": [
+    "composio-mcp"
+  ],
+  "env": {
+    "COMPOSIO_API_KEY": "${COMPOSIO_API_KEY}"
+  },
+  "description": "90+ tool integrations for AI agents with authentication",
+  "capabilities": [
+    "AI agent tools",
+    "Authentication management",
+    "Tool orchestration",
+    "Real-time monitoring"
+  ],
+  "examples": {
+    "dataValidation": {
+      "description": "Validate civic data using multiple sources",
+      "code": "\n// Use Composio to validate civic information\nconst validation = await composio.validateData({\n    claim: 'City Council meeting scheduled for Sept 25',\n    sources: ['official-calendar', 'news-api', 'social-media'],\n    confidence_threshold: 0.85\n});"
+    },
+    "citizenResponse": {
+      "description": "Generate intelligent responses to citizen inquiries",
+      "code": "\n// Generate AI response to citizen question\nconst response = await composio.generateResponse({\n    question: 'When is the next city council meeting?',\n    context: 'citizen_portal',\n    include_sources: true\n});"
+    }
+  }
+}

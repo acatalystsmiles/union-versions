@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Local Democracy Explorer</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .government-level {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .government-level.active {
+            border-color: rgba(59, 130, 246, 0.8);
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .government-level:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .official-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 14px;
+            margin: 6px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .official-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .official-federal { border-left: 4px solid #6366f1; }
+        .official-state { border-left: 4px solid #10b981; }
+        .official-local { border-left: 4px solid #f59e0b; }
+        
+        .zoom-controls {
+            position: fixed;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .zoom-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+        
+        .zoom-button:hover {
+            background: rgba(0, 0, 0, 0.9);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .zoom-button.active {
+            background: rgba(59, 130, 246, 0.8);
+            border-color: rgba(59, 130, 246, 1);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .location-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 320px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .officials-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .local-issues-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 360px;
+            display: none;
+        }
+        
+        .comparison-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 400px;
+            display: none;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .location-request {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            text-align: center;
+        }
+        
+        .location-button {
+            background: rgba(59, 130, 246, 0.8);
+            border: 1px solid rgba(59, 130, 246, 1);
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px;
+        }
+        
+        .location-button:hover {
+            background: rgba(59, 130, 246, 1);
+            transform: translateY(-1px);
+        }
+        
+        .position-difference {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin: 6px 0;
+            font-size: 12px;
+        }
+        
+        .difference-arrow {
+            font-weight: bold;
+            margin: 0 8px;
+        }
+        
+        .difference-more-liberal { color: #3b82f6; }
+        .difference-more-conservative { color: #ef4444; }
+        .difference-similar { color: #6b7280; }
+        
+        .local-issue {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+        
+        .issue-status-active { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        .issue-status-passed { border-left-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+        .issue-status-pending { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        
+        .government-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .metric-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+        
+        .official-contact {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 6px;
+        }
+        
+        .official-district {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2px 8px;
+            display: inline-block;
+            margin: 4px 2px 0 0;
+        }
+        
+        .position-coordinates {
+            font-family: monospace;
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        
+        .level-transition {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+        
+        .level-transition.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .breadcrumb-item {
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .breadcrumb-item:hover {
+            color: white;
+        }
+        
+        .breadcrumb-separator {
+            margin: 0 8px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .local-influence {
+            width: 100%;
+            height: 120px;
+            margin: 12px 0;
+        }
+        
+        .democracy-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+            font-size: 11px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .loading-progress {
+            width: 400px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .term-info {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+        
+        .vote-alignment {
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            margin: 4px 0;
+        }
+        
+        .alignment-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .alignment-high { background-color: #10b981; }
+        .alignment-medium { background-color: #f59e0b; }
+        .alignment-low { background-color: #ef4444; }
+        
+        @keyframes pulse-local {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .local-node {
+            animation: pulse-local 2s ease-in-out infinite;
+        }
+        
+        .zoom-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            pointer-events: none;
+        }
+        
+        .manual-location {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        
+        .location-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .location-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center text-white">
+            <div class="text-4xl mb-4">🏛️</div>
+            <h2 class="text-3xl font-bold mb-4">Loading Local Democracy</h2>
+            <p id="loadingText" class="text-lg mb-4">Detecting your location...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Federal • State • Local officials</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- Zoom Level Indicator -->
+    <div id="zoomIndicator" class="zoom-indicator">National View</div>
+
+    <!-- Zoom Controls -->
+    <div class="zoom-controls">
+        <div class="zoom-button active" id="nationalZoom" title="National Level" data-level="national">
+            🇺🇸
+        </div>
+        <div class="zoom-button" id="stateZoom" title="State Level" data-level="state">
+            🏛️
+        </div>
+        <div class="zoom-button" id="localZoom" title="Local Level" data-level="local">
+            🏢
+        </div>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Location & Government Panel -->
+        <div class="location-panel ui-panel p-6">
+            <div class="flex items-center mb-4">
+                <div class="text-2xl mr-3">📍</div>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Your Democracy</h3>
+                    <p class="text-gray-400 text-sm">Local government landscape</p>
+                </div>
+            </div>
+            
+            <div id="locationStatus" class="location-request">
+                <div class="text-white text-sm mb-2">Discover Your Local Officials</div>
+                <p class="text-gray-300 text-xs mb-3">We need your location to show your representatives</p>
+                <button id="requestLocation" class="location-button">📍 Share Location</button>
+                <button id="manualLocation" class="location-button">✏️ Enter Manually</button>
+            </div>
+            
+            <div id="manualLocationForm" class="manual-location" style="display: none;">
+                <input type="text" id="cityInput" class="location-input" placeholder="City">
+                <input type="text" id="stateInput" class="location-input" placeholder="State">
+                <button id="submitLocation" class="location-button w-full mt-2">Find Officials</button>
+            </div>
+            
+            <div id="locationInfo" style="display: none;">
+                <div class="breadcrumb-nav">
+                    <span class="breadcrumb-item" id="countryNav">United States</span>
+                    <span class="breadcrumb-separator">></span>
+                    <span class="breadcrumb-item" id="stateNav">State</span>
+                    <span class="breadcrumb-separator">></span>
+                    <span class="breadcrumb-item" id="cityNav">City</span>
+                </div>
+                
+                <div class="government-metrics">
+                    <div class="metric-item">
+                        <div id="federalCount" class="metric-value">0</div>
+                        <div class="metric-label">Federal</div>
+                    </div>
+                    <div class="metric-item">
+                        <div id="stateCount" class="metric-value">0</div>
+                        <div class="metric-label">State</div>
+                    </div>
+                    <div class="metric-item">
+                        <div id="localCount" class="metric-value">0</div>
+                        <div class="metric-label">Local</div>
+                    </div>
+                </div>
+                
+                <div id="currentLevelOfficials" class="space-y-3 max-h-64 overflow-y-auto">
+                    <!-- Officials will be populated here -->
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-600">
+                    <button id="showComparison" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        📊 Compare Government Levels
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Officials Details Panel -->
+        <div class="officials-panel ui-panel">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <div class="text-2xl mr-3">👥</div>
+                    <div>
+                        <h3 class="text-white font-bold text-lg">Your Representatives</h3>
+                        <p class="text-gray-400 text-sm" id="currentLevelLabel">Select a government level</p>
+                    </div>
+                </div>
+                
+                <div id="officialsContent">
+                    <div class="text-center text-gray-400 py-8">
+                        <div class="text-4xl mb-3">🗳️</div>
+                        <p>Share your location to discover your representatives at all levels of government</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Local Issues Panel -->
+        <div id="localIssuesPanel" class="local-issues-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">🗂️</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Local Issues</h3>
+                            <p class="text-gray-400 text-sm">Current policy discussions</p>
+                        </div>
+                    </div>
+                    <button id="closeLocalIssues" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div id="localIssuesContent" class="space-y-3 max-h-64 overflow-y-auto">
+                    <!-- Local issues will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Government Comparison Panel -->
+        <div id="comparisonPanel" class="comparison-panel ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center">
+                        <div class="text-2xl mr-3">⚖️</div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg">Level Comparison</h3>
+                            <p class="text-gray-400 text-sm">Federal vs State vs Local</p>
+                        </div>
+                    </div>
+                    <button id="closeComparison" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                
+                <div id="comparisonContent">
+                    <canvas id="comparisonChart" class="local-influence"></canvas>
+                    
+                    <div id="positionDifferences" class="space-y-2">
+                        <!-- Position differences will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GOVERNMENT LEVELS DATA STRUCTURE
+        const GOVERNMENT_LEVELS = {
+            national: {
+                name: 'National',
+                zoom: 25,
+                cameraPosition: { x: 0, y: 0, z: 25 },
+                nodeSize: { federal: 0.15, state: 0, local: 0 },
+                description: 'Federal representatives and national politics'
+            },
+            state: {
+                name: 'State',
+                zoom: 15,
+                cameraPosition: { x: 0, y: 0, z: 15 },
+                nodeSize: { federal: 0.08, state: 0.15, local: 0 },
+                description: 'State legislators and statewide issues'
+            },
+            local: {
+                name: 'Local',
+                zoom: 10,
+                cameraPosition: { x: 0, y: 0, z: 10 },
+                nodeSize: { federal: 0.05, state: 0.08, local: 0.15 },
+                description: 'City council, mayors, and local policy'
+            }
+        };
+
+        // MOCK LOCAL GOVERNMENT DATA
+        function generateLocalOfficials(location) {
+            const federalOfficials = [
+                {
+                    id: 'sen_1',
+                    name: 'Sarah Johnson',
+                    office: 'U.S. Senator',
+                    level: 'federal',
+                    party: 'Democrat',
+                    district: 'Statewide',
+                    termEnd: '2026',
+                    position: { x: -0.45, y: 0.32, z: 0.18 },
+                    contact: { phone: '(202) 224-xxxx', email: 'senator@senate.gov' },
+                    keyIssues: ['Infrastructure', 'Climate Policy', 'Healthcare Access'],
+                    votingRecord: { consistency: 0.87, partisanship: 0.72 },
+                    localAlignment: 0.78
+                },
+                {
+                    id: 'sen_2',
+                    name: 'Michael Chen',
+                    office: 'U.S. Senator',
+                    level: 'federal',
+                    party: 'Republican',
+                    district: 'Statewide',
+                    termEnd: '2028',
+                    position: { x: 0.52, y: -0.28, z: 0.15 },
+                    contact: { phone: '(202) 224-yyyy', email: 'senator2@senate.gov' },
+                    keyIssues: ['Economic Growth', 'Defense', 'Small Business'],
+                    votingRecord: { consistency: 0.91, partisanship: 0.68 },
+                    localAlignment: 0.43
+                },
+                {
+                    id: 'rep_1',
+                    name: 'Maria Rodriguez',
+                    office: 'U.S. Representative',
+                    level: 'federal',
+                    party: 'Democrat',
+                    district: `${location.state}-07`,
+                    termEnd: '2024',
+                    position: { x: -0.38, y: 0.41, z: -0.12 },
+                    contact: { phone: '(202) 225-zzzz', email: 'rep@house.gov' },
+                    keyIssues: ['Education', 'Immigration', 'Urban Development'],
+                    votingRecord: { consistency: 0.83, partisanship: 0.75 },
+                    localAlignment: 0.84
+                }
+            ];
+
+            const stateOfficials = [
+                {
+                    id: 'gov_1',
+                    name: 'David Williams',
+                    office: 'Governor',
+                    level: 'state',
+                    party: 'Democrat',
+                    district: 'Statewide',
+                    termEnd: '2026',
+                    position: { x: -0.28, y: 0.45, z: 0.32 },
+                    contact: { phone: `(${location.areaCode}) 555-0001`, email: 'governor@state.gov' },
+                    keyIssues: ['State Budget', 'Education Reform', 'Economic Development'],
+                    votingRecord: { consistency: 0.79, partisanship: 0.41 },
+                    localAlignment: 0.92
+                },
+                {
+                    id: 'sen_st_1',
+                    name: 'Jennifer Park',
+                    office: 'State Senator',
+                    level: 'state',
+                    party: 'Democrat',
+                    district: 'District 12',
+                    termEnd: '2026',
+                    position: { x: -0.33, y: 0.51, z: -0.08 },
+                    contact: { phone: `(${location.areaCode}) 555-0012`, email: 'jpark@statesen.gov' },
+                    keyIssues: ['Public Transit', 'Housing Policy', 'Environmental Protection'],
+                    votingRecord: { consistency: 0.85, partisanship: 0.38 },
+                    localAlignment: 0.89
+                },
+                {
+                    id: 'rep_st_1',
+                    name: 'Robert Kim',
+                    office: 'State Representative',
+                    level: 'state',
+                    party: 'Republican',
+                    district: 'District 34',
+                    termEnd: '2024',
+                    position: { x: 0.21, y: -0.15, z: 0.28 },
+                    contact: { phone: `(${location.areaCode}) 555-0034`, email: 'rkim@staterep.gov' },
+                    keyIssues: ['Tax Reform', 'Business Regulation', 'Infrastructure'],
+                    votingRecord: { consistency: 0.88, partisanship: 0.55 },
+                    localAlignment: 0.67
+                },
+                {
+                    id: 'ag_1',
+                    name: 'Lisa Thompson',
+                    office: 'Attorney General',
+                    level: 'state',
+                    party: 'Democrat',
+                    district: 'Statewide',
+                    termEnd: '2026',
+                    position: { x: -0.19, y: 0.38, z: 0.45 },
+                    contact: { phone: `(${location.areaCode}) 555-0000`, email: 'ag@state.gov' },
+                    keyIssues: ['Criminal Justice', 'Consumer Protection', 'Civil Rights'],
+                    votingRecord: { consistency: 0.82, partisanship: 0.43 },
+                    localAlignment: 0.76
+                }
+            ];
+
+            const localOfficials = [
+                {
+                    id: 'mayor_1',
+                    name: 'Amanda Foster',
+                    office: 'Mayor',
+                    level: 'local',
+                    party: 'Nonpartisan',
+                    district: location.city,
+                    termEnd: '2025',
+                    position: { x: -0.12, y: 0.62, z: -0.35 },
+                    contact: { phone: `(${location.areaCode}) 555-1000`, email: 'mayor@city.gov' },
+                    keyIssues: ['Public Safety', 'Urban Planning', 'Local Economy'],
+                    votingRecord: { consistency: 0.91, partisanship: 0.15 },
+                    localAlignment: 0.95
+                },
+                {
+                    id: 'council_1',
+                    name: 'James Wilson',
+                    office: 'City Council Member',
+                    level: 'local',
+                    party: 'Nonpartisan',
+                    district: 'Ward 3',
+                    termEnd: '2025',
+                    position: { x: -0.08, y: 0.58, z: -0.42 },
+                    contact: { phone: `(${location.areaCode}) 555-1003`, email: 'jwilson@city.gov' },
+                    keyIssues: ['Parks & Recreation', 'Zoning', 'Community Development'],
+                    votingRecord: { consistency: 0.86, partisanship: 0.22 },
+                    localAlignment: 0.91
+                },
+                {
+                    id: 'council_2',
+                    name: 'Elena Vasquez',
+                    office: 'City Council Member',
+                    level: 'local',
+                    party: 'Nonpartisan',
+                    district: 'Ward 5',
+                    termEnd: '2024',
+                    position: { x: -0.25, y: 0.71, z: -0.18 },
+                    contact: { phone: `(${location.areaCode}) 555-1005`, email: 'evasquez@city.gov' },
+                    keyIssues: ['Affordable Housing', 'Public Transit', 'Environmental Justice'],
+                    votingRecord: { consistency: 0.89, partisanship: 0.18 },
+                    localAlignment: 0.87
+                },
+                {
+                    id: 'council_3',
+                    name: 'Thomas Baker',
+                    office: 'City Council Member',
+                    level: 'local',
+                    party: 'Nonpartisan',
+                    district: 'At-Large',
+                    termEnd: '2026',
+                    position: { x: 0.15, y: 0.35, z: -0.28 },
+                    contact: { phone: `(${location.areaCode}) 555-1000`, email: 'tbaker@city.gov' },
+                    keyIssues: ['Budget & Finance', 'Public Works', 'Economic Development'],
+                    votingRecord: { consistency: 0.84, partisanship: 0.25 },
+                    localAlignment: 0.72
+                },
+                {
+                    id: 'school_1',
+                    name: 'Dr. Patricia Lee',
+                    office: 'School Board President',
+                    level: 'local',
+                    party: 'Nonpartisan',
+                    district: 'District-wide',
+                    termEnd: '2025',
+                    position: { x: -0.18, y: 0.55, z: -0.15 },
+                    contact: { phone: `(${location.areaCode}) 555-2000`, email: 'plee@schoolboard.edu' },
+                    keyIssues: ['Education Funding', 'Curriculum Standards', 'Teacher Support'],
+                    votingRecord: { consistency: 0.93, partisanship: 0.08 },
+                    localAlignment: 0.88
+                }
+            ];
+
+            return {
+                federal: federalOfficials,
+                state: stateOfficials,
+                local: localOfficials
+            };
+        }
+
+        function generateLocalIssues(location) {
+            return [
+                {
+                    id: 'issue_1',
+                    title: 'Downtown Revitalization Project',
+                    description: 'Mixed-use development proposal for the downtown core',
+                    status: 'active',
+                    level: 'local',
+                    lastUpdate: '2024-01-15',
+                    supportingOfficials: ['mayor_1', 'council_1'],
+                    opposingOfficials: ['council_3'],
+                    publicSupport: 0.67,
+                    budgetImpact: '$15M',
+                    category: 'Economic Development'
+                },
+                {
+                    id: 'issue_2',
+                    title: 'Public Transit Expansion',
+                    description: 'Light rail extension to suburban communities',
+                    status: 'pending',
+                    level: 'state',
+                    lastUpdate: '2024-01-10',
+                    supportingOfficials: ['gov_1', 'sen_st_1'],
+                    opposingOfficials: ['rep_st_1'],
+                    publicSupport: 0.54,
+                    budgetImpact: '$2.3B',
+                    category: 'Transportation'
+                },
+                {
+                    id: 'issue_3',
+                    title: 'Affordable Housing Initiative',
+                    description: 'Inclusionary zoning requirements for new developments',
+                    status: 'passed',
+                    level: 'local',
+                    lastUpdate: '2023-12-20',
+                    supportingOfficials: ['mayor_1', 'council_2'],
+                    opposingOfficials: [],
+                    publicSupport: 0.72,
+                    budgetImpact: '$8.5M',
+                    category: 'Housing'
+                },
+                {
+                    id: 'issue_4',
+                    title: 'Climate Action Plan',
+                    description: 'Carbon neutrality goals and renewable energy targets',
+                    status: 'active',
+                    level: 'state',
+                    lastUpdate: '2024-01-12',
+                    supportingOfficials: ['gov_1', 'sen_st_1', 'ag_1'],
+                    opposingOfficials: ['rep_st_1'],
+                    publicSupport: 0.61,
+                    budgetImpact: '$500M',
+                    category: 'Environment'
+                },
+                {
+                    id: 'issue_5',
+                    title: 'School Funding Formula Reform',
+                    description: 'Redistribution of education funding to underserved areas',
+                    status: 'pending',
+                    level: 'local',
+                    lastUpdate: '2024-01-08',
+                    supportingOfficials: ['school_1', 'council_2'],
+                    opposingOfficials: ['council_3'],
+                    publicSupport: 0.58,
+                    budgetImpact: '$12M',
+                    category: 'Education'
+                }
+            ];
+        }
+
+        // MAIN LOCAL DEMOCRACY CLASS
+        class LocalDemocracyExplorer {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.userLocation = null;
+                this.currentLevel = 'national';
+                this.officials = null;
+                this.localIssues = null;
+                
+                this.officialNodes = new Map();
+                this.levelGroups = new Map();
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                this.selectedOfficial = null;
+                
+                this.comparisonChart = null;
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Local Democracy Explorer...');
+                
+                this.showLoadingProgress(10, 'Detecting your location...');
+                await this.requestLocationAccess();
+                
+                this.showLoadingProgress(30, 'Loading government officials...');
+                await this.loadGovernmentData();
+                
+                this.showLoadingProgress(50, 'Setting up 3D democracy visualization...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(70, 'Creating multi-level interface...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(90, 'Analyzing local political landscape...');
+                await this.analyzeLocalPolitics();
+                
+                this.showLoadingProgress(100, 'Your democracy is ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async requestLocationAccess() {
+                console.log('Requesting location access...');
+                
+                // For demo purposes, simulate location detection
+                // In production, this would use navigator.geolocation
+                
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        // Simulate getting user location
+                        this.userLocation = {
+                            city: 'Seattle',
+                            state: 'WA',
+                            county: 'King County',
+                            coordinates: { lat: 47.6062, lng: -122.3321 },
+                            areaCode: '206',
+                            timezone: 'PST'
+                        };
+                        resolve();
+                    }, 1000);
+                });
+            }
+            
+            async loadGovernmentData() {
+                console.log('Loading government officials data...');
+                
+                if (!this.userLocation) {
+                    console.warn('No location available, using default data');
+                    this.userLocation = {
+                        city: 'Generic City',
+                        state: 'ST',
+                        county: 'Generic County',
+                        coordinates: { lat: 40.7128, lng: -74.0060 },
+                        areaCode: '555',
+                        timezone: 'EST'
+                    };
+                }
+                
+                this.officials = generateLocalOfficials(this.userLocation);
+                this.localIssues = generateLocalIssues(this.userLocation);
+                
+                console.log(`Loaded officials:`, {
+                    federal: this.officials.federal.length,
+                    state: this.officials.state.length,
+                    local: this.officials.local.length
+                });
+            }
+            
+            async setupScene() {
+                // Initialize Three.js scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1e3c72);
+                this.scene.fog = new THREE.Fog(0x1e3c72, 15, 60);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 40;
+                this.controls.minDistance = 5;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 8);
+                this.scene.add(directionalLight);
+                
+                // Create government level groups
+                this.createLevelGroups();
+                
+                // Create official nodes
+                this.createOfficialNodes();
+                
+                // Set initial view
+                this.switchToLevel('national');
+            }
+            
+            createLevelGroups() {
+                console.log('Creating government level groups...');
+                
+                ['federal', 'state', 'local'].forEach(level => {
+                    const group = new THREE.Group();
+                    group.name = level;
+                    this.scene.add(group);
+                    this.levelGroups.set(level, group);
+                });
+            }
+            
+            createOfficialNodes() {
+                console.log('Creating official nodes...');
+                
+                Object.entries(this.officials).forEach(([level, officialsList]) => {
+                    const group = this.levelGroups.get(level);
+                    
+                    officialsList.forEach(official => {
+                        const node = this.createOfficialNode(official);
+                        group.add(node);
+                        this.officialNodes.set(official.id, node);
+                    });
+                });
+            }
+            
+            createOfficialNode(official) {
+                const levelConfig = GOVERNMENT_LEVELS[this.currentLevel];
+                const size = levelConfig.nodeSize[official.level] || 0.1;
+                
+                const geometry = new THREE.SphereGeometry(size, 12, 8);
+                let color;
+                
+                // Color by level and party
+                if (official.level === 'federal') {
+                    color = official.party === 'Democrat' ? 0x3b82f6 : 
+                           official.party === 'Republican' ? 0xef4444 : 0x10b981;
+                } else if (official.level === 'state') {
+                    color = official.party === 'Democrat' ? 0x059669 : 
+                           official.party === 'Republican' ? 0xdc2626 : 0x10b981;
+                } else {
+                    color = 0xf59e0b; // Local officials in orange
+                }
+                
+                const material = new THREE.MeshLambertMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const node = new THREE.Mesh(geometry, material);
+                
+                // Position in 3D space
+                const worldPos = {
+                    x: official.position.x * 12,
+                    y: official.position.y * 12,
+                    z: official.position.z * 12
+                };
+                
+                node.position.set(worldPos.x, worldPos.y, worldPos.z);
+                node.userData = { 
+                    official: official,
+                    originalSize: size,
+                    originalOpacity: 0.8
+                };
+                
+                // Add special effects for local officials
+                if (official.level === 'local') {
+                    node.userData.pulseAnimation = true;
+                }
+                
+                return node;
+            }
+            
+            async setupUserInterface() {
+                // Setup location display
+                this.setupLocationInterface();
+                
+                // Setup zoom controls
+                this.setupZoomControls();
+                
+                // Event listeners
+                this.setupEventListeners();
+                
+                // Mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+                
+                // Initialize charts
+                this.initializeCharts();
+            }
+            
+            setupLocationInterface() {
+                if (!this.userLocation) {
+                    this.showLocationRequest();
+                    return;
+                }
+                
+                this.displayLocationInfo();
+                this.updateLocationNavigation();
+                this.populateOfficialsList();
+            }
+            
+            showLocationRequest() {
+                const locationStatus = document.getElementById('locationStatus');
+                locationStatus.style.display = 'block';
+                
+                document.getElementById('requestLocation').addEventListener('click', () => {
+                    this.detectUserLocation();
+                });
+                
+                document.getElementById('manualLocation').addEventListener('click', () => {
+                    document.getElementById('manualLocationForm').style.display = 'grid';
+                });
+                
+                document.getElementById('submitLocation').addEventListener('click', () => {
+                    this.setManualLocation();
+                });
+            }
+            
+            async detectUserLocation() {
+                if (!navigator.geolocation) {
+                    alert('Geolocation is not supported by this browser');
+                    return;
+                }
+                
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject, {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 300000
+                        });
+                    });
+                    
+                    // In production, reverse geocode coordinates to get location details
+                    this.userLocation = {
+                        city: 'Your City',
+                        state: 'YS',
+                        county: 'Your County',
+                        coordinates: {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        },
+                        areaCode: '555',
+                        timezone: 'Local'
+                    };
+                    
+                    await this.loadGovernmentData();
+                    this.displayLocationInfo();
+                    
+                } catch (error) {
+                    console.error('Location access denied:', error);
+                    alert('Location access denied. Please enter your location manually.');
+                }
+            }
+            
+            setManualLocation() {
+                const city = document.getElementById('cityInput').value;
+                const state = document.getElementById('stateInput').value;
+                
+                if (!city || !state) {
+                    alert('Please enter both city and state');
+                    return;
+                }
+                
+                this.userLocation = {
+                    city: city,
+                    state: state,
+                    county: `${city} County`,
+                    coordinates: { lat: 0, lng: 0 },
+                    areaCode: '555',
+                    timezone: 'Local'
+                };
+                
+                this.loadGovernmentData().then(() => {
+                    this.displayLocationInfo();
+                    this.createOfficialNodes();
+                });
+            }
+            
+            displayLocationInfo() {
+                document.getElementById('locationStatus').style.display = 'none';
+                document.getElementById('manualLocationForm').style.display = 'none';
+                document.getElementById('locationInfo').style.display = 'block';
+                
+                // Update counts
+                document.getElementById('federalCount').textContent = this.officials.federal.length;
+                document.getElementById('stateCount').textContent = this.officials.state.length;
+                document.getElementById('localCount').textContent = this.officials.local.length;
+                
+                this.updateLocationNavigation();
+                this.populateOfficialsList();
+            }
+            
+            updateLocationNavigation() {
+                document.getElementById('stateNav').textContent = this.userLocation.state;
+                document.getElementById('cityNav').textContent = this.userLocation.city;
+            }
+            
+            populateOfficialsList() {
+                const officialsDiv = document.getElementById('currentLevelOfficials');
+                const currentOfficials = this.officials[this.currentLevel === 'national' ? 'federal' : this.currentLevel];
+                
+                officialsDiv.innerHTML = currentOfficials.map(official => this.createOfficialCard(official)).join('');
+                
+                // Add click listeners
+                officialsDiv.querySelectorAll('.official-card').forEach((card, index) => {
+                    card.addEventListener('click', () => {
+                        this.selectOfficial(currentOfficials[index]);
+                    });
+                });
+            }
+            
+            createOfficialCard(official) {
+                const levelClass = `official-${official.level}`;
+                const partyColor = this.getPartyColor(official.party);
+                
+                return `
+                    <div class="official-card ${levelClass}" data-official-id="${official.id}">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-white text-sm">${official.name}</h4>
+                                <p class="text-xs text-gray-300">${official.office}</p>
+                                <div class="official-district">${official.district}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs" style="color: ${partyColor};">${official.party}</div>
+                                <div class="term-info">Term: ${official.termEnd}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="vote-alignment">
+                            <div class="alignment-indicator alignment-${this.getAlignmentLevel(official.localAlignment)}"></div>
+                            <span class="text-xs text-gray-400">Local alignment: ${Math.round(official.localAlignment * 100)}%</span>
+                        </div>
+                        
+                        <div class="official-contact">
+                            📞 ${official.contact.phone} | 📧 ${official.contact.email.split('@')[0]}@...
+                        </div>
+                    </div>
+                `;
+            }
+            
+            getPartyColor(party) {
+                const colors = {
+                    'Democrat': '#3b82f6',
+                    'Republican': '#ef4444',
+                    'Independent': '#10b981',
+                    'Nonpartisan': '#6b7280'
+                };
+                return colors[party] || '#6b7280';
+            }
+            
+            getAlignmentLevel(alignment) {
+                return alignment > 0.7 ? 'high' : alignment > 0.4 ? 'medium' : 'low';
+            }
+            
+            setupZoomControls() {
+                document.querySelectorAll('.zoom-button').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const level = button.dataset.level;
+                        this.switchToLevel(level);
+                    });
+                });
+            }
+            
+            setupEventListeners() {
+                // Comparison panel
+                document.getElementById('showComparison').addEventListener('click', () => {
+                    document.getElementById('comparisonPanel').style.display = 'block';
+                    this.updateComparisonAnalysis();
+                });
+                
+                document.getElementById('closeComparison').addEventListener('click', () => {
+                    document.getElementById('comparisonPanel').style.display = 'none';
+                });
+                
+                // Local issues panel
+                document.getElementById('closeLocalIssues').addEventListener('click', () => {
+                    document.getElementById('localIssuesPanel').style.display = 'none';
+                });
+                
+                // Breadcrumb navigation
+                document.getElementById('countryNav').addEventListener('click', () => {
+                    this.switchToLevel('national');
+                });
+                
+                document.getElementById('stateNav').addEventListener('click', () => {
+                    this.switchToLevel('state');
+                });
+                
+                document.getElementById('cityNav').addEventListener('click', () => {
+                    this.switchToLevel('local');
+                });
+            }
+            
+            initializeCharts() {
+                const ctx = document.getElementById('comparisonChart');
+                if (ctx) {
+                    this.comparisonChart = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Economic', 'Social', 'Environmental', 'Defense', 'Education', 'Healthcare'],
+                            datasets: []
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#ffffff'
+                                    }
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    grid: {
+                                        color: 'rgba(255, 255, 255, 0.2)'
+                                    },
+                                    ticks: {
+                                        color: 'rgba(255, 255, 255, 0.7)'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+            
+            switchToLevel(newLevel) {
+                console.log(`Switching to ${newLevel} level`);
+                
+                this.currentLevel = newLevel;
+                const levelConfig = GOVERNMENT_LEVELS[newLevel];
+                
+                // Update zoom indicators
+                document.querySelectorAll('.zoom-button').forEach(button => {
+                    button.classList.toggle('active', button.dataset.level === newLevel);
+                });
+                
+                document.getElementById('zoomIndicator').textContent = `${levelConfig.name} View`;
+                document.getElementById('currentLevelLabel').textContent = levelConfig.description;
+                
+                // Animate camera transition
+                this.animateToView(levelConfig);
+                
+                // Update node visibility and sizes
+                this.updateNodeVisibility(levelConfig);
+                
+                // Update UI
+                this.populateOfficialsList();
+                this.updateOfficialsContent();
+            }
+            
+            animateToView(levelConfig) {
+                const targetPosition = levelConfig.cameraPosition;
+                const duration = 1000;
+                const startTime = Date.now();
+                const startPosition = {
+                    x: this.camera.position.x,
+                    y: this.camera.position.y,
+                    z: this.camera.position.z
+                };
+                
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    // Smooth easing function
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    
+                    this.camera.position.x = startPosition.x + (targetPosition.x - startPosition.x) * eased;
+                    this.camera.position.y = startPosition.y + (targetPosition.y - startPosition.y) * eased;
+                    this.camera.position.z = startPosition.z + (targetPosition.z - startPosition.z) * eased;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                animate();
+            }
+            
+            updateNodeVisibility(levelConfig) {
+                this.officialNodes.forEach(node => {
+                    const official = node.userData.official;
+                    const targetSize = levelConfig.nodeSize[official.level] || 0;
+                    
+                    // Animate size change
+                    const startSize = node.scale.x;
+                    const duration = 800;
+                    const startTime = Date.now();
+                    
+                    const animate = () => {
+                        const elapsed = Date.now() - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        
+                        const currentSize = startSize + (targetSize / node.userData.originalSize - startSize) * eased;
+                        node.scale.setScalar(currentSize);
+                        
+                        // Update visibility
+                        node.visible = targetSize > 0;
+                        
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                        }
+                    };
+                    
+                    animate();
+                });
+            }
+            
+            updateOfficialsContent() {
+                const contentDiv = document.getElementById('officialsContent');
+                
+                if (!this.userLocation) {
+                    contentDiv.innerHTML = `
+                        <div class="text-center text-gray-400 py-8">
+                            <div class="text-4xl mb-3">📍</div>
+                            <p>Share your location to discover your representatives</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const levelOfficials = this.officials[this.currentLevel === 'national' ? 'federal' : this.currentLevel];
+                const levelConfig = GOVERNMENT_LEVELS[this.currentLevel];
+                
+                contentDiv.innerHTML = `
+                    <div class="mb-4">
+                        <div class="text-lg font-bold text-white">${levelConfig.name} Level</div>
+                        <div class="text-sm text-gray-400">${levelConfig.description}</div>
+                    </div>
+                    
+                    <div class="democracy-stats">
+                        <div class="stat-item">
+                            <div class="text-white font-bold">${levelOfficials.length}</div>
+                            <div class="text-gray-400">Officials</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="text-white font-bold">${this.calculateAvgAlignment(levelOfficials)}%</div>
+                            <div class="text-gray-400">Avg Local Alignment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 max-h-48 overflow-y-auto">
+                        ${levelOfficials.map(official => this.createOfficialCard(official)).join('')}
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-600">
+                        <button id="showLocalIssues" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            🗂️ View Local Issues
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                document.getElementById('showLocalIssues')?.addEventListener('click', () => {
+                    this.showLocalIssues();
+                });
+                
+                contentDiv.querySelectorAll('.official-card').forEach((card, index) => {
+                    card.addEventListener('click', () => {
+                        this.selectOfficial(levelOfficials[index]);
+                    });
+                });
+            }
+            
+            calculateAvgAlignment(officials) {
+                const avg = officials.reduce((sum, official) => sum + official.localAlignment, 0) / officials.length;
+                return Math.round(avg * 100);
+            }
+            
+            selectOfficial(official) {
+                console.log('Selected official:', official.name);
+                this.selectedOfficial = official;
+                
+                // Highlight in 3D scene
+                this.highlightOfficialInScene(official);
+                
+                // Show detailed info
+                this.showOfficialDetails(official);
+            }
+            
+            highlightOfficialInScene(official) {
+                // Reset all nodes
+                this.officialNodes.forEach(node => {
+                    node.material.emissive.setHex(0x000000);
+                    node.material.emissiveIntensity = 0;
+                    if (!node.userData.pulseAnimation) {
+                        node.scale.setScalar(1);
+                    }
+                });
+                
+                // Highlight selected official
+                const selectedNode = this.officialNodes.get(official.id);
+                if (selectedNode && selectedNode.visible) {
+                    selectedNode.material.emissive.setHex(0x333333);
+                    selectedNode.material.emissiveIntensity = 0.3;
+                    selectedNode.scale.setScalar(1.3);
+                    
+                    // Focus camera
+                    this.controls.target.copy(selectedNode.position);
+                }
+            }
+            
+            showOfficialDetails(official) {
+                // Create detailed official panel or modal
+                console.log('Showing details for:', official);
+                // Implementation would show detailed official information
+            }
+            
+            showLocalIssues() {
+                document.getElementById('localIssuesPanel').style.display = 'block';
+                this.populateLocalIssues();
+            }
+            
+            populateLocalIssues() {
+                const contentDiv = document.getElementById('localIssuesContent');
+                const relevantIssues = this.localIssues.filter(issue => 
+                    issue.level === this.currentLevel || 
+                    (this.currentLevel === 'national' && issue.level === 'federal')
+                );
+                
+                contentDiv.innerHTML = relevantIssues.map(issue => this.createIssueCard(issue)).join('');
+            }
+            
+            createIssueCard(issue) {
+                const statusClass = `issue-status-${issue.status}`;
+                const supportPercent = Math.round(issue.publicSupport * 100);
+                
+                return `
+                    <div class="local-issue ${statusClass}">
+                        <div class="font-bold text-white text-sm mb-2">${issue.title}</div>
+                        <p class="text-xs text-gray-300 mb-3">${issue.description}</p>
+                        
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="text-xs text-gray-400">Public Support:</div>
+                            <div class="text-xs text-white font-bold">${supportPercent}%</div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="text-xs text-gray-400">Budget Impact:</div>
+                            <div class="text-xs text-yellow-400 font-bold">${issue.budgetImpact}</div>
+                        </div>
+                        
+                        <div class="text-xs text-gray-500">
+                            Status: ${issue.status} | Updated: ${issue.lastUpdate}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            updateComparisonAnalysis() {
+                if (!this.comparisonChart || !this.officials) return;
+                
+                // Calculate average positions for each level
+                const federalAvg = this.calculateLevelAverage(this.officials.federal);
+                const stateAvg = this.calculateLevelAverage(this.officials.state);
+                const localAvg = this.calculateLevelAverage(this.officials.local);
+                
+                // Update radar chart
+                this.comparisonChart.data.datasets = [
+                    {
+                        label: 'Federal',
+                        data: [federalAvg.economic, federalAvg.social, federalAvg.environmental, federalAvg.defense, federalAvg.education, federalAvg.healthcare],
+                        borderColor: '#6366f1',
+                        backgroundColor: '#6366f140'
+                    },
+                    {
+                        label: 'State',
+                        data: [stateAvg.economic, stateAvg.social, stateAvg.environmental, stateAvg.defense, stateAvg.education, stateAvg.healthcare],
+                        borderColor: '#10b981',
+                        backgroundColor: '#10b98140'
+                    },
+                    {
+                        label: 'Local',
+                        data: [localAvg.economic, localAvg.social, localAvg.environmental, localAvg.defense, localAvg.education, localAvg.healthcare],
+                        borderColor: '#f59e0b',
+                        backgroundColor: '#f59e0b40'
+                    }
+                ];
+                
+                this.comparisonChart.update();
+                
+                // Show position differences
+                this.displayPositionDifferences(federalAvg, stateAvg, localAvg);
+            }
+            
+            calculateLevelAverage(officials) {
+                // Mock calculation based on official positions
+                const positions = officials.map(o => o.position);
+                const avgX = positions.reduce((sum, p) => sum + p.x, 0) / positions.length;
+                const avgY = positions.reduce((sum, p) => sum + p.y, 0) / positions.length;
+                
+                return {
+                    economic: (avgX + 1) * 50, // Convert to 0-100 scale
+                    social: (avgY + 1) * 50,
+                    environmental: Math.random() * 100,
+                    defense: Math.random() * 100,
+                    education: Math.random() * 100,
+                    healthcare: Math.random() * 100
+                };
+            }
+            
+            displayPositionDifferences(federal, state, local) {
+                const differencesDiv = document.getElementById('positionDifferences');
+                
+                const comparisons = [
+                    { category: 'Economic Policy', federal: federal.economic, state: state.economic, local: local.economic },
+                    { category: 'Social Issues', federal: federal.social, state: state.social, local: local.social },
+                    { category: 'Environmental', federal: federal.environmental, state: state.environmental, local: local.environmental }
+                ];
+                
+                differencesDiv.innerHTML = comparisons.map(comp => {
+                    const fedStateDir = comp.federal > comp.state ? 'more conservative' : 'more liberal';
+                    const fedLocalDir = comp.federal > comp.local ? 'more conservative' : 'more liberal';
+                    
+                    return `
+                        <div class="position-difference">
+                            <div class="flex-1">
+                                <div class="text-white text-sm font-bold">${comp.category}</div>
+                                <div class="text-xs text-gray-400">
+                                    Federal ${fedStateDir} than State
+                                    <span class="difference-arrow">→</span>
+                                    ${Math.abs(comp.federal - comp.state).toFixed(1)} pts
+                                </div>
+                                <div class="text-xs text-gray-400">
+                                    Federal ${fedLocalDir} than Local
+                                    <span class="difference-arrow">→</span>
+                                    ${Math.abs(comp.federal - comp.local).toFixed(1)} pts
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            async analyzeLocalPolitics() {
+                console.log('Analyzing local political landscape...');
+                
+                // Calculate alignment scores, issue priorities, etc.
+                if (this.officials) {
+                    this.calculateCrossLevelAlignments();
+                    this.identifyLocalPriorities();
+                }
+            }
+            
+            calculateCrossLevelAlignments() {
+                // Calculate how well local officials align with state and federal representatives
+                const allOfficials = [...this.officials.federal, ...this.officials.state, ...this.officials.local];
+                
+                allOfficials.forEach(official => {
+                    const otherLevels = allOfficials.filter(o => o.level !== official.level);
+                    const alignments = otherLevels.map(other => {
+                        const distance = Math.sqrt(
+                            Math.pow(official.position.x - other.position.x, 2) +
+                            Math.pow(official.position.y - other.position.y, 2) +
+                            Math.pow(official.position.z - other.position.z, 2)
+                        );
+                        return 1 - (distance / 3); // Normalize to 0-1
+                    });
+                    
+                    official.crossLevelAlignment = alignments.reduce((sum, a) => sum + a, 0) / alignments.length;
+                });
+            }
+            
+            identifyLocalPriorities() {
+                // Analyze local issues to identify key political priorities
+                const issueCounts = {};
+                
+                this.localIssues.forEach(issue => {
+                    issueCounts[issue.category] = (issueCounts[issue.category] || 0) + 1;
+                });
+                
+                this.localPriorities = Object.entries(issueCounts)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 5);
+                
+                console.log('Local priorities:', this.localPriorities);
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.officialNodes.values()]);
+                const visibleIntersects = intersects.filter(intersect => intersect.object.visible);
+                
+                if (visibleIntersects.length > 0) {
+                    const intersectedNode = visibleIntersects[0].object;
+                    const official = intersectedNode.userData.official;
+                    
+                    // Show tooltip or highlight
+                    this.renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = this.raycaster.intersectObjects([...this.officialNodes.values()]);
+                const visibleIntersects = intersects.filter(intersect => intersect.object.visible);
+                
+                if (visibleIntersects.length > 0) {
+                    const intersectedNode = visibleIntersects[0].object;
+                    const official = intersectedNode.userData.official;
+                    
+                    this.selectOfficial(official);
+                }
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate pulsing local nodes
+                    const time = Date.now() * 0.001;
+                    this.officialNodes.forEach(node => {
+                        if (node.userData.pulseAnimation && node.visible) {
+                            const pulse = Math.sin(time * 3) * 0.1 + 1;
+                            if (node !== this.selectedOfficial) {
+                                node.scale.setScalar(pulse);
+                            }
+                        }
+                    });
+                    
+                    this.controls.update();
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            const app = new LocalDemocracyExplorer();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => app.onWindowResize());
+        });
+    </script>
+</body>
+</html>

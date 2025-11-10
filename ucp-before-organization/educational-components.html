@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union v2.8 - Educational UX Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --civic-blue: #2B4C7E;
+            --civic-blue-light: #4A6FA5;
+            --civic-blue-dark: #1E3A5F;
+            --earth-warm: #8B7355;
+            --earth-cool: #6B7C7C;
+            --neutral-warm: #F5F4F0;
+            --neutral-cool: #F8F9FA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5D6D7E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --accent: #E67E22;
+            --border-light: #E8ECEF;
+            --shadow-subtle: 0 2px 8px rgba(43, 76, 126, 0.08);
+            --shadow-medium: 0 4px 16px rgba(43, 76, 126, 0.12);
+            --shadow-strong: 0 8px 32px rgba(43, 76, 126, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--neutral-cool);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 600;
+            color: var(--civic-blue-dark);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Interactive Glossary System */
+        .glossary-system {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .glossary-search {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--civic-blue);
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.1);
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 0 0 8px 8px;
+            box-shadow: var(--shadow-medium);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-light);
+            transition: background-color 0.2s ease;
+        }
+
+        .suggestion-item:hover {
+            background: var(--neutral-warm);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .glossary-term {
+            display: inline-block;
+            color: var(--civic-blue);
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .glossary-term:hover {
+            color: var(--civic-blue-dark);
+        }
+
+        .glossary-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-strong);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glossary-popup.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .glossary-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glossary-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .popup-title {
+            font-size: 1.3rem;
+            color: var(--civic-blue);
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .close-button:hover {
+            background: var(--neutral-warm);
+        }
+
+        /* Contextual Help System */
+        .contextual-help {
+            background: linear-gradient(135deg, var(--neutral-warm) 0%, white 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--success);
+        }
+
+        .help-trigger {
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+
+        .help-trigger:hover {
+            background: var(--civic-blue-dark);
+            transform: scale(1.1);
+        }
+
+        .help-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, margin-top 0.3s ease;
+        }
+
+        .help-content.expanded {
+            max-height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Progressive Onboarding */
+        .onboarding-flow {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .onboarding-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        .progress-step.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-light);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .onboarding-content {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .onboarding-step {
+            display: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+        }
+
+        .onboarding-step.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step-illustration {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--civic-blue) 0%, var(--civic-blue-light) 100%);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .onboarding-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .onboarding-button {
+            background: var(--civic-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .onboarding-button:hover {
+            background: var(--civic-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .onboarding-button:disabled {
+            background: var(--border-light);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .onboarding-button.secondary {
+            background: transparent;
+            color: var(--civic-blue);
+            border: 1px solid var(--civic-blue);
+        }
+
+        .onboarding-button.secondary:hover {
+            background: var(--civic-blue);
+            color: white;
+        }
+
+        /* Knowledge Assessment */
+        .knowledge-assessment {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .assessment-question {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--civic-blue);
+        }
+
+        .answer-options {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .answer-option {
+            background: white;
+            border: 2px solid var(--border-light);
+            border-radius: 6px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .answer-option:hover {
+            border-color: var(--civic-blue);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .answer-option.selected {
+            border-color: var(--civic-blue);
+            background: rgba(43, 76, 126, 0.05);
+        }
+
+        .answer-option.correct {
+            border-color: var(--success);
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .answer-option.incorrect {
+            border-color: var(--warning);
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option-radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--civic-blue);
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+
+        .answer-option.selected .option-radio::after {
+            transform: scale(1);
+        }
+
+        /* Visual Learning Aids */
+        .visual-guide {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .guide-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+            gap: 0.5rem;
+        }
+
+        .guide-tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .guide-tab.active {
+            color: var(--civic-blue);
+            border-bottom-color: var(--civic-blue);
+        }
+
+        .guide-content {
+            display: none;
+        }
+
+        .guide-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-explanation {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .chart-mockup {
+            background: var(--neutral-warm);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .explanation-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .explanation-point {
+            background: var(--neutral-warm);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid var(--civic-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .chart-explanation {
+                grid-template-columns: 1fr;
+            }
+
+            .onboarding-progress {
+                flex-wrap: wrap;
+                gap: 1rem;
+                justify-content: center;
+            }
+
+            .onboarding-controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .guide-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Educational UX Components</h1>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+            Making complex political information accessible through intelligent educational design
+        </p>
+
+        <!-- Interactive Glossary System -->
+        <div class="glossary-system">
+            <h2>Interactive Political Glossary</h2>
+            <p>Search for political terms or click highlighted terms in content below:</p>
+
+            <div class="glossary-search">
+                <input type="text" class="search-input" placeholder="Search political terms..." id="glossary-search" autocomplete="off">
+                <div class="search-suggestions" id="search-suggestions"></div>
+            </div>
+
+            <div style="background: var(--neutral-warm); padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                <h3>Sample Content with Integrated Glossary</h3>
+                <p>Understanding <span class="glossary-term" data-term="campaign-finance">campaign finance</span> is crucial for evaluating representatives. When a <span class="glossary-term" data-term="pac">PAC</span> contributes to a campaign, it creates a potential <span class="glossary-term" data-term="conflict-of-interest">conflict of interest</span>. The <span class="glossary-term" data-term="fec">FEC</span> requires disclosure of contributions over $200, which helps voters understand potential influences on their representatives' <span class="glossary-term" data-term="voting-record">voting records</span>.</p>
+
+                <p style="margin-top: 1rem;">Legislative processes involve <span class="glossary-term" data-term="committee">committees</span> that review bills before they reach the full <span class="glossary-term" data-term="house-of-representatives">House</span> or <span class="glossary-term" data-term="senate">Senate</span> for a vote. Understanding how <span class="glossary-term" data-term="amendments">amendments</span> work and the role of <span class="glossary-term" data-term="lobbyists">lobbyists</span> helps citizens better evaluate their representatives' decisions.</p>
+            </div>
+        </div>
+
+        <!-- Contextual Help System -->
+        <div class="contextual-help">
+            <h2>Contextual Help System</h2>
+            <p>Campaign Finance Analysis <button class="help-trigger" onclick="toggleHelp('finance-help')">?</button></p>
+            <div class="help-content" id="finance-help">
+                <strong>Understanding Campaign Finance:</strong><br>
+                • <strong>Individual Contributions:</strong> Money given directly by people (limited to $2,900 per election)<br>
+                • <strong>PAC Contributions:</strong> Money from Political Action Committees (limited to $5,000 per election)<br>
+                • <strong>Super PAC Spending:</strong> Unlimited independent expenditures that can't coordinate with campaigns<br>
+                • <strong>Why It Matters:</strong> Large contributions may influence policy decisions, though they don't guarantee specific votes
+            </div>
+
+            <p style="margin-top: 1rem;">Voting Record Interpretation <button class="help-trigger" onclick="toggleHelp('voting-help')">?</button></p>
+            <div class="help-content" id="voting-help">
+                <strong>How to Read Voting Records:</strong><br>
+                • <strong>Yes/No Votes:</strong> Clear position on final passage<br>
+                • <strong>Present/Abstain:</strong> Avoided taking a position (may indicate conflict or strategic reasons)<br>
+                • <strong>Amendment Votes:</strong> Can change a bill's meaning significantly<br>
+                • <strong>Procedural Votes:</strong> May seem technical but can determine if a bill advances<br>
+                • <strong>Context Matters:</strong> Consider the political climate and alternative proposals when evaluating votes
+            </div>
+        </div>
+
+        <!-- Progressive Onboarding Flow -->
+        <div class="onboarding-flow">
+            <h2>First-Time User Onboarding</h2>
+
+            <div class="onboarding-progress">
+                <div class="progress-line">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-step active" id="step-1">1</div>
+                <div class="progress-step" id="step-2">2</div>
+                <div class="progress-step" id="step-3">3</div>
+                <div class="progress-step" id="step-4">4</div>
+                <div class="progress-step" id="step-5">5</div>
+            </div>
+
+            <div class="onboarding-content">
+                <div class="onboarding-step active" id="content-1">
+                    <div class="step-illustration">🏛️</div>
+                    <h3>Welcome to Union</h3>
+                    <p>Your guide to understanding representatives, voting records, and campaign finance. We'll help you navigate complex political information step by step.</p>
+                </div>
+
+                <div class="onboarding-step" id="content-2">
+                    <div class="step-illustration">🔍</div>
+                    <h3>Find Your Representatives</h3>
+                    <p>Enter your ZIP code to discover who represents you at the federal, state, and local levels. We'll show you their contact information and upcoming votes.</p>
+                </div>
+
+                <div class="onboarding-step" id="content-3">
+                    <div class="step-illustration">📊</div>
+                    <h3>Understand Voting Records</h3>
+                    <p>Learn how to interpret voting patterns, understand procedural votes, and see how your representatives compare to their peers on key issues.</p>
+                </div>
+
+                <div class="onboarding-step" id="content-4">
+                    <div class="step-illustration">💰</div>
+                    <h3>Campaign Finance Made Simple</h3>
+                    <p>Discover who funds your representatives' campaigns and what that might mean for their policy positions. We break down complex finance data into clear insights.</p>
+                </div>
+
+                <div class="onboarding-step" id="content-5">
+                    <div class="step-illustration">🎯</div>
+                    <h3>Take Action</h3>
+                    <p>Ready to engage? Contact your representatives, find voting locations, or connect with others in your community working on issues you care about.</p>
+                </div>
+            </div>
+
+            <div class="onboarding-controls">
+                <button class="onboarding-button secondary" id="prev-btn" onclick="previousStep()" disabled>Previous</button>
+                <button class="onboarding-button" id="next-btn" onclick="nextStep()">Next</button>
+            </div>
+        </div>
+
+        <!-- Knowledge Assessment -->
+        <div class="knowledge-assessment">
+            <h2>Knowledge Assessment Tool</h2>
+            <p>Test your understanding and get personalized learning recommendations:</p>
+
+            <div class="assessment-question">
+                <div class="question-text">What does it mean when a representative votes "Present" instead of "Yes" or "No"?</div>
+                <div class="answer-options">
+                    <div class="answer-option" onclick="selectAnswer(this, false)">
+                        <div class="option-radio"></div>
+                        <div>They support the bill but want to avoid controversy</div>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(this, true)">
+                        <div class="option-radio"></div>
+                        <div>They are avoiding taking a position, possibly due to conflicts of interest or strategic reasons</div>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(this, false)">
+                        <div class="option-radio"></div>
+                        <div>They were absent during the vote</div>
+                    </div>
+                    <div class="answer-option" onclick="selectAnswer(this, false)">
+                        <div class="option-radio"></div>
+                        <div>They oppose the bill but don't want to vote against it</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: var(--neutral-warm); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                <strong>Your Learning Path:</strong> Based on your responses, we recommend focusing on legislative procedures and voting strategy. Complete the "How Congress Works" module for deeper understanding.
+            </div>
+        </div>
+
+        <!-- Visual Learning Aids -->
+        <div class="visual-guide">
+            <h2>Visual Learning Aids</h2>
+
+            <div class="guide-tabs">
+                <button class="guide-tab active" onclick="showGuide('chart-reading')">Reading Charts</button>
+                <button class="guide-tab" onclick="showGuide('process-flow')">Legislative Process</button>
+                <button class="guide-tab" onclick="showGuide('finance-flow')">Money Flow</button>
+            </div>
+
+            <div class="guide-content active" id="chart-reading">
+                <div class="chart-explanation">
+                    <div class="chart-mockup">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">📊</div>
+                        <div>Campaign Contributions by Industry</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
+                            Tech: 34% • Labor: 28% • Healthcare: 18% • Other: 20%
+                        </div>
+                    </div>
+                    <div class="explanation-text">
+                        <h3>How to Read This Chart</h3>
+                        <div class="explanation-point">
+                            <strong>Size = Influence:</strong> Larger percentages suggest stronger potential influence on policy decisions.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>Diversity Matters:</strong> Representatives with diverse funding sources may be less beholden to any single interest.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>Context is Key:</strong> Compare to similar representatives and consider the representative's stated positions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-content" id="process-flow">
+                <div class="chart-explanation">
+                    <div class="chart-mockup">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">🏛️</div>
+                        <div>Bill → Committee → Floor Vote → Law</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
+                            Multiple steps, multiple opportunities for influence
+                        </div>
+                    </div>
+                    <div class="explanation-text">
+                        <h3>Understanding the Legislative Process</h3>
+                        <div class="explanation-point">
+                            <strong>Committee Stage:</strong> Where most bills die or get significantly changed. Committee membership matters.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>Amendment Process:</strong> Bills can be completely transformed through amendments during committee or floor consideration.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>Timing Matters:</strong> When a vote happens can be as important as how someone votes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-content" id="finance-flow">
+                <div class="chart-explanation">
+                    <div class="chart-mockup">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">💰</div>
+                        <div>Donors → PACs → Candidates → Policy</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
+                            Follow the money to understand influence
+                        </div>
+                    </div>
+                    <div class="explanation-text">
+                        <h3>Campaign Finance Flow</h3>
+                        <div class="explanation-point">
+                            <strong>Individual Donors:</strong> People giving their own money, limited to $2,900 per election.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>PACs:</strong> Organizations that pool individual contributions, limited to $5,000 per candidate.
+                        </div>
+                        <div class="explanation-point">
+                            <strong>Super PACs:</strong> Can spend unlimited amounts but cannot coordinate directly with campaigns.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glossary Popup -->
+    <div class="glossary-overlay" id="glossary-overlay" onclick="closeGlossary()"></div>
+    <div class="glossary-popup" id="glossary-popup">
+        <div class="popup-header">
+            <div class="popup-title" id="popup-title"></div>
+            <button class="close-button" onclick="closeGlossary()">×</button>
+        </div>
+        <div id="popup-content"></div>
+    </div>
+
+    <script>
+        // Glossary data
+        const glossaryTerms = {
+            'campaign-finance': {
+                title: 'Campaign Finance',
+                content: 'The money raised and spent to influence elections. Includes individual donations, PAC contributions, and independent expenditures. Regulated by the FEC with disclosure requirements for transparency.'
+            },
+            'pac': {
+                title: 'Political Action Committee (PAC)',
+                content: 'An organization that collects political donations and donates them to campaigns. Traditional PACs can give up to $5,000 per candidate per election and must disclose their donors.'
+            },
+            'conflict-of-interest': {
+                title: 'Conflict of Interest',
+                content: 'A situation where a representative\'s personal interests (financial, political, or otherwise) could improperly influence their official decisions. Not always illegal, but important for voters to understand.'
+            },
+            'fec': {
+                title: 'Federal Election Commission (FEC)',
+                content: 'The independent federal agency that enforces campaign finance laws, tracks donations and spending, and maintains public records of political contributions.'
+            },
+            'voting-record': {
+                title: 'Voting Record',
+                content: 'A representative\'s history of votes on bills, amendments, and procedural matters. Public record that helps voters evaluate how well representatives align with their values.'
+            },
+            'committee': {
+                title: 'Congressional Committee',
+                content: 'Smaller groups of representatives that review and modify legislation before it goes to the full House or Senate. Most bills die in committee, making committee membership very important.'
+            },
+            'house-of-representatives': {
+                title: 'House of Representatives',
+                content: 'The lower chamber of Congress with 435 members serving 2-year terms. Representation based on state population. Initiates all revenue bills and has the sole power to impeach federal officials.'
+            },
+            'senate': {
+                title: 'Senate',
+                content: 'The upper chamber of Congress with 100 members (2 per state) serving 6-year terms. Confirms presidential appointments and tries impeachment cases. Equal representation for all states.'
+            },
+            'amendments': {
+                title: 'Amendments',
+                content: 'Changes proposed to bills during the legislative process. Can completely alter a bill\'s meaning or scope. Understanding amendment votes is crucial for evaluating representatives.'
+            },
+            'lobbyists': {
+                title: 'Lobbyists',
+                content: 'Professional advocates who try to influence legislation on behalf of clients. Must register and report their activities. Legal and important part of the democratic process when transparent.'
+            }
+        };
+
+        // Search functionality
+        document.getElementById('glossary-search').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const suggestions = document.getElementById('search-suggestions');
+
+            if (query.length > 0) {
+                const matches = Object.keys(glossaryTerms).filter(term =>
+                    term.toLowerCase().includes(query) ||
+                    glossaryTerms[term].title.toLowerCase().includes(query)
+                );
+
+                if (matches.length > 0) {
+                    suggestions.innerHTML = matches.map(term =>
+                        `<div class="suggestion-item" onclick="showGlossaryTerm('${term}')">${glossaryTerms[term].title}</div>`
+                    ).join('');
+                    suggestions.style.display = 'block';
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            } else {
+                suggestions.style.display = 'none';
+            }
+        });
+
+        // Glossary term clicks
+        document.querySelectorAll('.glossary-term').forEach(term => {
+            term.addEventListener('click', function() {
+                const termKey = this.dataset.term;
+                showGlossaryTerm(termKey);
+            });
+        });
+
+        function showGlossaryTerm(termKey) {
+            const term = glossaryTerms[termKey];
+            if (term) {
+                document.getElementById('popup-title').textContent = term.title;
+                document.getElementById('popup-content').innerHTML = term.content;
+                document.getElementById('glossary-overlay').classList.add('visible');
+                document.getElementById('glossary-popup').classList.add('visible');
+                document.getElementById('glossary-search').value = '';
+                document.getElementById('search-suggestions').style.display = 'none';
+            }
+        }
+
+        function closeGlossary() {
+            document.getElementById('glossary-overlay').classList.remove('visible');
+            document.getElementById('glossary-popup').classList.remove('visible');
+        }
+
+        // Contextual help
+        function toggleHelp(helpId) {
+            const helpContent = document.getElementById(helpId);
+            helpContent.classList.toggle('expanded');
+        }
+
+        // Onboarding flow
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                document.getElementById(`content-${currentStep}`).classList.remove('active');
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                document.getElementById(`step-${currentStep}`).classList.add('completed');
+
+                currentStep++;
+
+                document.getElementById(`content-${currentStep}`).classList.add('active');
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+
+                updateProgress();
+                updateButtons();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                document.getElementById(`content-${currentStep}`).classList.remove('active');
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+
+                currentStep--;
+
+                document.getElementById(`content-${currentStep}`).classList.add('active');
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                document.getElementById(`step-${currentStep}`).classList.remove('completed');
+
+                updateProgress();
+                updateButtons();
+            }
+        }
+
+        function updateProgress() {
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progressFill.style.width = progressPercentage + '%';
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            prevBtn.disabled = currentStep === 1;
+
+            if (currentStep === totalSteps) {
+                nextBtn.textContent = 'Get Started';
+                nextBtn.onclick = function() {
+                    alert('Welcome to Union! You\'re ready to explore your representatives and their voting records.');
+                };
+            } else {
+                nextBtn.textContent = 'Next';
+                nextBtn.onclick = nextStep;
+            }
+        }
+
+        // Assessment functionality
+        function selectAnswer(element, isCorrect) {
+            // Clear previous selections
+            element.parentElement.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+
+            // Mark selection
+            element.classList.add('selected');
+
+            // Show correct/incorrect after a brief delay
+            setTimeout(() => {
+                element.parentElement.querySelectorAll('.answer-option').forEach(option => {
+                    const optionIsCorrect = option.onclick.toString().includes('true');
+                    option.classList.add(optionIsCorrect ? 'correct' : 'incorrect');
+                });
+            }, 500);
+        }
+
+        // Visual guide tabs
+        function showGuide(guideId) {
+            // Hide all guide content
+            document.querySelectorAll('.guide-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.guide-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected guide and activate tab
+            document.getElementById(guideId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Hide search suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!document.querySelector('.glossary-search').contains(e.target)) {
+                document.getElementById('search-suggestions').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

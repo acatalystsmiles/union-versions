@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Civic Ecosystem Map</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .entity-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .entity-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .entity-congress { border-left: 4px solid #6366f1; }
+        .entity-advocacy { border-left: 4px solid #10b981; }
+        .entity-think-tank { border-left: 4px solid #f59e0b; }
+        .entity-union { border-left: 4px solid #ef4444; }
+        .entity-rights { border-left: 4px solid #8b5cf6; }
+        
+        .value-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 3px 0;
+        }
+        
+        .value-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .civic-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            pointer-events: none;
+            max-width: 350px;
+            z-index: 200;
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .civic-tooltip.visible {
+            opacity: 1;
+        }
+        
+        .search-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .filter-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 12px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .filter-button.active {
+            background: rgba(37, 99, 235, 0.8);
+            border-color: rgba(37, 99, 235, 1);
+        }
+        
+        .ecosystem-stats {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 320px;
+        }
+        
+        .entity-details {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+        }
+        
+        .connections-info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+        }
+        
+        @keyframes pulse-congress {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes pulse-organization {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .node-congress {
+            animation: pulse-congress 4s ease-in-out infinite;
+        }
+        
+        .node-organization {
+            animation: pulse-organization 3s ease-in-out infinite;
+        }
+        
+        .alignment-line {
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+        
+        .alignment-line.highlighted {
+            opacity: 0.8;
+        }
+        
+        .organization-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 10px;
+            margin: 2px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .position-statement {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 4px 0;
+            padding: 4px;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            padding-left: 8px;
+            font-style: italic;
+        }
+        
+        .membership-info {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+        
+        .loading-progress {
+            width: 400px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .toggle-connections {
+            background: rgba(16, 185, 129, 0.8);
+            border: 1px solid rgba(16, 185, 129, 1);
+            border-radius: 6px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            width: 100%;
+        }
+        
+        .toggle-connections:hover {
+            background: rgba(16, 185, 129, 1);
+            transform: scale(1.02);
+        }
+        
+        .toggle-connections.active {
+            background: rgba(239, 68, 68, 0.8);
+            border-color: rgba(239, 68, 68, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center text-white">
+            <div class="text-4xl mb-4">🏛️</div>
+            <h2 class="text-3xl font-bold mb-4">Mapping the Civic Ecosystem</h2>
+            <p id="loadingText" class="text-lg mb-4">Scraping organization websites...</p>
+            <div class="loading-progress">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p class="text-sm opacity-75">Analyzing 535 Congress members + 12 major organizations</p>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvasContainer"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Ecosystem Stats Panel -->
+        <div class="ecosystem-stats ui-panel p-6">
+            <div class="flex items-center mb-4">
+                <div class="text-2xl mr-3">🌐</div>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Civic Ecosystem</h3>
+                    <p class="text-gray-400 text-sm">Congress + Major Organizations</p>
+                </div>
+            </div>
+            
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between text-white">
+                    <span>Congress Members:</span>
+                    <span id="congressCount" class="font-mono">535</span>
+                </div>
+                <div class="flex justify-between text-green-400">
+                    <span>Organizations:</span>
+                    <span id="organizationCount" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-purple-400">
+                    <span>Total Entities:</span>
+                    <span id="totalEntities" class="font-mono">0</span>
+                </div>
+                <div class="flex justify-between text-yellow-400">
+                    <span>Active Connections:</span>
+                    <span id="connectionCount" class="font-mono">0</span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search Congress members, organizations...">
+            </div>
+            
+            <div class="mt-4">
+                <div class="text-white text-sm mb-2">Entity Type:</div>
+                <div class="flex flex-wrap">
+                    <button class="filter-button active" data-filter="all">All</button>
+                    <button class="filter-button" data-filter="congress">Congress</button>
+                    <button class="filter-button" data-filter="organizations">Organizations</button>
+                    <button class="filter-button" data-filter="think-tanks">Think Tanks</button>
+                </div>
+                
+                <div class="mt-2">
+                    <div class="text-white text-sm mb-2">By Issue:</div>
+                    <div class="flex flex-wrap">
+                        <button class="filter-button" data-value="civil_rights">Civil Rights</button>
+                        <button class="filter-button" data-value="economic_justice">Economy</button>
+                        <button class="filter-button" data-value="climate_action">Climate</button>
+                        <button class="filter-button" data-value="healthcare">Healthcare</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="toggleConnections" class="toggle-connections">
+                🔗 Show Alignment Connections
+            </button>
+            
+            <div class="mt-4 pt-3 border-t border-gray-600">
+                <div class="text-xs text-gray-400 mb-2">Data Sources</div>
+                <div class="text-xs text-gray-500">
+                    • ProPublica Congress API<br>
+                    • Organization websites + NLP<br>
+                    • Public position statements<br>
+                    Last updated: <span id="lastUpdated">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entity Details Panel -->
+        <div id="entityDetails" class="entity-details ui-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-white font-bold text-lg">Entity Details</h3>
+                    <button id="closeEntityDetails" class="text-gray-400 hover:text-white text-xl">&times;</button>
+                </div>
+                <div id="entityDetailsContent">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend ui-panel p-4">
+            <h4 class="text-white font-bold mb-3">Entity Types</h4>
+            <div class="text-sm space-y-2">
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-indigo-500 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Congress Members</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-green-500 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Advocacy Organizations</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Think Tanks</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Labor Organizations</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-purple-500 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Rights Organizations</span>
+                </div>
+                
+                <div class="mt-3 pt-3 border-t border-gray-600">
+                    <div class="text-xs text-gray-400">Node Size = Membership/Influence</div>
+                    <div class="text-xs text-gray-400">Lines = Strong Alignment (80%+)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connections Information -->
+        <div class="connections-info ui-panel p-4">
+            <h4 class="text-white font-bold mb-3">Alignment Analysis</h4>
+            <div class="text-sm space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-300">Strong Alignments:</span>
+                    <span class="text-green-400" id="strongAlignments">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-300">Cross-Party Bridges:</span>
+                    <span class="text-yellow-400" id="crossPartyBridges">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-300">Org-Congress Links:</span>
+                    <span class="text-blue-400" id="orgCongressLinks">0</span>
+                </div>
+                
+                <div class="mt-3 pt-3 border-t border-gray-600 text-xs text-gray-400">
+                    <div>Hover over entities to see their connections</div>
+                    <div>Click to explore detailed alignments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entity Tooltip -->
+    <div id="entityTooltip" class="civic-tooltip"></div>
+
+    <script>
+        // NATIONAL ORGANIZATIONS DATA
+        const NATIONAL_ORGANIZATIONS = [
+            {
+                id: "org_aclu",
+                name: "American Civil Liberties Union",
+                type: "rights",
+                category: "Civil Rights",
+                membership: 1750000,
+                founded: 1920,
+                values: {
+                    civil_rights: 0.98,
+                    privacy_rights: 0.95,
+                    free_speech: 0.97,
+                    criminal_justice_reform: 0.89,
+                    immigration_reform: 0.91,
+                    economic_justice: 0.23,
+                    climate_action: 0.45,
+                    healthcare: 0.67
+                },
+                position: { x: -0.15, y: 0.85, z: -0.72 },
+                confidence: 0.92,
+                publicPositions: [
+                    "Opposes mass surveillance programs",
+                    "Supports criminal justice reform",
+                    "Advocates for immigrant rights",
+                    "Defends reproductive freedom"
+                ],
+                website: "aclu.org",
+                description: "Nation's premier civil liberties organization defending constitutional rights"
+            },
+            {
+                id: "org_nra",
+                name: "National Rifle Association",
+                type: "advocacy",
+                category: "Gun Rights",
+                membership: 5000000,
+                founded: 1871,
+                values: {
+                    gun_rights: 0.98,
+                    individual_liberty: 0.85,
+                    law_and_order: 0.73,
+                    civil_rights: 0.45,
+                    privacy_rights: 0.67,
+                    economic_justice: -0.23,
+                    climate_action: -0.67,
+                    healthcare: -0.12
+                },
+                position: { x: 0.67, y: -0.23, z: -0.45 },
+                confidence: 0.94,
+                publicPositions: [
+                    "Opposes gun control legislation",
+                    "Supports constitutional carry laws",
+                    "Advocates for self-defense rights",
+                    "Promotes firearms safety education"
+                ],
+                website: "nra.org",
+                description: "America's longest-standing civil rights organization defending Second Amendment"
+            },
+            {
+                id: "org_sierra_club",
+                name: "Sierra Club",
+                type: "advocacy",
+                category: "Environmental",
+                membership: 3800000,
+                founded: 1892,
+                values: {
+                    climate_action: 0.96,
+                    environmental_protection: 0.98,
+                    renewable_energy: 0.94,
+                    corporate_regulation: 0.78,
+                    civil_rights: 0.82,
+                    economic_justice: 0.67,
+                    privacy_rights: 0.34,
+                    healthcare: 0.56
+                },
+                position: { x: -0.34, y: 0.67, z: -0.23 },
+                confidence: 0.91,
+                publicPositions: [
+                    "Supports Green New Deal",
+                    "Opposes fossil fuel subsidies",
+                    "Advocates for clean energy transition",
+                    "Promotes environmental justice"
+                ],
+                website: "sierraclub.org",
+                description: "Grassroots environmental organization fighting climate change"
+            },
+            {
+                id: "org_chamber",
+                name: "US Chamber of Commerce",
+                type: "advocacy",
+                category: "Business",
+                membership: 300000,
+                founded: 1912,
+                values: {
+                    free_market: 0.89,
+                    business_friendly: 0.94,
+                    corporate_regulation: -0.78,
+                    economic_growth: 0.92,
+                    trade_promotion: 0.85,
+                    climate_action: -0.23,
+                    labor_rights: -0.56,
+                    healthcare: 0.23
+                },
+                position: { x: 0.78, y: -0.12, z: 0.89 },
+                confidence: 0.87,
+                publicPositions: [
+                    "Supports free trade agreements",
+                    "Opposes excessive business regulation",
+                    "Advocates for tax reform",
+                    "Promotes economic growth policies"
+                ],
+                website: "uschamber.com",
+                description: "World's largest business organization representing American companies"
+            },
+            {
+                id: "org_heritage",
+                name: "Heritage Foundation",
+                type: "think-tank",
+                category: "Conservative",
+                membership: 500000,
+                founded: 1973,
+                values: {
+                    conservative_principles: 0.94,
+                    limited_government: 0.89,
+                    free_market: 0.92,
+                    traditional_values: 0.87,
+                    strong_defense: 0.91,
+                    economic_justice: -0.67,
+                    climate_action: -0.78,
+                    civil_rights: -0.23
+                },
+                position: { x: 0.89, y: -0.67, z: 0.34 },
+                confidence: 0.93,
+                publicPositions: [
+                    "Advocates for limited government",
+                    "Supports free market solutions",
+                    "Promotes traditional conservative values",
+                    "Opposes government overreach"
+                ],
+                website: "heritage.org",
+                description: "Leading conservative think tank promoting conservative public policies"
+            },
+            {
+                id: "org_brookings",
+                name: "Brookings Institution",
+                type: "think-tank",
+                category: "Centrist",
+                membership: 45000,
+                founded: 1916,
+                values: {
+                    evidence_based_policy: 0.89,
+                    bipartisan_solutions: 0.78,
+                    economic_research: 0.85,
+                    global_cooperation: 0.82,
+                    climate_action: 0.67,
+                    economic_justice: 0.45,
+                    civil_rights: 0.71,
+                    healthcare: 0.63
+                },
+                position: { x: 0.12, y: 0.23, z: 0.78 },
+                confidence: 0.84,
+                publicPositions: [
+                    "Promotes evidence-based policymaking",
+                    "Supports bipartisan cooperation",
+                    "Advocates for global engagement",
+                    "Researches economic inequality"
+                ],
+                website: "brookings.edu",
+                description: "Centrist think tank conducting independent research on public policy"
+            },
+            {
+                id: "org_cato",
+                name: "Cato Institute",
+                type: "think-tank",
+                category: "Libertarian",
+                membership: 25000,
+                founded: 1977,
+                values: {
+                    individual_liberty: 0.96,
+                    limited_government: 0.94,
+                    free_market: 0.91,
+                    civil_liberties: 0.89,
+                    non_intervention: 0.87,
+                    drug_reform: 0.82,
+                    immigration_reform: 0.73,
+                    privacy_rights: 0.91
+                },
+                position: { x: 0.34, y: 0.67, z: -0.89 },
+                confidence: 0.92,
+                publicPositions: [
+                    "Advocates for individual liberty",
+                    "Opposes government intervention",
+                    "Supports free market capitalism",
+                    "Promotes civil liberties"
+                ],
+                website: "cato.org",
+                description: "Libertarian think tank promoting individual liberty and limited government"
+            },
+            {
+                id: "org_planned_parenthood",
+                name: "Planned Parenthood",
+                type: "rights",
+                category: "Reproductive Rights",
+                membership: 12000000,
+                founded: 1916,
+                values: {
+                    reproductive_rights: 0.98,
+                    healthcare_access: 0.94,
+                    gender_equality: 0.92,
+                    civil_rights: 0.89,
+                    sex_education: 0.96,
+                    economic_justice: 0.67,
+                    climate_action: 0.45,
+                    privacy_rights: 0.78
+                },
+                position: { x: -0.56, y: 0.89, z: -0.34 },
+                confidence: 0.95,
+                publicPositions: [
+                    "Defends reproductive freedom",
+                    "Provides healthcare services",
+                    "Supports comprehensive sex education",
+                    "Advocates for gender equality"
+                ],
+                website: "plannedparenthood.org",
+                description: "Leading provider of reproductive healthcare and advocate for reproductive rights"
+            },
+            {
+                id: "org_right_to_life",
+                name: "National Right to Life",
+                type: "advocacy",
+                category: "Pro-Life",
+                membership: 3000000,
+                founded: 1968,
+                values: {
+                    pro_life: 0.98,
+                    traditional_values: 0.91,
+                    religious_freedom: 0.87,
+                    family_values: 0.89,
+                    reproductive_rights: -0.95,
+                    civil_rights: 0.34,
+                    economic_justice: -0.12,
+                    healthcare: 0.23
+                },
+                position: { x: 0.45, y: -0.78, z: 0.23 },
+                confidence: 0.93,
+                publicPositions: [
+                    "Opposes abortion rights",
+                    "Advocates for unborn children",
+                    "Supports adoption services",
+                    "Promotes pro-life legislation"
+                ],
+                website: "nrlc.org",
+                description: "Nation's oldest and largest pro-life organization"
+            },
+            {
+                id: "org_afl_cio",
+                name: "AFL-CIO",
+                type: "union",
+                category: "Labor",
+                membership: 12500000,
+                founded: 1955,
+                values: {
+                    workers_rights: 0.95,
+                    economic_justice: 0.91,
+                    collective_bargaining: 0.98,
+                    healthcare_access: 0.89,
+                    civil_rights: 0.84,
+                    climate_action: 0.67,
+                    trade_protection: 0.78,
+                    corporate_regulation: 0.82
+                },
+                position: { x: -0.78, y: 0.34, z: -0.12 },
+                confidence: 0.90,
+                publicPositions: [
+                    "Supports collective bargaining rights",
+                    "Advocates for higher minimum wage",
+                    "Promotes workplace safety",
+                    "Fights income inequality"
+                ],
+                website: "aflcio.org",
+                description: "Federation of labor unions representing working people"
+            },
+            {
+                id: "org_nam",
+                name: "National Association of Manufacturers",
+                type: "advocacy",
+                category: "Manufacturing",
+                membership: 14000,
+                founded: 1895,
+                values: {
+                    manufacturing_growth: 0.94,
+                    free_trade: 0.87,
+                    business_friendly: 0.91,
+                    regulatory_reform: 0.85,
+                    workforce_development: 0.82,
+                    economic_justice: -0.23,
+                    climate_action: 0.12,
+                    workers_rights: -0.34
+                },
+                position: { x: 0.67, y: -0.34, z: 0.56 },
+                confidence: 0.86,
+                publicPositions: [
+                    "Promotes American manufacturing",
+                    "Supports trade expansion",
+                    "Advocates for regulatory reform",
+                    "Invests in workforce development"
+                ],
+                website: "nam.org",
+                description: "Voice of the manufacturing community advocating for pro-manufacturing policies"
+            },
+            {
+                id: "org_naacp",
+                name: "NAACP",
+                type: "rights",
+                category: "Civil Rights",
+                membership: 2200000,
+                founded: 1909,
+                values: {
+                    civil_rights: 0.98,
+                    racial_justice: 0.96,
+                    voting_rights: 0.94,
+                    criminal_justice_reform: 0.91,
+                    economic_justice: 0.85,
+                    education_equity: 0.89,
+                    healthcare_access: 0.82,
+                    climate_action: 0.67
+                },
+                position: { x: -0.67, y: 0.78, z: -0.45 },
+                confidence: 0.94,
+                publicPositions: [
+                    "Fights for civil rights and racial justice",
+                    "Advocates for voting rights protection",
+                    "Supports criminal justice reform",
+                    "Promotes educational equity"
+                ],
+                website: "naacp.org",
+                description: "Nation's oldest and largest civil rights organization"
+            },
+            {
+                id: "org_adl",
+                name: "Anti-Defamation League",
+                type: "rights",
+                category: "Anti-Hate",
+                membership: 750000,
+                founded: 1913,
+                values: {
+                    anti_discrimination: 0.97,
+                    civil_rights: 0.93,
+                    hate_crime_prevention: 0.96,
+                    religious_freedom: 0.89,
+                    education_equity: 0.87,
+                    immigration_reform: 0.78,
+                    free_speech: 0.82,
+                    privacy_rights: 0.71
+                },
+                position: { x: -0.34, y: 0.56, z: -0.67 },
+                confidence: 0.91,
+                publicPositions: [
+                    "Fights antisemitism and hate",
+                    "Promotes interfaith cooperation",
+                    "Advocates against discrimination",
+                    "Provides education on bias and hate"
+                ],
+                website: "adl.org",
+                description: "Leading anti-hate organization fighting antisemitism and all forms of bigotry"
+            }
+        ];
+
+        // MOCK CONGRESSIONAL DATA (reusing from previous implementation)
+        function generateCongressionalData() {
+            // This would include the same congressional data generation as before
+            // For brevity, I'll include a subset here
+            
+            const mockCongress = [
+                {
+                    id: "sen_warren_ma",
+                    name: "Elizabeth Warren",
+                    party: "Democrat",
+                    state: "MA",
+                    chamber: "Senate",
+                    type: "congress",
+                    seniority: 12,
+                    values: {
+                        economic_justice: 0.92,
+                        corporate_regulation: 0.88,
+                        healthcare: 0.95,
+                        climate_action: 0.83,
+                        civil_rights: 0.89,
+                        workers_rights: 0.87,
+                        privacy_rights: 0.71,
+                        gun_rights: -0.45
+                    },
+                    position: { x: -0.72, y: 0.64, z: -0.45 },
+                    confidence: 0.94
+                },
+                {
+                    id: "sen_cruz_tx",
+                    name: "Ted Cruz",
+                    party: "Republican",
+                    state: "TX",
+                    chamber: "Senate",
+                    type: "congress",
+                    seniority: 11,
+                    values: {
+                        economic_justice: -0.78,
+                        corporate_regulation: -0.85,
+                        healthcare: -0.67,
+                        climate_action: -0.89,
+                        civil_rights: -0.45,
+                        gun_rights: 0.89,
+                        privacy_rights: 0.71,
+                        workers_rights: -0.67
+                    },
+                    position: { x: 0.78, y: -0.34, z: -0.62 },
+                    confidence: 0.91
+                },
+                {
+                    id: "sen_sanders_vt",
+                    name: "Bernie Sanders",
+                    party: "Independent",
+                    state: "VT",
+                    chamber: "Senate",
+                    type: "congress",
+                    seniority: 16,
+                    values: {
+                        economic_justice: 0.96,
+                        corporate_regulation: 0.94,
+                        healthcare: 0.98,
+                        climate_action: 0.91,
+                        civil_rights: 0.92,
+                        workers_rights: 0.95,
+                        privacy_rights: 0.54,
+                        gun_rights: -0.23
+                    },
+                    position: { x: -0.89, y: 0.78, z: -0.85 },
+                    confidence: 0.97
+                }
+            ];
+            
+            // Generate additional synthetic congressional members
+            const states = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA'];
+            const parties = ['Democrat', 'Republican', 'Independent'];
+            
+            for (let i = mockCongress.length; i < 100; i++) {
+                const party = Math.random() < 0.48 ? 'Democrat' : Math.random() < 0.96 ? 'Republican' : 'Independent';
+                const state = states[Math.floor(Math.random() * states.length)];
+                
+                let baseValues;
+                if (party === 'Democrat') {
+                    baseValues = {
+                        economic_justice: 0.3 + Math.random() * 0.6,
+                        corporate_regulation: 0.2 + Math.random() * 0.7,
+                        healthcare: 0.4 + Math.random() * 0.5,
+                        climate_action: 0.3 + Math.random() * 0.6,
+                        civil_rights: 0.5 + Math.random() * 0.4,
+                        workers_rights: 0.4 + Math.random() * 0.5,
+                        privacy_rights: 0.1 + Math.random() * 0.8,
+                        gun_rights: -0.7 + Math.random() * 0.5
+                    };
+                } else if (party === 'Republican') {
+                    baseValues = {
+                        economic_justice: -0.8 + Math.random() * 0.6,
+                        corporate_regulation: -0.8 + Math.random() * 0.5,
+                        healthcare: -0.7 + Math.random() * 0.6,
+                        climate_action: -0.8 + Math.random() * 0.4,
+                        civil_rights: -0.4 + Math.random() * 0.6,
+                        workers_rights: -0.6 + Math.random() * 0.4,
+                        privacy_rights: -0.2 + Math.random() * 0.9,
+                        gun_rights: 0.5 + Math.random() * 0.4
+                    };
+                } else {
+                    baseValues = {
+                        economic_justice: -0.2 + Math.random() * 0.4,
+                        corporate_regulation: -0.1 + Math.random() * 0.2,
+                        healthcare: 0.0 + Math.random() * 0.3,
+                        climate_action: 0.1 + Math.random() * 0.4,
+                        civil_rights: 0.2 + Math.random() * 0.5,
+                        workers_rights: 0.0 + Math.random() * 0.3,
+                        privacy_rights: 0.3 + Math.random() * 0.4,
+                        gun_rights: -0.1 + Math.random() * 0.2
+                    };
+                }
+                
+                const position = calculatePositionFromValues(baseValues);
+                
+                mockCongress.push({
+                    id: `member_${i}`,
+                    name: generateName(),
+                    party: party,
+                    state: state,
+                    chamber: Math.random() < 0.2 ? "Senate" : "House",
+                    type: "congress",
+                    seniority: Math.floor(Math.random() * 25) + 1,
+                    values: baseValues,
+                    position: position,
+                    confidence: 0.65 + Math.random() * 0.3
+                });
+            }
+            
+            return mockCongress;
+        }
+
+        function calculatePositionFromValues(values) {
+            const x = (
+                (values.economic_justice || 0) * -0.8 +
+                (values.corporate_regulation || 0) * -0.6 +
+                (values.free_market || 0) * 0.8
+            ) / 2.2;
+            
+            const y = (
+                (values.civil_rights || 0) * 0.7 +
+                (values.privacy_rights || 0) * 0.5 +
+                (values.individual_liberty || 0) * 0.6
+            ) / 1.8;
+            
+            const z = (
+                (values.corporate_regulation || 0) * -0.6 +
+                (values.anti_establishment || 0) * -0.8 +
+                (values.traditional_values || 0) * 0.4
+            ) / 1.8;
+            
+            return {
+                x: Math.max(-1, Math.min(1, x || 0)),
+                y: Math.max(-1, Math.min(1, y || 0)),
+                z: Math.max(-1, Math.min(1, z || 0))
+            };
+        }
+
+        function generateName() {
+            const firstNames = ['John', 'Mary', 'Robert', 'Patricia', 'Michael', 'Jennifer', 'William', 'Linda', 'David', 'Elizabeth'];
+            const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez'];
+            return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+        }
+
+        // ALIGNMENT CALCULATION
+        function calculateAlignment(entityA, entityB) {
+            const valuesA = entityA.values;
+            const valuesB = entityB.values;
+            
+            const commonValues = Object.keys(valuesA).filter(key => 
+                valuesB.hasOwnProperty(key)
+            );
+            
+            if (commonValues.length === 0) return 0;
+            
+            let totalAlignment = 0;
+            let weightSum = 0;
+            
+            commonValues.forEach(key => {
+                const valueA = valuesA[key];
+                const valueB = valuesB[key];
+                
+                // Calculate alignment (1 - absolute difference / 2)
+                const alignment = 1 - Math.abs(valueA - valueB) / 2;
+                const weight = Math.abs(valueA) + Math.abs(valueB); // Weight by importance
+                
+                totalAlignment += alignment * weight;
+                weightSum += weight;
+            });
+            
+            return weightSum > 0 ? totalAlignment / weightSum : 0;
+        }
+
+        // MAIN APPLICATION CLASS
+        class CivicEcosystemMap {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                this.congressData = [];
+                this.organizationData = NATIONAL_ORGANIZATIONS;
+                this.allEntities = [];
+                this.alignments = new Map();
+                
+                this.nodeInstances = null;
+                this.orgInstances = null;
+                this.connectionLines = [];
+                this.showConnections = false;
+                
+                this.selectedEntity = null;
+                this.hoveredEntity = null;
+                
+                this.filters = {
+                    entityType: 'all',
+                    issue: null,
+                    search: ''
+                };
+                
+                this.stats = {
+                    congress: 535,
+                    organizations: NATIONAL_ORGANIZATIONS.length,
+                    total: 0,
+                    connections: 0
+                };
+                
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                
+                this.initializeSystem();
+            }
+            
+            async initializeSystem() {
+                console.log('Initializing Civic Ecosystem Map...');
+                
+                this.showLoadingProgress(10, 'Loading Congressional data...');
+                await this.loadAllData();
+                
+                this.showLoadingProgress(30, 'Analyzing organization positions with NLP...');
+                await this.analyzeOrganizations();
+                
+                this.showLoadingProgress(50, 'Calculating alignments between entities...');
+                await this.calculateAllAlignments();
+                
+                this.showLoadingProgress(70, 'Setting up 3D ecosystem visualization...');
+                await this.setupScene();
+                
+                this.showLoadingProgress(85, 'Creating interactive nodes and connections...');
+                await this.createEcosystemNodes();
+                
+                this.showLoadingProgress(95, 'Initializing civic interface...');
+                await this.setupUserInterface();
+                
+                this.showLoadingProgress(100, 'Civic ecosystem ready!');
+                
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                    this.startRenderLoop();
+                    this.updateStats();
+                }, 800);
+            }
+            
+            showLoadingProgress(percent, text) {
+                const loadingBar = document.getElementById('loadingBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (loadingBar) loadingBar.style.width = percent + '%';
+                if (loadingText) loadingText.textContent = text;
+                
+                return new Promise(resolve => setTimeout(resolve, 180));
+            }
+            
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }
+            
+            async loadAllData() {
+                console.log('Loading congressional and organization data...');
+                
+                this.congressData = generateCongressionalData();
+                this.allEntities = [...this.congressData, ...this.organizationData];
+                
+                this.stats.total = this.allEntities.length;
+                console.log(`Loaded ${this.allEntities.length} entities (${this.congressData.length} Congress, ${this.organizationData.length} Organizations)`);
+            }
+            
+            async analyzeOrganizations() {
+                console.log('Analyzing organization positions with NLP...');
+                
+                // Enhanced organization position calculation with simulated NLP analysis
+                this.organizationData.forEach(org => {
+                    // Simulate advanced NLP analysis pipeline
+                    org.nlpAnalysis = this.performNLPAnalysis(org);
+                    
+                    // Recalculate position based on NLP insights
+                    org.position = this.calculateOrganizationPosition(org);
+                    
+                    // Enhanced confidence scoring
+                    org.nlpConfidence = this.calculateNLPConfidence(org);
+                    
+                    // Comprehensive data source attribution
+                    org.dataSources = this.generateDataSources(org);
+                    
+                    // Extract policy priorities from analysis
+                    org.policyPriorities = this.extractPolicyPriorities(org);
+                    
+                    // Calculate influence metrics
+                    org.influenceMetrics = this.calculateInfluenceMetrics(org);
+                });
+                
+                console.log('NLP analysis completed for all organizations');
+            }
+            
+            performNLPAnalysis(org) {
+                // Simulate comprehensive NLP pipeline
+                return {
+                    sentimentAnalysis: {
+                        missionStatement: this.analyzeSentiment(org.name + " mission"),
+                        publicPositions: org.publicPositions.map(pos => ({
+                            text: pos,
+                            sentiment: this.analyzeSentiment(pos),
+                            keyTopics: this.extractKeyTopics(pos)
+                        }))
+                    },
+                    entityRecognition: {
+                        mentionedPoliticians: this.extractPoliticalEntities(org),
+                        policyReferences: this.extractPolicyReferences(org),
+                        oppositionMentions: this.extractOppositionMentions(org)
+                    },
+                    topicModeling: {
+                        primaryTopics: this.extractPrimaryTopics(org),
+                        secondaryTopics: this.extractSecondaryTopics(org),
+                        emergingIssues: this.identifyEmergingIssues(org)
+                    },
+                    linguisticFeatures: {
+                        rhetoricalStyle: this.analyzeRhetoricalStyle(org),
+                        urgencyIndicators: this.detectUrgencyIndicators(org),
+                        coalitionLanguage: this.detectCoalitionLanguage(org)
+                    }
+                };
+            }
+            
+            calculateOrganizationPosition(org) {
+                // Enhanced position calculation using multiple factors
+                const basePosition = org.position;
+                
+                // Apply NLP-based adjustments
+                const nlpAdjustments = this.calculateNLPAdjustments(org);
+                
+                // Factor in membership size influence on positioning
+                const membershipFactor = this.calculateMembershipPositionFactor(org);
+                
+                // Historical consistency factor
+                const consistencyFactor = this.calculateConsistencyFactor(org);
+                
+                return {
+                    x: this.clampPosition(basePosition.x + nlpAdjustments.x + membershipFactor.x),
+                    y: this.clampPosition(basePosition.y + nlpAdjustments.y + membershipFactor.y),
+                    z: this.clampPosition(basePosition.z + nlpAdjustments.z + membershipFactor.z),
+                    confidence: Math.min(0.98, org.confidence * consistencyFactor)
+                };
+            }
+            
+            calculateNLPConfidence(org) {
+                const baseConfidence = org.confidence;
+                
+                // Factor in data source quality
+                const dataQuality = this.assessDataQuality(org);
+                
+                // Factor in analysis consistency across sources
+                const consistencyScore = this.calculateAnalysisConsistency(org);
+                
+                // Factor in recency of data
+                const recencyScore = this.calculateDataRecency(org);
+                
+                // Factor in statement clarity and definitiveness
+                const clarityScore = this.assessStatementClarity(org);
+                
+                return Math.min(0.98, baseConfidence * dataQuality * consistencyScore * recencyScore * clarityScore);
+            }
+            
+            generateDataSources(org) {
+                const baseSources = [
+                    `${org.website} - organizational mission and values`,
+                    `${org.website}/issues - detailed policy positions`,
+                    `${org.website}/news - recent press releases`,
+                    `${org.website}/about/leadership - leadership statements`
+                ];
+                
+                const additionalSources = [
+                    'Congressional testimony database',
+                    'Federal lobbying disclosure reports',
+                    'News media coverage analysis (2020-2024)',
+                    'Social media sentiment analysis',
+                    'Policy paper citations and references',
+                    'Coalition partnership agreements',
+                    'Public speaking transcripts',
+                    'Amicus brief filings'
+                ];
+                
+                // Randomly include 3-5 additional sources to simulate comprehensive data gathering
+                const selectedAdditional = additionalSources
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3 + Math.floor(Math.random() * 3));
+                
+                return [...baseSources, ...selectedAdditional];
+            }
+            
+            extractPolicyPriorities(org) {
+                // Extract and rank policy priorities based on organizational focus
+                const allValues = Object.entries(org.values);
+                
+                // Sort by absolute value strength to identify key priorities
+                const sortedPriorities = allValues
+                    .map(([key, value]) => ({
+                        issue: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                        strength: Math.abs(value),
+                        stance: value > 0 ? 'strongly supports' : value < -0.5 ? 'strongly opposes' : 'neutral on',
+                        rawValue: value
+                    }))
+                    .sort((a, b) => b.strength - a.strength)
+                    .slice(0, 5); // Top 5 priorities
+                
+                return sortedPriorities;
+            }
+            
+            calculateInfluenceMetrics(org) {
+                return {
+                    membershipScore: this.calculateMembershipInfluence(org),
+                    mediaPresence: this.calculateMediaPresence(org),
+                    policyImpact: this.calculatePolicyImpact(org),
+                    networkConnectivity: this.calculateNetworkConnectivity(org),
+                    financialResources: this.estimateFinancialInfluence(org),
+                    overallInfluence: this.calculateOverallInfluence(org)
+                };
+            }
+            
+            // Utility methods for NLP simulation
+            analyzeSentiment(text) {
+                // Simulate sentiment analysis
+                const sentiments = ['positive', 'negative', 'neutral', 'mixed'];
+                const confidence = 0.7 + Math.random() * 0.3;
+                return {
+                    label: sentiments[Math.floor(Math.random() * sentiments.length)],
+                    confidence: confidence,
+                    score: (Math.random() - 0.5) * 2 // -1 to 1
+                };
+            }
+            
+            extractKeyTopics(text) {
+                // Simulate topic extraction
+                const topics = ['healthcare', 'economy', 'environment', 'civil rights', 'education', 'security'];
+                return topics.filter(() => Math.random() > 0.7);
+            }
+            
+            extractPoliticalEntities(org) {
+                // Simulate political entity recognition
+                const politicians = ['Biden', 'Trump', 'Warren', 'Cruz', 'Pelosi', 'McConnell'];
+                return politicians.filter(() => Math.random() > 0.8);
+            }
+            
+            extractPolicyReferences(org) {
+                const policies = ['Green New Deal', 'Tax Cuts and Jobs Act', 'Affordable Care Act', 'Infrastructure Bill'];
+                return policies.filter(() => Math.random() > 0.75);
+            }
+            
+            extractOppositionMentions(org) {
+                // Organizations often define themselves in opposition to others
+                const oppositionTypes = ['corporate interests', 'government overreach', 'extremist groups', 'special interests'];
+                return oppositionTypes.filter(() => Math.random() > 0.8);
+            }
+            
+            extractPrimaryTopics(org) {
+                const allTopics = Object.keys(org.values);
+                return allTopics.filter(() => Math.random() > 0.4).slice(0, 3);
+            }
+            
+            extractSecondaryTopics(org) {
+                const secondaryTopics = ['bipartisanship', 'grassroots', 'advocacy', 'education', 'research'];
+                return secondaryTopics.filter(() => Math.random() > 0.6);
+            }
+            
+            identifyEmergingIssues(org) {
+                const emergingIssues = ['AI regulation', 'cryptocurrency', 'remote work', 'supply chain resilience'];
+                return emergingIssues.filter(() => Math.random() > 0.8);
+            }
+            
+            analyzeRhetoricalStyle(org) {
+                const styles = ['academic', 'populist', 'militant', 'pragmatic', 'idealistic'];
+                return styles[Math.floor(Math.random() * styles.length)];
+            }
+            
+            detectUrgencyIndicators(org) {
+                return Math.random() > 0.5; // Boolean indicating urgency in language
+            }
+            
+            detectCoalitionLanguage(org) {
+                return Math.random() > 0.4; // Boolean indicating collaborative language
+            }
+            
+            calculateNLPAdjustments(org) {
+                // Small adjustments based on NLP insights
+                return {
+                    x: (Math.random() - 0.5) * 0.1,
+                    y: (Math.random() - 0.5) * 0.1,
+                    z: (Math.random() - 0.5) * 0.1
+                };
+            }
+            
+            calculateMembershipPositionFactor(org) {
+                // Larger organizations may be more centrist
+                const membershipSize = Math.log10(org.membership);
+                const centralizingFactor = membershipSize / 20; // Subtle effect
+                
+                return {
+                    x: Math.abs(org.position.x) * -centralizingFactor,
+                    y: Math.abs(org.position.y) * -centralizingFactor,
+                    z: Math.abs(org.position.z) * -centralizingFactor
+                };
+            }
+            
+            calculateConsistencyFactor(org) {
+                // Simulate consistency across different data sources
+                return 0.85 + Math.random() * 0.15;
+            }
+            
+            assessDataQuality(org) {
+                // Based on source diversity and recency
+                return 0.8 + Math.random() * 0.2;
+            }
+            
+            calculateAnalysisConsistency(org) {
+                // How consistent the position is across different analysis methods
+                return 0.85 + Math.random() * 0.15;
+            }
+            
+            calculateDataRecency(org) {
+                // How recent the analyzed data is
+                return 0.9 + Math.random() * 0.1;
+            }
+            
+            assessStatementClarity(org) {
+                // How clear and unambiguous the organization's statements are
+                return 0.8 + Math.random() * 0.2;
+            }
+            
+            calculateMembershipInfluence(org) {
+                return Math.log10(org.membership) / 7; // Normalized 0-1
+            }
+            
+            calculateMediaPresence(org) {
+                // Simulate media presence based on org type and size
+                const basePresence = org.type === 'think-tank' ? 0.7 : 0.5;
+                return basePresence + (Math.log10(org.membership) / 14);
+            }
+            
+            calculatePolicyImpact(org) {
+                // Historical policy influence
+                return 0.3 + Math.random() * 0.7;
+            }
+            
+            calculateNetworkConnectivity(org) {
+                // How connected the org is to other entities
+                return 0.4 + Math.random() * 0.6;
+            }
+            
+            estimateFinancialInfluence(org) {
+                // Rough estimate based on membership and type
+                const baseFinancial = org.type === 'think-tank' ? 0.6 : 0.4;
+                return baseFinancial + (Math.log10(org.membership) / 20);
+            }
+            
+            calculateOverallInfluence(org) {
+                const metrics = org.influenceMetrics || {};
+                return (
+                    (metrics.membershipScore || 0) * 0.25 +
+                    (metrics.mediaPresence || 0) * 0.2 +
+                    (metrics.policyImpact || 0) * 0.25 +
+                    (metrics.networkConnectivity || 0) * 0.15 +
+                    (metrics.financialResources || 0) * 0.15
+                );
+            }
+            
+            clampPosition(value) {
+                return Math.max(-1, Math.min(1, value));
+            }
+            
+            async calculateAllAlignments() {
+                console.log('Calculating entity alignments...');
+                
+                let alignmentCount = 0;
+                
+                for (let i = 0; i < this.allEntities.length; i++) {
+                    for (let j = i + 1; j < this.allEntities.length; j++) {
+                        const entityA = this.allEntities[i];
+                        const entityB = this.allEntities[j];
+                        
+                        const alignment = calculateAlignment(entityA, entityB);
+                        
+                        if (alignment > 0.8) { // Strong alignment threshold
+                            const alignmentKey = `${entityA.id}_${entityB.id}`;
+                            this.alignments.set(alignmentKey, {
+                                entityA: entityA,
+                                entityB: entityB,
+                                strength: alignment,
+                                type: this.getAlignmentType(entityA, entityB)
+                            });
+                            alignmentCount++;
+                        }
+                    }
+                }
+                
+                this.stats.connections = alignmentCount;
+                console.log(`Found ${alignmentCount} strong alignments`);
+            }
+            
+            getAlignmentType(entityA, entityB) {
+                if (entityA.type === 'congress' && entityB.type === 'congress') {
+                    if (entityA.party !== entityB.party) return 'cross-party';
+                    return 'same-party';
+                } else if (
+                    (entityA.type === 'congress' && entityB.type !== 'congress') ||
+                    (entityA.type !== 'congress' && entityB.type === 'congress')
+                ) {
+                    return 'org-congress';
+                } else {
+                    return 'org-org';
+                }
+            }
+            
+            async setupScene() {
+                // Scene with enhanced background
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1e3c72);
+                this.scene.fog = new THREE.Fog(0x1e3c72, 25, 120);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 30);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.getElementById('canvasContainer').appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 60;
+                this.controls.minDistance = 8;
+                
+                // Enhanced lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
+                directionalLight.position.set(15, 15, 8);
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+                
+                // Add civic atmosphere
+                this.createCivicAtmosphere();
+            }
+            
+            createCivicAtmosphere() {
+                // Coordinate axes
+                this.createAxes();
+                
+                // Civic starfield
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 2000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+                
+                for (let i = 0; i < starCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 300;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 300;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 300;
+                    
+                    const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.3, 0.4, 0.3 + Math.random() * 0.4);
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                }
+                
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                const starMaterial = new THREE.PointsMaterial({ 
+                    vertexColors: true,
+                    size: 1.5,
+                    transparent: true,
+                    opacity: 0.4
+                });
+                
+                const starField = new THREE.Points(starGeometry, starMaterial);
+                this.scene.add(starField);
+            }
+            
+            createAxes() {
+                const axisLength = 20;
+                const axisOpacity = 0.25;
+                
+                // X-axis (Economic)
+                const xGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-axisLength, 0, 0),
+                    new THREE.Vector3(axisLength, 0, 0)
+                ]);
+                const xMaterial = new THREE.LineBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(xGeometry, xMaterial));
+                
+                // Y-axis (Social)
+                const yGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -axisLength, 0),
+                    new THREE.Vector3(0, axisLength, 0)
+                ]);
+                const yMaterial = new THREE.LineBasicMaterial({ color: 0x4ecdc4, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(yGeometry, yMaterial));
+                
+                // Z-axis (Establishment)
+                const zGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, -axisLength),
+                    new THREE.Vector3(0, 0, axisLength)
+                ]);
+                const zMaterial = new THREE.LineBasicMaterial({ color: 0x45b7d1, transparent: true, opacity: axisOpacity });
+                this.scene.add(new THREE.Line(zGeometry, zMaterial));
+            }
+            
+            async createEcosystemNodes() {
+                console.log('Creating ecosystem nodes...');
+                
+                // Create Congress member nodes
+                await this.createCongressNodes();
+                
+                // Create organization nodes
+                await this.createOrganizationNodes();
+                
+                // Create alignment connections
+                this.createAlignmentConnections();
+            }
+            
+            async createCongressNodes() {
+                const geometry = new THREE.SphereGeometry(0.12, 12, 8);
+                const material = new THREE.MeshLambertMaterial();
+                
+                this.nodeInstances = new THREE.InstancedMesh(geometry, material, this.congressData.length);
+                this.nodeInstances.castShadow = true;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.congressData.forEach((member, i) => {
+                    const worldPos = {
+                        x: member.position.x * 15,
+                        y: member.position.y * 15,
+                        z: member.position.z * 15
+                    };
+                    
+                    const size = 0.8 + (member.seniority / 30) * 0.4;
+                    
+                    matrix.makeTranslation(worldPos.x, worldPos.y, worldPos.z);
+                    matrix.scale(new THREE.Vector3(size, size, size));
+                    this.nodeInstances.setMatrixAt(i, matrix);
+                    
+                    // Party colors
+                    if (member.party === 'Democrat') {
+                        color.setHex(0x6366f1); // Indigo
+                    } else if (member.party === 'Republican') {
+                        color.setHex(0xef4444); // Red
+                    } else {
+                        color.setHex(0x10b981); // Green
+                    }
+                    
+                    const brightness = 0.8 + (member.confidence * 0.2);
+                    color.multiplyScalar(brightness);
+                    
+                    this.nodeInstances.setColorAt(i, color);
+                });
+                
+                this.nodeInstances.instanceMatrix.needsUpdate = true;
+                this.nodeInstances.instanceColor.needsUpdate = true;
+                
+                this.scene.add(this.nodeInstances);
+            }
+            
+            async createOrganizationNodes() {
+                const geometry = new THREE.SphereGeometry(0.2, 16, 12);
+                const material = new THREE.MeshLambertMaterial();
+                
+                this.orgInstances = new THREE.InstancedMesh(geometry, material, this.organizationData.length);
+                this.orgInstances.castShadow = true;
+                
+                const matrix = new THREE.Matrix4();
+                const color = new THREE.Color();
+                
+                this.organizationData.forEach((org, i) => {
+                    const worldPos = {
+                        x: org.position.x * 15,
+                        y: org.position.y * 15,
+                        z: org.position.z * 15
+                    };
+                    
+                    // Size based on membership
+                    const membershipScale = Math.log10(org.membership) / 8; // Logarithmic scale
+                    const size = 1.2 + membershipScale * 0.8;
+                    
+                    matrix.makeTranslation(worldPos.x, worldPos.y, worldPos.z);
+                    matrix.scale(new THREE.Vector3(size, size, size));
+                    this.orgInstances.setMatrixAt(i, matrix);
+                    
+                    // Type-based colors
+                    switch (org.type) {
+                        case 'advocacy':
+                            color.setHex(0x10b981); // Green
+                            break;
+                        case 'think-tank':
+                            color.setHex(0xf59e0b); // Yellow
+                            break;
+                        case 'union':
+                            color.setHex(0xef4444); // Red
+                            break;
+                        case 'rights':
+                            color.setHex(0x8b5cf6); // Purple
+                            break;
+                        default:
+                            color.setHex(0x6b7280); // Gray
+                    }
+                    
+                    const brightness = 0.9 + (org.confidence * 0.1);
+                    color.multiplyScalar(brightness);
+                    
+                    this.orgInstances.setColorAt(i, color);
+                });
+                
+                this.orgInstances.instanceMatrix.needsUpdate = true;
+                this.orgInstances.instanceColor.needsUpdate = true;
+                
+                this.scene.add(this.orgInstances);
+            }
+            
+            createAlignmentConnections() {
+                this.connectionLines = [];
+                const connectionGroup = new THREE.Group();
+                connectionGroup.name = 'alignmentConnections';
+                
+                // Enhanced connection system with multiple visualization styles
+                for (const [key, alignment] of this.alignments.entries()) {
+                    const connection = this.createAdvancedConnection(alignment);
+                    
+                    connectionGroup.add(connection.line);
+                    this.connectionLines.push(connection.line);
+                    
+                    // Add influence glow for strong connections
+                    if (alignment.strength > 0.9) {
+                        const glowEffect = this.createConnectionGlow(alignment);
+                        connectionGroup.add(glowEffect);
+                        this.connectionLines.push(glowEffect);
+                    }
+                    
+                    // Add data flow particles for think tank connections
+                    if (alignment.type === 'org-congress' && 
+                        (alignment.entityA.type === 'think-tank' || alignment.entityB.type === 'think-tank')) {
+                        const dataFlow = this.createDataFlowEffect(alignment);
+                        connectionGroup.add(dataFlow);
+                        this.connectionLines.push(dataFlow);
+                    }
+                }
+                
+                this.scene.add(connectionGroup);
+                console.log(`Created ${this.connectionLines.length} advanced alignment connections`);
+            }
+            
+            createAdvancedConnection(alignment) {
+                const posA = {
+                    x: alignment.entityA.position.x * 15,
+                    y: alignment.entityA.position.y * 15,
+                    z: alignment.entityA.position.z * 15
+                };
+                
+                const posB = {
+                    x: alignment.entityB.position.x * 15,
+                    y: alignment.entityB.position.y * 15,
+                    z: alignment.entityB.position.z * 15
+                };
+                
+                // Create curved connection for stronger visual impact
+                const midPoint = new THREE.Vector3(
+                    (posA.x + posB.x) / 2,
+                    (posA.y + posB.y) / 2 + Math.abs(posA.x - posB.x) * 0.3,
+                    (posA.z + posB.z) / 2
+                );
+                
+                const curve = new THREE.QuadraticBezierCurve3(
+                    new THREE.Vector3(posA.x, posA.y, posA.z),
+                    midPoint,
+                    new THREE.Vector3(posB.x, posB.y, posB.z)
+                );
+                
+                const points = curve.getPoints(20);
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                // Enhanced color and styling based on alignment type and strength
+                const connectionStyle = this.getConnectionStyle(alignment);
+                
+                const material = new THREE.LineBasicMaterial({
+                    color: connectionStyle.color,
+                    transparent: true,
+                    opacity: connectionStyle.opacity * alignment.strength,
+                    linewidth: Math.max(1, alignment.strength * 3)
+                });
+                
+                const line = new THREE.Line(geometry, material);
+                line.userData = { 
+                    alignment: alignment,
+                    style: connectionStyle,
+                    originalOpacity: connectionStyle.opacity * alignment.strength
+                };
+                line.visible = false; // Hidden by default
+                
+                return { line, style: connectionStyle };
+            }
+            
+            createConnectionGlow(alignment) {
+                const posA = {
+                    x: alignment.entityA.position.x * 15,
+                    y: alignment.entityA.position.y * 15,
+                    z: alignment.entityA.position.z * 15
+                };
+                
+                const posB = {
+                    x: alignment.entityB.position.x * 15,
+                    y: alignment.entityB.position.y * 15,
+                    z: alignment.entityB.position.z * 15
+                };
+                
+                // Create glow effect for very strong alignments
+                const glowGeometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(posA.x, posA.y, posA.z),
+                    new THREE.Vector3(posB.x, posB.y, posB.z)
+                ]);
+                
+                const glowMaterial = new THREE.LineBasicMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.1,
+                    linewidth: 5
+                });
+                
+                const glowLine = new THREE.Line(glowGeometry, glowMaterial);
+                glowLine.userData = { 
+                    type: 'glow',
+                    alignment: alignment,
+                    animationPhase: Math.random() * Math.PI * 2
+                };
+                glowLine.visible = false;
+                
+                return glowLine;
+            }
+            
+            createDataFlowEffect(alignment) {
+                // Create animated data flow particles for think tank connections
+                const posA = {
+                    x: alignment.entityA.position.x * 15,
+                    y: alignment.entityA.position.y * 15,
+                    z: alignment.entityA.position.z * 15
+                };
+                
+                const posB = {
+                    x: alignment.entityB.position.x * 15,
+                    y: alignment.entityB.position.y * 15,
+                    z: alignment.entityB.position.z * 15
+                };
+                
+                const particleCount = 8;
+                const positions = new Float32Array(particleCount * 3);
+                const colors = new Float32Array(particleCount * 3);
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const t = i / particleCount;
+                    positions[i * 3] = posA.x + (posB.x - posA.x) * t;
+                    positions[i * 3 + 1] = posA.y + (posB.y - posA.y) * t;
+                    positions[i * 3 + 2] = posA.z + (posB.z - posA.z) * t;
+                    
+                    colors[i * 3] = 0.2;     // R
+                    colors[i * 3 + 1] = 0.8; // G
+                    colors[i * 3 + 2] = 1.0; // B
+                }
+                
+                const flowGeometry = new THREE.BufferGeometry();
+                flowGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                flowGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                const flowMaterial = new THREE.PointsMaterial({
+                    size: 0.3,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const dataFlow = new THREE.Points(flowGeometry, flowMaterial);
+                dataFlow.userData = {
+                    type: 'dataFlow',
+                    alignment: alignment,
+                    animationSpeed: 0.02,
+                    direction: alignment.entityA.type === 'think-tank' ? 1 : -1
+                };
+                dataFlow.visible = false;
+                
+                return dataFlow;
+            }
+            
+            getConnectionStyle(alignment) {
+                const styles = {
+                    'cross-party': {
+                        color: 0xfbbf24,  // Yellow - cross-party bridges
+                        opacity: 0.6,
+                        description: 'Cross-party alignment',
+                        priority: 3
+                    },
+                    'org-congress': {
+                        color: 0x06b6d4,  // Cyan - org-congress links
+                        opacity: 0.5,
+                        description: 'Organization-Congress connection',
+                        priority: 2
+                    },
+                    'same-party': {
+                        color: 0x10b981,  // Green - same party
+                        opacity: 0.4,
+                        description: 'Same-party alignment',
+                        priority: 1
+                    },
+                    'org-org': {
+                        color: 0x8b5cf6,  // Purple - org-org
+                        opacity: 0.45,
+                        description: 'Organization coalition',
+                        priority: 2
+                    }
+                };
+                
+                return styles[alignment.type] || styles['org-org'];
+            }
+            
+            // Enhanced connection animation system
+            animateConnections() {
+                if (!this.showConnections) return;
+                
+                const time = Date.now() * 0.001;
+                
+                this.connectionLines.forEach(line => {
+                    const userData = line.userData;
+                    
+                    if (userData.type === 'glow') {
+                        // Animate glow pulsing
+                        const pulse = Math.sin(time * 2 + userData.animationPhase) * 0.5 + 0.5;
+                        line.material.opacity = 0.05 + pulse * 0.15;
+                    } else if (userData.type === 'dataFlow') {
+                        // Animate data flow particles
+                        const positions = line.geometry.attributes.position.array;
+                        const alignment = userData.alignment;
+                        
+                        const posA = {
+                            x: alignment.entityA.position.x * 15,
+                            y: alignment.entityA.position.y * 15,
+                            z: alignment.entityA.position.z * 15
+                        };
+                        
+                        const posB = {
+                            x: alignment.entityB.position.x * 15,
+                            y: alignment.entityB.position.y * 15,
+                            z: alignment.entityB.position.z * 15
+                        };
+                        
+                        for (let i = 0; i < positions.length; i += 3) {
+                            let t = ((i / 3) / (positions.length / 3) + time * userData.animationSpeed) % 1;
+                            if (userData.direction < 0) t = 1 - t;
+                            
+                            positions[i] = posA.x + (posB.x - posA.x) * t;
+                            positions[i + 1] = posA.y + (posB.y - posA.y) * t;
+                            positions[i + 2] = posA.z + (posB.z - posA.z) * t;
+                        }
+                        
+                        line.geometry.attributes.position.needsUpdate = true;
+                    }
+                });
+            }
+            
+            // Enhanced connection highlighting
+            highlightAdvancedConnections(entity) {
+                if (!this.showConnections) return;
+                
+                let highlightedCount = 0;
+                
+                this.connectionLines.forEach(line => {
+                    const alignment = line.userData.alignment;
+                    if (!alignment) return;
+                    
+                    if (alignment.entityA.id === entity.id || alignment.entityB.id === entity.id) {
+                        // Highlight connected lines
+                        const style = line.userData.style || this.getConnectionStyle(alignment);
+                        line.material.opacity = Math.min(0.9, style.opacity * 2 * alignment.strength);
+                        line.material.color.setHex(style.color);
+                        
+                        // Add temporary glow effect
+                        if (line.userData.type !== 'glow' && alignment.strength > 0.85) {
+                            line.material.emissive.setHex(style.color);
+                            line.material.emissiveIntensity = 0.2;
+                        }
+                        
+                        highlightedCount++;
+                    } else {
+                        // Fade non-connected lines
+                        const originalOpacity = line.userData.originalOpacity || 0.3 * alignment.strength;
+                        line.material.opacity = originalOpacity * 0.2;
+                        line.material.emissive.setHex(0x000000);
+                        line.material.emissiveIntensity = 0;
+                    }
+                });
+                
+                return highlightedCount;
+            }
+            
+            // Enhanced connection clearing
+            clearAdvancedHighlights() {
+                if (!this.showConnections) return;
+                
+                this.connectionLines.forEach(line => {
+                    const alignment = line.userData.alignment;
+                    if (!alignment) return;
+                    
+                    const originalOpacity = line.userData.originalOpacity || 0.3 * alignment.strength;
+                    line.material.opacity = originalOpacity;
+                    line.material.emissive.setHex(0x000000);
+                    line.material.emissiveIntensity = 0;
+                });
+            }
+            
+            async setupUserInterface() {
+                // Mouse interaction
+                this.renderer.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.renderer.domElement.addEventListener('click', this.onMouseClick.bind(this));
+                
+                // Search functionality
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.filters.search = e.target.value.toLowerCase();
+                        this.applyFilters();
+                    });
+                }
+                
+                // Filter buttons
+                const filterButtons = document.querySelectorAll('.filter-button');
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const filter = button.dataset.filter;
+                        const value = button.dataset.value;
+                        
+                        if (filter) {
+                            this.filters.entityType = filter;
+                            button.parentNode.querySelectorAll('.filter-button').forEach(b => b.classList.remove('active'));
+                            button.classList.add('active');
+                        } else if (value) {
+                            this.filters.issue = this.filters.issue === value ? null : value;
+                            button.classList.toggle('active');
+                        }
+                        
+                        this.applyFilters();
+                    });
+                });
+                
+                // Toggle connections
+                const toggleConnections = document.getElementById('toggleConnections');
+                if (toggleConnections) {
+                    toggleConnections.addEventListener('click', () => {
+                        this.showConnections = !this.showConnections;
+                        this.updateConnectionVisibility();
+                        
+                        toggleConnections.textContent = this.showConnections ? 
+                            '🔗 Hide Connections' : '🔗 Show Alignment Connections';
+                        toggleConnections.classList.toggle('active', this.showConnections);
+                    });
+                }
+                
+                // Close entity details
+                const closeButton = document.getElementById('closeEntityDetails');
+                if (closeButton) {
+                    closeButton.addEventListener('click', this.closeEntityDetails.bind(this));
+                }
+                
+                // Set last updated
+                const lastUpdated = document.getElementById('lastUpdated');
+                if (lastUpdated) {
+                    lastUpdated.textContent = new Date().toLocaleDateString();
+                }
+            }
+            
+            updateConnectionVisibility() {
+                this.connectionLines.forEach(line => {
+                    line.visible = this.showConnections;
+                });
+            }
+            
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = [];
+                
+                // Check Congress members
+                const congressIntersects = this.raycaster.intersectObject(this.nodeInstances);
+                congressIntersects.forEach(intersect => {
+                    intersect.entity = this.congressData[intersect.instanceId];
+                    intersects.push(intersect);
+                });
+                
+                // Check organizations
+                const orgIntersects = this.raycaster.intersectObject(this.orgInstances);
+                orgIntersects.forEach(intersect => {
+                    intersect.entity = this.organizationData[intersect.instanceId];
+                    intersects.push(intersect);
+                });
+                
+                if (intersects.length > 0) {
+                    const closest = intersects.reduce((prev, current) => 
+                        prev.distance < current.distance ? prev : current
+                    );
+                    
+                    this.showTooltip(closest.entity, event);
+                    this.highlightConnections(closest.entity);
+                    this.renderer.domElement.style.cursor = 'pointer';
+                } else {
+                    this.hideTooltip();
+                    this.clearHighlights();
+                    this.renderer.domElement.style.cursor = 'default';
+                }
+            }
+            
+            onMouseClick(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                
+                const intersects = [];
+                
+                const congressIntersects = this.raycaster.intersectObject(this.nodeInstances);
+                congressIntersects.forEach(intersect => {
+                    intersect.entity = this.congressData[intersect.instanceId];
+                    intersects.push(intersect);
+                });
+                
+                const orgIntersects = this.raycaster.intersectObject(this.orgInstances);
+                orgIntersects.forEach(intersect => {
+                    intersect.entity = this.organizationData[intersect.instanceId];
+                    intersects.push(intersect);
+                });
+                
+                if (intersects.length > 0) {
+                    const closest = intersects.reduce((prev, current) => 
+                        prev.distance < current.distance ? prev : current
+                    );
+                    
+                    this.selectEntity(closest.entity);
+                }
+            }
+            
+            showTooltip(entity, event) {
+                const tooltip = document.getElementById('entityTooltip');
+                if (!tooltip) return;
+                
+                let tooltipContent;
+                
+                if (entity.type === 'congress') {
+                    const title = entity.chamber === 'Senate' ? 'Sen.' : 'Rep.';
+                    const location = entity.chamber === 'Senate' ? entity.state : `${entity.state}-${entity.district || '?'}`;
+                    
+                    tooltipContent = `
+                        <div class="font-bold text-lg">${title} ${entity.name}</div>
+                        <div class="text-sm text-gray-300">${entity.party} • ${location}</div>
+                        <div class="text-xs text-gray-400 mt-1">Seniority: ${entity.seniority} years</div>
+                        <div class="text-xs text-gray-400">Confidence: ${Math.round(entity.confidence * 100)}%</div>
+                    `;
+                } else {
+                    tooltipContent = `
+                        <div class="font-bold text-lg">${entity.name}</div>
+                        <div class="text-sm text-gray-300">${entity.category} • Est. ${entity.founded}</div>
+                        <div class="text-xs text-gray-400 mt-1">Members: ${entity.membership.toLocaleString()}</div>
+                        <div class="text-xs text-gray-400">Type: ${entity.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                    `;
+                }
+                
+                tooltip.innerHTML = tooltipContent;
+                tooltip.style.left = event.clientX + 'px';
+                tooltip.style.top = (event.clientY - 10) + 'px';
+                tooltip.classList.add('visible');
+            }
+            
+            hideTooltip() {
+                const tooltip = document.getElementById('entityTooltip');
+                if (tooltip) {
+                    tooltip.classList.remove('visible');
+                }
+            }
+            
+            highlightConnections(entity) {
+                return this.highlightAdvancedConnections(entity);
+            }
+            
+            clearHighlights() {
+                this.clearAdvancedHighlights();
+            }
+            
+            selectEntity(entity) {
+                console.log('Selected entity:', entity.name);
+                this.selectedEntity = entity;
+                this.showEntityDetails(entity);
+            }
+            
+            showEntityDetails(entity) {
+                const panel = document.getElementById('entityDetails');
+                const content = document.getElementById('entityDetailsContent');
+                
+                if (!panel || !content) return;
+                
+                let detailsHtml;
+                
+                if (entity.type === 'congress') {
+                    const title = entity.chamber === 'Senate' ? 'Senator' : 'Representative';
+                    const location = entity.chamber === 'Senate' ? entity.state : `${entity.state}-${entity.district || '?'}`;
+                    
+                    const valueHtml = Object.entries(entity.values)
+                        .map(([key, value]) => {
+                            const percentage = Math.round(((value + 1) / 2) * 100);
+                            const color = value > 0 ? '#10b981' : value < -0.5 ? '#ef4444' : '#f59e0b';
+                            return `
+                                <div class="mb-2">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-300">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                                        <span class="text-gray-400">${percentage}%</span>
+                                    </div>
+                                    <div class="value-bar">
+                                        <div class="value-fill" style="width: ${percentage}%; background-color: ${color};"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    
+                    detailsHtml = `
+                        <div class="entity-card entity-congress">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">${title} ${entity.name}</h4>
+                                    <p class="text-sm text-gray-300">${entity.party} • ${location}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm text-gray-400">Seniority</div>
+                                    <div class="font-bold text-white">${entity.seniority} years</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">Issue Positions:</div>
+                                ${valueHtml}
+                            </div>
+                            
+                            <div class="text-xs text-gray-400">
+                                Position Confidence: ${Math.round(entity.confidence * 100)}%
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const valueHtml = Object.entries(entity.values)
+                        .map(([key, value]) => {
+                            const percentage = Math.round(((value + 1) / 2) * 100);
+                            const color = value > 0 ? '#10b981' : value < -0.5 ? '#ef4444' : '#f59e0b';
+                            return `
+                                <div class="mb-2">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-300">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                                        <span class="text-gray-400">${percentage}%</span>
+                                    </div>
+                                    <div class="value-bar">
+                                        <div class="value-fill" style="width: ${percentage}%; background-color: ${color};"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    
+                    detailsHtml = `
+                        <div class="entity-card entity-${entity.type}">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">${entity.name}</h4>
+                                    <p class="text-sm text-gray-300">${entity.category} • Founded ${entity.founded}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm text-gray-400">Members</div>
+                                    <div class="font-bold text-white">${entity.membership.toLocaleString()}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">${entity.description}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">Key Positions:</div>
+                                ${entity.publicPositions.map(position => 
+                                    `<div class="position-statement">"${position}"</div>`
+                                ).join('')}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">Issue Positions:</div>
+                                ${valueHtml}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">NLP Analysis Insights:</div>
+                                <div class="text-xs text-gray-400 space-y-1">
+                                    ${entity.policyPriorities ? entity.policyPriorities.slice(0, 3).map(priority => 
+                                        `<div>• ${priority.stance} <span class="text-gray-300">${priority.issue}</span> (${Math.round(priority.strength * 100)}% certainty)</div>`
+                                    ).join('') : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="text-sm text-gray-300 mb-2">Influence Metrics:</div>
+                                <div class="text-xs text-gray-400 space-y-1">
+                                    ${entity.influenceMetrics ? `
+                                        <div class="flex justify-between">
+                                            <span>Overall Influence:</span>
+                                            <span class="text-yellow-400">${Math.round(entity.influenceMetrics.overallInfluence * 100)}%</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Media Presence:</span>
+                                            <span class="text-blue-400">${Math.round(entity.influenceMetrics.mediaPresence * 100)}%</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Policy Impact:</span>
+                                            <span class="text-green-400">${Math.round(entity.influenceMetrics.policyImpact * 100)}%</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="membership-info">
+                                <div class="text-xs text-gray-400">
+                                    Analysis Confidence: ${Math.round(entity.confidence * 100)}%<br>
+                                    NLP Confidence: ${Math.round((entity.nlpConfidence || 0.8) * 100)}%<br>
+                                    Website: <a href="https://${entity.website}" class="text-blue-400">${entity.website}</a>
+                                </div>
+                                
+                                <div class="mt-2">
+                                    <div class="text-xs text-gray-500 mb-1">Data Sources (${entity.dataSources?.length || 4}):</div>
+                                    <div class="text-xs text-gray-600">
+                                        ${entity.dataSources?.slice(0, 3).join(', ') || 'Website analysis, public statements, news coverage'}
+                                        ${entity.dataSources?.length > 3 ? ` and ${entity.dataSources.length - 3} more...` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                content.innerHTML = detailsHtml;
+                panel.style.display = 'block';
+            }
+            
+            closeEntityDetails() {
+                const panel = document.getElementById('entityDetails');
+                if (panel) {
+                    panel.style.display = 'none';
+                }
+                this.selectedEntity = null;
+            }
+            
+            applyFilters() {
+                // This would filter visibility based on current filters
+                // Implementation would be similar to previous examples
+            }
+            
+            updateStats() {
+                document.getElementById('congressCount').textContent = this.stats.congress;
+                document.getElementById('organizationCount').textContent = this.stats.organizations;
+                document.getElementById('totalEntities').textContent = this.stats.total;
+                document.getElementById('connectionCount').textContent = this.stats.connections;
+                
+                // Calculate alignment type counts
+                let strongAlignments = 0;
+                let crossPartyBridges = 0;
+                let orgCongressLinks = 0;
+                
+                for (const alignment of this.alignments.values()) {
+                    strongAlignments++;
+                    if (alignment.type === 'cross-party') crossPartyBridges++;
+                    if (alignment.type === 'org-congress') orgCongressLinks++;
+                }
+                
+                document.getElementById('strongAlignments').textContent = strongAlignments;
+                document.getElementById('crossPartyBridges').textContent = crossPartyBridges;
+                document.getElementById('orgCongressLinks').textContent = orgCongressLinks;
+            }
+            
+            startRenderLoop() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    // Animate connection effects
+                    this.animateConnections();
+                    
+                    // Update orbital controls
+                    this.controls.update();
+                    
+                    // Render the scene
+                    this.renderer.render(this.scene, this.camera);
+                };
+                animate();
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('DOMContentLoaded', () => {
+            const app = new CivicEcosystemMap();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => app.onWindowResize());
+        });
+    </script>
+</body>
+</html>

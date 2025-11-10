@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union - Community Evolution Engine</title>
+    <style>
+        :root {
+            --primary-color: #4a9eff;
+            --secondary-color: #ff6b6b;
+            --accent-color: #4ecdc4;
+            --evolution-color: #9c27b0;
+            --growth-color: #66bb6a;
+            --split-color: #ff9800;
+            --merge-color: #2196f3;
+            --health-color: #4caf50;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --critical-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .evolution-engine {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            min-height: 90vh;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        .engine-header {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--evolution-color), var(--growth-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .evolution-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--evolution-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .evolution-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .evolution-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            color: var(--evolution-color);
+            background: rgba(156, 39, 176, 0.1);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--evolution-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .evolution-event {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .evolution-event:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .evolution-event.split-ready {
+            border-color: var(--split-color);
+            background: rgba(255, 152, 0, 0.05);
+        }
+
+        .evolution-event.merge-opportunity {
+            border-color: var(--merge-color);
+            background: rgba(33, 150, 243, 0.05);
+        }
+
+        .evolution-event.health-critical {
+            border-color: var(--critical-color);
+            background: rgba(244, 67, 54, 0.05);
+        }
+
+        .evolution-event.growth-surge {
+            border-color: var(--growth-color);
+            background: rgba(102, 187, 106, 0.05);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .event-type {
+            background: var(--evolution-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .event-type.split { background: var(--split-color); }
+        .event-type.merge { background: var(--merge-color); }
+        .event-type.health { background: var(--critical-color); }
+        .event-type.growth { background: var(--growth-color); }
+
+        .event-urgency {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .event-urgency.high { color: var(--critical-color); }
+        .event-urgency.medium { color: var(--warning-color); }
+        .event-urgency.low { color: var(--health-color); }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .event-description {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .event-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .metric-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-trend {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .trend-up { color: var(--growth-color); }
+        .trend-down { color: var(--critical-color); }
+        .trend-stable { color: var(--accent-color); }
+
+        .event-timeline {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .timeline-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--evolution-color);
+            margin-bottom: 10px;
+        }
+
+        .timeline-steps {
+            display: grid;
+            gap: 10px;
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 0;
+        }
+
+        .step-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--glass-border);
+        }
+
+        .step-indicator.completed { background: var(--success-color); }
+        .step-indicator.current { background: var(--evolution-color); animation: pulse 2s infinite; }
+        .step-indicator.pending { background: var(--text-secondary); }
+
+        .step-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .step-text.current {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--evolution-color), var(--growth-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+            border-color: var(--evolution-color);
+            color: var(--evolution-color);
+        }
+
+        .btn-urgent {
+            background: var(--critical-color);
+            color: white;
+        }
+
+        .btn-urgent:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto auto 1fr;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .network-health {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .health-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--health-color), var(--growth-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .health-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .health-indicators {
+            display: grid;
+            gap: 10px;
+        }
+
+        .health-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .indicator-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .indicator-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--health-color);
+        }
+
+        .evolution-queue {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .queue-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--evolution-color);
+        }
+
+        .queue-item.urgent {
+            border-left-color: var(--critical-color);
+        }
+
+        .queue-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .queue-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .community-tree {
+            display: grid;
+            gap: 10px;
+        }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .tree-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+        }
+
+        .tree-name {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .tree-generation {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .evolution-engine {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                grid-template-rows: none;
+            }
+
+            .evolution-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .evolution-tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .event-actions {
+                flex-direction: column;
+            }
+
+            .evolution-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .glow {
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(156, 39, 176, 0.5); }
+            to { box-shadow: 0 0 20px rgba(156, 39, 176, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="evolution-engine">
+        <!-- Main Evolution Panel -->
+        <div class="main-panel">
+            <!-- Header -->
+            <div class="engine-header">
+                <h1 class="header-title">🧬 Community Evolution Engine</h1>
+                <p class="header-subtitle">Real-time community lifecycle management and democratic evolution</p>
+                
+                <div class="evolution-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="active-evolutions">4</span>
+                        <span class="stat-label">Active Evolutions</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="split-candidates">2</span>
+                        <span class="stat-label">Split Ready</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="merge-opportunities">1</span>
+                        <span class="stat-label">Merge Opportunities</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="health-alerts">1</span>
+                        <span class="stat-label">Health Alerts</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="total-communities">23</span>
+                        <span class="stat-label">Total Communities</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evolution Content -->
+            <div class="evolution-container">
+                <!-- Evolution Tabs -->
+                <div class="evolution-tabs">
+                    <button class="tab-button active" data-tab="active">🔄 Active Evolutions</button>
+                    <button class="tab-button" data-tab="splits">📈 Community Splits</button>
+                    <button class="tab-button" data-tab="mergers">🤝 Potential Mergers</button>
+                    <button class="tab-button" data-tab="health">🏥 Health Monitoring</button>
+                </div>
+
+                <!-- Active Evolutions Tab -->
+                <div class="tab-content active" id="active-tab">
+                    <div id="active-evolutions">
+                        <!-- Active evolution events will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Community Splits Tab -->
+                <div class="tab-content" id="splits-tab">
+                    <div id="split-opportunities">
+                        <!-- Split opportunities will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Potential Mergers Tab -->
+                <div class="tab-content" id="mergers-tab">
+                    <div id="merger-opportunities">
+                        <!-- Merger opportunities will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Health Monitoring Tab -->
+                <div class="tab-content" id="health-tab">
+                    <div id="health-monitoring">
+                        <!-- Health monitoring will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Network Health -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Democratic Network Health</h3>
+                
+                <div class="network-health">
+                    <span class="health-score">87</span>
+                    <span class="health-label">Network Health Score</span>
+                </div>
+
+                <div class="health-indicators">
+                    <div class="health-indicator">
+                        <span class="indicator-name">Participation Rate</span>
+                        <span class="indicator-value">92%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Bridge Activity</span>
+                        <span class="indicator-value">78%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Consensus Quality</span>
+                        <span class="indicator-value">85%</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="indicator-name">Growth Rate</span>
+                        <span class="indicator-value">+15%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evolution Queue -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Evolution Queue</h3>
+                
+                <ul class="evolution-queue" id="evolution-queue">
+                    <!-- Queue items will be populated by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Community Generations -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Community Generations</h3>
+                
+                <div class="community-tree" id="community-tree">
+                    <!-- Community tree will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Community Evolution Engine - Living Democratic Networks
+        const CommunityEvolution = {
+            // Sample evolution data
+            evolutionData: {
+                activeEvolutions: [
+                    {
+                        id: 'creative-collective-split',
+                        type: 'split',
+                        title: 'Creative Collective Growth-Driven Division',
+                        urgency: 'medium',
+                        community: 'Creative Collective',
+                        description: 'Creative Collective has grown to 380 members with two distinct creative focuses emerging: Digital Arts & Innovation (190 members) and Traditional Crafts & Making (190 members). Both subgroups show strong internal cohesion but different resource needs and meeting preferences.',
+                        metrics: {
+                            'Current Size': '380 members',
+                            'Optimal Size': '120-180 members',
+                            'Internal Cohesion': '72% (Digital) | 78% (Traditional)',
+                            'Resource Conflict': 'Medium - Tool sharing disputes',
+                            'Meeting Attendance': '65% average'
+                        },
+                        timeline: [
+                            { step: 'Community size analysis', status: 'completed' },
+                            { step: 'Member preference survey', status: 'completed' },
+                            { step: 'Subgroup identification', status: 'current' },
+                            { step: 'Resource allocation planning', status: 'pending' },
+                            { step: 'Split execution & new community setup', status: 'pending' }
+                        ],
+                        timeframe: '2-3 weeks',
+                        impact: 'High - Will improve participation rates and resource access for both communities'
+                    },
+                    {
+                        id: 'action-alliance-leadership-crisis',
+                        type: 'health',
+                        title: 'Action Alliance Leadership Transition Crisis',
+                        urgency: 'high',
+                        community: 'Action Alliance',
+                        description: 'Action Alliance is experiencing leadership burnout with 3 key coordinators stepping down simultaneously. Participation has dropped 35% in the last month, and decision-making processes have stalled on several critical community initiatives.',
+                        metrics: {
+                            'Leadership Capacity': '40% (was 100%)',
+                            'Participation Rate': '58% (down from 89%)',
+                            'Decision Backlog': '12 pending proposals',
+                            'Member Satisfaction': '63% (was 85%)',
+                            'Bridge Activity': 'Down 45%'
+                        },
+                        timeline: [
+                            { step: 'Crisis assessment', status: 'completed' },
+                            { step: 'Emergency leadership council', status: 'current' },
+                            { step: 'Interim coordinator selection', status: 'pending' },
+                            { step: 'Leadership development program', status: 'pending' },
+                            { step: 'Governance restructuring', status: 'pending' }
+                        ],
+                        timeframe: '1-2 weeks urgent intervention',
+                        impact: 'Critical - Community dissolution risk without intervention'
+                    },
+                    {
+                        id: 'wisdom-purpose-merger-exploration',
+                        type: 'merge',
+                        title: 'Wisdom Council × Purpose Coalition Collaboration Deepening',
+                        urgency: 'low',
+                        community: 'Wisdom Council + Purpose Coalition',
+                        description: 'Wisdom Council (120 members) and Purpose Coalition (140 members) have been collaborating extensively on spiritual and philosophical guidance projects. 78% compatibility score and strong bridge activity suggest potential for deeper integration or formal merger.',
+                        metrics: {
+                            'Compatibility Score': '91%',
+                            'Bridge Activity': '45 active bridge projects',
+                            'Shared Resources': '67% overlap',
+                            'Member Interest': '82% interested in closer ties',
+                            'Cultural Alignment': '89%'
+                        },
+                        timeline: [
+                            { step: 'Compatibility assessment', status: 'completed' },
+                            { step: 'Joint project evaluation', status: 'completed' },
+                            { step: 'Member interest survey', status: 'current' },
+                            { step: 'Merger feasibility study', status: 'pending' },
+                            { step: 'Integration planning', status: 'pending' }
+                        ],
+                        timeframe: '3-6 months exploration',
+                        impact: 'Medium - Could create powerful wisdom-purpose synthesis community'
+                    }
+                ],
+
+                splitOpportunities: [
+                    {
+                        id: 'connection-circle-urban-rural',
+                        title: 'Connection Circle: Urban vs Rural Focus Split',
+                        community: 'Connection Circle',
+                        currentSize: 285,
+                        reason: 'Geographic and lifestyle differences creating distinct needs',
+                        proposedSplit: {
+                            'Urban Connection Hub': 165,
+                            'Rural Connection Network': 120
+                        },
+                        readiness: '78%',
+                        timeline: '4-6 weeks'
+                    },
+                    {
+                        id: 'security-network-physical-digital',
+                        title: 'Security Network: Physical vs Digital Security Specialization',
+                        community: 'Security Network',
+                        currentSize: 250,
+                        reason: 'Expertise areas becoming too specialized for unified approach',
+                        proposedSplit: {
+                            'Physical Security Collective': 140,
+                            'Digital Security Alliance': 110
+                        },
+                        readiness: '85%',
+                        timeline: '2-3 weeks'
+                    }
+                ],
+
+                mergerOpportunities: [
+                    {
+                        id: 'truth-wisdom-alliance',
+                        title: 'Truth Seekers × Wisdom Council Knowledge Alliance',
+                        communities: ['Truth Seekers', 'Wisdom Council'],
+                        compatibility: '87%',
+                        members: { 'Truth Seekers': 160, 'Wisdom Council': 120 },
+                        sharedFocus: 'Knowledge, wisdom, and truth-seeking',
+                        benefits: [
+                            'Combined research capabilities',
+                            'Elder knowledge + active investigation',
+                            'Stronger philosophical foundation',
+                            'Reduced resource duplication'
+                        ],
+                        challenges: [
+                            'Different pace of decision-making',
+                            'Generational communication styles',
+                            'Resource allocation preferences'
+                        ],
+                        timeline: '6-8 months'
+                    }
+                ],
+
+                healthAlerts: [
+                    {
+                        id: 'purpose-coalition-participation-drop',
+                        title: 'Purpose Coalition: Declining Participation',
+                        severity: 'medium',
+                        community: 'Purpose Coalition',
+                        issue: 'Participation down 28% over last 2 months',
+                        symptoms: [
+                            'Fewer volunteer signups for community projects',
+                            'Lower attendance at spiritual gatherings',
+                            'Decreased bridge activity with other communities',
+                            'Three long-term members expressing burnout'
+                        ],
+                        recommendations: [
+                            'Community renewal retreat',
+                            'Leadership rotation and support',
+                            'Purpose realignment workshops',
+                            'Sabbatical options for burned-out members'
+                        ],
+                        timeline: '3-4 weeks intervention needed'
+                    }
+                ]
+            },
+
+            // Queue items for sidebar
+            queueItems: [
+                { title: 'Action Alliance Leadership Crisis', time: 'Urgent - Immediate attention', urgent: true },
+                { title: 'Creative Collective Split Planning', time: '2 weeks remaining', urgent: false },
+                { title: 'Security Network Specialization', time: '3 weeks planning phase', urgent: false },
+                { title: 'Purpose Coalition Health Check', time: '1 month scheduled', urgent: false }
+            ],
+
+            // Community generations for tree
+            communityGenerations: [
+                { name: 'Connection Circle', generation: 'Gen 1', color: '#44ff44' },
+                { name: 'Urban Connection Hub', generation: 'Gen 2', color: '#66ff66' },
+                { name: 'Rural Connection Network', generation: 'Gen 2', color: '#88ff88' },
+                { name: 'Creative Collective', generation: 'Gen 1', color: '#ff8800' },
+                { name: 'Digital Arts Innovation', generation: 'Gen 2', color: '#ffaa33' },
+                { name: 'Traditional Crafts Making', generation: 'Gen 2', color: '#ffcc66' },
+                { name: 'Wisdom-Purpose Alliance', generation: 'Gen 2', color: '#8844ff' },
+                { name: 'Action Alliance', generation: 'Gen 1', color: '#ffff00' }
+            ],
+
+            currentTab: 'active',
+
+            // Initialize the community evolution engine
+            init: function() {
+                console.log('🧬 Community Evolution Engine Initializing...');
+                
+                this.setupTabSystem();
+                this.loadTabContent();
+                this.loadSidebarContent();
+                this.startEvolutionMonitoring();
+                
+                console.log('✅ Community Evolution Engine loaded successfully');
+            },
+
+            // Setup tab system
+            setupTabSystem: function() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Remove active from all buttons and content
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Add active to clicked button
+                        e.target.classList.add('active');
+                        
+                        // Show corresponding content
+                        const tabName = e.target.getAttribute('data-tab');
+                        document.getElementById(`${tabName}-tab`).classList.add('active');
+                        
+                        this.currentTab = tabName;
+                        this.loadTabContent();
+                    });
+                });
+            },
+
+            // Load content for current tab
+            loadTabContent: function() {
+                switch (this.currentTab) {
+                    case 'active':
+                        this.loadActiveEvolutions();
+                        break;
+                    case 'splits':
+                        this.loadSplitOpportunities();
+                        break;
+                    case 'mergers':
+                        this.loadMergerOpportunities();
+                        break;
+                    case 'health':
+                        this.loadHealthMonitoring();
+                        break;
+                }
+            },
+
+            // Load active evolutions
+            loadActiveEvolutions: function() {
+                const container = document.getElementById('active-evolutions');
+                container.innerHTML = '';
+
+                this.evolutionData.activeEvolutions.forEach(evolution => {
+                    const evolutionElement = this.createEvolutionElement(evolution);
+                    container.appendChild(evolutionElement);
+                });
+            },
+
+            // Load split opportunities
+            loadSplitOpportunities: function() {
+                const container = document.getElementById('split-opportunities');
+                container.innerHTML = '';
+
+                this.evolutionData.splitOpportunities.forEach(split => {
+                    const splitElement = this.createSplitElement(split);
+                    container.appendChild(splitElement);
+                });
+            },
+
+            // Load merger opportunities
+            loadMergerOpportunities: function() {
+                const container = document.getElementById('merger-opportunities');
+                container.innerHTML = '';
+
+                this.evolutionData.mergerOpportunities.forEach(merger => {
+                    const mergerElement = this.createMergerElement(merger);
+                    container.appendChild(mergerElement);
+                });
+            },
+
+            // Load health monitoring
+            loadHealthMonitoring: function() {
+                const container = document.getElementById('health-monitoring');
+                container.innerHTML = '';
+
+                this.evolutionData.healthAlerts.forEach(alert => {
+                    const alertElement = this.createHealthAlertElement(alert);
+                    container.appendChild(alertElement);
+                });
+            },
+
+            // Create evolution event element
+            createEvolutionElement: function(evolution) {
+                const div = document.createElement('div');
+                div.className = `evolution-event ${evolution.type}-${evolution.type === 'health' && evolution.urgency === 'high' ? 'critical' : 'ready'}`;
+                if (evolution.urgency === 'high') div.classList.add('glow');
+                
+                div.innerHTML = `
+                    <div class="event-header">
+                        <div class="event-type ${evolution.type}">${evolution.type}</div>
+                        <div class="event-urgency ${evolution.urgency}">${evolution.urgency} priority</div>
+                    </div>
+                    
+                    <div class="event-title">${evolution.title}</div>
+                    <div class="event-description">${evolution.description}</div>
+                    
+                    <div class="event-metrics">
+                        ${Object.entries(evolution.metrics).map(([key, value]) => `
+                            <div class="metric-card">
+                                <div class="metric-title">${key}</div>
+                                <div class="metric-value">${value}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="event-timeline">
+                        <div class="timeline-title">Evolution Timeline</div>
+                        <div class="timeline-steps">
+                            ${evolution.timeline.map(step => `
+                                <div class="timeline-step">
+                                    <div class="step-indicator ${step.status}"></div>
+                                    <div class="step-text ${step.status}">${step.step}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <strong>Timeframe:</strong> ${evolution.timeframe}<br>
+                        <strong>Impact:</strong> ${evolution.impact}
+                    </div>
+                    
+                    <div class="event-actions">
+                        <button class="btn ${evolution.urgency === 'high' ? 'btn-urgent' : 'btn-primary'}" onclick="CommunityEvolution.initiateEvolution('${evolution.id}')">
+                            ${evolution.urgency === 'high' ? '🚨 Emergency Intervention' : '🧬 Begin Evolution'}
+                        </button>
+                        <button class="btn btn-secondary" onclick="CommunityEvolution.analyzeEvolution('${evolution.id}')">
+                            📊 Deep Analysis
+                        </button>
+                        <button class="btn btn-secondary" onclick="CommunityEvolution.scheduleEvolution('${evolution.id}')">
+                            📅 Schedule Evolution
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create split element
+            createSplitElement: function(split) {
+                const div = document.createElement('div');
+                div.className = 'evolution-event split-ready';
+                
+                div.innerHTML = `
+                    <div class="event-header">
+                        <div class="event-type split">Split Opportunity</div>
+                        <div style="color: var(--split-color); font-weight: 600;">${split.readiness} ready</div>
+                    </div>
+                    
+                    <div class="event-title">${split.title}</div>
+                    <div class="event-description">${split.reason}</div>
+                    
+                    <div class="event-metrics">
+                        <div class="metric-card">
+                            <div class="metric-title">Current Size</div>
+                            <div class="metric-value">${split.currentSize} members</div>
+                        </div>
+                        ${Object.entries(split.proposedSplit).map(([name, size]) => `
+                            <div class="metric-card">
+                                <div class="metric-title">${name}</div>
+                                <div class="metric-value">${size} members</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(255,152,0,0.1); border-radius: 8px; border: 1px solid var(--split-color);">
+                        <strong>Timeline:</strong> ${split.timeline}<br>
+                        <strong>Readiness Score:</strong> ${split.readiness}
+                    </div>
+                    
+                    <div class="event-actions">
+                        <button class="btn btn-primary" onclick="CommunityEvolution.initiateSplit('${split.id}')">
+                            📈 Execute Split
+                        </button>
+                        <button class="btn btn-secondary" onclick="CommunityEvolution.analyzeSplit('${split.id}')">
+                            📊 Split Analysis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create merger element
+            createMergerElement: function(merger) {
+                const div = document.createElement('div');
+                div.className = 'evolution-event merge-opportunity';
+                
+                div.innerHTML = `
+                    <div class="event-header">
+                        <div class="event-type merge">Merger Opportunity</div>
+                        <div style="color: var(--merge-color); font-weight: 600;">${merger.compatibility} compatible</div>
+                    </div>
+                    
+                    <div class="event-title">${merger.title}</div>
+                    <div class="event-description">
+                        <strong>Communities:</strong> ${merger.communities.join(' × ')}<br>
+                        <strong>Shared Focus:</strong> ${merger.sharedFocus}
+                    </div>
+                    
+                    <div class="event-metrics">
+                        ${Object.entries(merger.members).map(([community, size]) => `
+                            <div class="metric-card">
+                                <div class="metric-title">${community}</div>
+                                <div class="metric-value">${size} members</div>
+                            </div>
+                        `).join('')}
+                        <div class="metric-card">
+                            <div class="metric-title">Combined Size</div>
+                            <div class="metric-value">${Object.values(merger.members).reduce((a, b) => a + b, 0)} members</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <div style="margin-bottom: 15px;">
+                            <h4 style="color: var(--success-color); margin-bottom: 8px;">Benefits:</h4>
+                            ${merger.benefits.map(benefit => `<div style="margin: 5px 0;">• ${benefit}</div>`).join('')}
+                        </div>
+                        <div>
+                            <h4 style="color: var(--warning-color); margin-bottom: 8px;">Challenges:</h4>
+                            ${merger.challenges.map(challenge => `<div style="margin: 5px 0;">• ${challenge}</div>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="event-actions">
+                        <button class="btn btn-primary" onclick="CommunityEvolution.exploreMerger('${merger.id}')">
+                            🤝 Explore Merger
+                        </button>
+                        <button class="btn btn-secondary" onclick="CommunityEvolution.analyzeMerger('${merger.id}')">
+                            📊 Compatibility Analysis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Create health alert element
+            createHealthAlertElement: function(alert) {
+                const div = document.createElement('div');
+                div.className = `evolution-event health-${alert.severity === 'high' ? 'critical' : 'warning'}`;
+                
+                div.innerHTML = `
+                    <div class="event-header">
+                        <div class="event-type health">Health Alert</div>
+                        <div class="event-urgency ${alert.severity}">${alert.severity} severity</div>
+                    </div>
+                    
+                    <div class="event-title">${alert.title}</div>
+                    <div class="event-description">${alert.issue}</div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--critical-color); margin-bottom: 10px;">Symptoms:</h4>
+                        ${alert.symptoms.map(symptom => `<div style="margin: 5px 0;">• ${symptom}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h4 style="color: var(--health-color); margin-bottom: 10px;">Recommended Actions:</h4>
+                        ${alert.recommendations.map(rec => `<div style="margin: 5px 0;">• ${rec}</div>`).join('')}
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 15px; background: rgba(244,67,54,0.1); border-radius: 8px; border: 1px solid var(--critical-color);">
+                        <strong>Timeline:</strong> ${alert.timeline}
+                    </div>
+                    
+                    <div class="event-actions">
+                        <button class="btn btn-urgent" onclick="CommunityEvolution.addressHealthCrisis('${alert.id}')">
+                            🏥 Address Crisis
+                        </button>
+                        <button class="btn btn-secondary" onclick="CommunityEvolution.diagnoseHealth('${alert.id}')">
+                            🔍 Deep Diagnosis
+                        </button>
+                    </div>
+                `;
+
+                return div;
+            },
+
+            // Load sidebar content
+            loadSidebarContent: function() {
+                // Load evolution queue
+                const queueContainer = document.getElementById('evolution-queue');
+                queueContainer.innerHTML = '';
+
+                this.queueItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = `queue-item ${item.urgent ? 'urgent' : ''}`;
+                    li.innerHTML = `
+                        <div class="queue-title">${item.title}</div>
+                        <div class="queue-time">${item.time}</div>
+                    `;
+                    queueContainer.appendChild(li);
+                });
+
+                // Load community tree
+                const treeContainer = document.getElementById('community-tree');
+                treeContainer.innerHTML = '';
+
+                this.communityGenerations.forEach(community => {
+                    const div = document.createElement('div');
+                    div.className = 'tree-item';
+                    div.innerHTML = `
+                        <div class="tree-icon" style="background: ${community.color}"></div>
+                        <div class="tree-name">${community.name}</div>
+                        <div class="tree-generation">${community.generation}</div>
+                    `;
+                    treeContainer.appendChild(div);
+                });
+            },
+
+            // Start evolution monitoring
+            startEvolutionMonitoring: function() {
+                // Simulate real-time evolution updates
+                setInterval(() => {
+                    this.simulateEvolutionUpdate();
+                }, 30000); // Every 30 seconds
+            },
+
+            // Simulate evolution updates
+            simulateEvolutionUpdate: function() {
+                const updates = [
+                    "📊 Action Alliance leadership crisis escalating - intervention needed",
+                    "📈 Creative Collective split readiness increased to 82%",
+                    "🤝 New bridge activity detected between Truth Seekers and Wisdom Council",
+                    "⚡ Purpose Coalition showing signs of renewal after intervention",
+                    "🌱 New micro-community emerging from Connection Circle bridge project"
+                ];
+                
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                console.log('🧬 Evolution Update:', randomUpdate);
+            },
+
+            // Evolution interaction methods
+            initiateEvolution: function(evolutionId) {
+                console.log('🧬 Initiating evolution:', evolutionId);
+                
+                const evolution = this.evolutionData.activeEvolutions.find(e => e.id === evolutionId);
+                if (evolution) {
+                    if (evolution.urgency === 'high') {
+                        alert(`🚨 EMERGENCY EVOLUTION INITIATED\n\n"${evolution.title}"\n\nEmergency response team activated:\n• Crisis intervention specialists deployed\n• Community support systems engaged\n• Resource reallocation authorized\n• Progress will be monitored hourly\n\nThis community's survival depends on immediate action!`);
+                    } else {
+                        alert(`🧬 Evolution Process Started\n\n"${evolution.title}"\n\nEvolution timeline initiated:\n• Community members will be notified\n• Transition planning begins\n• Resource requirements calculated\n• Democratic consensus process started\n\nProgress tracking: Real-time updates available\nExpected completion: ${evolution.timeframe}`);
+                    }
+                }
+            },
+
+            initiateSplit: function(splitId) {
+                alert(`📈 Community Split Execution\n\nSplit process initiated with the following steps:\n\n1. Member preference confirmation\n2. Resource allocation planning\n3. New community infrastructure setup\n4. Leadership transition coordination\n5. Network relationship establishment\n\nBoth resulting communities will maintain full democratic capabilities while developing their specialized focus areas.`);
+            },
+
+            exploreMerger: function(mergerId) {
+                alert(`🤝 Merger Exploration Started\n\nDeep compatibility analysis initiated:\n\n• Cultural integration assessment\n• Resource synergy evaluation\n• Leadership structure design\n• Member preference surveys\n• Pilot collaboration projects\n\nThis exploration phase will run for 3-6 months to ensure successful integration if merger proceeds.`);
+            },
+
+            addressHealthCrisis: function(alertId) {
+                alert(`🏥 Health Crisis Intervention\n\nEmergency community health response activated:\n\n• Crisis counselors assigned\n• Interim leadership support deployed\n• Community healing facilitators engaged\n• Resource emergency allocation approved\n• Member well-being check-ins scheduled\n\nThe health and resilience of our democratic communities is our highest priority.`);
+            },
+
+            analyzeEvolution: function(evolutionId) {
+                alert(`📊 Deep Evolution Analysis\n\nComprehensive analysis will include:\n\n• Historical community data patterns\n• Member engagement trend analysis\n• Resource utilization optimization\n• Democratic health indicators\n• Predictive modeling for outcomes\n• Risk assessment and mitigation strategies\n\nAnalysis report available in 24-48 hours.`);
+            },
+
+            scheduleEvolution: function(evolutionId) {
+                alert(`📅 Evolution Scheduling\n\nEvolution process scheduled with:\n\n• Community notification timeline\n• Democratic consultation periods\n• Resource preparation phases\n• Member transition support\n• Network integration planning\n\nScheduled evolutions ensure smooth, democratic transitions that honor community autonomy.`);
+            }
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Starting Community Evolution Engine');
+            CommunityEvolution.init();
+        });
+
+        // Make CommunityEvolution globally available
+        window.CommunityEvolution = CommunityEvolution;
+    </script>
+</body>
+</html>

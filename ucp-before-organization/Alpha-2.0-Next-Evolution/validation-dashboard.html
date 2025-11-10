@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union Civic - Data Validation Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .accuracy-badge {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        /* Key Metrics Overview */
+        .metrics-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: #718096;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-change {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .metric-change.positive {
+            color: #38a169;
+        }
+
+        .metric-change.negative {
+            color: #e53e3e;
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Validation Status Panel */
+        .validation-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .panel-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .control-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #3182ce;
+        }
+
+        .control-btn.active {
+            background: #38a169;
+        }
+
+        /* Validation Items */
+        .validation-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4299e1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .validation-item:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .validation-item.high-confidence {
+            border-left-color: #38a169;
+        }
+
+        .validation-item.medium-confidence {
+            border-left-color: #ed8936;
+        }
+
+        .validation-item.low-confidence {
+            border-left-color: #f56565;
+        }
+
+        .validation-item.conflict {
+            border-left-color: #e53e3e;
+            background: linear-gradient(135deg, #fed7d7, #ffffff);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-type {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .confidence-score {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f56565, #ed8936, #38a169);
+            transition: width 0.3s ease;
+        }
+
+        .confidence-value {
+            font-weight: 600;
+            color: #2d3748;
+            min-width: 3rem;
+        }
+
+        .source-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .source-tag {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        .source-tag.primary {
+            background: #4299e1;
+            color: white;
+            border-color: #4299e1;
+        }
+
+        .validation-details {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .conflict-details {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .conflict-item {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        /* Source Performance */
+        .source-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #f7fafc;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .source-item:hover {
+            background: #edf2f7;
+        }
+
+        .source-info {
+            flex: 1;
+        }
+
+        .source-name {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .source-stats {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .source-score {
+            background: #4299e1;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .source-score.excellent {
+            background: #38a169;
+        }
+
+        .source-score.good {
+            background: #4299e1;
+        }
+
+        .source-score.fair {
+            background: #ed8936;
+        }
+
+        .source-score.poor {
+            background: #f56565;
+        }
+
+        /* Quality Trends */
+        .trend-chart {
+            height: 200px;
+            background: #f7fafc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            margin-bottom: 1rem;
+        }
+
+        .trend-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .trend-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .trend-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 0.25rem;
+        }
+
+        .trend-label {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        /* Conflict Resolution */
+        .resolution-item {
+            background: #f7fafc;
+            border-left: 3px solid #4299e1;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .resolution-item.urgent {
+            border-left-color: #f56565;
+            background: #fed7d7;
+        }
+
+        .resolution-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .resolution-type {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .resolution-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .resolution-description {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .resolution-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .action-btn.primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #3182ce;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .settings-panel.open {
+            right: 0;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .settings-close {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .setting-group {
+            margin-bottom: 2rem;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .setting-input, .setting-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .setting-input:focus, .setting-select:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+
+        .setting-description {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        /* Export Options */
+        .export-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .export-btn {
+            flex: 1;
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #3182ce;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-overview {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .settings-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .panel-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(66, 153, 225, 0.3);
+            border-radius: 50%;
+            border-top-color: #4299e1;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #38a169;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 20px rgba(56, 161, 105, 0.3);
+            z-index: 1500;
+        }
+
+        .status-indicator.warning {
+            background: #ed8936;
+        }
+
+        .status-indicator.error {
+            background: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator" id="statusIndicator">
+        ✅ Validation System Online
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>
+                        🔍 Data Validation Dashboard
+                    </h1>
+                    <p>Ensuring 95%+ accuracy across multiple FREE data sources</p>
+                </div>
+                <div class="accuracy-badge" id="accuracyBadge">
+                    96.8% Accuracy
+                </div>
+            </div>
+        </header>
+
+        <!-- Key Metrics Overview -->
+        <section class="metrics-overview">
+            <div class="metric-card">
+                <div class="metric-icon">🎯</div>
+                <div class="metric-value" id="totalValidations">1,247</div>
+                <div class="metric-label">Total Validations Today</div>
+                <div class="metric-change positive">↗️ +15% from yesterday</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">🔗</div>
+                <div class="metric-value" id="crossReferences">3.2</div>
+                <div class="metric-label">Avg Sources per Validation</div>
+                <div class="metric-change positive">↗️ +0.3 from target</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">⚡</div>
+                <div class="metric-value" id="processingTime">2.4s</div>
+                <div class="metric-label">Avg Processing Time</div>
+                <div class="metric-change positive">↗️ 18% faster</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">⚠️</div>
+                <div class="metric-value" id="conflictRate">4.2%</div>
+                <div class="metric-label">Conflict Resolution Rate</div>
+                <div class="metric-change positive">↗️ 92% auto-resolved</div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Validation Status Panel -->
+            <div class="validation-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Real-Time Validation Status</h2>
+                    <div class="panel-controls">
+                        <button class="control-btn active" onclick="filterValidations('all')">All</button>
+                        <button class="control-btn" onclick="filterValidations('high')">High Confidence</button>
+                        <button class="control-btn" onclick="filterValidations('conflicts')">Conflicts</button>
+                        <button class="control-btn" onclick="openSettings()">⚙️ Settings</button>
+                    </div>
+                </div>
+
+                <div id="validationFeed">
+                    <!-- Sample validation items -->
+                    <div class="validation-item high-confidence">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">Senator Contact Information Update</div>
+                                <div class="item-type">elected_officials</div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-score">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 94%;"></div>
+                            </div>
+                            <div class="confidence-value">94%</div>
+                        </div>
+
+                        <div class="source-list">
+                            <span class="source-tag primary">senate.gov</span>
+                            <span class="source-tag">ballotpedia.org</span>
+                            <span class="source-tag">govtrack.us</span>
+                            <span class="source-tag">opensecrets.org</span>
+                        </div>
+
+                        <div class="validation-details">
+                            <strong>Validation Method:</strong> Cross-reference consensus (4/4 sources agree)<br>
+                            <strong>Confidence Interval:</strong> 91.2% - 96.8%<br>
+                            <strong>Processing Time:</strong> 1.8 seconds<br>
+                            <strong>Data Freshness:</strong> Updated 2 hours ago
+                        </div>
+                    </div>
+
+                    <div class="validation-item medium-confidence">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">City Council Meeting Schedule</div>
+                                <div class="item-type">meeting_schedules</div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-score">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 78%;"></div>
+                            </div>
+                            <div class="confidence-value">78%</div>
+                        </div>
+
+                        <div class="source-list">
+                            <span class="source-tag primary">city-website</span>
+                            <span class="source-tag">community_verified</span>
+                            <span class="source-tag">news_aggregator</span>
+                        </div>
+
+                        <div class="validation-details">
+                            <strong>Validation Method:</strong> Weighted scoring (moderate agreement)<br>
+                            <strong>Confidence Interval:</strong> 74.1% - 81.9%<br>
+                            <strong>Processing Time:</strong> 3.2 seconds<br>
+                            <strong>Data Freshness:</strong> Updated 6 hours ago
+                        </div>
+                    </div>
+
+                    <div class="validation-item conflict">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">Budget Amendment Details</div>
+                                <div class="item-type">budget_data</div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-score">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 65%;"></div>
+                            </div>
+                            <div class="confidence-value">65%</div>
+                        </div>
+
+                        <div class="source-list">
+                            <span class="source-tag primary">gov-finance</span>
+                            <span class="source-tag">news_media</span>
+                            <span class="source-tag">community_report</span>
+                        </div>
+
+                        <div class="conflict-details">
+                            <h4 style="margin-bottom: 0.5rem; color: #e53e3e;">Conflicts Detected:</h4>
+                            <div class="conflict-item">
+                                <strong>Amount:</strong> $2.5M (gov-finance) vs $2.8M (news_media)
+                            </div>
+                            <div class="conflict-item">
+                                <strong>Approval Date:</strong> March 15 vs March 18
+                            </div>
+                            <div style="margin-top: 1rem;">
+                                <strong>Resolution:</strong> Using highest reliability source (gov-finance)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="validation-item high-confidence">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">Voting District Boundary Update</div>
+                                <div class="item-type">voting_information</div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-score">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 91%;"></div>
+                            </div>
+                            <div class="confidence-value">91%</div>
+                        </div>
+
+                        <div class="source-list">
+                            <span class="source-tag primary">election-commission</span>
+                            <span class="source-tag">vote411.org</span>
+                            <span class="source-tag">ballotpedia.org</span>
+                        </div>
+
+                        <div class="validation-details">
+                            <strong>Validation Method:</strong> Official source confirmation<br>
+                            <strong>Confidence Interval:</strong> 88.3% - 93.7%<br>
+                            <strong>Processing Time:</strong> 2.1 seconds<br>
+                            <strong>Data Freshness:</strong> Updated 30 minutes ago
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Source Performance -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Source Performance</h3>
+                    <div id="sourcePerformance">
+                        <div class="source-item">
+                            <div class="source-info">
+                                <div class="source-name">congress.gov</div>
+                                <div class="source-stats">1,247 validations • 98.2% accuracy</div>
+                            </div>
+                            <div class="source-score excellent">A+</div>
+                        </div>
+
+                        <div class="source-item">
+                            <div class="source-info">
+                                <div class="source-name">senate.gov</div>
+                                <div class="source-stats">892 validations • 97.8% accuracy</div>
+                            </div>
+                            <div class="source-score excellent">A+</div>
+                        </div>
+
+                        <div class="source-item">
+                            <div class="source-info">
+                                <div class="source-name">ballotpedia.org</div>
+                                <div class="source-stats">634 validations • 89.3% accuracy</div>
+                            </div>
+                            <div class="source-score good">B+</div>
+                        </div>
+
+                        <div class="source-item">
+                            <div class="source-info">
+                                <div class="source-name">govtrack.us</div>
+                                <div class="source-stats">512 validations • 85.7% accuracy</div>
+                            </div>
+                            <div class="source-score good">B</div>
+                        </div>
+
+                        <div class="source-item">
+                            <div class="source-info">
+                                <div class="source-name">community_verified</div>
+                                <div class="source-stats">298 validations • 78.4% accuracy</div>
+                            </div>
+                            <div class="source-score fair">C+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Trends -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Quality Trends</h3>
+                    <div class="trend-chart">
+                        📈 Accuracy trend chart showing 7-day moving average
+                        <br>96.8% current vs 94.2% last week
+                    </div>
+                    <div class="trend-summary">
+                        <div class="trend-item">
+                            <div class="trend-value">+2.6%</div>
+                            <div class="trend-label">Weekly Improvement</div>
+                        </div>
+                        <div class="trend-item">
+                            <div class="trend-value">24</div>
+                            <div class="trend-label">Sources Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Conflicts -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Conflict Resolution Queue</h3>
+                    <div id="conflictQueue">
+                        <div class="resolution-item urgent">
+                            <div class="resolution-header">
+                                <span class="resolution-type">Budget Data Mismatch</span>
+                                <span class="resolution-time">2 min ago</span>
+                            </div>
+                            <div class="resolution-description">
+                                Multiple sources reporting different budget figures
+                            </div>
+                            <div class="resolution-actions">
+                                <button class="action-btn primary">Review</button>
+                                <button class="action-btn">Auto-resolve</button>
+                            </div>
+                        </div>
+
+                        <div class="resolution-item">
+                            <div class="resolution-header">
+                                <span class="resolution-type">Official Name Variance</span>
+                                <span class="resolution-time">15 min ago</span>
+                            </div>
+                            <div class="resolution-description">
+                                Fuzzy matching found potential name variations
+                            </div>
+                            <div class="resolution-actions">
+                                <button class="action-btn primary">Review</button>
+                                <button class="action-btn">Auto-resolve</button>
+                            </div>
+                        </div>
+
+                        <div class="resolution-item">
+                            <div class="resolution-header">
+                                <span class="resolution-type">Meeting Time Conflict</span>
+                                <span class="resolution-time">1 hour ago</span>
+                            </div>
+                            <div class="resolution-description">
+                                Different meeting times from official vs community sources
+                            </div>
+                            <div class="resolution-actions">
+                                <button class="action-btn primary">Review</button>
+                                <button class="action-btn">Auto-resolve</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h2>Validation Settings</h2>
+            <button class="settings-close" onclick="closeSettings()">✕</button>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Minimum Sources Required</label>
+            <input type="number" class="setting-input" id="minSources" value="3" min="2" max="10">
+            <div class="setting-description">
+                Minimum number of sources required for validation (recommended: 3+)
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Confidence Threshold</label>
+            <input type="range" class="setting-input" id="confidenceThreshold" value="85" min="50" max="98">
+            <div class="setting-description">
+                Minimum confidence score for auto-approval: <span id="thresholdValue">85%</span>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Fuzzy Matching Sensitivity</label>
+            <select class="setting-select" id="fuzzyMatching">
+                <option value="strict">Strict (90%+ similarity)</option>
+                <option value="moderate" selected>Moderate (80%+ similarity)</option>
+                <option value="relaxed">Relaxed (70%+ similarity)</option>
+            </select>
+            <div class="setting-description">
+                How strict to be when matching similar but not identical data
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Conflict Resolution Strategy</label>
+            <select class="setting-select" id="conflictResolution">
+                <option value="highest_confidence" selected>Highest Confidence Source</option>
+                <option value="majority_consensus">Majority Consensus</option>
+                <option value="source_reliability">Most Reliable Source</option>
+                <option value="manual_review">Manual Review Required</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Data Freshness Weight</label>
+            <input type="range" class="setting-input" id="freshnessWeight" value="20" min="0" max="50">
+            <div class="setting-description">
+                How much to prioritize recent data: <span id="freshnessValue">20%</span>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <label class="setting-label">Export Report Format</label>
+            <div class="export-options">
+                <button class="export-btn" onclick="exportReport('json')">📄 JSON</button>
+                <button class="export-btn" onclick="exportReport('csv')">📊 CSV</button>
+                <button class="export-btn" onclick="exportReport('pdf')">📋 PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard State Management
+        let validationDashboard = {
+            settings: {
+                minSources: 3,
+                confidenceThreshold: 0.85,
+                fuzzyMatchThreshold: 0.8,
+                conflictStrategy: 'highest_confidence'
+            },
+            currentFilter: 'all',
+            validations: [],
+            sources: [],
+            conflicts: [],
+            metrics: {
+                accuracy: 96.8,
+                totalValidations: 1247,
+                avgSources: 3.2,
+                processingTime: 2.4,
+                conflictRate: 4.2
+            }
+        };
+
+        // Initialize dashboard
+        function initializeDashboard() {
+            console.log('Initializing validation dashboard...');
+
+            // Load mock data
+            loadMockValidations();
+
+            // Set up real-time updates
+            startRealtimeUpdates();
+
+            // Initialize settings
+            updateSettingsUI();
+
+            console.log('Dashboard initialized');
+        }
+
+        function loadMockValidations() {
+            // Mock validation data - in production this would come from the validation engine
+            const mockValidations = [
+                {
+                    id: 'val_001',
+                    type: 'elected_officials',
+                    title: 'Senator Contact Information Update',
+                    confidence: 0.94,
+                    sources: ['senate.gov', 'ballotpedia.org', 'govtrack.us', 'opensecrets.org'],
+                    primarySource: 'senate.gov',
+                    method: 'cross_reference',
+                    hasConflicts: false,
+                    timestamp: Date.now() - 120000,
+                    processingTime: 1800
+                },
+                {
+                    id: 'val_002',
+                    type: 'meeting_schedules',
+                    title: 'City Council Meeting Schedule',
+                    confidence: 0.78,
+                    sources: ['city-website', 'community_verified', 'news_aggregator'],
+                    primarySource: 'city-website',
+                    method: 'weighted_scoring',
+                    hasConflicts: false,
+                    timestamp: Date.now() - 360000,
+                    processingTime: 3200
+                },
+                {
+                    id: 'val_003',
+                    type: 'budget_data',
+                    title: 'Budget Amendment Details',
+                    confidence: 0.65,
+                    sources: ['gov-finance', 'news_media', 'community_report'],
+                    primarySource: 'gov-finance',
+                    method: 'source_reliability',
+                    hasConflicts: true,
+                    conflicts: [
+                        { field: 'amount', values: ['$2.5M', '$2.8M'] },
+                        { field: 'approval_date', values: ['March 15', 'March 18'] }
+                    ],
+                    timestamp: Date.now() - 480000,
+                    processingTime: 4500
+                }
+            ];
+
+            validationDashboard.validations = mockValidations;
+        }
+
+        function startRealtimeUpdates() {
+            // Simulate real-time validation updates
+            setInterval(() => {
+                updateMetrics();
+                updateAccuracyBadge();
+
+                // Occasionally add new validations
+                if (Math.random() < 0.3) {
+                    addNewValidation();
+                }
+            }, 5000);
+
+            // Update timestamps
+            setInterval(updateTimestamps, 60000);
+        }
+
+        function updateMetrics() {
+            // Simulate small changes in metrics
+            const metrics = validationDashboard.metrics;
+
+            metrics.totalValidations += Math.floor(Math.random() * 3);
+            metrics.accuracy += (Math.random() - 0.5) * 0.1;
+            metrics.accuracy = Math.max(90, Math.min(99.9, metrics.accuracy));
+
+            // Update UI
+            document.getElementById('totalValidations').textContent = metrics.totalValidations.toLocaleString();
+            document.getElementById('accuracyBadge').textContent = `${metrics.accuracy.toFixed(1)}% Accuracy`;
+        }
+
+        function updateAccuracyBadge() {
+            const badge = document.getElementById('accuracyBadge');
+            const accuracy = validationDashboard.metrics.accuracy;
+
+            if (accuracy >= 95) {
+                badge.style.background = 'linear-gradient(45deg, #48bb78, #38a169)';
+            } else if (accuracy >= 90) {
+                badge.style.background = 'linear-gradient(45deg, #ed8936, #dd6b20)';
+            } else {
+                badge.style.background = 'linear-gradient(45deg, #f56565, #e53e3e)';
+            }
+        }
+
+        function addNewValidation() {
+            const types = ['elected_officials', 'legislation', 'voting_information', 'budget_data'];
+            const titles = [
+                'Representative Contact Update',
+                'Bill Status Change',
+                'Polling Location Update',
+                'Budget Allocation Update',
+                'Committee Assignment Change'
+            ];
+
+            const newValidation = {
+                id: `val_${Date.now()}`,
+                type: types[Math.floor(Math.random() * types.length)],
+                title: titles[Math.floor(Math.random() * titles.length)],
+                confidence: 0.6 + Math.random() * 0.4,
+                sources: generateRandomSources(),
+                primarySource: 'congress.gov',
+                method: 'cross_reference',
+                hasConflicts: Math.random() < 0.15,
+                timestamp: Date.now(),
+                processingTime: 1000 + Math.random() * 3000
+            };
+
+            validationDashboard.validations.unshift(newValidation);
+
+            // Keep only last 20 validations
+            if (validationDashboard.validations.length > 20) {
+                validationDashboard.validations.pop();
+            }
+
+            refreshValidationFeed();
+        }
+
+        function generateRandomSources() {
+            const allSources = [
+                'congress.gov', 'senate.gov', 'house.gov', 'ballotpedia.org',
+                'govtrack.us', 'opensecrets.org', 'vote411.org', 'community_verified'
+            ];
+
+            const count = 3 + Math.floor(Math.random() * 3);
+            const selected = [];
+
+            while (selected.length < count) {
+                const source = allSources[Math.floor(Math.random() * allSources.length)];
+                if (!selected.includes(source)) {
+                    selected.push(source);
+                }
+            }
+
+            return selected;
+        }
+
+        function refreshValidationFeed() {
+            const feed = document.getElementById('validationFeed');
+            feed.innerHTML = '';
+
+            let filteredValidations = validationDashboard.validations;
+
+            // Apply filters
+            switch (validationDashboard.currentFilter) {
+                case 'high':
+                    filteredValidations = filteredValidations.filter(v => v.confidence >= 0.85);
+                    break;
+                case 'conflicts':
+                    filteredValidations = filteredValidations.filter(v => v.hasConflicts);
+                    break;
+            }
+
+            filteredValidations.forEach(validation => {
+                const element = createValidationElement(validation);
+                feed.appendChild(element);
+            });
+        }
+
+        function createValidationElement(validation) {
+            const div = document.createElement('div');
+
+            let confidenceClass = 'low-confidence';
+            if (validation.confidence >= 0.85) confidenceClass = 'high-confidence';
+            else if (validation.confidence >= 0.70) confidenceClass = 'medium-confidence';
+
+            if (validation.hasConflicts) confidenceClass += ' conflict';
+
+            div.className = `validation-item ${confidenceClass}`;
+
+            const timeAgo = formatTimeAgo(validation.timestamp);
+            const confidencePercent = (validation.confidence * 100).toFixed(0);
+
+            div.innerHTML = `
+                <div class="item-header">
+                    <div>
+                        <div class="item-title">${validation.title}</div>
+                        <div class="item-type">${validation.type}</div>
+                    </div>
+                </div>
+
+                <div class="confidence-score">
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: ${confidencePercent}%;"></div>
+                    </div>
+                    <div class="confidence-value">${confidencePercent}%</div>
+                </div>
+
+                <div class="source-list">
+                    ${validation.sources.map((source, index) =>
+                        `<span class="source-tag ${index === 0 ? 'primary' : ''}">${source}</span>`
+                    ).join('')}
+                </div>
+
+                <div class="validation-details">
+                    <strong>Validation Method:</strong> ${validation.method.replace('_', ' ')}<br>
+                    <strong>Processing Time:</strong> ${(validation.processingTime / 1000).toFixed(1)} seconds<br>
+                    <strong>Validated:</strong> ${timeAgo}
+                    ${validation.hasConflicts ? '<br><strong>Status:</strong> Conflicts detected and resolved' : ''}
+                </div>
+
+                ${validation.hasConflicts ? `
+                    <div class="conflict-details">
+                        <h4 style="margin-bottom: 0.5rem; color: #e53e3e;">Conflicts Detected:</h4>
+                        ${validation.conflicts ? validation.conflicts.map(conflict => `
+                            <div class="conflict-item">
+                                <strong>${conflict.field}:</strong> ${conflict.values.join(' vs ')}
+                            </div>
+                        `).join('') : ''}
+                        <div style="margin-top: 1rem;">
+                            <strong>Resolution:</strong> Using highest reliability source (${validation.primarySource})
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+
+            return div;
+        }
+
+        function formatTimeAgo(timestamp) {
+            const diff = Date.now() - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            return `${Math.floor(hours / 24)}d ago`;
+        }
+
+        function updateTimestamps() {
+            refreshValidationFeed();
+        }
+
+        // Filter functions
+        function filterValidations(filter) {
+            validationDashboard.currentFilter = filter;
+
+            // Update button states
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            refreshValidationFeed();
+        }
+
+        // Settings functions
+        function openSettings() {
+            document.getElementById('settingsPanel').classList.add('open');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsPanel').classList.remove('open');
+        }
+
+        function updateSettingsUI() {
+            document.getElementById('minSources').value = validationDashboard.settings.minSources;
+            document.getElementById('confidenceThreshold').value = validationDashboard.settings.confidenceThreshold * 100;
+            document.getElementById('thresholdValue').textContent = `${(validationDashboard.settings.confidenceThreshold * 100).toFixed(0)}%`;
+
+            // Update threshold display when slider changes
+            document.getElementById('confidenceThreshold').addEventListener('input', function() {
+                document.getElementById('thresholdValue').textContent = `${this.value}%`;
+                validationDashboard.settings.confidenceThreshold = this.value / 100;
+            });
+
+            // Update freshness weight display
+            document.getElementById('freshnessWeight').addEventListener('input', function() {
+                document.getElementById('freshnessValue').textContent = `${this.value}%`;
+            });
+        }
+
+        // Export functions
+        function exportReport(format) {
+            const reportData = {
+                exportTime: new Date().toISOString(),
+                metrics: validationDashboard.metrics,
+                validations: validationDashboard.validations.slice(0, 50),
+                settings: validationDashboard.settings
+            };
+
+            switch (format) {
+                case 'json':
+                    downloadFile(
+                        JSON.stringify(reportData, null, 2),
+                        `validation-report-${new Date().toISOString().split('T')[0]}.json`,
+                        'application/json'
+                    );
+                    break;
+                case 'csv':
+                    const csv = convertToCSV(reportData.validations);
+                    downloadFile(
+                        csv,
+                        `validation-report-${new Date().toISOString().split('T')[0]}.csv`,
+                        'text/csv'
+                    );
+                    break;
+                case 'pdf':
+                    // In a real implementation, this would generate a PDF report
+                    alert('PDF export would be implemented with a PDF generation library');
+                    break;
+            }
+
+            // Show success message
+            showStatusMessage('Report exported successfully', 'success');
+        }
+
+        function convertToCSV(validations) {
+            const headers = ['ID', 'Type', 'Title', 'Confidence', 'Sources', 'Method', 'Has Conflicts', 'Timestamp'];
+            const rows = validations.map(v => [
+                v.id,
+                v.type,
+                v.title,
+                v.confidence,
+                v.sources.join(';'),
+                v.method,
+                v.hasConflicts,
+                new Date(v.timestamp).toISOString()
+            ]);
+
+            return [headers, ...rows].map(row =>
+                row.map(field => `"${field}"`).join(',')
+            ).join('\n');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function showStatusMessage(message, type = 'success') {
+            const indicator = document.getElementById('statusIndicator');
+
+            indicator.textContent = message;
+            indicator.className = `status-indicator ${type}`;
+
+            setTimeout(() => {
+                indicator.textContent = '✅ Validation System Online';
+                indicator.className = 'status-indicator';
+            }, 3000);
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+        // Handle window resize for responsive design
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 768) {
+                closeSettings();
+            }
+        });
+    </script>
+</body>
+</html>
